@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-11-28 와글링 피아노 (Wagling Piano) v4 · 한 화면 개편
+<!-- build: 2026-11-29 와글링 피아노 (Wagling Piano) v5 · 큰 피아노(가로 전체화면)
+     · ⛶ 머리말 `큰 피아노` 버튼 → 전체화면 + 가로 잠금(안 되면 CSS 90도 회전으로 가로 화면)
+     · 한 화면 스크롤 0: 악기 6종 · 녹음/정지/재생/복사 · 화음 버튼 줄(C Dm Em F G Am G7 C7) · 2옥타브+ 넓은 건반 · 옥타브 이동 · ✕ 세로로
+     · 화음 버튼은 한 손가락으로 3음 동시 발음 + 녹음에도 같이 기록 · 건반마다 계이름·옥타브 표시
+     · v4 기록 → build: 2026-11-28 와글링 피아노 (Wagling Piano) v4 · 한 화면 개편
      · 📱 스크롤 없이 한 화면: 머리말·방금 친 음 카드·아래 탭 바를 콤팩트하게 줄이고, 남는 세로를 전부 피아노 건반에
      · 🎹 건반 높이 = 화면에 남는 공간(390×700~844에서 도~솔 라벨까지 잘림 없이 한 화면)
      · 🏷️ 방금 친 음 카드 한 줄: '도 C4' + 옥타브 배지('4옥타브'·'6옥타브') 두 배 크고 진하게
@@ -673,6 +677,95 @@ html.big{font-size:22px}
   .tbtn i{font-size:.7rem}
   .toast{bottom:calc(3.5rem + env(safe-area-inset-bottom))}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v5 (2026-11-29) · 큰 피아노 (가로 전체화면 작곡 모드)
+   · 머리말 아래 `⛶ 큰 피아노` 버튼 → 폰을 돌리면 화면 가득 2옥타브+ 건반
+   · 가로 안에 악기 6종 · 녹음/재생/복사 · 화음 버튼 줄 · 옥타브 이동 · 세로로 나가기
+   ══════════════════════════════════════════════════════════════ */
+.subrow{display:flex;align-items:center;gap:.3rem;margin:.22rem 0 0}
+.subrow .datebar{flex:1 1 auto;min-width:0;margin:0}
+.bigbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:.2rem;
+  min-height:2.35rem;padding:0 .52rem;border-radius:.6rem;
+  border:1.5px solid #E9A93A;background:linear-gradient(180deg,#FFE9B6,#FFC44A 70%,#F2A62A);
+  color:#3B2A05;font-weight:900;font-size:.8rem;letter-spacing:-.03em;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(20,15,45,.28)}
+.bigbtn:active{transform:translateY(1px)}
+.bigbtn .bgi{font-size:1rem;line-height:1}
+@media (max-width:429px){
+  .subrow .db-place{display:none}
+  .subrow .db-snd{font-size:.56rem;padding:.02rem .26rem}
+}
+@media (min-width:560px) and (max-height:560px){ .subrow{justify-content:flex-end} }
+
+/* ── 큰 피아노 무대 ── */
+#bigMode{position:fixed;inset:0;z-index:70;display:flex;overflow:hidden;color:#FBF8FF;
+  background:radial-gradient(120% 120% at 50% 0%,#302A55 0%,#191429 58%,#0B0913 100%);
+  touch-action:manipulation}
+#bigMode.rot{background:#07060D}
+.bgstage{display:flex;flex-direction:column;gap:.26rem;width:100%;height:100%;
+  padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom))}
+/* 가로 잠금이 안 되는 브라우저(iOS 등): 화면을 90도 돌려 가로로 그린다 */
+#bigMode.rot .bgstage{position:absolute;top:50%;left:50%;
+  width:100vh;height:100vw;width:100dvh;height:100dvw;
+  transform:translate(-50%,-50%) rotate(90deg)}
+
+.bgtop{display:flex;align-items:center;gap:.28rem;flex:0 0 auto;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.bgtop::-webkit-scrollbar{display:none}
+.bgtim{display:flex;gap:.2rem;flex:0 0 auto}
+.bgtim button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.02rem;
+  min-height:2.5rem;min-width:3.05rem;padding:.08rem .26rem;border-radius:.58rem;
+  border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#F4F0FF}
+.bgtim button b{font-size:.98rem;line-height:1}
+.bgtim button i{font-style:normal;font-size:.56rem;font-weight:900;letter-spacing:-.02em;line-height:1.06;
+  white-space:nowrap}
+.bgtim button[aria-pressed="true"]{background:linear-gradient(180deg,#FFE9B6,#FFC44A 72%,#F0A024);
+  border-color:#FFE7AE;color:#3B2A05;box-shadow:0 0 0 2px rgba(255,207,107,.34)}
+.bgsp{flex:1 1 auto;min-width:.16rem}
+.bgrec{display:flex;gap:.2rem;flex:0 0 auto}
+.bgrec button{min-height:2.5rem;padding:0 .5rem;border-radius:.58rem;font-weight:900;font-size:.8rem;
+  border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#F4F0FF;white-space:nowrap}
+.bgrec button:active{transform:translateY(1px)}
+.bgrec button:disabled{opacity:.36}
+#bgRec.on{background:linear-gradient(180deg,#F2705F,#C0392B);border-color:#F79A8E;color:#FFF6F2;
+  animation:recPulse 1.1s ease-in-out infinite}
+#bgExit{background:linear-gradient(180deg,#FFF3D8,#FFD98A);border-color:#E9A93A;color:#5B3A05}
+
+.bgchords{display:flex;gap:.22rem;flex:0 0 auto}
+.bgchords button{flex:1 1 0;min-width:0;min-height:2.62rem;padding:.04rem .1rem;border-radius:.6rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1.5px solid #9C8BC4;background:linear-gradient(180deg,#4C4176,#2B2350);color:#FFF7E6}
+.bgchords button b{font-size:.96rem;font-weight:900;line-height:1.04;letter-spacing:-.02em}
+.bgchords button i{font-style:normal;font-size:.54rem;font-weight:800;line-height:1.04;opacity:.86;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgchords button.press,.bgchords button:active{background:linear-gradient(180deg,#FFF0CC,#FFC44A);
+  border-color:#FFE7AE;color:#3B2A05}
+
+.bgkeys{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#2C2547,#191428);border-radius:.8rem;
+  padding:.28rem .3rem .38rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+#bigKb,#bgKb{flex:1 1 auto;height:auto;min-height:0;border-radius:.4rem}
+#bgKb .key.w .lbl{font-size:1.06rem;padding-bottom:.42rem}
+#bgKb .key.b .lbl{font-size:.68rem;padding-bottom:.26rem}
+#bgKb .octn{font-size:.58em;font-weight:900;opacity:.7;margin-left:.06em;vertical-align:super}
+#bgKb .key.w .cdot{font-size:.5rem;bottom:.16rem}
+
+.bgfoot{display:flex;align-items:center;gap:.3rem;flex:0 0 auto;min-height:1.95rem}
+.bgoct{display:flex;align-items:center;gap:.16rem;flex:0 0 auto}
+.bgoct button{min-height:1.9rem;min-width:2.15rem;padding:0 .4rem;border-radius:.5rem;
+  border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#F4F0FF;
+  font-weight:900;font-size:.8rem}
+.bgoct button:disabled{opacity:.34}
+#bgRange{min-width:5rem;text-align:center;font-weight:900;font-size:.74rem;color:#FFD98A;white-space:nowrap}
+.bgnow{flex:1 1 auto;min-width:0;text-align:center;font-weight:900;font-size:.78rem;color:#FBF8FF;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgcount{flex:0 0 auto;display:flex;align-items:center;min-height:1.6rem;padding:0 .44rem;
+  border-radius:999px;background:rgba(255,255,255,.13);color:#FFD98A;font-size:.68rem;font-weight:900}
+body.bigopen{overflow:hidden}
+html.bigopen,html.bigopen body{overflow:hidden}
+#bigMode{overscroll-behavior:contain}
+body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -690,12 +783,17 @@ html.big{font-size:22px}
       <button id="shareBtn" type="button">📤 <span id="shareLbl">공유</span></button>
     </div>
   </div>
-  <button type="button" class="datebar" id="todayCard" aria-label="오늘 날짜와 날씨">
-    <span class="db-date" id="todayDate">11월 28일 (토)</span>
-    <span class="db-wx loading" id="todayWx">날씨 확인 중…</span>
-    <span class="db-snd" id="sndDot" hidden></span>
-    <span class="db-place" id="wxPlace">김해</span>
-  </button>
+  <div class="subrow">
+    <button type="button" class="datebar" id="todayCard" aria-label="오늘 날짜와 날씨">
+      <span class="db-date" id="todayDate">11월 28일 (토)</span>
+      <span class="db-wx loading" id="todayWx">날씨 확인 중…</span>
+      <span class="db-snd" id="sndDot" hidden></span>
+      <span class="db-place" id="wxPlace">김해</span>
+    </button>
+    <button type="button" class="bigbtn" id="bigBtn" aria-label="큰 피아노 — 가로 전체화면으로 열기">
+      <span class="bgi" aria-hidden="true">↔</span><span id="bigBtnLbl">큰 피아노</span>
+    </button>
+  </div>
 </header>
 
 <main id="main">
@@ -837,6 +935,40 @@ html.big{font-size:22px}
   <button class="tbtn" type="button" data-tab="chords" role="tab" aria-selected="false"><span>🎶</span><i id="tabChordsLbl">쉬운 화음</i></button>
 </nav>
 
+<!-- ══ 큰 피아노 (가로 전체화면 작곡 모드) ══ -->
+<div id="bigMode" hidden role="dialog" aria-modal="true" aria-label="큰 피아노">
+  <div class="bgstage" id="bgStage">
+    <div class="bgtop">
+      <div class="bgtim" id="bgTimbres">
+        <button type="button" data-timbre="piano" aria-pressed="true"><b>🎹</b><i>피아노</i></button>
+        <button type="button" data-timbre="bell" aria-pressed="false"><b>🔔</b><i>실로폰</i></button>
+        <button type="button" data-timbre="organ" aria-pressed="false"><b>🎺</b><i>오르간</i></button>
+        <button type="button" data-timbre="guitar" aria-pressed="false"><b>🎸</b><i>기타</i></button>
+        <button type="button" data-timbre="flute" aria-pressed="false"><b>🪈</b><i>플루트</i></button>
+        <button type="button" data-timbre="violin" aria-pressed="false"><b>🎻</b><i>바이올린</i></button>
+      </div>
+      <span class="bgsp" aria-hidden="true"></span>
+      <div class="bgrec">
+        <button id="bgRec" type="button">🔴 녹음</button>
+        <button id="bgPlay" type="button">▶ 재생</button>
+        <button id="bgCopy" type="button">📋 복사</button>
+        <button id="bgExit" type="button">✕ 세로로</button>
+      </div>
+    </div>
+    <div class="bgchords" id="bgChords" role="group" aria-label="화음 버튼"></div>
+    <div class="bgkeys"><div class="kb" id="bgKb"></div></div>
+    <div class="bgfoot">
+      <div class="bgoct">
+        <button id="bgOctDown" type="button" aria-label="옥타브 내리기">◀</button>
+        <span id="bgRange">C3 – C5</span>
+        <button id="bgOctUp" type="button" aria-label="옥타브 올리기">▶</button>
+      </div>
+      <span class="bgnow" id="bgNow">건반을 눌러 보세요</span>
+      <span class="bgcount" id="bgCount"></span>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 설치 안내 -->
@@ -962,7 +1094,11 @@ html.big{font-size:22px}
       shareSheetFail:'공유가 안 돼 이미지로 저장했어요',
       drumKick:'쿵', drumSnare:'딱', drumHat:'치', drumBoom:'붐', loopLbl:'루프',
       loopOn:'리듬 루프 ON · 100 BPM', loopOff:'리듬 루프 OFF',
-      recLoopNote:'리듬에 맞춰 치면 그 박자가 함께 저장돼요'
+      recLoopNote:'리듬에 맞춰 치면 그 박자가 함께 저장돼요',
+      bigBtn:'큰 피아노', bigBtnAria:'큰 피아노 — 가로 전체화면으로 열기',
+      bgRec:'🔴 녹음', bgStop:'⏹ 정지', bgPlay:'▶ 재생', bgCopy:'📋 복사', bgExit:'✕ 세로로',
+      bgNow:'건반을 눌러 보세요', bgChordLbl:'화음', bgKeysLbl:'건반',
+      bgCopied:'녹음한 멜로디를 복사했어요 · 몽이·수노에 붙여넣으세요'
     },
     en:{
       appTitle:'Wagling Piano', appSub:'Play by the lights',
@@ -1023,7 +1159,11 @@ html.big{font-size:22px}
       shareSheetFail:'Sharing failed · saved the image instead',
       drumKick:'Kick', drumSnare:'Snare', drumHat:'Hat', drumBoom:'Boom', loopLbl:'Loop',
       loopOn:'Rhythm loop ON · 100 BPM', loopOff:'Rhythm loop OFF',
-      recLoopNote:'Play with the rhythm and that tempo is saved too'
+      recLoopNote:'Play with the rhythm and that tempo is saved too',
+      bigBtn:'Big piano', bigBtnAria:'Big piano — open in landscape full screen',
+      bgRec:'🔴 Record', bgStop:'⏹ Stop', bgPlay:'▶ Play', bgCopy:'📋 Copy', bgExit:'✕ Portrait',
+      bgNow:'Tap a key to start', bgChordLbl:'Chords', bgKeysLbl:'Keys',
+      bgCopied:'Copied your melody · paste it into Mong-i or Suno'
     }
   };
   function t(k){ var d = STR[S.lang] || STR.ko; return (d[k] != null ? d[k] : STR.ko[k]); }
@@ -1553,9 +1693,10 @@ html.big{font-size:22px}
       ? (SOL_EN[from%12] + octOf(from) + ' – ' + SOL_EN[to%12] + octOf(to))
       : (SOL_KO[from%12] + octOf(from) + ' – ' + SOL_KO[to%12] + octOf(to));
   }
-  function buildKb(el, startMidi){
+  function buildKb(el, startMidi, opt){
     if(!el) return null;
-    var wn = whiteCount(), whites = [], m = startMidi, guard = 0;
+    var octn = !!(opt && opt.oct);
+    var wn = (opt && opt.wn) || whiteCount(), whites = [], m = startMidi, guard = 0;
     while(whites.length < wn && guard++ < 200){
       if(WHITE_PC[m % 12]) whites.push(m);
       m++;
@@ -1568,7 +1709,7 @@ html.big{font-size:22px}
       d.className = 'key w';
       d.dataset.midi = String(mid);
       d.setAttribute('aria-label', labelOf(mid) + (S.label === 'letter' ? '' : ' ' + SOL_EN[mid%12] + octOf(mid)));
-      d.innerHTML = '<span class="lbl">' + labelShort(mid) + '</span>' + (mid % 12 === 0 ? '<span class="cdot">•</span>' : '');
+      d.innerHTML = '<span class="lbl">' + labelShort(mid) + (octn ? '<span class="octn">' + octOf(mid) + '</span>' : '') + '</span>' + (mid % 12 === 0 ? '<span class="cdot">•</span>' : '');
       el.appendChild(d);
     });
     whites.forEach(function(mid, i){
@@ -1580,7 +1721,7 @@ html.big{font-size:22px}
       d.className = 'key b';
       d.dataset.midi = String(bm);
       d.setAttribute('aria-label', labelOf(bm));
-      d.innerHTML = '<span class="lbl">' + labelShort(bm) + '</span>';
+      d.innerHTML = '<span class="lbl">' + labelShort(bm) + (octn ? '<span class="octn">' + octOf(bm) + '</span>' : '') + '</span>';
       d.style.left = (((i + 1) - 0.31) * (100 / whites.length)) + '%';
       d.style.width = ((0.62) * (100 / whites.length)) + '%';
       el.appendChild(d);
@@ -2096,6 +2237,7 @@ C4 2 ·` }
     $('#labBtn').textContent = S.label === 'sol' ? t('labSol') : t('labLetter');
     $('#hintKeys').textContent = t('hintKeys');
     if(typeof paintSnd === 'function') paintSnd();   // 소리 준비 배지도 함께 언어 바꿈
+    if(typeof bigPaintAll === 'function') bigPaintAll();   // 큰 피아노 글자도 함께
     $('#songsTitle').textContent = t('songsTitle');
     $('#songsSub').textContent = t('songsSub');
     $('#songsNote').textContent = t('songsNote');
@@ -2185,6 +2327,20 @@ C4 2 ·` }
       b.setAttribute('aria-label', t(nameKey[tm] || 'tmPiano2'));
       b.setAttribute('aria-pressed', tm === S.timbre ? 'true' : 'false');
     });
+  }
+  /* 악기 바꾸기 — 세로 화면과 큰 피아노가 같은 악기를 쓴다 */
+  function setTimbre(tm){
+    if(['piano','bell','organ','guitar','flute','violin'].indexOf(tm) < 0) return;
+    S.timbre = tm; save(); renderTimbres();
+    var rs = SND.st[S.timbre];
+    if(rs && rs.phase === 'fail'){ rs.phase = 'idle'; rs.err = 0; rs.mapP = null; }   // 다시 시도
+    sndFocus(S.timbre);
+    if(BIG.on) sndWarmBig(); else sndWarmCur();
+    paintSnd();
+    bigPaintTimbres();
+    var m = lastNote == null ? 60 : lastNote;
+    var v = noteOn(m, { timbre:S.timbre });
+    setTimeout(function(){ stopNote(v, 0.3); }, 700);
   }
   function renderSpeeds(){
     $$('#gSpeeds button').forEach(function(b){
@@ -2834,11 +2990,13 @@ C4 2 ·` }
     applyDesc(d);
   }
   window.addEventListener('popstate', function(){
+    if(BIG.skip){ BIG.skip = false; return; }
     if(MODS.length){            /* 모달이 열려 있으면 뒤로가기 = 모달만 닫기 */
       if(MOD_PUSH > 0) MOD_PUSH--;
       hideTopModal();
       return;
     }
+    if(BIG.on){ bigClose(true); return; }
     NAV.pop();
     stopGuide();
     var d = NAV.length ? NAV[NAV.length - 1] : { v:'tab', tab:'keys' };
@@ -2984,15 +3142,7 @@ C4 2 ·` }
     });
 
     $$('#timbres button').forEach(function(b){
-      b.addEventListener('click', function(){
-        S.timbre = b.dataset.timbre; save(); renderTimbres();
-        var rs = SND.st[S.timbre];
-        if(rs && rs.phase === 'fail'){ rs.phase = 'idle'; rs.err = 0; rs.mapP = null; }   // 다시 시도
-        sndFocus(S.timbre); sndWarmCur(); paintSnd();
-        var m = lastNote == null ? 60 : lastNote;
-        var v = noteOn(m, { timbre:S.timbre });
-        setTimeout(function(){ stopNote(v, 0.3); }, 700);
-      });
+      b.addEventListener('click', function(){ setTimbre(b.dataset.timbre); });
     });
 
     $('#vol').addEventListener('input', function(){
@@ -3078,16 +3228,17 @@ C4 2 ·` }
     });
 
     $('#installBtn').addEventListener('click', installTap);
-    $('#shareBtn').addEventListener('click', shareApp);
-    $('#instClose').addEventListener('click', closeInstall);
+    $('#shareBtn').addEventListener('click', shareApp);    $('#instClose').addEventListener('click', closeInstall);
     $('#instModal').addEventListener('click', function(e){ if(e.target === $('#instModal')) closeInstall(); });
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape' && !$('#instModal').hidden) closeInstall();
       else if(e.key === 'Escape' && MODS.length) closeModal();
+      else if(e.key === 'Escape' && BIG.on) bigClose();
     });
     window.addEventListener('appinstalled', function(){ instDone = true; instPrompt = null; syncInstall(); toast(t('installedMsg')); });
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); instPrompt = e; });
     window.addEventListener('resize', function(){
+      if(BIG.on) bigFitSoon(180);
       var kb = $('#kbKeys');
       if(kb && kb.children.length){
         var from = Number(kb.dataset.from) || S.startMidi;
@@ -3100,6 +3251,44 @@ C4 2 ·` }
       if(cur && !$('#viewGuide').hidden) { openGuide(cur.id, { keepScroll:true }); }
     });
     $('#todayCard').addEventListener('click', refreshWeather);
+
+    /* ── 큰 피아노 (가로 전체화면) ── */
+    $('#bigBtn').addEventListener('click', bigOpen);
+    $('#bgExit').addEventListener('click', function(){ bigClose(); });
+    $('#bgRec').addEventListener('click', function(){ recToggle(); bigPaintRec(); });
+    $('#bgPlay').addEventListener('click', bigPlay);
+    $('#bgCopy').addEventListener('click', bigCopy);
+    $('#bgOctDown').addEventListener('click', function(){ bigOctave(-12); });
+    $('#bgOctUp').addEventListener('click', function(){ bigOctave(12); });
+    $$('#bgTimbres button').forEach(function(b){
+      b.addEventListener('click', function(){ setTimbre(b.dataset.timbre); });
+    });
+    var bgch = $('#bgChords');
+    bgch.addEventListener('pointerdown', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('.bgch') : null;
+      if(!b) return;
+      e.preventDefault();
+      try{ if(bgch.setPointerCapture) bgch.setPointerCapture(e.pointerId); }catch(err){}
+      b.classList.add('press');
+      bigChordDown(b, e.pointerId);
+    }, { passive:false });
+    function bgChordEnd(e){
+      var p = BIGPRESS.get(e.pointerId);
+      if(!p) return;
+      if(p.btn) p.btn.classList.remove('press');
+      bigChordUp(e.pointerId);
+    }
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      bgch.addEventListener(ev, bgChordEnd);
+      document.addEventListener(ev, bgChordEnd);
+    });
+    document.addEventListener('fullscreenchange', function(){
+      if(BIG.on && !document.fullscreenElement) bigClose();
+    });
+    document.addEventListener('webkitfullscreenchange', function(){
+      if(BIG.on && !document.webkitFullscreenElement) bigClose();
+    });
+
     document.addEventListener('pointerdown', function(){ actx(); }, { once:true });
   }
 
@@ -3188,6 +3377,7 @@ C4 2 ·` }
       c.textContent = t('melChip') + (MEL.length ? ' ' + MEL.length : '');
     }
     if(sb) sb.disabled = !(REC.notes.length || MEL.length);
+    bigPaintRec();
   }
 
   /* ── 이름 짓고 저장 ─────────────────────── */
@@ -3295,8 +3485,9 @@ C4 2 ·` }
     PB.timers.forEach(function(x){ clearTimeout(x); });
     PB.timers = [];
     PB.id = null;
-    var kb = $('#kbKeys');
+    var kb = $('#kbKeys'), kb2 = $('#bgKb');
     if(kb) Array.prototype.forEach.call(kb.querySelectorAll('.lit'), function(k){ k.classList.remove('lit'); });
+    if(kb2) Array.prototype.forEach.call(kb2.querySelectorAll('.lit'), function(k){ k.classList.remove('lit'); });
     renderMelList();
   }
   function playMelody(m){
@@ -3306,14 +3497,16 @@ C4 2 ·` }
     stopGuide();
     var token = PB.token;
     PB.id = m.id;
-    var kb = $('#kbKeys');
+    var kb = $('#kbKeys'), kb2 = $('#bgKb');
     m.notes.forEach(function(n){
       PB.timers.push(setTimeout(function(){
         if(token !== PB.token) return;
         var v = noteOn(n.midi);
         var el = kb ? keyIn(kb, n.midi) : null;
+        var el2 = kb2 ? keyIn(kb2, n.midi) : null;
         if(el) el.classList.add('lit');
-        setTimeout(function(){ if(el) el.classList.remove('lit'); }, Math.max(150, n.d || 200));
+        if(el2) el2.classList.add('lit');
+        setTimeout(function(){ if(el) el.classList.remove('lit'); if(el2) el2.classList.remove('lit'); }, Math.max(150, n.d || 200));
         setTimeout(function(){ stopNote(v, 0.18); }, Math.max(170, n.d || 200));
       }, Math.max(0, n.t)));
     });
@@ -4031,6 +4224,282 @@ C4 2 ·` }
     });
   }
 
+  /* ══════════════════ 19.5 큰 피아노 — 가로 전체화면 작곡 모드 ══════════════════
+     · `⛶ 큰 피아노` 버튼 → 전체화면 + 가로 잠금(안 되면 CSS 90도 회전)
+     · 한 화면: 악기 6종 · 녹음/재생/복사 · 화음 버튼 줄 · 2옥타브+ 건반 · 옥타브 이동 · 세로로 나가기 */
+  var BIG = { on:false, start:48, wn:0, rot:false, push:false, skip:false, ft:null };
+  var BIGCHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'G7', 'C7'];
+  var BIGPRESS = new Map();
+  var BG_TM_NAME = { piano:'tmPiano2', bell:'tmBell2', organ:'tmOrgan2', guitar:'tmGuitar', flute:'tmFlute', violin:'tmViolin' };
+
+  function bigStageW(){
+    var st = $('#bgStage');
+    var w = st ? st.clientWidth : 0;
+    if(w >= 240) return w;
+    return Math.max(window.innerWidth || 0, window.innerHeight || 0) || 390;
+  }
+  /* 건반 폭 약 50px — 390~930px 가로 화면에서 흰건반 13~25개(2~3.5옥타브) */
+  function bigWhiteN(){
+    return Math.max(13, Math.min(25, Math.floor((bigStageW() - 26) / 50)));
+  }
+  function bigChordNotes(id){
+    var c = chordById(id), off = BIG.start - 48;
+    return { c:c, notes:c.notes.map(function(m){ return m + off; }) };
+  }
+  function bigBuildKeys(force){
+    if(!BIG.on) return;
+    var el = $('#bgKb'); if(!el) return;
+    var wn = bigWhiteN();
+    if(force || BIG.wn !== wn || !el.children.length){
+      BIG.wn = wn;
+      buildKb(el, BIG.start, { wn:wn, oct:true });
+      wireKb(el, bigKeyDown, bigKeyUp);
+    }
+    bigPaintRange();
+    sndWarmBig();
+  }
+  function sndWarmBig(){
+    var el = $('#bgKb'); if(!el || !el.dataset.from) return;
+    var from = parseInt(el.dataset.from, 10), to = parseInt(el.dataset.to, 10);
+    if(!(from <= to)) return;
+    sndWarm(S.timbre, from - 1, to + 1);
+  }
+  function bigPaintRange(){
+    var el = $('#bgKb'), lab = $('#bgRange');
+    if(!el || !lab || !el.dataset.from) return;
+    var from = parseInt(el.dataset.from, 10), to = parseInt(el.dataset.to, 10);
+    lab.textContent = (S.label === 'letter')
+      ? (SOL_EN[from % 12] + octOf(from) + ' – ' + SOL_EN[to % 12] + octOf(to))
+      : (SOL_KO[from % 12] + octOf(from) + ' – ' + SOL_KO[to % 12] + octOf(to));
+    var d = $('#bgOctDown'), u = $('#bgOctUp');
+    if(d) d.disabled = BIG.start <= 24;
+    if(u) u.disabled = BIG.start >= 84;
+  }
+  function bigPaintTimbres(){
+    $$('#bgTimbres button').forEach(function(b){
+      var tm = b.dataset.timbre;
+      b.innerHTML = '<b>' + (TIMBRE_FACE[tm] || '🎵') + '</b><i>' + t(BG_TM_NAME[tm] || 'tmPiano2') + '</i>';
+      b.setAttribute('aria-label', t(BG_TM_NAME[tm] || 'tmPiano2'));
+      b.setAttribute('aria-pressed', tm === S.timbre ? 'true' : 'false');
+    });
+  }
+  function bigRenderChords(){
+    var box = $('#bgChords'); if(!box) return;
+    box.innerHTML = '';
+    BIGCHORDS.forEach(function(id){
+      var c = chordById(id), d = bigChordNotes(id);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bgch';
+      b.dataset.chord = id;
+      var notes = (S.lang === 'en')
+        ? d.notes.map(function(m){ return SOL_EN[m % 12]; }).join(' ')
+        : c.ko;
+      b.innerHTML = '<b>' + id + '</b><i>' + notes + '</i>';
+      b.setAttribute('aria-label', id + ' ' + notes);
+      box.appendChild(b);
+    });
+  }
+  function bigPaintRec(){
+    var b = $('#bgRec'); if(!b) return;
+    b.innerHTML = REC.on ? t('bgStop') : t('bgRec');
+    b.setAttribute('aria-pressed', REC.on ? 'true' : 'false');
+    if(REC.on) b.classList.add('on'); else b.classList.remove('on');
+    var p = $('#bgPlay'), c = $('#bgCopy');
+    var has = !!(REC.notes.length || (MEL && MEL.length));
+    if(p) p.disabled = !has;
+    if(c) c.disabled = !has;
+    var n = $('#bgCount');
+    if(n){ n.textContent = REC.on
+      ? '● ' + mmss((nowMs() - REC.t0) / 1000) + ' · ' + REC.notes.length + t('noteUnit')
+      : (REC.notes.length ? REC.notes.length + t('noteUnit') : ''); }
+  }
+  function bigPaintAll(){
+    bigPaintTimbres();
+    bigRenderChords();
+    bigPaintRange();
+    bigPaintRec();
+    var lbl = $('#bigBtnLbl'); if(lbl) lbl.textContent = t('bigBtn');
+    var bb = $('#bigBtn'); if(bb) bb.setAttribute('aria-label', t('bigBtnAria'));
+    var ex = $('#bgExit'); if(ex) ex.textContent = t('bgExit');
+    var p = $('#bgPlay'); if(p) p.textContent = t('bgPlay');
+    var c = $('#bgCopy'); if(c) c.textContent = t('bgCopy');
+    var n = $('#bgNow'); if(n && lastNote == null) n.textContent = t('bgNow');
+  }
+  function bigNow(midi){
+    paintShow(midi);
+    var n = $('#bgNow');
+    if(n) n.textContent = labelShort(midi) + ' ' + otherOf(midi) + ' · ' + octText(midi);
+  }
+
+  /* ── 건반 · 화음 버튼 소리와 녹음 ── */
+  function bigKeyDown(midi, keyEl){
+    var v = noteOn(midi);
+    bigNow(midi);
+    if(REC.on && v && REC.notes.length < REC_MAX){
+      var n = { midi:midi, t: Math.max(0, Math.round(nowMs() - REC.t0)), d:null };
+      REC.notes.push(n);
+      v.__rec = n;
+      paintRec();
+    }
+    return v;
+  }
+  function bigKeyUp(v, held){
+    if(!v || !v.__rec) return;
+    if(v.__rec.d == null) v.__rec.d = Math.max(90, Math.round(held || 0));
+  }
+  function bigChordDown(btn, pid){
+    var d = bigChordNotes(btn.dataset.chord);
+    var t0 = Math.max(0, Math.round(nowMs() - REC.t0));
+    var voices = [], recs = [];
+    d.notes.forEach(function(m){
+      var v = noteOn(m);
+      voices.push(v);
+      if(REC.on && v && REC.notes.length < REC_MAX){
+        var n = { midi:m, t:t0, d:null };
+        REC.notes.push(n);
+        v.__rec = n;
+        recs.push(n);
+      }
+    });
+    bigNow(d.notes[0]);
+    BIGPRESS.set(pid, { voices:voices, recs:recs, t0:nowMs(), btn:btn });
+    if(REC.on) paintRec();
+  }
+  function bigChordUp(pid){
+    var p = BIGPRESS.get(pid); if(!p) return;
+    BIGPRESS.delete(pid);
+    var held = Math.max(450, Math.round(nowMs() - p.t0));   // 콕 누른 화음도 한 박자처럼
+    p.voices.forEach(function(v){
+      if(v && v.__rec && v.__rec.d == null) v.__rec.d = held;
+      stopNote(v, releaseOf(v && v.tm));
+    });
+    p.recs.forEach(function(n){ if(n.d == null) n.d = held; });
+    if(p.btn) p.btn.classList.remove('press');
+  }
+  function bigOctave(d){
+    var n = 12 * Math.round((BIG.start + d) / 12);
+    n = Math.max(24, Math.min(84, n));
+    if(n === BIG.start) return;
+    BIG.start = n;
+    BIG.wn = 0;
+    stopAll();
+    bigBuildKeys(true);
+  }
+  function bigPlay(){
+    var notes = REC.notes.length ? REC.notes.slice() : (MEL[0] ? MEL[0].notes.slice() : []);
+    if(!notes.length){ toast(t('recEmpty')); return; }
+    var dur = 0;
+    notes.forEach(function(n){ if(n.t + (n.d || 0) > dur) dur = n.t + (n.d || 0); });
+    playMelody({ id:'__big' + (REC.notes.length ? '' : MEL[0].id), title:t('melDefault'), notes:notes, dur:dur });
+  }
+  function bigCopy(){
+    var notes = REC.notes.length ? REC.notes.slice() : (MEL[0] ? MEL[0].notes.slice() : []);
+    if(!notes.length){ toast(t('noSheet')); return; }
+    var dur = 0;
+    notes.forEach(function(n){ if(n.t + (n.d || 0) > dur) dur = n.t + (n.d || 0); });
+    var m = { title:nextDefaultTitle(), notes:notes, dur:dur };
+    var txt = sheetText(m, scoreModel(m));
+    copyText(txt, function(){ toast(t('bgCopied')); }, function(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        toast(t('bgCopied'));
+      }catch(e){ toast(t('shareCopyFail')); }
+    });
+  }
+
+  /* ── 열기 · 닫기 · 가로 맞추기 ── */
+  function bigGoFull(){
+    var el = $('#bigMode');
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if(!req){ bigTryLock(); return; }
+    var p = null;
+    try{ p = req.call(el); }catch(e){ p = null; }
+    if(p && p.then) p.then(bigTryLock, bigTryLock);
+    else setTimeout(bigTryLock, 60);
+  }
+  function bigTryLock(){
+    if(!BIG.on) return;
+    try{
+      if(screen.orientation && screen.orientation.lock){
+        var r = screen.orientation.lock('landscape');
+        if(r && r.then) r.then(function(){ bigFitSoon(90); }, function(){ bigFit(); });
+        else bigFit();
+      } else bigFit();
+    }catch(e){ bigFit(); }
+  }
+  function bigFit(){
+    if(!BIG.on) return;
+    var portrait = (window.innerHeight || 0) > (window.innerWidth || 0);
+    if(portrait !== BIG.rot){
+      BIG.rot = portrait;
+      $('#bigMode').classList.toggle('rot', portrait);
+    }
+    BIG.wn = 0;
+    requestAnimationFrame(function(){ bigBuildKeys(true); });
+  }
+  function bigFitSoon(ms){
+    clearTimeout(BIG.ft);
+    BIG.ft = setTimeout(bigFit, ms || 170);
+  }
+  function bigOpen(){
+    if(BIG.on) return;
+    BIG.on = true;
+    stopGuide();
+    var el = $('#bigMode');
+    el.hidden = false;
+    el.classList.remove('rot');
+    BIG.rot = false;
+    document.body.classList.add('bigopen');
+    document.documentElement.classList.add('bigopen');
+    bigAdopt(true);
+    try{ history.pushState({ wpBig:1 }, ''); BIG.push = true; }catch(e){ BIG.push = false; }
+    bigPaintAll();
+    bigBuildKeys(true);
+    bigGoFull();
+    bigFitSoon(200);
+    setTimeout(function(){ if(BIG.on) bigFit(); }, 750);
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+  function bigClose(fromPop){
+    if(!BIG.on) return;
+    BIG.on = false;
+    BIGPRESS.forEach(function(p, pid){ bigChordUp(pid); });
+    stopAll();
+    stopPlayback();
+    try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    try{
+      if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }catch(e){}
+    var el = $('#bigMode');
+    el.hidden = true;
+    el.classList.remove('rot');
+    BIG.rot = false;
+    document.body.classList.remove('bigopen');
+    document.documentElement.classList.remove('bigopen');
+    bigAdopt(false);
+    if(REC.on) recStop();   /* 녹음 중이었으면 잊지 않고 이름 짓기로 */
+    if(BIG.push && !fromPop){
+      BIG.push = false; BIG.skip = true;
+      try{ history.back(); }catch(e){ BIG.skip = false; }
+    }
+    BIG.push = false;
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+
+  /* 전체화면에선 전체화면 요소 바깥의 것은 안 보임 → 안내창·토스트를 큰 피아노 안으로 옮겼다 되돌린다 */
+  var BIG_MOVE = ['instModal', 'titleModal', 'melModal', 'sheetModal', 'toast'];
+  function bigAdopt(into){
+    var host = into ? $('#bigMode') : document.body;
+    BIG_MOVE.forEach(function(id){
+      var m = document.getElementById(id);
+      if(m && m.parentNode !== host) host.appendChild(m);
+    });
+  }
+
   /* ══════════════════ 20. 시작 ══════════════════ */
   function boot(){
     load();
@@ -4060,6 +4529,7 @@ C4 2 ·` }
     bind();
     showTab('keys');
     syncInstall();
+    bigPaintAll();
     if('serviceWorker' in navigator){
       window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
     }
@@ -4173,7 +4643,45 @@ C4 2 ·` }
     silence:function(){ stopAll(); return true; },
     loop:function(on){ if(on) loopStart(); else loopStop(); return LOOP.on; },
     loopState:function(){ return { on:LOOP.on, bpm:LOOP_BPM, step:LOOP.step }; },
-    timbres:function(){ return Object.keys(TIMBRE_FACE); }
+    timbres:function(){ return Object.keys(TIMBRE_FACE); },
+    /* v5: 큰 피아노 (가로 전체화면) */
+    bigOpen:function(){ bigOpen(); return BIG.on; },
+    bigClose:function(){ bigClose(); return BIG.on; },
+    bigState:function(){
+      var el = $('#bgKb');
+      var st = $('#bgStage');
+      return { on:BIG.on, rot:BIG.rot, start:BIG.start, wn:BIG.wn,
+        from:(el && el.dataset.from) ? +el.dataset.from : null,
+        to:(el && el.dataset.to) ? +el.dataset.to : null,
+        whiteKeys:el ? el.querySelectorAll('.key.w').length : 0,
+        keys:el ? el.children.length : 0,
+        octn:el ? el.querySelectorAll('.octn').length : 0,
+        stageW:st ? st.clientWidth : 0, stageH:st ? st.clientHeight : 0,
+        range:$('#bgRange') ? $('#bgRange').textContent : '',
+        timbre:S.timbre, rec:REC.on, notes:REC.notes.length,
+        chords:Array.prototype.map.call(document.querySelectorAll('#bgChords .bgch'), function(b){ return b.dataset.chord; }),
+        docScroll:[document.documentElement.scrollHeight, window.innerHeight, window.innerWidth],
+        fs:!!(document.fullscreenElement || document.webkitFullscreenElement) };
+    },
+    bigKey:function(midi){ return bigKeyDown(midi, keyIn($('#bgKb'), midi)); },
+    bigChord:function(id){
+      var b = Array.prototype.filter.call(document.querySelectorAll('#bgChords .bgch'), function(x){ return x.dataset.chord === id; })[0];
+      if(!b) return null;
+      bigChordDown(b, 't' + id);
+      var notes = bigChordNotes(id).notes;
+      setTimeout(function(){ bigChordUp('t' + id); }, 420);
+      return notes;
+    },
+    bigTimbre:function(tm){ setTimbre(tm); return S.timbre; },
+    bigPlay:function(){ bigPlay(); return PB.id; },
+    bigOctave:function(d){ bigOctave(d); return BIG.start; },
+    bigCopyText:function(){
+      if(!REC.notes.length) return '';
+      var dur = 0;
+      REC.notes.forEach(function(n){ if(n.t + (n.d || 0) > dur) dur = n.t + (n.d || 0); });
+      return sheetText({ title:nextDefaultTitle(), notes:REC.notes.slice(), dur:dur },
+                       scoreModel({ title:'x', notes:REC.notes.slice(), dur:dur }));
+    }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
