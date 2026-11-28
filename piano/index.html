@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
 <!-- build: 2026-11-29 와글링 피아노 (Wagling Piano) v5 · 큰 피아노(가로 전체화면)
-     · ⛶ 머리말 `큰 피아노` 버튼 → 전체화면 + 가로 잠금(안 되면 CSS 90도 회전으로 가로 화면)
+     · v5.1: 안드로이드 하단 시스템 안내창("전체 화면을 종료하려면…") 제거 — Fullscreen API(requestFullscreen/exitFullscreen)와 화면 잠금을 아예 쓰지 않고,
+       CSS 전체화면 오버레이(#bigMode position:fixed;inset:0) + 세로일 때 CSS 90도 회전만 사용(폰을 실제로 가로로 돌리면 회전 해제)
+     · ⛶ 머리말 `큰 피아노` 버튼 → 화면 가득 가로 피아노(시스템 전체화면 없이 CSS로만)
      · 한 화면 스크롤 0: 악기 6종 · 녹음/정지/재생/복사 · 화음 버튼 줄(C Dm Em F G Am G7 C7) · 2옥타브+ 넓은 건반 · 옥타브 이동 · ✕ 세로로
      · 화음 버튼은 한 손가락으로 3음 동시 발음 + 녹음에도 같이 기록 · 건반마다 계이름·옥타브 표시
      · v4 기록 → build: 2026-11-28 와글링 피아노 (Wagling Piano) v4 · 한 화면 개편
@@ -699,13 +701,15 @@ html.big{font-size:22px}
 @media (min-width:560px) and (max-height:560px){ .subrow{justify-content:flex-end} }
 
 /* ── 큰 피아노 무대 ── */
-#bigMode{position:fixed;inset:0;z-index:70;display:flex;overflow:hidden;color:#FBF8FF;
+/* 전체화면 오버레이 — Fullscreen API 없이 CSS만으로 화면을 채운다(안드로이드 시스템 안내창 0) */
+#bigMode{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:70;
+  display:flex;overflow:hidden;color:#FBF8FF;
   background:radial-gradient(120% 120% at 50% 0%,#302A55 0%,#191429 58%,#0B0913 100%);
   touch-action:manipulation}
 #bigMode.rot{background:#07060D}
 .bgstage{display:flex;flex-direction:column;gap:.26rem;width:100%;height:100%;
   padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom))}
-/* 가로 잠금이 안 되는 브라우저(iOS 등): 화면을 90도 돌려 가로로 그린다 */
+/* 폰이 세로일 때: 화면을 90도 돌려 가로로 그린다(폰을 실제로 가로로 돌리면 .rot가 풀려 정상 가로) */
 #bigMode.rot .bgstage{position:absolute;top:50%;left:50%;
   width:100vh;height:100vw;width:100dvh;height:100dvw;
   transform:translate(-50%,-50%) rotate(90deg)}
@@ -3283,13 +3287,6 @@ C4 2 ·` }
       bgch.addEventListener(ev, bgChordEnd);
       document.addEventListener(ev, bgChordEnd);
     });
-    document.addEventListener('fullscreenchange', function(){
-      if(BIG.on && !document.fullscreenElement) bigClose();
-    });
-    document.addEventListener('webkitfullscreenchange', function(){
-      if(BIG.on && !document.webkitFullscreenElement) bigClose();
-    });
-
     document.addEventListener('pointerdown', function(){ actx(); }, { once:true });
   }
 
@@ -4226,7 +4223,10 @@ C4 2 ·` }
   }
 
   /* ══════════════════ 19.5 큰 피아노 — 가로 전체화면 작곡 모드 ══════════════════
-     · `⛶ 큰 피아노` 버튼 → 전체화면 + 가로 잠금(안 되면 CSS 90도 회전)
+     · `큰 피아노` 버튼 → CSS 전체화면 오버레이 + 세로일 때 90도 회전 (Fullscreen API 쓰지 않음)
+     · 안드로이드 크롬·삼성 인터넷은 requestFullscreen()을 부를 때마다 하단 시스템 안내창
+       ("전체 화면을 종료하려면 상단에서 드래그한 후 뒤로 버튼을 터치하세요")을 강제로 띄우므로
+       requestFullscreen/exitFullscreen·screen.orientation.lock을 모두 걷어냈다.
      · 한 화면: 악기 6종 · 녹음/재생/복사 · 화음 버튼 줄 · 2옥타브+ 건반 · 옥타브 이동 · 세로로 나가기 */
   var BIG = { on:false, start:48, wn:0, rot:false, push:false, skip:false, ft:null };
   var BIGCHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'G7', 'C7'];
@@ -4411,25 +4411,14 @@ C4 2 ·` }
     });
   }
 
-  /* ── 열기 · 닫기 · 가로 맞추기 ── */
-  function bigGoFull(){
-    var el = $('#bigMode');
-    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if(!req){ bigTryLock(); return; }
-    var p = null;
-    try{ p = req.call(el); }catch(e){ p = null; }
-    if(p && p.then) p.then(bigTryLock, bigTryLock);
-    else setTimeout(bigTryLock, 60);
-  }
-  function bigTryLock(){
+  /* ── 열기 · 닫기 · 가로 맞추기 ──
+     · Fullscreen API(requestFullscreen/exitFullscreen) 미사용 → 안드로이드 시스템 안내창 0%
+     · 폰이 세로면 .rot로 90도 돌려 가로로 채우고, 실제로 가로로 돌리면 .rot가 풀린다 */
+  function bigFitView(){
     if(!BIG.on) return;
-    try{
-      if(screen.orientation && screen.orientation.lock){
-        var r = screen.orientation.lock('landscape');
-        if(r && r.then) r.then(function(){ bigFitSoon(90); }, function(){ bigFit(); });
-        else bigFit();
-      } else bigFit();
-    }catch(e){ bigFit(); }
+    bigFit();
+    requestAnimationFrame(bigFit);
+    bigFitSoon(140);
   }
   function bigFit(){
     if(!BIG.on) return;
@@ -4455,12 +4444,11 @@ C4 2 ·` }
     BIG.rot = false;
     document.body.classList.add('bigopen');
     document.documentElement.classList.add('bigopen');
-    bigAdopt(true);
     try{ history.pushState({ wpBig:1 }, ''); BIG.push = true; }catch(e){ BIG.push = false; }
     bigPaintAll();
     bigBuildKeys(true);
-    bigGoFull();
-    bigFitSoon(200);
+    bigFitView();
+    bigFitSoon(240);
     setTimeout(function(){ if(BIG.on) bigFit(); }, 750);
     try{ window.scrollTo(0, 0); }catch(e){}
   }
@@ -4470,18 +4458,12 @@ C4 2 ·` }
     BIGPRESS.forEach(function(p, pid){ bigChordUp(pid); });
     stopAll();
     stopPlayback();
-    try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
-    try{
-      if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
-      else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-    }catch(e){}
     var el = $('#bigMode');
     el.hidden = true;
     el.classList.remove('rot');
     BIG.rot = false;
     document.body.classList.remove('bigopen');
     document.documentElement.classList.remove('bigopen');
-    bigAdopt(false);
     if(REC.on) recStop();   /* 녹음 중이었으면 잊지 않고 이름 짓기로 */
     if(BIG.push && !fromPop){
       BIG.push = false; BIG.skip = true;
@@ -4491,15 +4473,8 @@ C4 2 ·` }
     try{ window.scrollTo(0, 0); }catch(e){}
   }
 
-  /* 전체화면에선 전체화면 요소 바깥의 것은 안 보임 → 안내창·토스트를 큰 피아노 안으로 옮겼다 되돌린다 */
-  var BIG_MOVE = ['instModal', 'titleModal', 'melModal', 'sheetModal', 'toast'];
-  function bigAdopt(into){
-    var host = into ? $('#bigMode') : document.body;
-    BIG_MOVE.forEach(function(id){
-      var m = document.getElementById(id);
-      if(m && m.parentNode !== host) host.appendChild(m);
-    });
-  }
+  /* Fullscreen API를 쓰지 않으므로 안내창·토스트를 옮길 필요가 없다.
+     (모달 z-index 80 · 토스트 90 > 큰 피아노 70 → 위에 그대로 보인다) */
 
   /* ══════════════════ 20. 시작 ══════════════════ */
   function boot(){
