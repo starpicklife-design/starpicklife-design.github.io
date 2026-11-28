@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
 <!-- build: 2026-11-29 와글링 피아노 (Wagling Piano) v5 · 큰 피아노(가로 전체화면)
+     · v5.2: 큰 피아노에서 화음 버튼·건반을 롱프레스·연타해도 파란 글자 선택 물방울·복사 팝업이 뜨지 않게(CSS user-select/touch-callout/touch-action none + selectstart·contextmenu·dragstart 차단 + 접촉 순간 선택 지우기), 화음 버튼은 pointerdown 즉시 발음 · pointercancel/leave/lostpointercapture 안전 처리, 서비스워커 캐시 v8
      · v5.1: 안드로이드 하단 시스템 안내창("전체 화면을 종료하려면…") 제거 — Fullscreen API(requestFullscreen/exitFullscreen)와 화면 잠금을 아예 쓰지 않고,
        CSS 전체화면 오버레이(#bigMode position:fixed;inset:0) + 세로일 때 CSS 90도 회전만 사용(폰을 실제로 가로로 돌리면 회전 해제)
      · ⛶ 머리말 `큰 피아노` 버튼 → 화면 가득 가로 피아노(시스템 전체화면 없이 CSS로만)
@@ -769,6 +770,20 @@ html.big{font-size:22px}
 body.bigopen{overflow:hidden}
 html.bigopen,html.bigopen body{overflow:hidden}
 #bigMode{overscroll-behavior:contain}
+
+/* ── 큰 피아노: 롱프레스·연타·드래그해도 파란 글자 선택 물방울·복사 팝업 0 ──
+   (폰 세로 90도 회전 .rot 상태에서도 그대로 적용된다) */
+#bigMode,#bigMode *{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-user-drag:none}
+#bigMode .bgchords,#bigMode .bgchords button,
+#bigMode .bgchords button b,#bigMode .bgchords button i,
+#bigMode .bgtim button,#bigMode .bgrec button,#bigMode .bgoct button,
+#bigMode .bgcount,#bigMode .bgnow,
+#bigMode .kb,#bigMode .key,#bigMode .key .lbl{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#bigMode .bgtop{-webkit-user-select:none;user-select:none;touch-action:pan-x}   /* 악기 줄만 옆으로 밀기 */
+#bigMode .bgchords button.press,#bigMode .bgchords button:active{touch-action:none}
+body.bigopen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.bigopen .toast{max-width:62vw;font-size:.74rem;padding:.3rem .66rem}
 body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
 </style>
@@ -941,7 +956,8 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
 </nav>
 
 <!-- ══ 큰 피아노 (가로 전체화면 작곡 모드) ══ -->
-<div id="bigMode" hidden role="dialog" aria-modal="true" aria-label="큰 피아노">
+<div id="bigMode" hidden role="dialog" aria-modal="true" aria-label="큰 피아노"
+     oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
   <div class="bgstage" id="bgStage">
     <div class="bgtop">
       <div class="bgtim" id="bgTimbres">
@@ -3269,10 +3285,47 @@ C4 2 ·` }
       b.addEventListener('click', function(){ setTimbre(b.dataset.timbre); });
     });
     var bgch = $('#bgChords');
+    var bgmode = $('#bigMode');
+    /* ── 큰 피아노 안에서는 어떤 방법으로도 글자가 선택되지 않게 ──
+       · selectstart/contextmenu/dragstart 차단(물방울·복사 팝업 0)
+       · 손가락이 닿는 순간 이미 생긴 선택도 지운다 */
+    function bigKillSel(){
+      try{
+        var s = window.getSelection();
+        if(s && s.rangeCount) s.removeAllRanges();
+        if(document.selection && document.selection.empty){ try{ document.selection.empty(); }catch(e2){} }
+      }catch(e){}
+    }
+    function bigNoSelect(e){
+      if(!BIG.on) return;
+      if(bgmode && e.target && bgmode.contains(e.target)){
+        if(e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        bigKillSel();
+      }
+    }
+    if(bgmode){
+      ['selectstart','contextmenu','dragstart'].forEach(function(ev){
+        bgmode.addEventListener(ev, bigNoSelect, { capture:true, passive:false });
+        document.addEventListener(ev, bigNoSelect, { capture:true, passive:false });
+      });
+      /* 화음 버튼·건반은 touchstart 기본동작(선택·확대·롱프레스)까지 막는다 — 소리는 pointerdown에서 이미 났음 */
+      bgmode.addEventListener('touchstart', function(e){
+        if(!BIG.on || !e.target) return;
+        var t = e.target;
+        var hit = t.closest ? t.closest('.bgch, .bgchords, .key, .kb, .bgkeys') : null;
+        if(!hit) return;
+        if(e.cancelable) e.preventDefault();
+        bigKillSel();
+      }, { passive:false });
+      /* 툴바 버튼은 click을 써야 하므로 기본동작은 두고, 남아 있던 선택만 지운다 */
+      bgmode.addEventListener('pointerdown', function(){ if(BIG.on) bigKillSel(); }, { capture:true, passive:true });
+    }
     bgch.addEventListener('pointerdown', function(e){
       var b = e.target && e.target.closest ? e.target.closest('.bgch') : null;
       if(!b) return;
       e.preventDefault();
+      bigKillSel();
       try{ if(bgch.setPointerCapture) bgch.setPointerCapture(e.pointerId); }catch(err){}
       b.classList.add('press');
       bigChordDown(b, e.pointerId);
@@ -3283,7 +3336,7 @@ C4 2 ·` }
       if(p.btn) p.btn.classList.remove('press');
       bigChordUp(e.pointerId);
     }
-    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(function(ev){
       bgch.addEventListener(ev, bgChordEnd);
       document.addEventListener(ev, bgChordEnd);
     });
