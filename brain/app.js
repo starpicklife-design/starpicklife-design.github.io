@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   와글링 두뇌놀이 (Wagling Brain Play) v1 — app.js
+   와글링 치매예방 (Wagling Brain Play) v1 — app.js
    · 0원 정적 웹앱 · 서버/DB/외부 API 없음 · 기록은 localStorage 에만
    · 놀이 4가지: 그림 짝맞추기 / 속담·낱말 / 장보기·계산 / 한지 붓글씨
    · 음성 읽어주기(ko-KR TTS) + 효과음 토글 · 오늘의 도장 · 폰 뒤로가기
@@ -39,7 +39,7 @@
   /* ─────────── 말 (한/EN) ─────────── */
   var I18N = {
     ko: {
-      appName: '와글링 두뇌놀이', sub: '매일 5분, 머리가 맑아지는 놀이',
+      appName: '와글링 치매예방', sub: '매일 5분, 머리를 쓰는 두뇌 활동 놀이',
       install: '설치', share: '공유', back: '뒤로',
       helloMsg: '오늘도 머리를 즐겁게 깨워 볼까요?',
       helloSmall: '놀이 하나에 3~5분이면 넉넉해요.',
@@ -72,7 +72,7 @@
       setTitle: '⚙️ 어르신 설정', soundLabel: '소리로 읽어주기', bigLabel: '글씨 크게',
       on: '켜짐', off: '꺼짐',
       setHint: '소리를 켜면 문제와 그림 이름을 또박또박 읽어 드려요. 적은 기록은 이 기기에만 남고, 어디로도 보내지 않아요.',
-      ver: '와글링 두뇌놀이 v1 · 무료 · 광고 없음',
+      ver: '와글링 치매예방 v1 · 무료 · 광고 없음',
       matchTitle: '🃏 그림 짝맞추기', lvEasy: '쉬움', lvNormal: '보통', lvHard: '도전',
       tapCard: '카드를 눌러 보세요', restart: '다시 섞기', pairs: '{a} / {b} 짝',
       foundMsg: '{n}을 찾았어요!', cardBack: '뒤집힌 카드',
@@ -103,15 +103,16 @@
       openQuiz: '속담과 낱말 놀이예요. 알맞은 말을 골라 보세요.',
       openCalc: '장보기 계산 놀이예요. 천천히 셈해 보세요.',
       openBrush: '한지 붓글씨예요. 손가락으로 천천히 써 보세요.',
-      installTitle: '📲 홈 화면에 두뇌놀이 두기',
+      installTitle: '📲 홈 화면에 치매예방 놀이 두기',
       installLead: '한 번만 담아 두면 다음부터 앱처럼 바로 열려요. 인터넷이 없어도 열려요.',
       instOk: '알겠어요', copied: '주소를 복사했어요. 카톡·문자에 붙여 넣어 보세요.',
       copyFail: '주소창의 주소를 복사해 주세요.', installed: '홈 화면에 넣었어요!',
       alreadyApp: '이미 홈 화면 앱으로 열려 있어요.',
-      shareTitle: '와글링 두뇌놀이', shareText: '그림 짝맞추기·속담·생활 계산·한지 붓글씨까지, 어르신 무료 두뇌 놀이'
+      shareTitle: '와글링 치매예방', shareText: '그림 짝맞추기·속담·생활 계산·한지 붓글씨까지, 어르신이 즐기는 무료 두뇌 활동 놀이',
+      note: '어르신이 즐겁게 머리를 쓰는 두뇌 활동 놀이예요. 병을 진단하거나 치료하는 앱은 아니에요.'
     },
     en: {
-      appName: 'Wagling Brain Play', sub: 'Five minutes a day to clear the mind',
+      appName: 'Wagling Brain Play', sub: 'Five minutes a day of gentle brain games',
       install: 'Install', share: 'Share', back: 'Back',
       helloMsg: 'Shall we wake up the brain happily today?',
       helloSmall: 'One game takes about 3 to 5 minutes.',
@@ -180,7 +181,8 @@
       instOk: 'Got it', copied: 'Link copied. Paste it into a message.',
       copyFail: 'Please copy the address from the address bar.', installed: 'Added to your home screen!',
       alreadyApp: 'You are already using the home screen app.',
-      shareTitle: 'Wagling Brain Play', shareText: 'Free brain games for elders: pairs, proverbs, market math and hanji brush writing'
+      shareTitle: 'Wagling Brain Play', shareText: 'A free brain-activity game for seniors: pairs, proverbs, market math and hanji brush writing',
+      note: 'A fun brain-activity game for seniors. It does not diagnose or treat any illness.'
     }
   };
   var lang = 'ko';
@@ -1085,7 +1087,7 @@
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;
-          a.download = '두뇌놀이_서예_' + nm + '_' + todayKey() + '.png';
+          a.download = '치매예방_서예_' + nm + '_' + todayKey() + '.png';
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
           done();
@@ -1094,7 +1096,7 @@
         try {
           var url2 = cv.toDataURL('image/png');
           var a2 = document.createElement('a');
-          a2.href = url2; a2.download = '두뇌놀이_서예_' + nm + '_' + todayKey() + '.png';
+          a2.href = url2; a2.download = '치매예방_서예_' + nm + '_' + todayKey() + '.png';
           document.body.appendChild(a2); a2.click(); a2.remove();
           done();
         } catch (e) { toast(t('saveFail')); }
@@ -1355,7 +1357,7 @@
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
-            a.download = '두뇌놀이_색칠_' + (sheetById(cur.sheet).name.ko) + '_' + todayKey() + '.png';
+            a.download = '치매예방_색칠_' + (sheetById(cur.sheet).name.ko) + '_' + todayKey() + '.png';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
             done();

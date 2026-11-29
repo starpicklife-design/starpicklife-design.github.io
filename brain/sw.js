@@ -1,9 +1,9 @@
-/* 🧠 와글링 두뇌놀이 · 가벼운 Service Worker
+/* 🧠 와글링 치매예방 · 가벼운 Service Worker
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기만 열리도록 캐시
    - 외부 사이트 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html·app.js)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'brain-v1';
+const CACHE = 'brain-v2';
 const SHELL = [
   './',
   './index.html',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE);
         return (await cache.match('./index.html')) ||
                (await cache.match('./')) ||
-               new Response('와글링 두뇌놀이 · 인터넷이 없어 열지 못했어요. / Wagling Brain Play · offline.', {
+               new Response('와글링 치매예방 · 인터넷이 없어 열지 못했어요. / Wagling Brain Play · offline.', {
                  status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                });
       }
