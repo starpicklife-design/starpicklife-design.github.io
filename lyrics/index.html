@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#3B2A1F" />
-<!-- build: 2026-11-27 와글링 노래방 v1 · 큰 글씨 가사 · 유튜브 임베드(IFrame API 재생시간 추적) · 내 폰 음악 파일(기기 안에서만) · LRC 타임스탬프 + 일반 가사 자동/한 줄씩 · 글씨 4단계 · 노래방 다크/한지 모드 · 발음 줄 · 애창곡 localStorage · 설치/공유/한영/폰 뒤로가기 · 개인정보·서버·유료 API 없음 -->
+<!-- build: 2026-11-30 와글링 노래방 v2 · 맨 앞 🔍 가사·단어로 노래 찾기(큰 입력창·🎤 말로 찾기·유튜브/네이버/멜론/지니 원터치·최근 가사 5초 되돌리기) + 《애국가》 1~4절·후렴 추가 · 이전: 2026-11-27 v1 · 큰 글씨 가사 · 유튜브 임베드(IFrame API 재생시간 추적) · 내 폰 음악 파일(기기 안에서만) · LRC 타임스탬프 + 일반 가사 자동/한 줄씩 · 글씨 4단계 · 노래방 다크/한지 모드 · 발음 줄 · 애창곡 localStorage · 설치/공유/한영/폰 뒤로가기 · 개인정보·서버·유료 API 없음 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
@@ -84,6 +84,61 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .empty b{display:block;font-size:1rem;margin-bottom:.3rem}
 .empty p{font-size:.84rem;color:var(--ink3);font-weight:700}
 .sample-note{margin:.8rem 0 0;font-size:.72rem;color:var(--ink3);font-weight:700;line-height:1.45}
+
+/* ── 가사·단어로 노래 찾기 (맨 앞) ───────── */
+.findbox{background:linear-gradient(158deg,#FFFDF6 0%,#FFF0D4 100%);border:2px solid #E6D2AC;border-radius:1.25rem;
+  padding:.95rem .85rem 1rem;box-shadow:0 4px 16px rgba(70,45,25,.10);margin:0 0 1rem}
+.findtitle{font-size:1.3rem;font-weight:900;line-height:1.22;letter-spacing:-.01em;color:#2B1D12}
+.findlead{margin:.35rem 0 .75rem;font-size:1rem;font-weight:800;color:#54402C;line-height:1.5;word-break:keep-all}
+.srchlab{display:block;font-size:.94rem;font-weight:900;color:#6B5745;margin-bottom:.35rem}
+.srchwrap{position:relative}
+.findinput{width:100%;min-height:4.2rem;border:2.5px solid #C8AC82;border-radius:1rem;background:#fff;
+  padding:.6rem 3.5rem .6rem .9rem;font-size:1.3rem;font-weight:900;line-height:1.3;color:#251911}
+.findinput::placeholder{color:#9C856C;font-weight:800;font-size:1.06rem}
+.findinput:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 4px rgba(217,162,39,.22)}
+.findclear{position:absolute;right:.45rem;bottom:.5rem;width:2.9rem;height:2.9rem;border-radius:50%;
+  background:#EFE0C6;color:#5A4632;font-size:1.2rem;font-weight:900;display:grid;place-items:center;border:1.5px solid #DCC6A2}
+.micbtn{width:100%;margin-top:.6rem;min-height:4.6rem;border-radius:1rem;background:var(--brown);color:#FFE9B0;
+  display:flex;align-items:center;gap:.75rem;padding:.55rem .9rem;box-shadow:0 3px 0 #1B120C;text-align:left}
+.micbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1B120C}
+.micbtn .mic-ic{font-size:1.9rem;line-height:1;flex:none}
+.micbtn .mic-tx{min-width:0}
+.micbtn b{display:block;font-size:1.2rem;font-weight:900;line-height:1.2}
+.micbtn small{display:block;font-size:.86rem;font-weight:800;color:#EBD6AB;margin-top:.12rem;line-height:1.35}
+.micbtn.on{background:var(--accent);color:#FFF7EC;box-shadow:0 3px 0 #8E3A1A}
+.micbtn.on small{color:#FFE4D2}
+.micbtn.on .mic-ic{animation:micPulse 1.1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.micbtn.on .mic-ic{animation:none}}
+.findnote{margin:.5rem 0 0;font-size:.9rem;font-weight:900;line-height:1.5;color:#8A4318;background:#FFF4E0;
+  border:1.5px solid #EAC694;border-radius:.8rem;padding:.6rem .7rem}
+.findsub{margin:.9rem 0 .5rem;font-size:1.02rem;font-weight:900;color:#33251B}
+.findgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.findbtn{display:flex;align-items:center;gap:.5rem;min-height:4.8rem;padding:.5rem .65rem;border-radius:1rem;
+  background:#fff;border:2.5px solid var(--line);box-shadow:var(--shadow);text-align:left;text-decoration:none;color:var(--ink)}
+.findbtn:active{transform:scale(.985)}
+.findbtn .fb-ic{font-size:1.55rem;line-height:1;flex:none}
+.findbtn .fb-tx{min-width:0}
+.findbtn b{display:block;font-size:1.12rem;font-weight:900;line-height:1.18}
+.findbtn small{display:block;font-size:.86rem;font-weight:800;color:#6B5745;line-height:1.25;margin-top:.1rem}
+.findbtn.off{opacity:.72}
+.findbtn.yt{background:#FFF4F2;border-color:#E3A096}.findbtn.yt b{color:#9B2A1C}
+.findbtn.nv{background:#F1FBF4;border-color:#93D3A8}.findbtn.nv b{color:#0D6634}
+.findbtn.ml{background:#F1FBF3;border-color:#94D9A6}.findbtn.ml b{color:#0A6630}
+.findbtn.gn{background:#F2F6FF;border-color:#A5BCE9}.findbtn.gn b{color:#1D4A93}
+.findhint{margin:.6rem 0 0;font-size:.84rem;font-weight:800;line-height:1.5;color:#7A6350}
+.recent{margin-top:.9rem;border-top:1.5px dashed #D9C29D;padding-top:.75rem}
+.recent h3{font-size:1.04rem;font-weight:900;margin-bottom:.5rem;display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;color:#2B1D12}
+.recent h3 em{font-style:normal;font-size:.8rem;color:#8A7561;font-weight:800}
+.rlist{display:flex;flex-direction:column;gap:.4rem}
+.rrow{display:flex;gap:.4rem;align-items:stretch}
+.rq{flex:1;min-width:0;min-height:3.2rem;border-radius:.8rem;background:#fff;border:1.5px solid var(--line);
+  font-size:1.02rem;font-weight:900;padding:.4rem .75rem;text-align:left;color:#2B1D12;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq:active{background:#FFFBEF}
+.rx{flex:none;width:3.2rem;border-radius:.8rem;background:#F5E6D2;border:1.5px solid var(--line);
+  font-size:1.1rem;font-weight:900;color:#7A4A22}
+.rx:active{background:#EDD9BF}
 
 /* ── 편집 화면 ────────────────────────── */
 #scr-edit{max-width:46rem;margin:0 auto;padding:.85rem .9rem 7.6rem}
@@ -198,6 +253,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 .line.done{opacity:.28}
 .line.current{opacity:1;color:var(--p-cur);font-size:var(--fs);background:var(--p-curbg);
   text-shadow:0 0 0 transparent;padding:.06em .16em}
+/* 절 표시(1절·후렴)는 가사보다 작고 차분하게 */
+.line.sect .mtext{font-size:.86em;letter-spacing:.04em}
+.line.sect{font-size:calc(var(--fs) * .52);opacity:.5}
+.line.sect.next{opacity:.6;font-size:calc(var(--fs) * .52)}
+.line.sect.current{opacity:1;font-size:calc(var(--fs) * .62);background:transparent;color:var(--p-cur)}
 #scr-play.dark .line.current{text-shadow:0 0 22px rgba(255,226,77,.32)}
 #scr-play.dark .line.current .sub{color:#E7D9AE;opacity:.85}
 .lyrics.hide-sub .sub{display:none}
@@ -256,6 +316,52 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 </header>
 
 <main id="scr-lib">
+  <!-- 맨 앞: 가사·단어로 노래 찾기 -->
+  <section class="findbox" id="findBox" aria-labelledby="findTitle">
+    <h2 class="findtitle" id="findTitle" data-i18n="findTitle">🔍 가사·단어로 노래 찾기</h2>
+    <p class="findlead" data-i18n="findLead">기억나는 가사나 단어를 입력하면 주요 음악 검색으로 바로 연결해 드려요.</p>
+
+    <label class="srchlab" for="findInput" data-i18n="findLabel">떠오르는 가사 한 줄이나 단어</label>
+    <div class="srchwrap">
+      <input class="findinput" id="findInput" type="text" inputmode="search" enterkeyhint="search"
+        autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140"
+        placeholder="예: “눈물이 차올라서”" data-i18n-ph="findPh" />
+      <button type="button" class="findclear" id="findClear" hidden data-i18n-aria="findClearAria" aria-label="지우기">✕</button>
+    </div>
+
+    <button type="button" class="micbtn" id="micBtn" aria-pressed="false" data-i18n-aria="micAria" aria-label="말로 찾기 · 버튼을 누르고 가사를 말해 보세요">
+      <span class="mic-ic" aria-hidden="true">🎤</span>
+      <span class="mic-tx"><b id="micMain" data-i18n="micMain">말로 찾기</b><small id="micSub" data-i18n="micSub">버튼을 누르고 가사를 말해 보세요</small></span>
+    </button>
+    <p class="findnote" id="findNote" data-i18n="findMicNo" hidden></p>
+
+    <p class="findsub">👇 <span data-i18n="findWhere">어디서 찾아볼까요?</span></p>
+    <div class="findgrid">
+      <a class="findbtn yt off" data-site="yt" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="fb-ic" aria-hidden="true">🔴</span>
+        <span class="fb-tx"><b data-i18n="findYt">유튜브</b><small data-i18n="findYtSub">노래 찾기</small></span>
+      </a>
+      <a class="findbtn nv off" data-site="naver" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="fb-ic" aria-hidden="true">🟢</span>
+        <span class="fb-tx"><b data-i18n="findNv">네이버</b><small data-i18n="findNvSub">음악·가사</small></span>
+      </a>
+      <a class="findbtn ml off" data-site="melon" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="fb-ic" aria-hidden="true">🎵</span>
+        <span class="fb-tx"><b data-i18n="findMl">멜론</b><small data-i18n="findMlSub">가사 검색</small></span>
+      </a>
+      <a class="findbtn gn off" data-site="genie" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="fb-ic" aria-hidden="true">🧞</span>
+        <span class="fb-tx"><b data-i18n="findGn">지니</b><small data-i18n="findGnSub">가사 검색</small></span>
+      </a>
+    </div>
+    <p class="findhint" data-i18n="findPhoneNote">휴대폰에서는 멜론·지니가 앱으로 넘어갈 수 있어요. 그때는 유튜브·네이버로도 찾아보세요.</p>
+
+    <div class="recent" id="recentWrap" hidden>
+      <h3><span data-i18n="findRecent">최근 찾은 가사</span><em data-i18n="findOnlyPhone">이 폰에만 저장</em></h3>
+      <div class="rlist" id="recentList"></div>
+    </div>
+  </section>
+
   <p class="lead" data-i18n="lead">노래를 고르면 큰 글씨 가사가 떠요. 글씨 크기·다크 모드·한 줄씩 넘기기를 버튼 하나로 바꿀 수 있어요.</p>
 
   <div class="addrow">
@@ -272,7 +378,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 
   <h2 class="sec"><span data-i18n="libTitle">내 애창곡</span><small id="libCount">0곡</small></h2>
   <div class="songlist" id="songList"></div>
-  <p class="sample-note" data-i18n="sampleNote">기본 3곡은 민요·전래와 직접 쓴 가사예요. 남의 노래 가사는 넣지 않았어요.</p>
+  <p class="sample-note" data-i18n="sampleNote">기본 4곡은 애국가·민요·전래와 직접 쓴 가사예요. 남의 노래 가사는 넣지 않았어요.</p>
 </main>
 
 <section id="scr-edit" hidden>
@@ -446,7 +552,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       emptyTitle: '아직 애창곡이 없어요',
       emptyBody: '위 버튼으로 유튜브 링크나 폰 음악을 넣어 보세요.',
       noLyricsLine: '가사를 넣어 주세요',
-      sampleNote: '기본 3곡은 민요·전래와 직접 쓴 가사예요. 남의 노래 가사는 넣지 않았어요.',
+      sampleNote: '기본 4곡은 애국가·민요·전래와 직접 쓴 가사예요. 남의 노래 가사는 넣지 않았어요.',
       editNew: '새 노래 넣기', editExisting: '노래 고치기',
       fTitle: '제목', phTitle: '예: 아리랑', fArtist: '가수 (선택)', phArtist: '예: 민요',
       srcLegend: '노래 넣기 (선택) — 유튜브 링크 또는 폰 음악',
@@ -487,7 +593,30 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       instOk: '확인', instChrome: '🌐 크롬으로 바로 열기', instAlready: '이미 앱으로 열려 있어요.',
       installedMsg: '홈 화면에 넣었어요. 이제 앱처럼 열려요.',
       shareTitle: '와글링 노래방', shareText: '큰 글씨 가사로 따라 불러요 🎤',
-      shareCopied: '주소를 복사했어요. 붙여넣기로 보내 주세요 📤', shareCopyFail: '공유 창을 열지 못했어요.'
+      shareCopied: '주소를 복사했어요. 붙여넣기로 보내 주세요 📤', shareCopyFail: '공유 창을 열지 못했어요.',
+      findTitle: '🔍 가사·단어로 노래 찾기',
+      findLead: '기억나는 가사나 단어를 입력하면 주요 음악 검색으로 바로 연결해 드려요.',
+      findLabel: '떠오르는 가사 한 줄이나 단어',
+      findPh: '예: “눈물이 차올라서”',
+      findClearAria: '입력한 가사 지우기',
+      micAria: '말로 찾기 · 버튼을 누르고 가사를 말해 보세요',
+      micMain: '말로 찾기', micSub: '버튼을 누르고 가사를 말해 보세요',
+      micListen: '듣고 있어요…', micListenSub: '가사를 말해 보세요. 다 말하면 알아서 멈춰요.',
+      findMicNo: '이 화면에서는 말로 찾기를 쓸 수 없어요. 크롬으로 열면 마이크로 말할 수 있어요.',
+      findMicBlocked: '마이크를 쓸 수 없어요. 크롬에서 마이크 사용을 허락해 주세요.',
+      findMicNoSpeech: '잘 못 들었어요. 다시 한 번 말해 주세요.',
+      findMicNet: '인터넷이 잠깐 끊겨 못 들었어요. 다시 해 보세요.',
+      findWhere: '어디서 찾아볼까요?',
+      findYt: '유튜브', findYtSub: '노래 찾기',
+      findNv: '네이버', findNvSub: '음악·가사',
+      findMl: '멜론', findMlSub: '가사 검색',
+      findGn: '지니', findGnSub: '가사 검색',
+      findPhoneNote: '휴대폰에서는 멜론·지니가 앱으로 넘어갈 수 있어요. 그때는 유튜브·네이버로도 찾아보세요.',
+      findRecent: '최근 찾은 가사', findOnlyPhone: '이 폰에만 저장',
+      findNeedText: '찾을 가사를 먼저 입력해 주세요.',
+      findDeleted: '최근 가사를 지웠어요',
+      findDeleteAria: '이 가사 지우기',
+      findOpened: '{site}에서 찾아볼게요'
     },
     en: {
       appName: 'Wagling Karaoke', appSub: 'Big lyrics, easy sing-along',
@@ -500,7 +629,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       emptyTitle: 'No songs yet',
       emptyBody: 'Use the buttons above to add a YouTube link or a music file.',
       noLyricsLine: 'Add some lyrics',
-      sampleNote: 'The 3 samples are folk songs and our own words. No one else’s lyrics are included.',
+      sampleNote: 'The 4 samples are the national anthem, folk songs and our own words. No one else’s lyrics are included.',
       editNew: 'Add a song', editExisting: 'Edit song',
       fTitle: 'Title', phTitle: 'e.g. Arirang', fArtist: 'Singer (optional)', phArtist: 'e.g. folk song',
       srcLegend: 'Audio (optional) — YouTube link or a phone file',
@@ -541,7 +670,30 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       instOk: 'OK', instChrome: '🌐 Open in Chrome', instAlready: 'Already opened as an app.',
       installedMsg: 'Added to your home screen. It opens like an app now.',
       shareTitle: 'Wagling Karaoke', shareText: 'Big lyrics, easy sing-along 🎤',
-      shareCopied: 'Link copied. Paste it to share 📤', shareCopyFail: 'Could not open the share sheet.'
+      shareCopied: 'Link copied. Paste it to share 📤', shareCopyFail: 'Could not open the share sheet.',
+      findTitle: '🔍 Find a song by its lyrics',
+      findLead: 'Type a lyric line or a word you remember and it opens the music search for you.',
+      findLabel: 'A lyric line or word you remember',
+      findPh: 'e.g. “tears are welling up”',
+      findClearAria: 'Clear the lyrics',
+      micAria: 'Search by voice · tap and say the lyrics',
+      micMain: 'Say the lyrics', micSub: 'Tap, then say a line of the song',
+      micListen: 'Listening…', micListenSub: 'Say the lyrics. It stops on its own.',
+      findMicNo: 'Voice search is not available in this screen. Open it in Chrome to speak.',
+      findMicBlocked: 'The microphone is blocked. Allow the microphone in Chrome.',
+      findMicNoSpeech: 'I could not hear that. Please say it again.',
+      findMicNet: 'The connection dropped. Please try again.',
+      findWhere: 'Where shall we look?',
+      findYt: 'YouTube', findYtSub: 'find it',
+      findNv: 'Naver', findNvSub: 'music',
+      findMl: 'Melon', findMlSub: 'lyrics',
+      findGn: 'Genie', findGnSub: 'lyrics',
+      findPhoneNote: 'On a phone, Melon and Genie may open their app. YouTube and Naver also work.',
+      findRecent: 'Recent searches', findOnlyPhone: 'saved on this phone',
+      findNeedText: 'Please type the lyrics first.',
+      findDeleted: 'Removed from recent searches',
+      findDeleteAria: 'Remove this search',
+      findOpened: 'Opening {site}'
     }
   };
 
@@ -554,6 +706,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 
   /* ══════════════ 기본 곡 (민요·전래·자체 창작) ══════════════ */
   var SAMPLES = [
+    {
+      id: 'sample-aegukga', title: '애국가', artist: '국가 · 공유저작물', sample: true,
+      ytId: '', fileName: '', notes: '',
+      lyrics: '1절\n동해 물과 백두산이 마르고 닳도록\n하느님이 보우하사 우리나라 만세\n후렴\n무궁화 삼천리 화려강산\n대한 사람 대한으로 길이 보전하세\n2절\n남산 위에 저 소나무 철갑을 두른 듯\n바람서리 불변함은 우리 기상일세\n후렴\n무궁화 삼천리 화려강산\n대한 사람 대한으로 길이 보전하세\n3절\n가을 하늘 공활한데 높고 구름 없이\n밝은 달은 우리 가슴 일편단심일세\n후렴\n무궁화 삼천리 화려강산\n대한 사람 대한으로 길이 보전하세\n4절\n이 기상과 이 맘으로 충성을 다하여\n괴로우나 즐거우나 나라 사랑하세\n후렴\n무궁화 삼천리 화려강산\n대한 사람 대한으로 길이 보전하세'
+    },
     {
       id: 'sample-arirang', title: '아리랑', artist: '민요 · 전래', sample: true,
       ytId: '', fileName: '', notes: '',
@@ -572,7 +729,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   ];
 
   /* ══════════════ 저장 ══════════════ */
-  var S = { lang: 'ko', size: 2, theme: 'dark', sub: false, mode: 'auto', speed: 4, songs: [], seeded: false };
+  var S = { lang: 'ko', size: 2, theme: 'dark', sub: false, mode: 'auto', speed: 4, songs: [], seeded: false, aeguk: false };
 
   function normalizeSong(o) {
     if (!o || typeof o !== 'object') return null;
@@ -605,6 +762,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
           S.mode = o.mode === 'tap' ? 'tap' : 'auto';
           S.speed = clamp(Number(o.speed) || 4, 2, 12);
           S.seeded = !!o.seeded;
+          S.aeguk = !!o.aeguk;
           if (Array.isArray(o.songs)) {
             S.songs = o.songs.map(normalizeSong).filter(Boolean);
           }
@@ -616,6 +774,17 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         var n = normalizeSong(x); n.sample = true; return n;
       });
       S.seeded = true;
+      S.aeguk = true;
+      saveStore();
+    }
+    /* 애국가 추가(2026-11-30) — 이미 노래를 넣어 둔 폰에도 한 번만 더해 둔다 */
+    if (!S.aeguk) {
+      S.aeguk = true;
+      var hasAeguk = S.songs.some(function (x) { return x.id === 'sample-aegukga'; });
+      if (!hasAeguk) {
+        var aeg = normalizeSong(SAMPLES[0]);
+        if (aeg) { aeg.sample = true; S.songs.unshift(aeg); }
+      }
       saveStore();
     }
   }
@@ -624,7 +793,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         lang: S.lang, size: S.size, theme: S.theme, sub: S.sub, mode: S.mode, speed: S.speed,
-        songs: S.songs, seeded: S.seeded
+        songs: S.songs, seeded: S.seeded, aeguk: S.aeguk
       }));
     } catch (e) {}
   }
@@ -706,7 +875,12 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     list.innerHTML = S.songs.map(function (sg) {
       var lines = parseLyrics(sg.lyrics, sg.notes);
       var first = '';
-      for (var i = 0; i < lines.length; i++) { if (lines[i].text) { first = lines[i].text; break; } }
+      for (var i = 0; i < lines.length; i++) {
+        var tx = String(lines[i].text || '').trim();
+        if (!tx) continue;
+        if (/^(\d절|후렴)$/.test(tx)) continue; /* 절 표시 줄은 미리보기에서 건너뜀 */
+        first = lines[i].text; break;
+      }
       return '<article class="song" data-id="' + esc(sg.id) + '">' +
         '<div class="stitle">' + esc(sg.title) + '</div>' +
         '<div class="smeta">' + songBadge(sg) +
@@ -1017,7 +1191,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     for (var i = 0; i < play.lines.length; i++) {
       var l = play.lines[i];
       var d = document.createElement('div');
-      d.className = 'line';
+      var isSect = /^(\d+절|후렴)$/.test(String(l.text || '').trim());
+      d.className = isSect ? 'line sect' : 'line';
       d.setAttribute('data-i', i);
       var main = document.createElement('span');
       main.className = 'mtext';
@@ -1499,6 +1674,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     saveStore();
     applyI18n();
     if (route.scr === 'edit') { $('#editHead').textContent = t(findSong(editingId) ? 'editExisting' : 'editNew'); }
+    renderFindRecent();
+    if (find.listening) setMicUI(true);
   });
 
   /* ══════════════ 알림 ══════════════ */
@@ -1526,6 +1703,253 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       toastAction = null;
     }, action ? 5200 : 2400);
   }
+
+  /* ══════════════ 가사·단어로 노래 찾기 ══════════════ */
+  var FIND_KEY = 'waglingLyrics.find.v1';
+  var FIND_MAX = 8;
+  var FIND_SITES = [
+    { id: 'yt', build: function (q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + findSuffix()); } },
+    { id: 'naver', build: function (q) { return 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q + findSuffix()); } },
+    { id: 'melon', build: function (q) { return 'https://www.melon.com/search/lyric/index.htm?q=' + encodeURIComponent(q); } },
+    { id: 'genie', build: function (q) { return 'https://www.genie.co.kr/search/searchLyrics?query=' + encodeURIComponent(q); } }
+  ];
+  var find = { recent: [], last: 'yt', listening: false, recog: null };
+
+  function findSuffix() { return S.lang === 'en' ? ' lyrics' : ' 노래 가사'; }
+  function siteById(id) {
+    for (var i = 0; i < FIND_SITES.length; i++) { if (FIND_SITES[i].id === id) return FIND_SITES[i]; }
+    return FIND_SITES[0];
+  }
+  function siteName(site) {
+    return site.id === 'naver' ? t('findNv') : site.id === 'melon' ? t('findMl') : site.id === 'genie' ? t('findGn') : t('findYt');
+  }
+
+  function loadFind() {
+    try {
+      var raw = localStorage.getItem(FIND_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o.recent)) {
+        find.recent = o.recent.filter(function (x) {
+          return x && typeof x.q === 'string' && x.q.replace(/\s+/g, ' ').trim();
+        }).slice(0, FIND_MAX).map(function (x) {
+          return { q: String(x.q).replace(/\s+/g, ' ').trim().slice(0, 120), ts: Number(x.ts) || Date.now() };
+        });
+      }
+      if (o.last) {
+        var s = siteById(o.last);
+        if (s && s.id === o.last) find.last = o.last;
+      }
+    } catch (e) {}
+  }
+  function saveFind() {
+    try { localStorage.setItem(FIND_KEY, JSON.stringify({ recent: find.recent, last: find.last })); } catch (e) {}
+  }
+
+  function findText() {
+    var el = $('#findInput');
+    return String((el && el.value) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+  function syncFindBox() {
+    var q = findText();
+    var clr = $('#findClear');
+    if (clr) clr.hidden = !q;
+    $$('.findbtn').forEach(function (a) {
+      var site = siteById(a.getAttribute('data-site'));
+      if (q) {
+        a.setAttribute('href', site.build(q));
+        a.setAttribute('data-empty', 'false');
+        a.classList.remove('off');
+      } else {
+        a.setAttribute('href', '#');
+        a.setAttribute('data-empty', 'true');
+        a.classList.add('off');
+      }
+    });
+  }
+  function setFindText(v) {
+    var el = $('#findInput');
+    if (el) el.value = String(v == null ? '' : v).slice(0, 140);
+    syncFindBox();
+  }
+
+  function rememberFind(q) {
+    q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!q) return;
+    var list = find.recent.filter(function (x) { return x.q !== q; });
+    list.unshift({ q: q, ts: Date.now() });
+    find.recent = list.slice(0, FIND_MAX);
+    saveFind();
+    renderFindRecent();
+  }
+
+  function renderFindRecent() {
+    var wrap = $('#recentWrap'), list = $('#recentList');
+    if (!wrap || !list) return;
+    if (!find.recent.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+    wrap.hidden = false;
+    list.innerHTML = find.recent.map(function (x, i) {
+      return '<div class="rrow">' +
+        '<button type="button" class="rq" data-i="' + i + '">' + esc(x.q) + '</button>' +
+        '<button type="button" class="rx" data-i="' + i + '" aria-label="' + esc(t('findDeleteAria')) + '">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function removeFindAt(i) {
+    var item = find.recent[i];
+    if (!item) return;
+    find.recent.splice(i, 1);
+    saveFind();
+    renderFindRecent();
+    toast(t('findDeleted'), {
+      label: t('undo'),
+      fn: function () {
+        find.recent.splice(Math.min(i, find.recent.length), 0, item);
+        saveFind();
+        renderFindRecent();
+      }
+    });
+  }
+
+  function showFindNote(key) {
+    var n = $('#findNote');
+    if (!n) return;
+    n.setAttribute('data-i18n', key);
+    n.textContent = t(key);
+    n.hidden = false;
+  }
+  function hideFindNote() {
+    var n = $('#findNote');
+    if (n) n.hidden = true;
+  }
+
+  /* 검색 링크 만들기 (기록 저장까지) — 실패하면 null */
+  function prepareFind(id) {
+    var q = findText();
+    if (!q) {
+      toast(t('findNeedText'));
+      try { $('#findInput').focus(); } catch (e) {}
+      return null;
+    }
+    var site = siteById(id);
+    find.last = site.id;
+    rememberFind(q);
+    saveFind();
+    return site.build(q);
+  }
+
+  $$('.findbtn').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var url = prepareFind(a.getAttribute('data-site'));
+      if (!url) { e.preventDefault(); return; }
+      a.setAttribute('href', url);
+    });
+  });
+
+  var findInputEl = $('#findInput');
+  if (findInputEl) {
+    findInputEl.addEventListener('input', syncFindBox);
+    findInputEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var site = siteById(find.last);
+      var url = prepareFind(site.id);
+      if (!url) return;
+      hideFindNote();
+      var w = null;
+      try { w = window.open(url, '_blank', 'noopener'); } catch (er) {}
+      if (!w) { try { location.href = url; } catch (er) {} }
+    });
+  }
+  var findClearEl = $('#findClear');
+  if (findClearEl) {
+    findClearEl.addEventListener('click', function () {
+      setFindText('');
+      try { $('#findInput').focus(); } catch (e) {}
+    });
+  }
+
+  var recentListEl = $('#recentList');
+  if (recentListEl) {
+    recentListEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-i]');
+      if (!btn) return;
+      var i = Number(btn.getAttribute('data-i'));
+      if (btn.classList.contains('rx')) { removeFindAt(i); return; }
+      var item = find.recent[i];
+      if (!item) return;
+      setFindText(item.q);
+      try { $('#findInput').focus(); } catch (er) {}
+    });
+  }
+
+  /* ── 말로 찾기 (브라우저 음성인식) ── */
+  function SR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+
+  function setMicUI(on) {
+    var b = $('#micBtn');
+    if (!b) return;
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var main = $('#micMain'), sub = $('#micSub');
+    if (main) {
+      var mk = on ? 'micListen' : 'micMain';
+      main.setAttribute('data-i18n', mk);
+      main.textContent = t(mk);
+    }
+    if (sub) {
+      var sk = on ? 'micListenSub' : 'micSub';
+      sub.setAttribute('data-i18n', sk);
+      sub.textContent = t(sk);
+    }
+  }
+
+  function stopMic() {
+    if (find.recog) { try { find.recog.stop(); } catch (e) {} }
+    find.listening = false;
+    setMicUI(false);
+  }
+
+  function startMic() {
+    if (find.listening) { stopMic(); return; }
+    var R = SR();
+    if (!R) { showFindNote('findMicNo'); return; }
+    hideFindNote();
+    var base = findText();
+    var r;
+    try { r = new R(); } catch (e) { showFindNote('findMicNo'); return; }
+    find.recog = r;
+    r.lang = S.lang === 'en' ? 'en-US' : 'ko-KR';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      var txt = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) { txt += ev.results[i][0].transcript; }
+      txt = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      setFindText(base ? base + ' ' + txt : txt);
+    };
+    r.onerror = function (ev) {
+      var code = (ev && ev.error) || '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') showFindNote('findMicBlocked');
+      else if (code === 'no-speech') showFindNote('findMicNoSpeech');
+      else if (code === 'network') showFindNote('findMicNet');
+    };
+    r.onend = function () {
+      find.recog = null;
+      find.listening = false;
+      setMicUI(false);
+    };
+    find.listening = true;
+    setMicUI(true);
+    try { r.start(); } catch (e) { find.listening = false; find.recog = null; setMicUI(false); showFindNote('findMicNo'); }
+  }
+
+  var micBtnEl = $('#micBtn');
+  if (micBtnEl) micBtnEl.addEventListener('click', startMic);
 
   /* ══════════════ 설치 · 공유 ══════════════ */
   var instPrompt = null, instDone = false;
@@ -1648,11 +2072,15 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   /* ══════════════ 시작 ══════════════ */
   function boot() {
     loadStore();
+    loadFind();
     if (S.lang === 'en') { document.documentElement.lang = 'en'; }
     applyI18n();
     renderLib();
     showScreen('lib');
     syncInstallPill();
+    syncFindBox();
+    renderFindRecent();
+    if (!SR()) { showFindNote('findMicNo'); }
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', function () {
