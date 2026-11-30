@@ -1,13 +1,14 @@
-/* 와글링 어르신 · 가벼운 Service Worker (v2)
+/* 와글링 어르신 · 가벼운 Service Worker (v3 — 2026-11-30 설치 안내·공유·QR 어르신용 개편)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 인터넷이 끊겨도 마지막으로 열었던 화면이 뜨도록 껍데기만 캐시
    - 날씨(open-meteo)처럼 바깥 사이트 요청은 절대 건드리지 않음 · 개인정보 0% */
 
-const CACHE = 'wagle-senior-v2';
+const CACHE = 'wagle-senior-v3';
 const SHELL = [
   './',
   './index.html',
+  './qr.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

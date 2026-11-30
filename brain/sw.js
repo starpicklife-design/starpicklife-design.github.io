@@ -1,13 +1,14 @@
-/* 🧠 와글링 치매예방 · 가벼운 Service Worker
+/* 🧠 와글링 치매예방 · 가벼운 Service Worker (v3 — 2026-11-30 설치 안내·공유·QR 어르신용 개편)
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기만 열리도록 캐시
    - 외부 사이트 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html·app.js)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'brain-v2';
+const CACHE = 'brain-v3';
 const SHELL = [
   './',
   './index.html',
   './app.js',
+  './qr.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

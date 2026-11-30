@@ -103,12 +103,27 @@
       openQuiz: '속담과 낱말 놀이예요. 알맞은 말을 골라 보세요.',
       openCalc: '장보기 계산 놀이예요. 천천히 셈해 보세요.',
       openBrush: '한지 붓글씨예요. 손가락으로 천천히 써 보세요.',
-      installTitle: '📲 홈 화면에 치매예방 놀이 두기',
-      installLead: '한 번만 담아 두면 다음부터 앱처럼 바로 열려요. 인터넷이 없어도 열려요.',
+      installTitle: '📲 홈 화면에 깔기',
+      installLead: '한 번 깔아 두면, 바탕 화면에서 바로 열려요.',
       instOk: '알겠어요', copied: '주소를 복사했어요. 카톡·문자에 붙여 넣어 보세요.',
       copyFail: '주소창의 주소를 복사해 주세요.', installed: '홈 화면에 넣었어요!',
       alreadyApp: '이미 홈 화면 앱으로 열려 있어요.',
       shareTitle: '와글링 치매예방', shareText: '그림 짝맞추기·속담·생활 계산·한지 붓글씨까지, 어르신이 즐기는 무료 두뇌 활동 놀이',
+      installNow: '지금 바로 홈 화면에 깔기', chromeOpen: '크롬으로 바로 열기',
+      chromeHint: '카톡·문자 안에서 여셨으면 먼저 이 버튼을 눌러 주세요.',
+      instPick: '‘이 폰은 여기’ 표시된 칸을 보세요.',
+      copyAddr: '주소 복사하기', copyNote: '복사한 주소는 크롬 주소창에 붙여 넣으면 돼요.',
+      gChromeName: '크롬', gSamsungName: '삼성 인터넷', gIosName: '아이폰', gHere: '이 폰은 여기',
+      kTopRight: '오른쪽 위', kBottomRight: '오른쪽 아래', kBottomScreen: '화면 아래',
+      kDots: '점 세 개', kLines: '줄 세 개', kShareWord: '공유',
+      kAddHome: '홈 화면에 추가', kInstall2: '설치', kAddPage: '현재 페이지 추가', kHomeScreen: '홈 화면',
+      chromeFail: '크롬이 열리지 않았어요. 아래 📋 주소 복사하기를 눌러 주세요.',
+      chromeCopied: '크롬이 안 열리면, 복사해 둔 주소를 붙여 넣어 주세요.',
+      shareCard: '🙋 친구에게 알려주기', shareHint: '만난 분 폰에서 바로 열리게 해 드려요.',
+      shareGo: '카톡·문자로 보내기', showQr: 'QR코드 보여주기',
+      qrTitle: '📷 QR코드 보여주기', qrLead: '옆에 계신 분 폰의 카메라로 이 네모를 비춰 주세요. 바로 열려요.',
+      qrShare: '카톡·문자로 보내기', close: '닫기', qrFail: 'QR을 그리지 못했어요. 아래 주소를 써 주세요.',
+      qrCopied: '주소를 복사했어요. 카톡·문자에 붙여 넣어 주세요.',
       note: '어르신이 즐겁게 머리를 쓰는 두뇌 활동 놀이예요. 병을 진단하거나 치료하는 앱은 아니에요.'
     },
     en: {
@@ -176,12 +191,27 @@
       openQuiz: 'Proverbs and words. Choose the right word.',
       openCalc: 'Market math. Count slowly.',
       openBrush: 'Hanji brush writing. Write slowly with your finger.',
-      installTitle: '📲 Add Brain Play to your home screen',
-      installLead: 'Add it once and it opens like an app, even without internet.',
+      installTitle: '📲 Add to home screen',
+      installLead: 'Add it once and it opens straight from your home screen.',
       instOk: 'Got it', copied: 'Link copied. Paste it into a message.',
       copyFail: 'Please copy the address from the address bar.', installed: 'Added to your home screen!',
       alreadyApp: 'You are already using the home screen app.',
       shareTitle: 'Wagling Brain Play', shareText: 'A free brain-activity game for seniors: pairs, proverbs, market math and hanji brush writing',
+      installNow: 'Install on home screen now', chromeOpen: 'Open in Chrome',
+      chromeHint: 'If you opened this inside KakaoTalk or a text message, tap this button first.',
+      instPick: 'Look for the card marked “This phone”.',
+      copyAddr: 'Copy the address', copyNote: 'Paste the address into the Chrome address bar.',
+      gChromeName: 'Chrome', gSamsungName: 'Samsung Internet', gIosName: 'iPhone', gHere: 'This phone',
+      kTopRight: 'Top right', kBottomRight: 'Bottom right', kBottomScreen: 'Bottom of screen',
+      kDots: 'three dots', kLines: 'three lines', kShareWord: 'Share',
+      kAddHome: 'Add to Home screen', kInstall2: 'Install', kAddPage: 'Add page', kHomeScreen: 'Home screen',
+      chromeFail: 'Chrome did not open. Tap 📋 Copy the address below.',
+      chromeCopied: 'If Chrome did not open, paste the address you copied.',
+      shareCard: '🙋 Tell a friend', shareHint: 'So it opens on their phone right away.',
+      shareGo: 'Send by message', showQr: 'Show QR code',
+      qrTitle: '📷 Show QR code', qrLead: 'Point the other person’s phone camera at this square. It opens right away.',
+      qrShare: 'Send by message', close: 'Close', qrFail: 'Could not draw the QR code. Please use the address below.',
+      qrCopied: 'Address copied. Paste it into a message.',
       note: 'A fun brain-activity game for seniors. It does not diagnose or treat any illness.'
     }
   };
@@ -1671,24 +1701,55 @@
   function uaIsIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent); }
   function uaIsSamsung() { return /SamsungBrowser/.test(navigator.userAgent); }
   function uaIsAndroid() { return /Android/.test(navigator.userAgent); }
-  function instStepsHTML() {
-    if (lang === 'en') {
-      if (uaIsIOS()) return '<ol><li>Tap <b>Share ⤴</b> at the bottom.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>';
-      if (uaIsAndroid()) return '<ol><li>Tap <b>⋮</b> at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b>.</li><li>Tap <b>Add</b>.</li></ol>';
-      return '<ol><li>Open this page in Chrome or Safari.</li><li>Tap the menu and <b>Add to Home screen</b>.</li></ol>';
+  var APP_URL = 'https://starpicklife-design.github.io/brain/';
+  function uaIsInApp() { return /KAKAOTALK|Instagram|NAVER|FBAN|FBAV|Line\/|; wv\)|DaumApps/i.test(navigator.userAgent || ''); }
+
+  function symIcon(kind) {
+    if (kind === 'dots') return '<span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.9"/><circle cx="12" cy="12" r="2.9"/><circle cx="12" cy="19.4" r="2.9"/></svg></span>';
+    if (kind === 'lines') return '<span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.4" width="17" height="2.8" rx="1.4"/><rect x="3.5" y="10.6" width="17" height="2.8" rx="1.4"/><rect x="3.5" y="16.8" width="17" height="2.8" rx="1.4"/></svg></span>';
+    return '<span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 18 9h-3.4v6.2H9.4V9H6z"/><rect x="5" y="17.6" width="14" height="2.6" rx="1.3"/></svg></span>';
+  }
+  function chip(word) { return '<span class="k">' + esc(word) + '</span>'; }
+
+  /* 폰 세 가지를 한눈에 — 지금 이 폰 칸에만 ‘이 폰은 여기’ 표시 */
+  function guideCardsHTML() {
+    function card(cls, icon, name, body) {
+      return '<div class="gcard ' + cls + '">' +
+        '<span class="gi" aria-hidden="true">' + icon + '</span>' +
+        '<span class="gn">' + esc(name) + '<span class="tag" hidden>' + esc(t('gHere')) + '</span></span>' +
+        '<span class="gs">' + body + '</span>' +
+        '</div>';
     }
-    if (uaIsIOS()) return '<ol><li>아래 <b>공유 ⤴</b>를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li><b>추가</b>를 누릅니다.</li></ol>';
-    if (uaIsSamsung()) return '<ol><li>삼성 인터넷이면 아래 <b>≡</b>를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li><b>추가</b>를 누릅니다.</li></ol>';
-    if (uaIsAndroid()) return '<ol><li>크롬 오른쪽 위 <b>⋮</b>를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li><b>추가</b>를 누릅니다.</li></ol>';
-    return '<ol><li>휴대폰 브라우저의 메뉴를 엽니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li><b>추가</b>를 누릅니다.</li></ol>';
+    var arrow = ' <span aria-hidden="true">→</span> ';
+    return card('chrome', '🌐', t('gChromeName'),
+        esc(t('kTopRight')) + ' ' + symIcon('dots') + ' ' + esc(t('kDots')) + arrow + chip(t('kAddHome')) + arrow + chip(t('kInstall2'))) +
+      card('samsung', '🧭', t('gSamsungName'),
+        esc(t('kBottomRight')) + ' ' + symIcon('lines') + ' ' + esc(t('kLines')) + arrow + chip(t('kAddPage')) + arrow + chip(t('kHomeScreen'))) +
+      card('ios', '🍎', t('gIosName'),
+        esc(t('kBottomScreen')) + ' ' + symIcon('share') + ' ' + esc(t('kShareWord')) + arrow + chip(t('kAddHome')));
   }
-  function instTipHTML() {
-    if (lang === 'en') return 'Install adds an icon to your home screen. It works offline and needs no account.';
-    if (uaIsIOS()) return '사파리 기준이에요. 크롬으로 열었다면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 눌러 주세요.';
-    if (uaIsSamsung()) return '삼성 인터넷 메뉴 ≡ 는 화면 <b>아래 가운데</b>에 있어요.';
-    if (uaIsAndroid()) return '삼성 인터넷은 <b>≡</b> → 홈 화면에 추가, 아이폰은 <b>공유 ⤴</b> → 홈 화면에 추가예요.';
-    return '휴대폰 크롬은 <b>⋮ → 홈 화면에 추가</b>, 아이폰 사파리는 <b>공유 ⤴ → 홈 화면에 추가</b>예요.';
+  function markMyPhone() {
+    var cards = $$('#gcards .gcard');
+    if (!cards.length) return;
+    var idx = uaIsIOS() ? 2 : (uaIsSamsung() ? 1 : 0);
+    cards.forEach(function (c, i) {
+      c.classList.toggle('now', i === idx);
+      var tag = c.querySelector('.tag');
+      if (tag) tag.hidden = (i !== idx);
+    });
   }
+  function setupChromeOpen() {
+    var a = $('#chromeOpen');
+    if (!a) return;
+    var use = uaIsAndroid() && !isStandaloneNow();
+    a.hidden = !use;
+    if (!use) { $('#chromeHint').hidden = true; return; }
+    var host = location.host || 'starpicklife-design.github.io';
+    var path = location.pathname || '/brain/';
+    a.setAttribute('href', 'intent://' + host + path + '#Intent;scheme=https;package=com.android.chrome;end');
+    $('#chromeHint').hidden = !uaIsInApp();
+  }
+
   function hideInstall() { $('#instWrap').hidden = true; instOn = false; }
   function closeInstall(byButton) {
     if ($('#instWrap').hidden) return;
@@ -1696,8 +1757,10 @@
     hideInstall();
   }
   function openInstall() {
-    $('#instSteps').innerHTML = instStepsHTML();
-    $('#instTip').innerHTML = instTipHTML();
+    $('#gcards').innerHTML = guideCardsHTML();
+    markMyPhone();
+    setupChromeOpen();
+    $('#installNow').hidden = !instPrompt;
     $('#instWrap').hidden = false;
     instOn = true;
     pushLayer(function () { hideInstall(); });
@@ -1705,38 +1768,74 @@
   }
   function installTap() {
     if (isStandaloneNow()) { toast(t('alreadyApp')); return; }
-    if (instPrompt) {
-      var dp = instPrompt; instPrompt = null;
-      try {
-        dp.prompt();
-        if (dp.userChoice && dp.userChoice.then) {
-          dp.userChoice.then(function (r) {
-            if (r && r.outcome === 'accepted') { instDone = true; toast(t('installed')); }
-          }, function () {});
-        }
-        return;
-      } catch (e) {}
-    }
     openInstall();
   }
-  function copyUrl(url) {
+
+  /* ── 📷 QR · 📤 공유 ── */
+  var qrOn = false, qrDrawn = false;
+  function drawQr() {
+    var box = $('#qrBox');
+    if (!box) return;
+    if (!qrDrawn) {
+      try {
+        if (window.QRGEN) { box.innerHTML = window.QRGEN.svg(APP_URL, t('qrTitle')); qrDrawn = true; }
+      } catch (e) {}
+      if (!qrDrawn) box.innerHTML = '<p class="fail">' + esc(t('qrFail')) + '</p>';
+    }
+    $('#qrUrl').textContent = APP_URL;
+  }
+  function hideQr() { $('#qrWrap').hidden = true; qrOn = false; }
+  function closeQr(byButton) {
+    if ($('#qrWrap').hidden) return;
+    if (qrOn && byButton && layers.length) { qrOn = false; try { history.back(); return; } catch (e) {} }
+    hideQr();
+  }
+  function openQr() {
+    drawQr();
+    $('#qrWrap').hidden = false;
+    qrOn = true;
+    pushLayer(function () { hideQr(); });
+    try { $('#qrClose').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function copyText(url, done) {
+    function legacy() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      done(ok);
+    }
     try {
-      navigator.clipboard.writeText(url).then(function () { toast(t('copied')); }, function () { toast(t('copyFail')); });
-    } catch (e) { toast(t('copyFail')); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, legacy);
+        return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+  function copyUrl(url) {
+    copyText(url, function (ok) { toast(ok ? t('copied') : t('copyFail')); });
   }
   function shareApp() {
-    var url = location.href;
-    var data = { title: t('shareTitle'), text: t('shareText'), url: url };
-    if (navigator.share) {
+    var data = { title: t('shareTitle'), text: t('shareText'), url: APP_URL };
+    var usable = !!(navigator && navigator.share);
+    try { if (navigator.canShare && !navigator.canShare(data)) usable = false; } catch (e) { }
+    if (usable) {
       try {
         navigator.share(data).catch(function (e) {
           if (e && e.name === 'AbortError') return;
-          copyUrl(url);
+          copyUrl(APP_URL);
         });
         return;
       } catch (e) {}
     }
-    copyUrl(url);
+    copyUrl(APP_URL);
   }
 
   /* ═══════════ 언어·글씨 크게 ═══════════ */
@@ -1769,11 +1868,55 @@
     });
     $('#installTop').addEventListener('click', installTap);
     $('#shareTop').addEventListener('click', shareApp);
+    $('#shareBig').addEventListener('click', shareApp);
+    $('#showQr').addEventListener('click', openQr);
     $('#instOk').addEventListener('click', function () { closeInstall(true); });
     $('#instWrap').addEventListener('click', function (e) { if (e.target === $('#instWrap')) closeInstall(true); });
+    $('#installNow').addEventListener('click', function () {
+      if (!instPrompt) return;
+      var dp = instPrompt; instPrompt = null;
+      this.hidden = true;
+      try {
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then) {
+          dp.userChoice.then(function (r) {
+            if (r && r.outcome === 'accepted') { instDone = true; toast(t('installed')); }
+          }, function () {});
+        }
+      } catch (e) {}
+    });
+    $('#chromeOpen').addEventListener('click', function () {
+      copyText(APP_URL, function (ok) {
+        var hint = $('#chromeHint');
+        hint.hidden = false;
+        hint.textContent = t(ok ? 'chromeCopied' : 'chromeFail');
+      });
+      setTimeout(function () {
+        if (document.visibilityState === 'visible' && instOn) {
+          var hint = $('#chromeHint');
+          hint.hidden = false;
+          hint.textContent = t('chromeFail');
+        }
+      }, 2200);
+    });
+    $('#copyUrlBtn').addEventListener('click', function () {
+      copyText(APP_URL, function (ok) {
+        var note = $('#copyNote');
+        note.hidden = false;
+        note.textContent = ok ? t('copyNote') : t('copyFail');
+        toast(ok ? t('copied') : t('copyFail'));
+      });
+    });
+    $('#qrClose').addEventListener('click', function () { closeQr(true); });
+    $('#qrShare').addEventListener('click', shareApp);
+    $('#qrCopy').addEventListener('click', function () {
+      copyText(APP_URL, function (ok) { toast(ok ? t('qrCopied') : t('copyFail')); });
+    });
+    $('#qrWrap').addEventListener('click', function (e) { if (e.target === $('#qrWrap')) closeQr(true); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('#instWrap').hidden) closeInstall(true);
+      if (!$('#qrWrap').hidden) closeQr(true);
+      else if (!$('#instWrap').hidden) closeInstall(true);
     });
 
     $('#soundBtn').addEventListener('click', function () {
