@@ -4,7 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#3B2A1F" />
-<!-- build: 2026-11-30 와글링 노래방 v2 · 맨 앞 🔍 가사·단어로 노래 찾기(큰 입력창·🎤 말로 찾기·유튜브/네이버/멜론/지니 원터치·최근 가사 5초 되돌리기) + 《애국가》 1~4절·후렴 추가 · 이전: 2026-11-27 v1 · 큰 글씨 가사 · 유튜브 임베드(IFrame API 재생시간 추적) · 내 폰 음악 파일(기기 안에서만) · LRC 타임스탬프 + 일반 가사 자동/한 줄씩 · 글씨 4단계 · 노래방 다크/한지 모드 · 발음 줄 · 애창곡 localStorage · 설치/공유/한영/폰 뒤로가기 · 개인정보·서버·유료 API 없음 -->
+<!-- build: 2026-12-04 와글링 노래방 v4 · 🌟 금빛노래 따라부르기(금빛노래 유튜브 공개 19곡 · 곡별 전체 가사 큰 글씨 · ▶️ 실제 영상 해당 곡 시작 지점 · 이전/다음 곡 · 글씨 3단계) 추가 -->
+<!-- build: 2026-11-30 와글링 노래방 v3 · 맨 앞 🔍 가사·단어로 노래 찾기 + ⚡ 원터치 기본 단어 14개(감성 10·장르 4, 누르면 바로 유튜브 검색) + ➕ 내 단어 버튼(localStorage·5초 되돌리기) + ⭐ 찾은 노래 주소 저장(제목 선택·큰 재생 버튼 카드) · 이전: v2(큰 입력창·🎤 말로 찾기·유튜브/네이버/멜론/지니 원터치·최근 가사 5초 되돌리기) · v1 2026-11-27 큰 글씨 가사 · 유튜브 임베드(IFrame API 재생시간 추적) · 내 폰 음악 파일(기기 안에서만) · LRC 타임스탬프 + 일반 가사 자동/한 줄씩 · 글씨 4단계 · 노래방 다크/한지 모드 · 발음 줄 · 애창곡 localStorage · 설치/공유/한영/폰 뒤로가기 · 개인정보·서버·유료 API 없음 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
@@ -140,6 +141,67 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
   font-size:1.1rem;font-weight:900;color:#7A4A22}
 .rx:active{background:#EDD9BF}
 
+/* ── ⚡ 원터치 기본 단어 · ➕ 내 단어 ───────── */
+.quickwrap{margin:.9rem 0 0;border:2px dashed #E3C48D;background:#FFFBEF;border-radius:1rem;padding:.75rem .65rem .85rem}
+.quicktitle{font-size:1.08rem;font-weight:900;line-height:1.3;color:#8A4318;overflow-wrap:anywhere}
+.quicklead{margin:.3rem 0 .65rem;font-size:.9rem;font-weight:800;line-height:1.45;color:#7A6350}
+.qgroup{margin:.2rem 0 .4rem;font-size:.86rem;font-weight:900;color:#6B5745}
+.qgroup:not(:first-of-type){margin-top:.8rem}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.qbtn{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:4.3rem;padding:.35rem .45rem;
+  border-radius:.9rem;background:#fff;border:2.5px solid #E2C89F;box-shadow:0 2px 0 #E6D2AC;
+  font-size:1.1rem;font-weight:900;line-height:1.2;color:#2B1D12;text-align:center;word-break:keep-all;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.qbtn .qi{font-size:1.45rem;line-height:1;flex:none}
+.qbtn .qt{min-width:0;overflow-wrap:anywhere}
+.qbtn:active{transform:translateY(1px);box-shadow:none;background:#FFF6DF}
+.qbtn.genre{background:#FFF3E6;border-color:#E9B98C;color:#8A4318;font-size:1.02rem}
+.qbtn.mine{background:#F1FBF4;border-color:#93D3A8;color:#0D6634;flex:1;min-width:0}
+.mywrap{margin-top:.85rem;border-top:1.5px dashed #E3C48D;padding-top:.7rem}
+.mytitle{font-size:.98rem;font-weight:900;color:#33251B;margin-bottom:.45rem}
+.myform{display:flex;gap:.4rem;align-items:stretch}
+.myinput{flex:1;min-width:0;min-height:3.4rem;border:2px solid #C8AC82;border-radius:.8rem;background:#fff;
+  padding:.4rem .7rem;font-size:1.06rem;font-weight:800;line-height:1.3;color:#251911}
+.myinput::placeholder{font-size:.9rem;color:#9C856C;font-weight:800}
+.myinput:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(217,162,39,.2)}
+.myadd{flex:none;min-height:3.4rem;border-radius:.8rem;background:var(--brown);color:#FFE9B0;
+  font-weight:900;font-size:.98rem;padding:0 .85rem;touch-action:manipulation}
+.myadd:active{background:var(--brown2)}
+.myrows{display:flex;flex-direction:column;gap:.45rem;margin-top:.5rem}
+.myrow{display:flex;gap:.4rem;align-items:stretch}
+.qdel{flex:none;width:3.4rem;border-radius:.9rem;background:#F5E6D2;border:2px solid #EADCC5;
+  font-size:1.15rem;font-weight:900;color:#7A4A22;touch-action:manipulation}
+.qdel:active{background:#EDD9BF}
+
+/* ── ⭐ 찾은 노래 주소 저장 ───────── */
+.savesec{margin-top:1rem;border-top:2px dashed #D9C29D;padding-top:.8rem}
+.savesec h3{font-size:1.08rem;font-weight:900;line-height:1.3;color:#2B1D12;overflow-wrap:anywhere}
+.savelead{margin:.35rem 0 .6rem;font-size:.9rem;font-weight:800;line-height:1.45;color:#7A6350}
+.saverow{display:flex;flex-direction:column;gap:.45rem}
+.savein{width:100%;min-height:3.5rem;border:2px solid #C8AC82;border-radius:.85rem;background:#fff;
+  padding:.4rem .75rem;font-size:1.02rem;font-weight:800;line-height:1.3;color:#251911}
+.savein::placeholder{font-size:.92rem;color:#9C856C;font-weight:800}
+.savein:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(217,162,39,.2)}
+.savebtn{min-height:3.7rem;border-radius:.9rem;background:var(--accent);color:#FFF8EE;
+  font-weight:900;font-size:1.08rem;box-shadow:0 3px 0 #96401F;touch-action:manipulation}
+.savebtn:active{transform:translateY(2px);box-shadow:0 1px 0 #96401F}
+.savenote{margin:.5rem 0 0;font-size:.82rem;font-weight:800;line-height:1.45;color:#8A7561}
+.slist{display:flex;flex-direction:column;gap:.5rem;margin-top:.65rem}
+.slist:empty{display:none}
+.srow{display:flex;gap:.4rem;align-items:stretch}
+.sopen{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;min-height:4.3rem;padding:.45rem .7rem;
+  border-radius:.9rem;background:#FFF4F2;border:2.5px solid #E3A096;text-decoration:none;color:#2B1D12;
+  box-shadow:0 2px 0 #EECFC8;touch-action:manipulation}
+.sopen:active{transform:translateY(1px);box-shadow:none;background:#FFE9E4}
+.sopen .sic{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;background:#9B2A1C;color:#FFF3EE;
+  display:grid;place-items:center;font-size:1.05rem;line-height:1}
+.sopen .stx{min-width:0;flex:1}
+.sopen b{display:block;font-size:1.06rem;font-weight:900;line-height:1.2;color:#9B2A1C;overflow-wrap:anywhere}
+.sopen small{display:block;font-size:.76rem;font-weight:800;color:#8A7561;margin-top:.15rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saveempty{margin:.6rem 0 0;font-size:.88rem;font-weight:800;line-height:1.45;color:#8A7561}
+@media (max-width:22rem){.qbtn{font-size:1rem}.qbtn.genre{font-size:.94rem}}
+
 /* ── 편집 화면 ────────────────────────── */
 #scr-edit{max-width:46rem;margin:0 auto;padding:.85rem .9rem 7.6rem}
 .crumb{display:flex;align-items:center;gap:.55rem;margin-bottom:.6rem}
@@ -270,6 +332,75 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 .linebar button:active{transform:scale(.99)}
 .pos{flex:none;min-width:3.4rem;text-align:center;font-size:.78rem;font-weight:900;color:var(--p-ink2);font-variant-numeric:tabular-nums}
 
+
+/* ── 🌟 금빛노래 따라부르기 ───────────── */
+.gbcorner{background:linear-gradient(158deg,#FFF9E8 0%,#FFE6AE 100%);border:2.5px solid #E0B04A;border-radius:1.15rem;
+  padding:.7rem .75rem;box-shadow:0 5px 16px rgba(150,100,20,.16);margin:0 0 .9rem}
+.gbhead{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;padding:0}
+.gbhead .gbic{width:2.9rem;height:2.9rem;flex:none;border-radius:.95rem;background:#5A3B10;color:#FFE9A8;
+  display:grid;place-items:center;font-size:1.6rem;box-shadow:2px 2px 0 #D8B056}
+.gbhead .gbtx{min-width:0;flex:1}
+.gbhead b{display:block;font-size:1.2rem;font-weight:900;line-height:1.2;color:#3A2508;letter-spacing:-.01em}
+.gbhead small{display:block;font-size:.84rem;font-weight:900;color:#6B4E1E;margin-top:.18rem;line-height:1.4}
+.gbhead .gbchev2{flex:none;font-size:1rem;color:#7A4E0E;font-weight:900}
+.gbnote{margin:.65rem 0 0;font-size:.74rem;font-weight:800;color:#7A5A22;line-height:1.45}
+
+/* 금빛노래 목록 화면 */
+#scr-geumbit{min-height:100vh;background:var(--hanji);padding:0 0 2.4rem}
+.gbtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.5rem;
+  padding:calc(.6rem + env(safe-area-inset-top)) .8rem .6rem;
+  background:linear-gradient(180deg,#FFF3D6,#FFF9EC);border-bottom:1.5px solid #E7D2A4}
+.gbback{flex:none;min-height:2.8rem;padding:0 .8rem;border-radius:.8rem;background:#fff;border:1.5px solid #E0C89A;
+  font-weight:900;font-size:.86rem}
+.gbtitles{flex:1;min-width:0}
+.gbtitles b{display:block;font-size:1.06rem;font-weight:900;line-height:1.2;color:#33251B}
+.gbtitles span{display:block;font-size:.72rem;font-weight:800;color:var(--ink2);margin-top:.1rem}
+.gbwrap{max-width:46rem;margin:0 auto;padding:.7rem .9rem 0}
+.gbtabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:.15rem 0 .6rem}
+.gbtab{flex:none;min-height:2.9rem;padding:0 .8rem;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  font-weight:900;font-size:.86rem;color:var(--ink2);white-space:nowrap}
+.gbtab[aria-pressed="true"]{background:#5A3B10;color:#FFE9A8;border-color:#5A3B10}
+.gbgroup{margin:0 0 1.1rem}
+.gbgrouphead{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.gbgrouphead b{font-size:1rem;font-weight:900}
+.gbgrouphead small{font-size:.72rem;font-weight:800;color:var(--ink3)}
+.gbsong{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:1rem;padding:.6rem .7rem;margin-bottom:.5rem;box-shadow:var(--shadow)}
+.gbsong:active{background:#FFFBEF}
+.gbnum{flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:#FBEBC4;color:#6B4A0C;display:grid;
+  place-items:center;font-weight:900;font-size:1rem}
+.gbinfo{flex:1;min-width:0}
+.gbinfo b{display:block;font-size:1.06rem;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.gbinfo small{display:block;font-size:.74rem;font-weight:800;color:var(--ink3);margin-top:.12rem}
+.gbchev{flex:none;font-size:1rem;color:#8A6A31;font-weight:900}
+
+/* 금빛노래 가사 화면 */
+#scr-gsong{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;height:100vh;height:100dvh;
+  background:var(--hanji);color:var(--ink);--gs:27px}
+.gstop{flex:none;display:flex;align-items:center;gap:.45rem;
+  padding:calc(.5rem + env(safe-area-inset-top)) .55rem .5rem;background:#FFF3D6;border-bottom:1.5px solid #E7D2A4}
+.gsback{flex:none;min-height:2.7rem;padding:0 .7rem;border-radius:.75rem;background:#fff;border:1px solid #E0C89A;
+  font-weight:900;font-size:.84rem}
+.gst{flex:1;min-width:0;text-align:center}
+.gst b{display:block;font-size:1.02rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gst span{display:block;font-size:.7rem;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gssize{flex:none;min-height:2.7rem;min-width:2.9rem;border-radius:.75rem;background:#fff;border:1px solid #E0C89A;
+  font-weight:900;font-size:.92rem;color:#5A3B10}
+.gsplaybar{flex:none;padding:.55rem .6rem .5rem;background:linear-gradient(180deg,#FFF9EC,#FFF3D6);border-bottom:1.5px solid #E7D2A4}
+.gsplay{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:4rem;border-radius:1rem;
+  background:#B4451C;color:#FFF6E4;font-weight:900;font-size:1.16rem;text-decoration:none;box-shadow:0 3px 0 #7E2E10;
+  padding:.45rem .8rem}
+.gsplay:active{transform:translateY(2px);box-shadow:0 1px 0 #7E2E10}
+.gsplay small{display:block;font-size:.74rem;font-weight:800;color:#FFDCC4;text-align:left;margin-top:.1rem}
+.gsnote{margin:.45rem 0 0;font-size:.74rem;font-weight:800;color:#7A5A22;text-align:center;line-height:1.4}
+.gslyrics{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:.9rem .9rem 2.6rem;background:var(--hanji)}
+.gslyrics p{margin:0 0 .48em;font-size:var(--gs);line-height:1.72;font-weight:900;color:#2A1B10;
+  letter-spacing:-.005em;overflow-wrap:break-word;word-break:keep-all}
+.gslyrics p.gsent{margin-top:1.4em;font-size:.8rem;font-weight:800;color:#8A6A31;text-align:center}
+.gsnbar{flex:none;display:flex;gap:.45rem;padding:.45rem .55rem calc(.45rem + env(safe-area-inset-bottom));
+  background:#FFF3D6;border-top:1.5px solid #E7D2A4}
+.gsnbar button{flex:1;min-height:3rem;border-radius:.85rem;background:#fff;border:1px solid #E0C89A;font-weight:900;font-size:.9rem}
+
 /* ── 알림·설치 안내 ───────────────────── */
 #toast{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(2rem);
   background:#2A1E16;color:#FFF6E4;border-radius:999px;padding:.65rem 1rem;font-size:.84rem;font-weight:900;
@@ -316,6 +447,18 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 </header>
 
 <main id="scr-lib">
+  <!-- 🌟 금빛노래 따라부르기 -->
+  <section class="gbcorner" id="gbCorner" aria-labelledby="gbCornerTitle">
+    <button type="button" class="gbhead" id="gbOpen">
+      <span class="gbic" aria-hidden="true">🌟</span>
+      <span class="gbtx">
+        <b id="gbCornerTitle" data-i18n="gbTitle">금빛노래 따라부르기</b>
+        <small id="gbCornerSub" data-i18n="gbSub">19곡 · 큰 가사로 따라 불러요</small>
+      </span>
+      <span class="gbchev2" aria-hidden="true">▶</span>
+    </button>
+  </section>
+
   <!-- 맨 앞: 가사·단어로 노래 찾기 -->
   <section class="findbox" id="findBox" aria-labelledby="findTitle">
     <h2 class="findtitle" id="findTitle" data-i18n="findTitle">🔍 가사·단어로 노래 찾기</h2>
@@ -334,6 +477,26 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       <span class="mic-tx"><b id="micMain" data-i18n="micMain">말로 찾기</b><small id="micSub" data-i18n="micSub">버튼을 누르고 가사를 말해 보세요</small></span>
     </button>
     <p class="findnote" id="findNote" data-i18n="findMicNo" hidden></p>
+
+    <!-- ⚡ 원터치 기본 단어 (한 번 누르면 바로 유튜브 노래 검색) -->
+    <div class="quickwrap" id="quickWrap" aria-labelledby="quickTitle">
+      <h3 class="quicktitle" id="quickTitle">⚡ <span data-i18n="quickTitle">한 번만 누르면 바로 노래 나와요</span></h3>
+      <p class="quicklead" data-i18n="quickLead">단어를 한 번만 누르면 유튜브에서 바로 찾아 드려요.</p>
+      <p class="qgroup" data-i18n="quickGroupWord">❤️ 마음에 떠오른 단어</p>
+      <div class="qgrid" id="quickGrid"></div>
+      <p class="qgroup" data-i18n="quickGroupGenre">🎵 어르신 인기 장르</p>
+      <div class="qgrid" id="genreGrid"></div>
+
+      <div class="mywrap">
+        <h4 class="mytitle" data-i18n="myWordTitle">➕ 내 단어 버튼 추가</h4>
+        <div class="myform">
+          <input class="myinput" id="myWordInput" type="text" maxlength="20" autocomplete="off"
+            autocapitalize="off" enterkeyhint="done" placeholder="가수·단어 (예: 나훈아)" data-i18n-ph="myWordPh" />
+          <button type="button" class="myadd" id="myWordAdd" data-i18n="myWordAdd">추가</button>
+        </div>
+        <div class="myrows" id="myWordRows" hidden></div>
+      </div>
+    </div>
 
     <p class="findsub">👇 <span data-i18n="findWhere">어디서 찾아볼까요?</span></p>
     <div class="findgrid">
@@ -359,6 +522,22 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     <div class="recent" id="recentWrap" hidden>
       <h3><span data-i18n="findRecent">최근 찾은 가사</span><em data-i18n="findOnlyPhone">이 폰에만 저장</em></h3>
       <div class="rlist" id="recentList"></div>
+    </div>
+
+    <!-- ⭐ 찾은 노래 주소 저장 -->
+    <div class="savesec" id="saveSec" aria-labelledby="saveTitle">
+      <h3 id="saveTitle">⭐ <span data-i18n="saveTitleTx">찾은 노래 주소 저장</span></h3>
+      <p class="savelead" data-i18n="saveLead">노래 제목과 유튜브 주소를 붙여넣고 저장을 누르면 아래에 큰 버튼으로 남아 있어요.</p>
+      <div class="saverow">
+        <input class="savein" id="saveTitleInput" type="text" maxlength="60" autocomplete="off"
+          enterkeyhint="next" placeholder="노래 제목 (예: 고향역)" data-i18n-ph="saveTitlePh" />
+        <input class="savein" id="saveUrlInput" type="url" inputmode="url" maxlength="500" autocomplete="off"
+          autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="주소 (https://...)" data-i18n-ph="saveUrlPh" />
+        <button type="button" class="savebtn" id="saveBtn" data-i18n="saveBtn">저장</button>
+      </div>
+      <p class="savenote" data-i18n="saveNote">제목을 비우고 주소만 넣어도 저장돼요. 이 폰에만 저장돼요.</p>
+      <div class="slist" id="saveList"></div>
+      <p class="saveempty" id="saveEmpty" data-i18n="saveEmpty">아직 저장한 노래가 없어요.</p>
     </div>
   </section>
 
@@ -501,6 +680,44 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   </div>
 </section>
 
+<section id="scr-geumbit" hidden aria-label="금빛노래 따라부르기">
+  <div class="gbtop">
+    <button type="button" class="gbback" id="gbBack" data-i18n="gbBack">← 노래방</button>
+    <div class="gbtitles">
+      <b>🌟 <span data-i18n="gbTitle">금빛노래 따라부르기</span></b>
+      <span data-i18n="gbSub2">노래를 누르면 큰 가사가 바로 나와요</span>
+    </div>
+  </div>
+  <div class="gbwrap">
+    <div class="gbtabs" id="gbTabs" role="group" aria-label="앨범 고르기"></div>
+    <div id="gbList"></div>
+    <p class="gbnote" data-i18n="gbNote">금빛노래 유튜브에 공개된 노래만 담았어요. 가사가 없는 연주곡은 넣지 않았어요.</p>
+  </div>
+</section>
+
+<section id="scr-gsong" hidden aria-label="금빛노래 가사">
+  <div class="gstop">
+    <button type="button" class="gsback" id="gsBack" data-i18n="gbBack2">← 목록</button>
+    <div class="gst">
+      <b id="gsTitle">노래</b>
+      <span id="gsArtist">금빛노래</span>
+    </div>
+    <button type="button" class="gssize" id="gsSize" aria-label="가사 글씨 크게">가＋</button>
+  </div>
+  <div class="gsplaybar">
+    <a class="gsplay" id="gsPlay" href="#" target="_blank" rel="noopener noreferrer">
+      <span aria-hidden="true">▶️</span>
+      <span><span data-i18n="gbPlay">노래 틀고 따라부르기</span><small id="gsPlaySub">유튜브에서 열려요</small></span>
+    </a>
+    <p class="gsnote" id="gsNote"></p>
+  </div>
+  <div class="gslyrics" id="gsLyrics"></div>
+  <div class="gsnbar">
+    <button type="button" id="gsPrev" data-i18n="gbPrev">◀ 이전 곡</button>
+    <button type="button" id="gsNext" data-i18n="gbNext">다음 곡 ▶</button>
+  </div>
+</section>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="dlg" id="instModal" role="dialog" aria-modal="true" aria-labelledby="instTitle" hidden>
@@ -616,7 +833,48 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       findNeedText: '찾을 가사를 먼저 입력해 주세요.',
       findDeleted: '최근 가사를 지웠어요',
       findDeleteAria: '이 가사 지우기',
-      findOpened: '{site}에서 찾아볼게요'
+      findOpened: '{site}에서 찾아볼게요',
+      quickTitle: '한 번만 누르면 바로 노래 나와요',
+      quickLead: '단어를 한 번만 누르면 유튜브에서 바로 찾아 드려요.',
+      quickGroupWord: '❤️ 마음에 떠오른 단어',
+      quickGroupGenre: '🎵 어르신 인기 장르',
+      myWordTitle: '➕ 내 단어 버튼 추가',
+      myWordPh: '가수·단어 (예: 나훈아)',
+      myWordAdd: '추가',
+      myWordDeleteAria: '이 단어 지우기',
+      myWordNeed: '추가할 단어를 먼저 적어 주세요.',
+      myWordDup: '이미 있는 단어예요.',
+      myWordFull: '내 단어는 {n}개까지 넣을 수 있어요.',
+      myWordSaved: '‘{w}’ 버튼을 넣었어요.',
+      myWordDeleted: '내 단어를 지웠어요',
+      saveTitleTx: '찾은 노래 주소 저장',
+      saveLead: '노래 제목과 유튜브 주소를 붙여넣고 저장을 누르면 아래에 큰 버튼으로 남아 있어요.',
+      saveTitlePh: '노래 제목 (예: 고향역)',
+      saveUrlPh: '주소 (https://...)',
+      saveBtn: '저장',
+      saveNote: '제목을 비우고 주소만 넣어도 저장돼요. 이 폰에만 저장돼요.',
+      saveEmpty: '아직 저장한 노래가 없어요.',
+      saveNeedUrl: '주소를 먼저 넣어 주세요. (예: https://youtu.be/...)',
+      saveBadUrl: '주소를 다시 확인해 주세요. http:// 또는 https://로 시작해야 해요.',
+      saveFull: '저장은 {n}개까지 할 수 있어요.',
+      saveDefaultTitle: '저장한 노래 {n}',
+      savedOk: '저장했어요. 아래 버튼을 누르면 바로 열려요.',
+      savedDeleted: '저장한 노래를 지웠어요',
+      savedDeleteAria: '이 노래 지우기',
+      gbTitle: '금빛노래 따라부르기',
+      gbSub: '{n}곡 · 큰 가사로 따라 불러요',
+      gbOpenTx: '열기 ▶',
+      gbNote: '금빛노래 유튜브에 공개된 노래만 담았어요. 가사가 없는 연주곡은 넣지 않았어요.',
+      gbBack: '← 노래방',
+      gbBack2: '← 목록',
+      gbSub2: '노래를 누르면 큰 가사가 바로 나와요',
+      gbAll: '전체 {n}곡',
+      gbPlay: '노래 틀고 따라부르기',
+      gbPlaySub: '유튜브 영상 {time} 시작',
+      gbNote2: '▶️를 누르면 유튜브에서 {time} 시작해요. 영상에 가사 자막도 나와요.',
+      gbEnd: '수고하셨어요 🌟 다음 곡도 불러 보세요',
+      gbPrev: '◀ 이전 곡',
+      gbNext: '다음 곡 ▶'
     },
     en: {
       appName: 'Wagling Karaoke', appSub: 'Big lyrics, easy sing-along',
@@ -693,7 +951,48 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       findNeedText: 'Please type the lyrics first.',
       findDeleted: 'Removed from recent searches',
       findDeleteAria: 'Remove this search',
-      findOpened: 'Opening {site}'
+      findOpened: 'Opening {site}',
+      quickTitle: 'One tap and the songs come up',
+      quickLead: 'Tap a word once and YouTube opens with Korean songs for it.',
+      quickGroupWord: '❤️ A word on your mind',
+      quickGroupGenre: '🎵 Favourite genres (Korean)',
+      myWordTitle: '➕ Add my own word button',
+      myWordPh: 'Singer or word',
+      myWordAdd: 'Add',
+      myWordDeleteAria: 'Remove this word',
+      myWordNeed: 'Please type a word to add first.',
+      myWordDup: 'That word is already there.',
+      myWordFull: 'You can add up to {n} of your own words.',
+      myWordSaved: 'Added the “{w}” button.',
+      myWordDeleted: 'Removed your word',
+      saveTitleTx: 'Save a song you found',
+      saveLead: 'Paste a title and a YouTube link, tap Save, and it stays below as a big button.',
+      saveTitlePh: 'Song title (e.g. Gohyangyeok)',
+      saveUrlPh: 'Link (https://...)',
+      saveBtn: 'Save',
+      saveNote: 'A link alone is enough — a title is optional. Saved on this phone only.',
+      saveEmpty: 'No saved songs yet.',
+      saveNeedUrl: 'Please add the link first. (e.g. https://youtu.be/...)',
+      saveBadUrl: 'Please check the link. It should start with http:// or https://.',
+      saveFull: 'You can save up to {n} songs.',
+      saveDefaultTitle: 'Saved song {n}',
+      savedOk: 'Saved. Tap the button below to open it.',
+      savedDeleted: 'Removed the saved song',
+      savedDeleteAria: 'Remove this song',
+      gbTitle: 'Sing along with Geumbit Norae',
+      gbSub: '{n} songs · sing along with big lyrics',
+      gbOpenTx: 'Open ▶',
+      gbNote: 'Only songs published on the Geumbit Norae YouTube channel. Instrumentals without lyrics are left out.',
+      gbBack: '← Karaoke',
+      gbBack2: '← List',
+      gbSub2: 'Tap a song and the full lyrics appear in big letters',
+      gbAll: 'All {n}',
+      gbPlay: 'Play the song and sing along',
+      gbPlaySub: 'YouTube starts at {time}',
+      gbNote2: 'Tap ▶️ and the YouTube video starts at {time}. The video also shows the lyrics.',
+      gbEnd: 'Well done 🌟 Try the next song',
+      gbPrev: '◀ Prev',
+      gbNext: 'Next ▶'
     }
   };
 
@@ -727,6 +1026,645 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       lyrics: 'Moonlight, moonlight, soft and slow | 문라이트, 문라이트, 소프트 앤 슬로우\nSing me where the warm winds go | 싱 미 웨어 더 웜 윈즈 고우\nClose your eyes and hum along | 클로즈 유어 아이즈 앤 험 얼롱\nThis is our goodnight song | 디스 이즈 아워 굿나잇 송\nMoonlight, moonlight, soft and slow | 문라이트, 문라이트, 소프트 앤 슬로우\nDream a little, then let go | 드림 어 리틀, 덴 렛 고우'
     }
   ];
+
+  /* ══════════════ 🌟 금빛노래 따라부르기 데이터 (금빛노래 유튜브 공개곡만) ══════════════ */
+  var GB_ALBUMS = [
+  {
+    "id": "goodmorning",
+    "emoji": "☀️",
+    "name": "굿모닝 트로트",
+    "sub": "기분 좋은 아침 5곡",
+    "video": "EDIXzzMwPXY",
+    "count": 5
+  },
+  {
+    "id": "buddhist",
+    "emoji": "🙏",
+    "name": "불교 트로트",
+    "sub": "마음이 편안해지는 5곡",
+    "video": "J0Rdhs_yfUk",
+    "count": 5
+  },
+  {
+    "id": "autumn",
+    "emoji": "🍂",
+    "name": "가을 감성 발라드",
+    "sub": "낙엽 지는 날 5곡",
+    "video": "AhSBaHbiBHI",
+    "count": 5
+  },
+  {
+    "id": "carol",
+    "emoji": "🎄",
+    "name": "창작 크리스마스 캐럴",
+    "sub": "12월에 듣기 좋은 4곡",
+    "video": "EesfdjFsNEg",
+    "count": 4
+  }
+];
+
+  var GB_SONGS = [
+  {
+    "id": "gb-goodmorning-1",
+    "album": "goodmorning",
+    "albumName": "☀️ 굿모닝 트로트",
+    "no": 1,
+    "title": "오늘도 좋은 날",
+    "artist": "금빛노래",
+    "video": "EDIXzzMwPXY",
+    "at": 0,
+    "atLabel": "처음부터",
+    "lines": [
+      "창문 너머 아침 해가 방긋 웃네",
+      "이불 걷고 기지개를 쭉 펴 보세",
+      "물 한 잔에 오늘 하루 반짝반짝",
+      "좋은 일이 문 앞에서 기다리네",
+      "굿모닝 굿모닝 웃어 보자",
+      "오늘도 복이 덩쿨째 굴러오네",
+      "쿵짝쿵짝 발걸음도 가볍구나",
+      "내 인생의 황금빛 아침이여",
+      "거울 보고 나한테도 인사하네",
+      "고생했다 잘할 거다 토닥토닥",
+      "따뜻한 차 한 모금에 힘이 솟네",
+      "어디 가든 꽃길만 펼쳐지네",
+      "굿모닝 굿모닝 웃어 보자",
+      "오늘도 복이 덩쿨째 굴러오네",
+      "쿵짝쿵짝 발걸음도 가볍구나",
+      "내 인생의 황금빛 아침이여"
+    ]
+  },
+  {
+    "id": "gb-goodmorning-2",
+    "album": "goodmorning",
+    "albumName": "☀️ 굿모닝 트로트",
+    "no": 2,
+    "title": "아침 커피 한 잔에 웃음 꽃",
+    "artist": "금빛노래",
+    "video": "EDIXzzMwPXY",
+    "at": 128,
+    "atLabel": "2분 8초부터",
+    "lines": [
+      "보글보글 커피 향이 나를 깨우네",
+      "창문 열어 상쾌한 바람 맞이하네",
+      "한 모금에 입가에는 미소가 번져",
+      "오늘 하루 어제보다 좋아질 거야",
+      "아침 커피 한 잔에 웃음 꽃 피네",
+      "향긋한 하루가 두 팔 벌려 반기네",
+      "동네 한 바퀴 산책길도 노래가 되네",
+      "내 마음에 사랑 꽃이 활짝 피네",
+      "발걸음은 가볍게 길을 따라서",
+      "가로수에 인사하며 걸어가 보세",
+      "따뜻한 손난로에 마음도 따뜻",
+      "좋은 사람 좋은 일이 함께 오네",
+      "아침 커피 한 잔에 웃음 꽃 피네",
+      "향긋한 하루가 두 팔 벌려 반기네",
+      "동네 한 바퀴 산책길도 노래가 되네",
+      "내 마음에 사랑 꽃이 활짝 피네"
+    ]
+  },
+  {
+    "id": "gb-goodmorning-3",
+    "album": "goodmorning",
+    "albumName": "☀️ 굿모닝 트로트",
+    "no": 3,
+    "title": "햇살 따라 콧노래",
+    "artist": "금빛노래",
+    "video": "EDIXzzMwPXY",
+    "at": 276,
+    "atLabel": "4분 36초부터",
+    "lines": [
+      "해가 뜨면 들판에도 황금빛 물결",
+      "콧노래 한 소절에 발끝이 들썩",
+      "길가에는 코스모스가 손을 흔들고",
+      "바람 따라 내 마음도 따라 걷네",
+      "햇살 따라 콧노래 흥얼흥얼",
+      "가슴 속에 기쁨이 둥실둥실",
+      "쿵짝쿵짝 박자 맞춰 걸어 보면",
+      "세상살이 모든 게 즐거워라",
+      "꽃길 따라 걸으면 어느새 도착",
+      "출근길도 산책길도 다 꽃길이네",
+      "오늘따라 유난히 하늘도 맑아",
+      "웃는 얼굴 어디든 인사 반가워",
+      "햇살 따라 콧노래 흥얼흥얼",
+      "가슴 속에 기쁨이 둥실둥실",
+      "쿵짝쿵짝 박자 맞춰 걸어 보면",
+      "세상살이 모든 게 즐거워라"
+    ]
+  },
+  {
+    "id": "gb-goodmorning-4",
+    "album": "goodmorning",
+    "albumName": "☀️ 굿모닝 트로트",
+    "no": 4,
+    "title": "복 들어오는 아침",
+    "artist": "금빛노래",
+    "video": "EDIXzzMwPXY",
+    "at": 417,
+    "atLabel": "6분 57초부터",
+    "lines": [
+      "대문 활짝 열어 놓고 아침을 맞네",
+      "반가운 소식이 마당으로 들어오네",
+      "웃음꽃 한 다발에 건강도 한 보따리",
+      "오늘부터 만사형통 좋은 일뿐이네",
+      "복 들어와요 복 들어와요 우리 집에 와요",
+      "아침 해가 문을 두드려 행운을 싣고 와요",
+      "손에 손을 마주 잡고 크게 웃어 보면",
+      "근심 걱정 저 멀리로 달아나네요",
+      "소원 하나 빌어 봐요 우물 앞에서",
+      "올 한 해 내내 좋은 일만 가득하네",
+      "이웃님께 인사해요 마주 웃으며",
+      "기쁨이 두 배로 늘어나는 아침이네",
+      "복 들어와요 복 들어와요 우리 집에 와요",
+      "아침 해가 문을 두드려 행운을 싣고 와요",
+      "손에 손을 마주 잡고 크게 웃어 보면",
+      "근심 걱정 저 멀리로 달아나네요"
+    ]
+  },
+  {
+    "id": "gb-goodmorning-5",
+    "album": "goodmorning",
+    "albumName": "☀️ 굿모닝 트로트",
+    "no": 5,
+    "title": "오늘이 내 인생의 봄날",
+    "artist": "금빛노래",
+    "video": "EDIXzzMwPXY",
+    "at": 548,
+    "atLabel": "9분 8초부터",
+    "lines": [
+      "겨우내 얼었던 마음 녹아 내리고",
+      "새싹처럼 고개 들어 하늘을 보네",
+      "지난일은 뒤로 두고 오늘을 살자",
+      "내 가슴에 따뜻한 봄바람이 분다",
+      "오늘이 내 인생의 봄날이야",
+      "꽃잎처럼 흩날리는 기쁨 속에",
+      "가슴 펴고 크게 웃어 보자",
+      "내 앞길에 환한 빛이 쏟아진다",
+      "누가 뭐라 해도 나는 나를 믿네",
+      "한 걸음씩 걸어가면 길이 열리네",
+      "사랑하는 내 사람이 곁에 있으니",
+      "무엇하나 두렵지가 않은걸",
+      "오늘이 내 인생의 봄날이야",
+      "꽃잎처럼 흩날리는 기쁨 속에",
+      "가슴 펴고 크게 웃어 보자",
+      "내 앞길에 환한 빛이 쏟아진다"
+    ]
+  },
+  {
+    "id": "gb-buddhist-1",
+    "album": "buddhist",
+    "albumName": "🙏 불교 트로트",
+    "no": 1,
+    "title": "마음 비우니 복이 오네",
+    "artist": "금빛노래",
+    "video": "J0Rdhs_yfUk",
+    "at": 0,
+    "atLabel": "처음부터",
+    "lines": [
+      "목탁 소리 톡톡 어깨를 두드리네",
+      "하루의 근심을 툭툭 털어 내네",
+      "지나간 일은 지나간 대로 두고",
+      "오늘은 가볍게 웃어 보세",
+      "마음 비우니 복이 오네",
+      "빈 그릇에 행복이 차곡차곡 쌓이네",
+      "아이 좋아라 한바탕 웃어 보자",
+      "근심 걱정 저 멀리 달아나네",
+      "산들바람 살랑살랑 마음을 씻어 주네",
+      "무거운 생각은 둥글게 굴러가네",
+      "조금 덜 가지고 조금 더 나누면",
+      "걸음걸이 어느새 가벼워지네",
+      "마음 비우니 복이 오네",
+      "빈 그릇에 행복이 차곡차곡 쌓이네",
+      "아이 좋아라 한바탕 웃어 보자",
+      "근심 걱정 저 멀리 달아나네",
+      "가을 아람 주렁주렁 가지를 숙이듯",
+      "채우지 않아도 참 넉넉하네",
+      "풍경 소리 댕그랑 귀를 기울이면",
+      "마음속 어둠도 환하게 밝아 오네",
+      "톡톡 톡톡 목탁 소리",
+      "마음 비우니 복이 오네"
+    ]
+  },
+  {
+    "id": "gb-buddhist-2",
+    "album": "buddhist",
+    "albumName": "🙏 불교 트로트",
+    "no": 2,
+    "title": "산사 바람 따라 콧노래",
+    "artist": "금빛노래",
+    "video": "J0Rdhs_yfUk",
+    "at": 161,
+    "atLabel": "2분 41초부터",
+    "lines": [
+      "풍경 소리 댕그랑 아침을 깨우네",
+      "돌계단 한 걸음에 마음도 맑아지네",
+      "솔바람 숲속 길을 살포시 걷다 보면",
+      "발끝에서 콧노래 절로 나네",
+      "산사 바람 따라 콧노래",
+      "산들바람 따라 흥얼흥얼",
+      "쿵짝쿵짝 발걸음 맞춰 보면",
+      "온 세상이 다 내 놀이터 같네",
+      "계곡물 윤슬윤슬 햇빛을 받아 반짝",
+      "물소리 따라 걷는 길 참 고마운 길",
+      "쉬어 가는 바위에 앉아 한숨 돌리면",
+      "가슴속에 바람 한 줌 들어오네",
+      "산사 바람 따라 콧노래",
+      "산들바람 따라 흥얼흥얼",
+      "쿵짝쿵짝 발걸음 맞춰 보면",
+      "온 세상이 다 내 놀이터 같네",
+      "새소리 지저귀고 구름은 둥실둥실",
+      "누가 시키지 않아도 절로 웃음 나네",
+      "돌아가는 발걸음도 가볍기만 하니",
+      "오늘 하루 참 좋은 날이네",
+      "댕그랑 댕그랑 풍경 소리",
+      "산사 바람 따라 콧노래"
+    ]
+  },
+  {
+    "id": "gb-buddhist-3",
+    "album": "buddhist",
+    "albumName": "🙏 불교 트로트",
+    "no": 3,
+    "title": "오늘도 무탈하면 그만이지",
+    "artist": "금빛노래",
+    "video": "J0Rdhs_yfUk",
+    "at": 339,
+    "atLabel": "5분 39초부터",
+    "lines": [
+      "아침에 눈을 떠 밥 한 술 먹을 수 있으면",
+      "그것도 참 고마운 복인 걸",
+      "남보다 많이 가진 게 중요한 게 아니라",
+      "오늘 하루 편안하면 그만이지",
+      "오늘도 무탈하면 그만이지",
+      "밥 잘 먹고 잠 잘 자면 그만이지",
+      "크게 웃고 가볍게 걷는 하루",
+      "그게 바로 최고의 행복이지",
+      "욕심 한 보따리 내려놓고 보니",
+      "빈손이 오히려 참 넉넉하네",
+      "마음의 마중물 한 바가지 붓고",
+      "정다운 이웃과 인사 나누세",
+      "오늘도 무탈하면 그만이지",
+      "밥 잘 먹고 잠 잘 자면 그만이지",
+      "크게 웃고 가볍게 걷는 하루",
+      "그게 바로 최고의 행복이지",
+      "누워서 하루를 곰곰 세어 보면",
+      "고마운 일이 참 많았네",
+      "작은 것에도 웃을 수 있으니",
+      "내 인생 참 잘 살고 있네",
+      "무탈하면 그만이지 무탈하면 그만이지",
+      "오늘 하루 참 고맙네"
+    ]
+  },
+  {
+    "id": "gb-buddhist-4",
+    "album": "buddhist",
+    "albumName": "🙏 불교 트로트",
+    "no": 4,
+    "title": "연꽃처럼 활짝 웃어 보세",
+    "artist": "금빛노래",
+    "video": "J0Rdhs_yfUk",
+    "at": 523,
+    "atLabel": "8분 43초부터",
+    "lines": [
+      "진흙탕 속에서도 고개를 들고",
+      "맑은 얼굴로 하늘을 보네",
+      "미워할 시간에 사랑을 나누고",
+      "아픈 곳은 웃음으로 덮어 보세",
+      "연꽃처럼 활짝 웃어 보세",
+      "흙 묻은 마음도 환하게 피워 보세",
+      "한 번 웃고 두 번 웃으면",
+      "온 세상이 다 꽃밭이 되네",
+      "비바람 몰아쳐도 뿌리는 깊어",
+      "내일이면 또 봉오리 맺겠지",
+      "지난 아픔은 거름이 되어 주고",
+      "오늘의 나는 더 환하게 피네",
+      "연꽃처럼 활짝 웃어 보세",
+      "흙 묻은 마음도 환하게 피워 보세",
+      "한 번 웃고 두 번 웃으면",
+      "온 세상이 다 꽃밭이 되네",
+      "노을빛 물드는 연못가에 서면",
+      "내 마음도 고운 빛으로 물드네",
+      "서로의 손을 꼭 잡고 웃어 보면",
+      "무엇이든 이겨 낼 수 있네",
+      "연꽃처럼 활짝 웃어 보세",
+      "고운 마음 꽃피우세"
+    ]
+  },
+  {
+    "id": "gb-buddhist-5",
+    "album": "buddhist",
+    "albumName": "🙏 불교 트로트",
+    "no": 5,
+    "title": "도란도란 정든 산길",
+    "artist": "금빛노래",
+    "video": "J0Rdhs_yfUk",
+    "at": 692,
+    "atLabel": "11분 32초부터",
+    "lines": [
+      "아침 산길에 이웃이 보이네",
+      "어깨 스치며 도란도란 이야기꽃 피네",
+      "보따리 하나 나눠 들고 가면",
+      "무거운 길도 가볍게 느껴지네",
+      "도란도란 정든 산길",
+      "정 나누며 걷는 길",
+      "윤슬처럼 반짝이는 웃음 속에",
+      "오늘도 마음이 참 따뜻하네",
+      "국수 한 그릇에 정이 오가고",
+      "김치 한 포기 나눠 먹으며",
+      "잔소리도 정으로 듣는 이 길",
+      "걸으면 걸을수록 정이 드네",
+      "도란도란 정든 산길",
+      "정 나누며 걷는 길",
+      "윤슬처럼 반짝이는 웃음 속에",
+      "오늘도 마음이 참 따뜻하네",
+      "베풀면 베풀수록 내 마음이 채워지고",
+      "나누면 나눌수록 웃음이 늘어나네",
+      "손잡고 도란도란 걸어가는 길",
+      "여기가 바로 내 고향 같네",
+      "도란도란 정든 산길",
+      "오늘도 도란도란 걸어가세"
+    ]
+  },
+  {
+    "id": "gb-autumn-1",
+    "album": "autumn",
+    "albumName": "🍂 가을 감성 발라드",
+    "no": 1,
+    "title": "낙엽 편지",
+    "artist": "금빛노래",
+    "video": "AhSBaHbiBHI",
+    "at": 0,
+    "atLabel": "처음부터",
+    "lines": [
+      "창밖엔 낙엽이 한 장씩 내려",
+      "바람에 실려서 내게 인사해",
+      "지난 여름 뜨겁던 날들도",
+      "가을 햇살 속에 잠이 드네",
+      "낙엽 편지 한 장 받아 든 마음",
+      "노란 물결 따라 걷는 이 길",
+      "멀리 있어도 따뜻한 기억",
+      "가을이 내게 다가오네",
+      "골목길 은행잎 밟으며 걸어",
+      "작은 소리에도 마음이 설레",
+      "돌아보면 참 많은 날들",
+      "웃으며 보내온 내 하루였네",
+      "낙엽 편지 한 장 받아 든 마음",
+      "노란 물결 따라 걷는 이 길",
+      "멀리 있어도 따뜻한 기억",
+      "가을이 내게 다가오네"
+    ]
+  },
+  {
+    "id": "gb-autumn-2",
+    "album": "autumn",
+    "albumName": "🍂 가을 감성 발라드",
+    "no": 2,
+    "title": "가을 창가에서",
+    "artist": "금빛노래",
+    "video": "AhSBaHbiBHI",
+    "at": 135,
+    "atLabel": "2분 15초부터",
+    "lines": [
+      "커피잔 김 위로 햇살이 번져",
+      "창가에 앉아서 하루를 세네",
+      "어제의 걱정은 잠시 접어 두고",
+      "바람 소리만 듣고 있네",
+      "가을 창가에서 마음이 쉬네",
+      "노을빛 물드는 하늘을 보며",
+      "지나온 날들도 고맙다 말해",
+      "오늘도 나는 살아 있네",
+      "코스모스 흔들려 길가에 서서",
+      "작은 얼굴로 나를 부르네",
+      "천천히 걸어도 괜찮다 말해",
+      "가을이 나를 안아 주네",
+      "가을 창가에서 마음이 쉬네",
+      "노을빛 물드는 하늘을 보며",
+      "지나온 날들도 고맙다 말해",
+      "오늘도 나는 살아 있네"
+    ]
+  },
+  {
+    "id": "gb-autumn-3",
+    "album": "autumn",
+    "albumName": "🍂 가을 감성 발라드",
+    "no": 3,
+    "title": "그리운 가을길",
+    "artist": "금빛노래",
+    "video": "AhSBaHbiBHI",
+    "at": 270,
+    "atLabel": "4분 30초부터",
+    "lines": [
+      "단풍 물든 산길을 혼자 걸으면",
+      "멀리서 누가 나를 부르는 듯",
+      "고개를 돌려 보면 바람뿐인데",
+      "그리움만 나를 따라오네",
+      "가을길 따라서 걸어 보면",
+      "잊고 지낸 얼굴이 떠오르네",
+      "한 번만 만나도 좋을 것 같은",
+      "그리운 사람이 생각나네",
+      "추억은 책갈피처럼 남아서",
+      "한 장 한 장 넘길 때마다 따뜻해",
+      "소중했던 그 시절 그 사람들",
+      "모두 다 잘 지내고 있겠지",
+      "가을길 따라서 걸어 보면",
+      "잊고 지낸 얼굴이 떠오르네",
+      "한 번만 만나도 좋을 것 같은",
+      "그리운 사람이 생각나네"
+    ]
+  },
+  {
+    "id": "gb-autumn-4",
+    "album": "autumn",
+    "albumName": "🍂 가을 감성 발라드",
+    "no": 4,
+    "title": "단풍잎 한 장",
+    "artist": "금빛노래",
+    "video": "AhSBaHbiBHI",
+    "at": 414,
+    "atLabel": "6분 54초부터",
+    "lines": [
+      "길에서 주운 단풍잎 한 장",
+      "손바닥 위에 올려 놓고",
+      "빛깔마다 다르게 물들어",
+      "우리 인생 참 닮았네",
+      "단풍잎 한 장 가슴에 품고",
+      "가을 하늘을 바라보네",
+      "어떤 날 힘들어도 웃을 수 있게",
+      "내 오늘도 반짝이기를",
+      "서로 다른 색깔이 모여서",
+      "고운 한 폭 그림이 되듯",
+      "우리 모두 조금씩 다르지만",
+      "마음만은 하나였네",
+      "단풍잎 한 장 가슴에 품고",
+      "가을 하늘을 바라보네",
+      "어떤 날 힘들어도 웃을 수 있게",
+      "내 오늘도 반짝이기를"
+    ]
+  },
+  {
+    "id": "gb-autumn-5",
+    "album": "autumn",
+    "albumName": "🍂 가을 감성 발라드",
+    "no": 5,
+    "title": "늦가을 노을",
+    "artist": "금빛노래",
+    "video": "AhSBaHbiBHI",
+    "at": 536,
+    "atLabel": "8분 56초부터",
+    "lines": [
+      "해가 저무는 강가에 서면",
+      "하늘이 붉게 물들어 오네",
+      "오늘 하루도 참 수고했어",
+      "스스로에게 말해 보네",
+      "늦가을 노을이 나를 감싸네",
+      "따뜻한 빛으로 길을 비추네",
+      "내일도 이렇게 걸어갈 수 있게",
+      "노을빛 마음이 남아 있네",
+      "집으로 돌아가는 길에서",
+      "저녁 바람이 옷깃을 스치네",
+      "고맙다고 한 번 말해 보면",
+      "가을 하루가 웃어 주네",
+      "늦가을 노을이 나를 감싸네",
+      "따뜻한 빛으로 길을 비추네",
+      "내일도 이렇게 걸어갈 수 있게",
+      "노을빛 마음이 남아 있네"
+    ]
+  },
+  {
+    "id": "gb-carol-1",
+    "album": "carol",
+    "albumName": "🎄 창작 크리스마스 캐럴",
+    "no": 1,
+    "title": "12월의 우체국",
+    "artist": "금빛노래",
+    "video": "EesfdjFsNEg",
+    "at": 0,
+    "atLabel": "처음부터",
+    "lines": [
+      "유리문에 김 서린 손끝으로",
+      "올해의 마지막 우표를 붙여",
+      "받는 사람 칸은 비워 둔 채",
+      "작은 별 하나 그려 두었네",
+      "누가 펼쳐 볼지 몰라도",
+      "마음은 길을 잃지 않아",
+      "십이월의 우체국 불은 꺼지지 않아",
+      "밤새 쌓인 편지들이 노래를 해",
+      "메리 크리스마스, 이름 없이 불러도",
+      "따뜻한 말은 다 닿을 거야",
+      "창밖에는 눈발이 빗금을 긋고",
+      "안에서는 손난로가 돌아가",
+      "누군가의 서툰 손글씨가",
+      "우체통을 조금 데워 놓네",
+      "십이월의 우체국 불은 꺼지지 않아",
+      "밤새 쌓인 편지들이 노래를 해",
+      "메리 크리스마스, 이름 없이 불러도",
+      "따뜻한 말은 다 닿을 거야",
+      "이름 없이 불러도",
+      "따뜻한 말은 다 닿을 거야"
+    ]
+  },
+  {
+    "id": "gb-carol-2",
+    "album": "carol",
+    "albumName": "🎄 창작 크리스마스 캐럴",
+    "no": 2,
+    "title": "왼손 장갑",
+    "artist": "금빛노래",
+    "video": "EesfdjFsNEg",
+    "at": 137,
+    "atLabel": "2분 17초부터",
+    "lines": [
+      "버스 손잡이 잡은 채로",
+      "한 짝 남은 장갑을 봤어",
+      "왼손은 주머니 속에 숨어",
+      "오늘따라 겨울이 길어",
+      "그런데 웃는 소리가",
+      "내 뒤에서 들려왔어",
+      "왼손 장갑 하나 때문에",
+      "우린 같은 정류장에 섰어",
+      "메리 크리스마스 대신",
+      "\"이거 맞으세요?\" 그 한마디",
+      "겨울이 조금 짧아졌어",
+      "종이컵 코코아 두 개 들고",
+      "횡단보도 앞에 나란히",
+      "빨간불이 바뀌는 동안",
+      "이름도 못 물어봤지만",
+      "왼손 장갑 하나 때문에",
+      "우린 같은 정류장에 섰어",
+      "메리 크리스마스 대신",
+      "\"이거 맞으세요?\" 그 한마디",
+      "겨울이 조금 짧아졌어",
+      "겨울이 조금 짧아졌어"
+    ]
+  },
+  {
+    "id": "gb-carol-3",
+    "album": "carol",
+    "albumName": "🎄 창작 크리스마스 캐럴",
+    "no": 3,
+    "title": "새벽 네 시 빵집",
+    "artist": "금빛노래",
+    "video": "EesfdjFsNEg",
+    "at": 271,
+    "atLabel": "4분 31초부터",
+    "lines": [
+      "아직 어둠이 남은 골목",
+      "제일 먼저 켜지는 불",
+      "밀가루 먼지 춤을 추고",
+      "오븐이 천천히 숨을 쉬어",
+      "세상이 눈뜨기 전에",
+      "누군가 먼저 따뜻해져",
+      "새벽 네 시 빵집의 창문이",
+      "온 거리를 데우고 있어",
+      "크리스마스의 첫 손님은",
+      "아직 이름도 없는 사람",
+      "그래도 웃으며 문을 열어",
+      "장갑 낀 손으로 빵을 고르고",
+      "김 서린 유리에 하트를 그려",
+      "동전 몇 개를 내려놓고",
+      "즐거운 성탄 인사를 남겨",
+      "새벽 네 시 빵집의 창문이",
+      "온 거리를 데우고 있어",
+      "크리스마스의 첫 손님은",
+      "아직 이름도 없는 사람",
+      "그래도 웃으며 문을 열어",
+      "온 거리를 데우고 있어"
+    ]
+  },
+  {
+    "id": "gb-carol-4",
+    "album": "carol",
+    "albumName": "🎄 창작 크리스마스 캐럴",
+    "no": 4,
+    "title": "계단 위 불빛 한 줄",
+    "artist": "금빛노래",
+    "video": "EesfdjFsNEg",
+    "at": 411,
+    "atLabel": "6분 51초부터",
+    "lines": [
+      "낡은 아파트 삼 층 계단",
+      "누가 먼저 걸었는지 몰라도",
+      "한 줄로 이어진 작은 전구",
+      "층층이 마음을 밝혀 두었네",
+      "초인종 대신 노크 한 번",
+      "메리 크리스마스 작게 말해",
+      "계단 위 불빛 한 줄이",
+      "우리 집 현관까지 왔어",
+      "어두운 층도 환한 층도",
+      "같은 노래를 부르고 있어",
+      "손뼉을 마주치면 겨울이 웃어",
+      "윗집 아이는 종이 별을 들고",
+      "아랫집 어른은 쿠키를 나눠",
+      "서로의 이름은 잘 몰라도",
+      "오늘만큼은 한 가족 같아",
+      "계단 위 불빛 한 줄이",
+      "우리 집 현관까지 왔어",
+      "어두운 층도 환한 층도",
+      "같은 노래를 부르고 있어",
+      "손뼉을 마주치면 겨울이 웃어",
+      "같은 노래를 부르고 있어"
+    ]
+  }
+];
 
   /* ══════════════ 저장 ══════════════ */
   var S = { lang: 'ko', size: 2, theme: 'dark', sub: false, mode: 'auto', speed: 4, songs: [], seeded: false, aeguk: false };
@@ -814,10 +1752,13 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     $('#scr-lib').hidden = name !== 'lib';
     $('#scr-edit').hidden = name !== 'edit';
     $('#scr-play').hidden = name !== 'play';
-    document.body.classList.toggle('locked', name === 'play');
+    $('#scr-geumbit').hidden = name !== 'geumbit';
+    $('#scr-gsong').hidden = name !== 'gsong';
+    document.body.classList.toggle('locked', name === 'play' || name === 'gsong');
     if (name !== 'play') { stopMedia(); }
     if (name === 'lib') { renderLib(); window.scrollTo(0, 0); }
     if (name === 'edit') { window.scrollTo(0, 0); }
+    if (name === 'geumbit') { window.scrollTo(0, 0); }
   }
 
   function openSong(id, push) {
@@ -842,11 +1783,133 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     showScreen('lib');
   }
 
+  /* ══════════════ 🌟 금빛노래 따라부르기 ══════════════ */
+  var gb = { album: 'all', id: null, size: 1 };
+  var GB_SIZES = ['23px', '27px', '33px'];
+
+  function gbFind(id) {
+    for (var i = 0; i < GB_SONGS.length; i++) { if (GB_SONGS[i].id === id) return GB_SONGS[i]; }
+    return null;
+  }
+  function gbYtUrl(sg) {
+    return 'https://www.youtube.com/watch?v=' + sg.video + (sg.at ? '&t=' + sg.at + 's' : '');
+  }
+  function gbTimeText(sg) {
+    if (S.lang === 'en') {
+      if (!sg.at) { return 'the very beginning'; }
+      var m = Math.floor(sg.at / 60), sec = sg.at % 60;
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+    return sg.atLabel;
+  }
+
+  function renderGeumbitHome() {
+    var sub = $('#gbCornerSub');
+    if (sub) { sub.textContent = t('gbSub', { n: GB_SONGS.length }); }
+  }
+
+  function renderGeumbit(album) {
+    gb.album = album || 'all';
+    var tabs = $('#gbTabs');
+    tabs.innerHTML = '<button type="button" class="gbtab" data-album="all" aria-pressed="' + (gb.album === 'all') + '">' +
+      esc(t('gbAll', { n: GB_SONGS.length })) + '</button>' +
+      GB_ALBUMS.map(function (a) {
+        return '<button type="button" class="gbtab" data-album="' + esc(a.id) + '" aria-pressed="' + (gb.album === a.id) + '">' +
+          esc(a.emoji + ' ' + a.name) + ' ' + a.count + '</button>';
+      }).join('');
+    var groups = gb.album === 'all' ? GB_ALBUMS : GB_ALBUMS.filter(function (a) { return a.id === gb.album; });
+    $('#gbList').innerHTML = groups.map(function (a) {
+      var rows = GB_SONGS.filter(function (s) { return s.album === a.id; }).map(function (s) {
+        return '<button type="button" class="gbsong" data-song="' + esc(s.id) + '">' +
+          '<span class="gbnum">' + esc(s.no) + '</span>' +
+          '<span class="gbinfo"><b>' + esc(s.title) + '</b>' +
+          '<small>' + esc(s.artist) + ' · ' + esc(a.emoji + ' ' + a.name) + '</small></span>' +
+          '<span class="gbchev" aria-hidden="true">▶</span></button>';
+      }).join('');
+      return '<div class="gbgroup"><div class="gbgrouphead"><b>' + esc(a.emoji + ' ' + a.name) + '</b>' +
+        '<small>' + esc(a.sub) + '</small></div>' + rows + '</div>';
+    }).join('');
+  }
+
+  function openGeumbit(album, push) {
+    route = { scr: 'geumbit', id: null, album: album || 'all' };
+    if (push !== false) { try { history.pushState({ scr: 'geumbit', album: album || 'all' }, ''); } catch (e) {} }
+    renderGeumbit(album || 'all');
+    showScreen('geumbit');
+  }
+
+  function openGeumbitSong(id, push) {
+    var sg = gbFind(id);
+    if (!sg) { openGeumbit(gb.album, push); return; }
+    route = { scr: 'gsong', id: id };
+    if (push !== false) { try { history.pushState({ scr: 'gsong', id: id }, ''); } catch (e) {} }
+    renderGsong(sg);
+    showScreen('gsong');
+  }
+
+  function renderGsong(sg) {
+    gb.id = sg.id;
+    $('#gsTitle').textContent = sg.title;
+    $('#gsArtist').textContent = sg.artist + ' · ' + sg.albumName +
+      (S.lang === 'en' ? ' · No.' + sg.no : ' ' + sg.no + '번째 곡');
+    $('#gsPlay').href = gbYtUrl(sg);
+    $('#gsPlaySub').textContent = t('gbPlaySub', { time: gbTimeText(sg) });
+    $('#gsNote').textContent = t('gbNote2', { time: gbTimeText(sg) });
+    $('#gsLyrics').innerHTML = sg.lines.map(function (line) {
+      return '<p>' + esc(line) + '</p>';
+    }).join('') + '<p class="gsent">' + esc(t('gbEnd')) + '</p>';
+    $('#gsLyrics').scrollTop = 0;
+    $('#scr-gsong').style.setProperty('--gs', GB_SIZES[gb.size]);
+    $('#gsSize').textContent = gb.size === 2 ? '가－' : '가＋';
+    $('#gsSize').setAttribute('aria-label', gb.size === 2 ? '가사 글씨 보통으로' : '가사 글씨 크게');
+    $('#gsPrev').textContent = S.lang === 'en' ? '◀ Prev' : '◀ 이전 곡';
+    $('#gsNext').textContent = S.lang === 'en' ? 'Next ▶' : '다음 곡 ▶';
+  }
+
+  function gbStep(dir) {
+    var cur = gbFind(gb.id);
+    if (!cur) return;
+    var same = GB_SONGS.filter(function (s) { return s.album === cur.album; });
+    var j = 0;
+    for (var k = 0; k < same.length; k++) { if (same[k].id === cur.id) { j = k; break; } }
+    var tgt = same[(j + dir + same.length) % same.length];
+    try { history.replaceState({ scr: 'gsong', id: tgt.id }, ''); } catch (e) {}
+    openGeumbitSong(tgt.id, false);
+  }
+
+  $('#gbOpen').addEventListener('click', function () { openGeumbit('all', true); });
+  $('#gbTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-album]');
+    if (!b) return;
+    var key = b.getAttribute('data-album');
+    try { history.replaceState({ scr: 'geumbit', album: key }, ''); } catch (er) {}
+    renderGeumbit(key);
+  });
+  $('#gbBack').addEventListener('click', function () { try { history.back(); } catch (e) { showLib(false); } });
+  $('#gbList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-song]');
+    if (b) { openGeumbitSong(b.getAttribute('data-song'), true); }
+  });
+  $('#gsBack').addEventListener('click', function () {
+    try { history.back(); } catch (e) { openGeumbit(gb.album, false); }
+  });
+  $('#gsSize').addEventListener('click', function () {
+    gb.size = gb.size === 2 ? 1 : 2;
+    $('#scr-gsong').style.setProperty('--gs', GB_SIZES[gb.size]);
+    $('#gsSize').textContent = gb.size === 2 ? '가－' : '가＋';
+    $('#gsSize').setAttribute('aria-label', gb.size === 2 ? '가사 글씨 보통으로' : '가사 글씨 크게');
+  });
+  $('#gsPrev').addEventListener('click', function () { gbStep(-1); });
+  $('#gsNext').addEventListener('click', function () { gbStep(1); });
+
+
   window.addEventListener('popstate', function (e) {
     if (dlgOpen) { closeInstall(); return; }
     var st = (e && e.state) || {};
     if (st.scr === 'play' && st.id) { openSong(st.id, false); return; }
     if (st.scr === 'edit') { openEdit(st.id || null, false); return; }
+    if (st.scr === 'geumbit') { openGeumbit(st.album || 'all', false); return; }
+    if (st.scr === 'gsong' && st.id) { openGeumbitSong(st.id, false); return; }
     if (Pending.afterBack) {
       var id = Pending.afterBack; Pending.afterBack = null;
       showLib(false);
@@ -1667,6 +2730,9 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     }
     if (route.scr === 'edit') { updateFileChip(); updateParseInfo(); }
     if (route.scr === 'lib') { renderLib(); }
+    renderGeumbitHome();
+    if (route.scr === 'geumbit') { renderGeumbit(gb.album); }
+    if (route.scr === 'gsong') { var gcur = gbFind(gb.id); if (gcur) { renderGsong(gcur); } }
   }
 
   $('#btnLang').addEventListener('click', function () {
@@ -1675,6 +2741,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     applyI18n();
     if (route.scr === 'edit') { $('#editHead').textContent = t(findSong(editingId) ? 'editExisting' : 'editNew'); }
     renderFindRecent();
+    renderQuick();
+    renderSaved();
     if (find.listening) setMicUI(true);
   });
 
@@ -1885,6 +2953,266 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     });
   }
 
+  /* ── ⚡ 원터치 기본 단어 · ➕ 내 단어 ── */
+  var QUICK_KEY = 'waglingLyrics.quick.v1';
+  var QUICK_MAX = 12;
+  var QUICK_WORDS = [
+    { q: '사랑', ic: '❤️' }, { q: '행복', ic: '😊' }, { q: '그리움', ic: '🌙' }, { q: '고향', ic: '🏡' },
+    { q: '엄마', ic: '🌸' }, { q: '가을', ic: '🍂' }, { q: '바람', ic: '🍃' }, { q: '눈물', ic: '💧' },
+    { q: '청춘', ic: '✨' }, { q: '추억', ic: '☕' }
+  ];
+  var QUICK_GENRES = [
+    { q: '트로트 메들리', ic: '🎵', genre: true }, { q: '7080 인기곡', ic: '🎶', genre: true },
+    { q: '옛날 가요', ic: '📻', genre: true }, { q: '민요 메들리', ic: '🥁', genre: true }
+  ];
+  var quick = { mine: [] };
+
+  function loadQuick() {
+    try {
+      var raw = localStorage.getItem(QUICK_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.mine)) return;
+      quick.mine = o.mine.filter(function (x) {
+        return typeof x === 'string' && x.replace(/\s+/g, ' ').trim();
+      }).map(function (x) {
+        return String(x).replace(/\s+/g, ' ').trim().slice(0, 20);
+      }).slice(0, QUICK_MAX);
+    } catch (e) {}
+  }
+  function saveQuick() {
+    try { localStorage.setItem(QUICK_KEY, JSON.stringify({ mine: quick.mine })); } catch (e) {}
+  }
+
+  /* 단어 → 유튜브 검색 주소 (감성 단어는 ‘노래 모음’, 장르는 그대로) */
+  function quickUrl(item) {
+    var term = item.genre ? item.q : item.q + ' 노래 모음';
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(term);
+  }
+  function openBlank(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function goQuick(item) {
+    if (!item || !item.q) return;
+    setFindText(item.q);
+    find.last = 'yt';
+    rememberFind(item.q);
+    saveFind();
+    var url = quickUrl(item);
+    if (!openBlank(url)) { try { location.href = url; } catch (e) {} }
+  }
+
+  function quickBtnHTML(item, cls) {
+    return '<button type="button" class="qbtn' + (item.genre ? ' genre' : '') + (cls || '') + '"' +
+      ' data-q="' + esc(item.q) + '" data-genre="' + (item.genre ? '1' : '0') + '">' +
+      '<span class="qi" aria-hidden="true">' + item.ic + '</span>' +
+      '<span class="qt">' + esc(item.q) + '</span></button>';
+  }
+
+  function renderMyWords() {
+    var box = $('#myWordRows');
+    if (!box) return;
+    if (!quick.mine.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = quick.mine.map(function (w, i) {
+      return '<div class="myrow">' +
+        '<button type="button" class="qbtn mine" data-mine="' + i + '">' +
+          '<span class="qi" aria-hidden="true">⭐</span><span class="qt">' + esc(w) + '</span></button>' +
+        '<button type="button" class="qdel" data-minedel="' + i + '"' +
+          ' aria-label="' + esc(t('myWordDeleteAria')) + '">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderQuick() {
+    var grid = $('#quickGrid'), genres = $('#genreGrid');
+    if (grid) grid.innerHTML = QUICK_WORDS.map(function (x) { return quickBtnHTML(x); }).join('');
+    if (genres) genres.innerHTML = QUICK_GENRES.map(function (x) { return quickBtnHTML(x); }).join('');
+    renderMyWords();
+  }
+
+  function addMyWord() {
+    var el = $('#myWordInput');
+    var v = String((el && el.value) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!v) { toast(t('myWordNeed')); try { el.focus(); } catch (e) {} return; }
+    var dup = quick.mine.some(function (x) { return x === v; }) ||
+      QUICK_WORDS.concat(QUICK_GENRES).some(function (x) { return x.q === v; });
+    if (dup) { toast(t('myWordDup')); return; }
+    if (quick.mine.length >= QUICK_MAX) { toast(t('myWordFull', { n: QUICK_MAX })); return; }
+    quick.mine.push(v);
+    saveQuick(); renderMyWords();
+    if (el) el.value = '';
+    toast(t('myWordSaved', { w: v }));
+  }
+
+  function removeMyWord(i) {
+    var w = quick.mine[i];
+    if (w == null) return;
+    quick.mine.splice(i, 1);
+    saveQuick(); renderMyWords();
+    toast(t('myWordDeleted'), {
+      label: t('undo'),
+      fn: function () {
+        quick.mine.splice(Math.min(i, quick.mine.length), 0, w);
+        saveQuick(); renderMyWords();
+      }
+    });
+  }
+
+  var quickWrapEl = $('#quickWrap');
+  if (quickWrapEl) {
+    quickWrapEl.addEventListener('click', function (e) {
+      var del = e.target.closest('[data-minedel]');
+      if (del) { removeMyWord(Number(del.getAttribute('data-minedel'))); return; }
+      var mine = e.target.closest('[data-mine]');
+      if (mine) {
+        var w = quick.mine[Number(mine.getAttribute('data-mine'))];
+        if (w) goQuick({ q: w, ic: '⭐' });
+        return;
+      }
+      var b = e.target.closest('.qbtn[data-q]');
+      if (b) goQuick({ q: b.getAttribute('data-q'), ic: '', genre: b.getAttribute('data-genre') === '1' });
+    });
+  }
+  var myWordInputEl = $('#myWordInput');
+  if (myWordInputEl) {
+    myWordInputEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      addMyWord();
+    });
+  }
+  var myWordAddEl = $('#myWordAdd');
+  if (myWordAddEl) myWordAddEl.addEventListener('click', addMyWord);
+
+  /* ── ⭐ 찾은 노래 주소 저장 ── */
+  var SAVE_KEY = 'waglingLyrics.savedSongs.v1';
+  var SAVE_MAX = 30;
+  var saved = { list: [], no: 0 };
+
+  function normUrl(v) {
+    var s = String(v || '').trim().slice(0, 500);
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return /\s/.test(s) ? '' : s;
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(s)) return '';
+    if (s.indexOf('.') > 0 && !/\s/.test(s)) return 'https://' + s;
+    return '';
+  }
+  function hostOf(u) {
+    try {
+      var h = new URL(u).hostname.replace(/^www\./i, '');
+      return h || '';
+    } catch (e) { return ''; }
+  }
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.list)) return;
+      saved.list = o.list.filter(function (x) {
+        return x && normUrl(x.u);
+      }).map(function (x) {
+        return {
+          t: String(x.t || '').replace(/\s+/g, ' ').trim().slice(0, 60) || '저장한 노래',
+          u: normUrl(x.u), ts: Number(x.ts) || Date.now()
+        };
+      }).slice(0, SAVE_MAX);
+      saved.no = Math.max(0, Number(o.no) || 0);
+    } catch (e) {}
+  }
+  function saveSaved() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ list: saved.list, no: saved.no })); } catch (e) {}
+  }
+
+  function nextSavedNo() {
+    var n = saved.no + 1;
+    while (saved.list.some(function (x) { return x.t === t('saveDefaultTitle', { n: n }); })) n++;
+    saved.no = n;
+    return n;
+  }
+
+  function renderSaved() {
+    var box = $('#saveList'), empty = $('#saveEmpty');
+    if (!box) return;
+    if (empty) empty.hidden = !!saved.list.length;
+    box.innerHTML = saved.list.map(function (x, i) {
+      var host = hostOf(x.u);
+      return '<div class="srow">' +
+        '<a class="sopen" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer" data-saved="' + i + '">' +
+          '<span class="sic" aria-hidden="true">▶</span>' +
+          '<span class="stx"><b>' + esc(x.t) + '</b>' + (host ? '<small>' + esc(host) + '</small>' : '') + '</span>' +
+        '</a>' +
+        '<button type="button" class="qdel" data-saveddel="' + i + '"' +
+          ' aria-label="' + esc(t('savedDeleteAria')) + '">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function addSaved() {
+    var tEl = $('#saveTitleInput'), uEl = $('#saveUrlInput');
+    var rawUrl = String((uEl && uEl.value) || '').trim();
+    var url = normUrl(rawUrl);
+    if (!rawUrl) { toast(t('saveNeedUrl')); try { uEl.focus(); } catch (e) {} return; }
+    if (!url) { toast(t('saveBadUrl')); try { uEl.focus(); } catch (e) {} return; }
+    if (saved.list.length >= SAVE_MAX) { toast(t('saveFull', { n: SAVE_MAX })); return; }
+    var title = String((tEl && tEl.value) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!title) title = t('saveDefaultTitle', { n: nextSavedNo() });
+    saved.list.unshift({ t: title, u: url, ts: Date.now() });
+    saveSaved(); renderSaved();
+    if (tEl) tEl.value = '';
+    if (uEl) uEl.value = '';
+    toast(t('savedOk'));
+  }
+
+  function removeSaved(i) {
+    var item = saved.list[i];
+    if (!item) return;
+    saved.list.splice(i, 1);
+    saveSaved(); renderSaved();
+    toast(t('savedDeleted'), {
+      label: t('undo'),
+      fn: function () {
+        saved.list.splice(Math.min(i, saved.list.length), 0, item);
+        saveSaved(); renderSaved();
+      }
+    });
+  }
+
+  var saveSecEl = $('#saveSec');
+  if (saveSecEl) {
+    saveSecEl.addEventListener('click', function (e) {
+      var del = e.target.closest('[data-saveddel]');
+      if (del) { removeSaved(Number(del.getAttribute('data-saveddel'))); }
+    });
+  }
+  var saveBtnEl = $('#saveBtn');
+  if (saveBtnEl) saveBtnEl.addEventListener('click', addSaved);
+  var saveUrlEl = $('#saveUrlInput');
+  if (saveUrlEl) {
+    saveUrlEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      addSaved();
+    });
+  }
+  var saveTitleEl = $('#saveTitleInput');
+  if (saveTitleEl) {
+    saveTitleEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      try { $('#saveUrlInput').focus(); } catch (er) {}
+    });
+  }
+
   /* ── 말로 찾기 (브라우저 음성인식) ── */
   function SR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 
@@ -2073,13 +3401,18 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   function boot() {
     loadStore();
     loadFind();
+    loadQuick();
+    loadSaved();
     if (S.lang === 'en') { document.documentElement.lang = 'en'; }
     applyI18n();
     renderLib();
+    renderGeumbitHome();
     showScreen('lib');
     syncInstallPill();
     syncFindBox();
     renderFindRecent();
+    renderQuick();
+    renderSaved();
     if (!SR()) { showFindNote('findMicNo'); }
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
