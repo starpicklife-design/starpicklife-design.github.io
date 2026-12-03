@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-04 와글링 피아노 (Wagling Piano) v6 · 내 목소리 녹음 · 프롬프트 저장 (로컬 시제품 · 배포 전)
+<!-- build: 2026-12-04 와글링 피아노 (Wagling Piano) v6.2 · 아래 탭 바 늘 화면에 (긴급 수정)
+     · v6.2: 안드로이드 하단 내비게이션 바가 화면을 덮어도(환경값 0) 아래 탭 바(`건반 · 📚 노래 · 쉬운 화음`)가
+       가려지거나 화면 밖으로 밀리지 않게 — 탭 바를 뷰포트 바닥에 고정하고, JS로 가림 높이(--sbg)와
+       탭 바 높이(--tabh)를 재서 본문 아래에 비워 둔다. 건반이 모자라면 화면 안에서 스크롤(잘림 0). 서비스워커 v9
+     · v6 → build: 2026-12-04 와글링 피아노 (Wagling Piano) v6 · 내 목소리 녹음 · 프롬프트 저장 (로컬 시제품 · 배포 전)
      · v6.1: 녹음 결과 줄에 `🎼 악보로 보기` — 읽은 음정·길이(durMs)로 오선지 악보(높은음자리표·임시표#·계이름·4/4 마디선·추정 BPM/조성)를
        내 멜로디와 같은 종이 질감으로 모달에 띄우고, `🖼️ 악보 이미지 저장`으로 PNG 내려받기 · 인식된 음이 0개면 안내
      · 📚 노래 탭 목록 바로 위 `🎙️ 내 목소리 녹음 · 프롬프트 저장` 카드 — 흥얼거린 목소리를 MediaRecorder로 담고
@@ -477,9 +481,12 @@ img,svg{max-width:100%}
 @media (max-height:899px){ #chordHint{display:none} }
 
 /* ── 아래 탭 ─────────────────────────────── */
+/* 안드로이드 하단 내비게이션 바가 화면을 덮어도(환경값 0) 탭이 가려지지 않게
+   --sbg(JS가 계산한 가림 높이)를 더한다. 화면 높이에 상관없이 늘 뷰포트 바닥에 고정. */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
-  background:rgba(255,251,243,.97);backdrop-filter:blur(8px);
-  border-top:1.5px solid #E6D9C4;padding:.24rem .3rem calc(.24rem + env(safe-area-inset-bottom));
+  background:rgba(255,251,243,.98);backdrop-filter:blur(8px);
+  border-top:1.5px solid #E6D9C4;
+  padding:.24rem .3rem calc(.24rem + env(safe-area-inset-bottom,0px) + var(--sbg,0px));
   box-shadow:0 -3px 14px rgba(70,50,20,.10)}
 .tbtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:.02rem;min-height:3.1rem;border-radius:.7rem;color:#7A7F8E;font-weight:900}
@@ -707,7 +714,7 @@ html.big{font-size:22px}
 @media not all and (min-width:560px) and (max-height:560px){
   html,body{height:100%}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;
-    padding-bottom:0;overflow:hidden}
+    padding-bottom:var(--tabh,3.4rem);overflow:hidden}
 
   /* ── 머리말 콤팩트 ── */
   .top{padding:calc(.3rem + env(safe-area-inset-top)) .5rem .34rem}
@@ -725,8 +732,9 @@ html.big{font-size:22px}
     -webkit-overflow-scrolling:touch}
 
   /* ── 건반 탭: 남는 세로 전부 건반 ── */
-  #viewKeys.view{display:flex;flex-direction:column;justify-content:space-between;
-    overflow:hidden;padding:.24rem .5rem 0}
+  /* 건반 탭: 남는 세로는 건반에, 넘치면 화면 안에서 스크롤(잘려서 못 보는 일 없게) */
+  #viewKeys.view{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.24rem .5rem .28rem}
   #viewKeys .showbox{padding:.24rem .52rem .3rem;border-radius:.8rem}
   #viewKeys .showtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
     align-items:center;gap:.4rem}
@@ -755,19 +763,19 @@ html.big{font-size:22px}
   #viewKeys .drumrow{margin-top:.24rem;gap:.24rem}
   #viewKeys .drum,#viewKeys .loop{min-height:2rem;font-size:.7rem;border-radius:.6rem}
   #viewKeys .drum b,#viewKeys .loop b{font-size:.9rem;line-height:1.02}
-  #viewKeys .kbwrap{flex:1 1 auto;min-height:110px;max-height:min(302px,38dvh);
-    display:flex;flex-direction:column;margin-top:.26rem;padding:.32rem .32rem .4rem;border-radius:.85rem}
+  #viewKeys .kbwrap{flex:1 1 auto;min-height:96px;max-height:min(302px,38dvh);
+    display:flex;flex-direction:column;margin-top:auto;padding:.32rem .32rem .4rem;border-radius:.85rem}
   #viewKeys .kbwrap .kb{flex:1 1 auto;height:auto;min-height:0}
   #viewKeys .kb .key.b{height:min(60%,146px)}
   #viewKeys .kb .key.w .lbl{padding-bottom:.3rem}
   #viewKeys .hint{display:none}
 
-  /* ── 아래 탭 바: 슬림 · 화면 흐름 맨 끝에 붙임(건반을 가리지 않게) ── */
-  .tabbar{position:static;flex:0 0 auto;padding:.13rem .3rem calc(.13rem + env(safe-area-inset-bottom))}
+  /* ── 아래 탭 바: 슬림 · 뷰포트 바닥에 늘 고정(건반을 가리지 않게) ── */
+  .tabbar{padding:.13rem .3rem calc(.13rem + env(safe-area-inset-bottom,0px) + var(--sbg,0px))}
   .tbtn{min-height:2.4rem;gap:0;border-radius:.6rem}
   .tbtn span{font-size:1.02rem;line-height:1.06}
   .tbtn i{font-size:.7rem}
-  .toast{bottom:calc(3.5rem + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(var(--tabh,3.4rem) + .5rem)}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -5554,6 +5562,42 @@ C4 2 ·` }
      (모달 z-index 80 · 토스트 90 > 큰 피아노 70 → 위에 그대로 보인다) */
 
   /* ══════════════════ 20. 시작 ══════════════════ */
+  /* ══════════════════ 화면 높이 · 아래 탭 바 자동 맞춤 ══════════════════
+     안드로이드에서 앱 화면이 하단 내비게이션 바까지 덮는 경우(환경값 0)에는
+     화면 맨 아래 탭 바가 시스템 바에 가려진다. 화면을 꽉 채우는 상태면 가림 높이를
+     계산해 --sbg(탭 바 아래 여백)로 주고, 탭 바의 실제 높이를 --tabh 로 본문 아래
+     여백에 넣어 건반·목록이 탭 바 밑으로 들어가지 않게 한다. */
+  function envNum(name){
+    var p = document.createElement('div');
+    p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;' +
+      'pointer-events:none;padding-bottom:env(' + name + ',0px)';
+    document.body.appendChild(p);
+    var v = parseFloat(getComputedStyle(p).paddingBottom) || 0;
+    document.body.removeChild(p);
+    return v;
+  }
+  function fitLayout(){
+    var root = document.documentElement;
+    var ae = document.activeElement;
+    if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;   // 글자 입력 중(키보드)에는 화면을 흔들지 않는다
+    var H = window.innerHeight || 0;
+    var envB = envNum('safe-area-inset-bottom');
+    var envT = envNum('safe-area-inset-top');
+    var covered = 0;
+    try{
+      var sh = (window.screen && window.screen.height) || 0;
+      var ah = (window.screen && window.screen.availHeight) || 0;
+      if(ah > 0 && H > ah + 8) covered = H - ah;      // 화면을 덮는 시스템 바(위+아래) 높이
+      else if(sh > 0 && H >= sh - 6) covered = 46 + envT;   // 화면을 꽉 채우는 앱
+    }catch(e){}
+    var guard = 0;
+    if(envB < 1 && covered > 0) guard = Math.max(0, Math.min(64, Math.round(covered - envT)));
+    root.style.setProperty('--sbg', guard + 'px');
+    var tb = document.querySelector('.tabbar');
+    var th = tb ? Math.round(tb.getBoundingClientRect().height) : 0;
+    root.style.setProperty('--tabh', (th || Math.round(3.4 * 19)) + 'px');
+  }
+
   function boot(){
     load();
     loadMel();
@@ -5584,6 +5628,10 @@ C4 2 ·` }
     showTab('keys');
     syncInstall();
     bigPaintAll();
+    fitLayout();
+    window.addEventListener('resize', function(){ try{ fitLayout(); }catch(e){} });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){ try{ fitLayout(); }catch(e){} }, 260); });
+    setTimeout(function(){ try{ fitLayout(); }catch(e){} }, 400);
     if('serviceWorker' in navigator){
       window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
     }
@@ -5591,6 +5639,17 @@ C4 2 ·` }
 
   /* 검수용 손잡이 (화면에는 보이지 않음) */
   window.__piano = {
+    fit:function(){ fitLayout(); return true; },
+    layout:function(){
+      var tb = document.querySelector('.tabbar'), r = tb.getBoundingClientRect();
+      var kb = document.querySelector('#viewKeys .kbwrap');
+      var root = getComputedStyle(document.documentElement);
+      return { vh:window.innerHeight, sbg:root.getPropertyValue('--sbg').trim(),
+               tabh:root.getPropertyValue('--tabh').trim(),
+               tabTop:Math.round(r.top), tabBottom:Math.round(r.bottom), tabH:Math.round(r.height),
+               tabVisible:r.top >= 0 && r.bottom <= window.innerHeight + 1,
+               kbBottom:kb ? Math.round(kb.getBoundingClientRect().bottom) : null };
+    },
     state:function(){
       return { lang:S.lang, label:S.label, timbre:S.timbre, vol:S.vol, startMidi:S.startMidi,
                speed:S.speed, tab:TAB, nav:NAV.slice(), practice:g.practice, playing:g.playing,
