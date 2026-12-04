@@ -1,4 +1,4 @@
-/* 와글링 첫 화면(모음 페이지) · 가벼운 Service Worker (v1)
+/* 와글링 첫 화면(모음 페이지) · 가벼운 Service Worker (v2)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 첫 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 아이콘·매니페스트는 캐시 우선 → 인터넷이 느리거나 끊겨도 열림
@@ -6,7 +6,7 @@
      → 각 앱은 자기 sw.js 를 그대로 쓴다
    - 외부(다른 사이트) 요청도 그대로 통과 · 개인정보 0% */
 
-const CACHE = 'wagling-portal-v1';
+const CACHE = 'wagling-portal-v2';
 const SHELL = [
   './',
   './index.html',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
       } catch (e) {
         const cached = await caches.match(req);
         return cached || caches.match('./index.html') ||
-          new Response('와글링 · 인터넷이 없어 화면을 열지 못했어요. / Wagling · offline.', {
+          new Response('와글링월드 · 인터넷이 없어 화면을 열지 못했어요. / Waggling World · offline.', {
             status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
           });
       }
