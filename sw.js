@@ -1,12 +1,14 @@
-/* 와글링 첫 화면(모음 페이지) · 가벼운 Service Worker (v3)
+/* 와글링 첫 화면(모음 페이지) · 가벼운 Service Worker (v4)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 첫 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 아이콘·매니페스트는 캐시 우선 → 인터넷이 느리거나 끊겨도 열림
-   - 이 폴더(첫 화면) 밖의 주소(/menu/, /fit/ 등 각 앱)는 절대 건드리지 않음
+   - 이 폴더(첫 화면) 밖의 주소(/games/, /menu/, /fit/ 등 각 앱)는 절대 건드리지 않음
      → 각 앱은 자기 sw.js 를 그대로 쓴다
+   - 캐시 정리도 이 앱 것(wagling-portal-*)만 지움 → 독립 앱(/games/ 등)의 오프라인 캐시는 그대로
    - 외부(다른 사이트) 요청도 그대로 통과 · 개인정보 0% */
 
-const CACHE = 'wagling-portal-v3';
+const CACHE = 'wagling-portal-v4';
+const CACHE_PREFIX = 'wagling-portal-';
 const SHELL = [
   './',
   './index.html',
@@ -42,7 +44,12 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    /* 첫 화면의 옛 캐시만 정리 — /games/ 등 독립 앱 캐시는 손대지 않는다 */
+    await Promise.all(
+      keys
+        .filter((k) => k !== CACHE && k.indexOf(CACHE_PREFIX) === 0)
+        .map((k) => caches.delete(k))
+    );
     try { await self.clients.claim(); } catch (e) {}
   })());
 });

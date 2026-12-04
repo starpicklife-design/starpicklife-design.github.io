@@ -1,9 +1,12 @@
-/* ⚡ 와글링월드게임 (Waggling World Games) · 가벼운 Service Worker
+/* ⚡ 와글링월드게임 (Waggling World Games) · 가벼운 Service Worker (v9)
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 게임방 껍데기만 열리도록 캐시
+   - 이 앱 폴더(/games/) 밖의 요청은 절대 가로채지 않음 → 루트 허브·다른 앱과 충돌 없음
+   - 캐시 정리도 이 앱 것(watt-games-*)만 지움 → 루트 허브·다른 앱의 오프라인 캐시는 그대로
    - 외부(다른 사이트·유튜브·날씨 API) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'watt-games-v8';
+const CACHE = 'watt-games-v9';
+const CACHE_PREFIX = 'watt-games-';
 const SHELL = [
   './',
   './index.html',
@@ -13,6 +16,20 @@ const SHELL = [
   './icon-maskable-512.png',
   './apple-touch-icon.png'
 ];
+
+/* 이 서비스 워커가 맡은 폴더(보통 /games/) — 등록 범위에서 계산해서
+   다른 앱·루트 허브 주소는 손대지 않도록 한다 */
+function scopePath() {
+  try {
+    const p = new URL(self.registration.scope).pathname;
+    return p.charAt(p.length - 1) === '/' ? p : p + '/';
+  } catch (e) { return '/games/'; }
+}
+
+function isAppUrl(url) {
+  const base = scopePath();
+  return url.origin === self.location.origin && url.pathname.indexOf(base) === 0;
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -26,7 +43,12 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    /* 이 앱의 옛 캐시(watt-games-v1~v8)만 정리 — 다른 앱 캐시는 남겨 둔다 */
+    await Promise.all(
+      keys
+        .filter((k) => k !== CACHE && k.indexOf(CACHE_PREFIX) === 0)
+        .map((k) => caches.delete(k))
+    );
     try { await self.clients.claim(); } catch (e) {}
   })());
 });
@@ -37,8 +59,8 @@ self.addEventListener('fetch', (event) => {
 
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return;          // 외부 요청은 그대로 통과
-  if (url.pathname.indexOf('/games/') === -1) return;       // games/ 밖은 건드리지 않음
+  if (url.origin !== self.location.origin) return;   // 외부 요청은 그대로 통과
+  if (!isAppUrl(url)) return;                        // games/ 밖(루트 허브·다른 앱)은 건드리지 않음
 
   // 화면 열기: 네트워크 우선, 실패하면 캐시된 화면
   if (req.mode === 'navigate') {
