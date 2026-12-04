@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B1A63">
-<!-- build: 2026-12-04 「와글링월드게임」(⚡) v11 · 카톡(인앱) 설치 안내 — 카톡은 오른쪽 아래 ⋮ → 다른 브라우저로 열기, 막히면 「📋 주소 복사하기」(intent:// 버튼 제거), 삼성 인터넷은 ≡ → 현재 페이지 추가 → 홈 화면, sw cache v7
+<!-- build: 2026-12-04 「와글링월드게임」(⚡) v12 · 카톡(인앱) 설치 안내 — 「📲 이렇게 설치해요!」 + ⋮에 ↘ 화살표·「여기를 누르세요!」 말풍선, 1) 아래 점 세 개 ⋮ 2) 다른 브라우저로 열기 → 크롬 3) 크롬에서 설치, 막히면 「📋 주소 복사하기」, 삼성 인터넷은 ≡ → 현재 페이지 추가 → 홈 화면, sw cache v8
      · 2026-12-04 v9: 링크 미리보기 제목 「와글링월드게임」 — 정적 <title> + Open Graph·Twitter 메타, sw cache v5
      · 2026-12-04 v8: 상단 소개 말풍선 삭제 — 날짜·날씨 바 아래로 게임 목록 바로 배치, sw cache v4
      · 2026-12-04 v7: 신작 🩵 와글몽 통통 점프(mong-jump) 라이브 연결 — 게임 7종, '준비 중' 카드 정리
@@ -384,18 +384,46 @@
     border-top:1px solid #DDE6EE;padding:.24rem .4rem}
   .km-ic{font-size:.7rem;font-weight:900;color:#93A3B4;line-height:1}
   .km-sp{flex:1 1 auto}
-  .km-here{font-size:.6rem;font-weight:900;color:#A63A16;background:#FFE1D6;border:1px solid #FFB59B;
-    border-radius:.42rem;padding:.06rem .28rem;white-space:nowrap;line-height:1.1}
-  .km-hit{position:relative;display:inline-grid;place-items:center;width:1.44rem;height:1.36rem;
-    border-radius:.46rem;background:#FFF3B0;border:1.5px solid #FFD24D;flex:0 0 auto}
-  .km-hit::after{content:"";position:absolute;left:50%;top:50%;width:1.7rem;height:1.7rem;
-    margin:-.85rem 0 0 -.85rem;border-radius:50%;border:2px solid #FF7A59;
-    animation:kmPulse 1.6s ease-out infinite}
-  .km-dots{font-size:1rem;font-weight:900;color:#20184A;line-height:.9}
+  /* 말풍선 — 「여기를 누르세요!」 (점 세 개 바로 위, 오른쪽 정렬) */
+  .km-here{position:absolute;right:.34rem;bottom:2.86rem;z-index:3;
+    font-size:.82rem;font-weight:900;color:#FFFFFF;letter-spacing:-.01em;
+    background:linear-gradient(180deg,#FF7A45,#E8340C);border:2px solid #FFF7F0;
+    border-radius:.66rem;padding:.17rem .5rem;white-space:nowrap;line-height:1.18;
+    box-shadow:0 4px 12px rgba(196,40,8,.42);animation:kmBubble 1.5s ease-in-out infinite}
+  .km-here::after{content:"";position:absolute;right:1.05rem;bottom:-.44rem;width:0;height:0;
+    border-left:.24rem solid transparent;border-right:.24rem solid transparent;
+    border-top:.46rem solid #E8340C}
+  /* 화살표 ↘ — 말풍선에서 점 세 개로 내려 꽂아요 (굵은 SVG, 흰 테두리) */
+  .km-arrow{position:absolute;right:1.3rem;bottom:1.5rem;z-index:4;
+    width:1.72rem;height:1.72rem;display:block;pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(180,30,0,.45));
+    animation:kmArrow 1.1s ease-in-out infinite}
+  .km-arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .km-arrow .halo{stroke:#FFF8E8;stroke-width:8}
+  .km-arrow .line{stroke:#FF2600;stroke-width:4.4}
+  .km-hit{position:relative;display:inline-grid;place-items:center;width:1.5rem;height:1.42rem;
+    border-radius:.48rem;background:#FFF0A8;border:2px solid #FFB000;flex:0 0 auto;
+    box-shadow:0 0 0 3px rgba(255,122,45,.24),0 0 12px rgba(255,140,0,.5)}
+  .km-hit::after{content:"";position:absolute;left:50%;top:50%;width:1.9rem;height:1.9rem;
+    margin:-.95rem 0 0 -.95rem;border-radius:50%;border:2.5px solid #FF4A1E;
+    animation:kmPulse 1.4s ease-out infinite}
+  .km-dots{font-size:1.06rem;font-weight:900;color:#20184A;line-height:.9}
+  /* 단계 글 안의 ⋮ — 그림 속 버튼과 같은 노란 알약 모양으로 작게 */
+  .dotchip{display:inline-grid;place-items:center;width:1.24rem;height:1.16rem;margin:0 .06rem;
+    background:#FFF0A8;border:1.5px solid #FFB000;border-radius:.34rem;vertical-align:-.24rem;
+    font-size:1rem;font-weight:900;line-height:1;color:#20184A}
   @keyframes kmPulse{
     0%{transform:scale(.55);opacity:.95}
     70%{transform:scale(1.12);opacity:0}
     100%{transform:scale(1.12);opacity:0}
+  }
+  @keyframes kmBubble{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-.16rem)}
+  }
+  @keyframes kmArrow{
+    0%,100%{transform:translate(-.1rem,-.12rem) scale(1)}
+    50%{transform:translate(.14rem,.16rem) scale(1.14)}
   }
   .km-cap{margin:.26rem 0 0;font-size:.74rem;font-weight:800;color:#5B6A7E;text-align:right;line-height:1.2}
   /* 짧은 화면(작은 폰)에서는 안내 판을 조금 조밀하게 — 그림은 그대로 보여 줘요 */
@@ -406,6 +434,8 @@
     .kakaomock{margin:0 0 .38rem}
     .km-body{padding:.2rem .4rem}
     .km-cap{display:none}
+    .km-here{font-size:.76rem;bottom:2.7rem}
+    .km-arrow{font-size:1.36rem;bottom:1.5rem}
     .steps{gap:.32rem}
     .steps li{padding:.32rem .44rem}
     .steps .txt{font-size:.86rem}
@@ -739,9 +769,13 @@
         <div class="km-bar">
           <span class="km-ic">←</span><span class="km-ic">→</span><span class="km-ic">⌂</span>
           <span class="km-sp"></span>
-          <span class="km-here" id="instKakaoHere">여기!</span>
-          <span class="km-hit"><span class="km-dots">⋮</span></span>
+          <span class="km-hit" id="instKakaoHit"><span class="km-dots">⋮</span></span>
         </div>
+        <span class="km-here" id="instKakaoHere">여기를 누르세요!</span>
+        <svg class="km-arrow" viewBox="0 0 28 28" role="presentation" focusable="false" aria-hidden="true">
+          <g class="halo"><path d="M4.5 4.5 20.5 20.5"/><path d="M10 21.4 21.4 21.4 21.4 10"/></g>
+          <g class="line"><path d="M4.5 4.5 20.5 20.5"/><path d="M10 21.4 21.4 21.4 21.4 10"/></g>
+        </svg>
       </div>
       <p class="km-cap" id="instKakaoCap">카톡 화면 맨 오른쪽 아래</p>
     </div>
@@ -1098,12 +1132,12 @@
     if (installTop) installTop.hidden = hide;
   }
   function instTitleHTML(iap) {
-    if (iap) return B('📲 ' + iap.ko + ' 밖 브라우저에서 설치해요', '📲 Open in browser to install');
+    if (iap) return B('📲 이렇게 설치해요!', '📲 How to install');
     return B('📲 홈 화면에 와글링월드게임 두기', '📲 Put Waggling World Games on your Home Screen');
   }
   function instLeadHTML(iap) {
-    if (iap) return B(iap.ko + ' 안에서는 바로 설치가 안 돼요. 브라우저로 열면 돼요.',
-                     'You cannot install from inside ' + iap.en + '. Open it in a browser instead.');
+    if (iap) return B(iap.ko + ' 안에서는 바로 설치가 안 돼요.',
+                     'You cannot install from inside ' + iap.en + '.');
     return B('한 번만 담아 두면 다음부터 앱처럼 바로 열려요.', 'Add it once and it opens like an app next time.');
   }
   function instStepsHTML(iap) {
@@ -1111,10 +1145,10 @@
     if (LANG === 'en') {
       if (iap) {
         rows = [
-          [iap.id === 'kakao' ? 'Tap the <b>three dots ⋮</b> at the <b>bottom right</b>'
-                              : 'Tap the <b>menu ⋮</b> of this app', '⋮'],
-          ['Tap <b>Open in another browser</b>', '🌐'],
-          ['Tap <b>Install</b> in Chrome or Samsung Internet — done!', '✅']
+          [iap.id === 'kakao' ? 'Tap the <b>three dots <span class="dotchip" aria-hidden="true">⋮</span></b> at the <b>bottom</b>'
+                              : 'Tap the <b>menu <span class="dotchip" aria-hidden="true">⋮</span></b> of this app', '⋮'],
+          ['Tap <b>Open in another browser</b> → <b>Chrome</b>', '🌐'],
+          ['Tap <b>Install</b> in Chrome — done!', '✅']
         ];
       } else if (uaIsIOS()) {
         rows = [
@@ -1144,10 +1178,10 @@
       }
     } else if (iap) {
       rows = [
-        [iap.id === 'kakao' ? '오른쪽 아래 점 세 개 <b>⋮</b>를 눌러요'
-                            : '이 화면의 메뉴 <b>⋮</b>를 눌러요', '⋮'],
-        ['<b>「다른 브라우저로 열기」</b>를 눌러요', '🌐'],
-        ['크롬·삼성 인터넷에서 <b>「설치」</b>를 누르면 끝!', '✅']
+        [iap.id === 'kakao' ? '<b>아래 점 세 개 <span class="dotchip" aria-hidden="true">⋮</span></b>를 눌러요'
+                            : '이 화면의 <span class="dotchip" aria-hidden="true">⋮</span> 메뉴를 눌러요', '⋮'],
+        ['<b>「다른 브라우저로 열기」</b> → <b>「크롬」</b>을 선택하세요', '🌐'],
+        ['크롬이 열리면 <b>「설치」</b>를 누르면 끝!', '✅']
       ];
     } else if (uaIsIOS()) {
       rows = [
@@ -1182,13 +1216,13 @@
   }
   function instTipHTML(iap) {
     if (LANG === 'en') {
-      if (iap) return 'If there is no <b>Open in another browser</b>, tap <b>Copy link</b> below and paste it into Chrome (Safari on iPhone).';
+      if (iap) return 'If <b>Open in another browser</b> does not appear, tap <b>Copy link</b> below and paste it into Chrome.';
       if (uaIsIOS()) return 'This is for Safari. If you opened it in Chrome, tap <b>⋮</b> at the top right → <b>Add to Home screen</b>.';
       if (uaIsSamsung()) return 'Samsung Internet: <b>≡ → Add page → Home screen → Add</b>.';
       if (uaIsAndroid()) return 'Samsung Internet: <b>≡</b> → Add page to Home screen. iPhone: <b>Share ⤴</b> → Add to Home Screen.';
       return 'Chrome on a phone: <b>⋮ → Add to Home screen</b>. Safari on iPhone: <b>Share ⤴ → Add to Home Screen</b>.';
     }
-    if (iap) return '「다른 브라우저로 열기」가 안 보이면 아래 <b>「주소 복사하기」</b>를 눌러 크롬 주소창에 붙여넣어 주세요.';
+    if (iap) return '안 보이면 아래 「주소 복사하기」로 크롬에 붙여넣어 주세요.';
     if (uaIsIOS()) return '사파리 기준이에요. 크롬으로 열었다면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 눌러 주세요.';
     if (uaIsSamsung()) return '삼성 인터넷은 <b>≡ → 현재 페이지 추가 → 홈 화면 → 추가</b> 순서예요.';
     if (uaIsAndroid()) return '삼성 인터넷은 <b>≡</b> → 홈 화면에 추가, 아이폰은 <b>공유 ⤴</b> → 홈 화면에 추가예요.';
@@ -1204,7 +1238,7 @@
     var mock = $('#instKakaoMock');
     if (mock) mock.hidden = !isKakao;
     var here = $('#instKakaoHere');
-    if (here) here.textContent = B('여기!', 'Here!');
+    if (here) here.textContent = B('여기를 누르세요!', 'Tap here!');
     var cap = $('#instKakaoCap');
     if (cap) cap.textContent = B('카톡 화면 맨 오른쪽 아래', 'bottom right of KakaoTalk');
     var kbar = $('#instKakaoBar');
