@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B1A63">
-<!-- build: 2026-12-04 「와글링월드게임」(⚡) v10 · 카톡(인앱) 설치 안내 — 카톡은 오른쪽 아래 ⋮ → 다른 브라우저로 열기, 크롬 바로 열기 버튼, 삼성 인터넷은 ≡ → 현재 페이지 추가 → 홈 화면, sw cache v6
+<!-- build: 2026-12-04 「와글링월드게임」(⚡) v11 · 카톡(인앱) 설치 안내 — 카톡은 오른쪽 아래 ⋮ → 다른 브라우저로 열기, 막히면 「📋 주소 복사하기」(intent:// 버튼 제거), 삼성 인터넷은 ≡ → 현재 페이지 추가 → 홈 화면, sw cache v7
      · 2026-12-04 v9: 링크 미리보기 제목 「와글링월드게임」 — 정적 <title> + Open Graph·Twitter 메타, sw cache v5
      · 2026-12-04 v8: 상단 소개 말풍선 삭제 — 날짜·날씨 바 아래로 게임 목록 바로 배치, sw cache v4
      · 2026-12-04 v7: 신작 🩵 와글몽 통통 점프(mong-jump) 라이브 연결 — 게임 7종, '준비 중' 카드 정리
@@ -337,7 +337,7 @@
     max-width:calc(100vw - 1.6rem);background:rgba(43,26,99,.97);color:#FFF9E6;border-radius:1.05rem;
     padding:.6rem .86rem;font-size:.96rem;font-weight:800;line-height:1.42;text-align:center;
     border:1.5px solid rgba(255,215,94,.42);box-shadow:0 8px 24px rgba(30,16,70,.35);
-    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* ── 설치 안내 판 ─────────────────────── */
@@ -410,18 +410,18 @@
     .steps li{padding:.32rem .44rem}
     .steps .txt{font-size:.86rem}
     .instTip{font-size:.8rem;margin-top:.42rem}
-    .instChrome{min-height:2.6rem;margin-top:.46rem;font-size:.98rem}
+    .instCopy{min-height:2.6rem;margin-top:.46rem;font-size:.98rem}
     .instOk{min-height:2.5rem;margin-top:.46rem;font-size:.98rem}
   }
 
-  /* ── 「크롬으로 바로 열기」 ── */
-  .instChrome{display:flex;align-items:center;justify-content:center;gap:.36rem;width:100%;margin-top:.58rem;
-    min-height:2.85rem;border-radius:.85rem;text-decoration:none;
+  /* ── 「📋 주소 복사하기」 ── */
+  .instCopy{display:flex;align-items:center;justify-content:center;gap:.36rem;width:100%;margin-top:.58rem;
+    min-height:2.85rem;border-radius:.85rem;text-decoration:none;cursor:pointer;font-family:inherit;
     background:linear-gradient(180deg,#EAF9D2,#9ED455);color:#204000;
     font-size:1.05rem;font-weight:900;border:2px solid #7EBB35;
     box-shadow:0 4px 0 #6AA92C,0 8px 16px rgba(90,150,20,.24)}
-  .instChrome:active{transform:translateY(2px);box-shadow:0 2px 0 #6AA92C}
-  .instChrome .em{font-size:1.08rem;line-height:1}
+  .instCopy:active{transform:translateY(2px);box-shadow:0 2px 0 #6AA92C}
+  .instCopy .em{font-size:1.08rem;line-height:1}
 
   html[lang="en"] .gmain h3{font-size:1.24rem;letter-spacing:-.015em}
   html[lang="en"] .gmain p{font-size:.98rem}
@@ -748,10 +748,9 @@
 
     <ol class="steps" id="instSteps"></ol>
     <p class="instTip" id="instTip"></p>
-    <a class="instChrome" id="instChrome" hidden
-      href="intent://starpicklife-design.github.io/games/#Intent;scheme=https;package=com.android.chrome;end">
-      <span class="em" aria-hidden="true">🌐</span><span id="instChromeTx">크롬으로 바로 열기</span>
-    </a>
+    <button type="button" class="instCopy" id="instCopy" hidden>
+      <span class="em" aria-hidden="true">📋</span><span id="instCopyTx">주소 복사하기</span>
+    </button>
     <button type="button" class="instOk" id="instOk" data-en="Got it">알겠어요</button>
   </div>
 </div>
@@ -1103,8 +1102,8 @@
     return B('📲 홈 화면에 와글링월드게임 두기', '📲 Put Waggling World Games on your Home Screen');
   }
   function instLeadHTML(iap) {
-    if (iap) return B(iap.ko + ' 안에서는 홈 화면에 바로 담을 수 없어요.',
-                     iap.en + " can't add it to the Home Screen directly.");
+    if (iap) return B(iap.ko + ' 안에서는 바로 설치가 안 돼요. 브라우저로 열면 돼요.',
+                     'You cannot install from inside ' + iap.en + '. Open it in a browser instead.');
     return B('한 번만 담아 두면 다음부터 앱처럼 바로 열려요.', 'Add it once and it opens like an app next time.');
   }
   function instStepsHTML(iap) {
@@ -1115,7 +1114,7 @@
           [iap.id === 'kakao' ? 'Tap the <b>three dots ⋮</b> at the <b>bottom right</b>'
                               : 'Tap the <b>menu ⋮</b> of this app', '⋮'],
           ['Tap <b>Open in another browser</b>', '🌐'],
-          ['Tap <b>Install</b> on the page that opens — done!', '✅']
+          ['Tap <b>Install</b> in Chrome or Samsung Internet — done!', '✅']
         ];
       } else if (uaIsIOS()) {
         rows = [
@@ -1145,10 +1144,10 @@
       }
     } else if (iap) {
       rows = [
-        [iap.id === 'kakao' ? '<b>오른쪽 아래 점 세 개 ⋮</b>를 눌러요'
-                            : '이 화면의 <b>메뉴 ⋮</b>를 눌러요', '⋮'],
+        [iap.id === 'kakao' ? '오른쪽 아래 점 세 개 <b>⋮</b>를 눌러요'
+                            : '이 화면의 메뉴 <b>⋮</b>를 눌러요', '⋮'],
         ['<b>「다른 브라우저로 열기」</b>를 눌러요', '🌐'],
-        ['열린 화면에서 <b>「설치」</b>를 누르면 끝!', '✅']
+        ['크롬·삼성 인터넷에서 <b>「설치」</b>를 누르면 끝!', '✅']
       ];
     } else if (uaIsIOS()) {
       rows = [
@@ -1183,13 +1182,13 @@
   }
   function instTipHTML(iap) {
     if (LANG === 'en') {
-      if (iap) return 'If there is no <b>Open in another browser</b> in the menu, tap <b>Copy link</b> and paste it into Chrome (Safari on iPhone).';
+      if (iap) return 'If there is no <b>Open in another browser</b>, tap <b>Copy link</b> below and paste it into Chrome (Safari on iPhone).';
       if (uaIsIOS()) return 'This is for Safari. If you opened it in Chrome, tap <b>⋮</b> at the top right → <b>Add to Home screen</b>.';
       if (uaIsSamsung()) return 'Samsung Internet: <b>≡ → Add page → Home screen → Add</b>.';
       if (uaIsAndroid()) return 'Samsung Internet: <b>≡</b> → Add page to Home screen. iPhone: <b>Share ⤴</b> → Add to Home Screen.';
       return 'Chrome on a phone: <b>⋮ → Add to Home screen</b>. Safari on iPhone: <b>Share ⤴ → Add to Home Screen</b>.';
     }
-    if (iap) return '메뉴에 <b>「다른 브라우저로 열기」</b>가 없으면 <b>「링크 복사」</b>로 주소를 복사해 크롬(아이폰은 사파리) 주소창에 붙여넣어 주세요.';
+    if (iap) return '「다른 브라우저로 열기」가 안 보이면 아래 <b>「주소 복사하기」</b>를 눌러 크롬 주소창에 붙여넣어 주세요.';
     if (uaIsIOS()) return '사파리 기준이에요. 크롬으로 열었다면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 눌러 주세요.';
     if (uaIsSamsung()) return '삼성 인터넷은 <b>≡ → 현재 페이지 추가 → 홈 화면 → 추가</b> 순서예요.';
     if (uaIsAndroid()) return '삼성 인터넷은 <b>≡</b> → 홈 화면에 추가, 아이폰은 <b>공유 ⤴</b> → 홈 화면에 추가예요.';
@@ -1210,11 +1209,11 @@
     if (cap) cap.textContent = B('카톡 화면 맨 오른쪽 아래', 'bottom right of KakaoTalk');
     var kbar = $('#instKakaoBar');
     if (kbar) kbar.textContent = B('와글링월드게임', 'Waggling World Games');
-    var chromeA = $('#instChrome');
-    if (chromeA) {
-      chromeA.hidden = !(iap && uaIsAndroid());
-      var ctx = $('#instChromeTx');
-      if (ctx) ctx.textContent = B('크롬으로 바로 열기', 'Open in Chrome');
+    var copyBtn = $('#instCopy');
+    if (copyBtn) {
+      copyBtn.hidden = !iap;
+      var ctx = $('#instCopyTx');
+      if (ctx) ctx.textContent = B('주소 복사하기', 'Copy link');
     }
     var ok = $('#instOk');
     if (ok) {
@@ -1249,9 +1248,52 @@
     }
     openInstall();
   }
+  /* ── 「📋 주소 복사하기」 — 인앱 브라우저에서 새 창 열기가 막힐 때 쓰는 길 ── */
+  var COPY_URL = 'https://starpicklife-design.github.io/games/';
+  function copyByExecCommand(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyLinkTap() {
+    var done = function () {
+      toast(B('주소가 복사됐어요! 크롬이나 삼성 인터넷에 붙여넣어 주세요',
+              'Link copied! Paste it into Chrome or Safari'));
+    };
+    var retry = function () {
+      if (copyByExecCommand(COPY_URL)) done();
+      else toast(B('복사가 안 됐어요. 위 주소를 길게 눌러 직접 복사해 주세요.',
+                   'Copy failed. Press and hold the address to copy it.'));
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(COPY_URL).then(done, retry);
+        return;
+      }
+    } catch (e) {}
+    retry();
+  }
   installBtn.addEventListener('click', installTap);
   if (installTop) installTop.addEventListener('click', installTap);
   $('#instOk').addEventListener('click', function () { closeInstall(true); });
+  (function () {
+    var cb = $('#instCopy');
+    if (cb) cb.addEventListener('click', copyLinkTap);
+  })();
   instWrap.addEventListener('click', function (e) { if (e.target === instWrap) closeInstall(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInstall(true); });
   window.addEventListener('appinstalled', function () {
