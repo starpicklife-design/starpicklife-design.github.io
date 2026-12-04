@@ -1,9 +1,9 @@
-/* ⚡ 와트메이커 게임방 (WattMaker Game Room) · 가벼운 Service Worker
+/* ⚡ 와글링월드게임 (Waggling World Games) · 가벼운 Service Worker
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 게임방 껍데기만 열리도록 캐시
    - 외부(다른 사이트·유튜브·날씨 API) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'watt-games-v1';
+const CACHE = 'watt-games-v2';
 const SHELL = [
   './',
   './index.html',
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE);
         return (await cache.match('./index.html')) ||
                (await cache.match('./')) ||
-               new Response('와트메이커 게임방 · 인터넷이 없어 열지 못했어요. / WattMaker Game Room · offline.', {
+               new Response('와글링월드게임 · 인터넷이 없어 열지 못했어요. / Waggling World Games · offline.', {
                  status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                });
       }
