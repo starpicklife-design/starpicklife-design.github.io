@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF4C9">
-<!-- build: 2026-12-04 🌻 해바라기씨 모으기 v3 (라이브 · 와글링월드게임 5번째 게임)
+<!-- build: 2026-12-05 🌻 해바라기씨 모으기 v4 (라이브 · 와글링월드게임 5번째 게임)
      · 캐릭터를 우리 와글링 햄스터 '미미 · 테오' 3D 일러스트 PNG로 교체 (첫 화면에서 선택, localStorage 'seedGame.char' 기억)
        assets/mimi.png (크림 앙고라 + 크림 꽃 핀 + 크림 가디건) · assets/theo.png (카라멜 크림 + 금테 안경 + 랩코트·조끼·넥타이)
-     · 볼주머니 연출: 모은 씨앗 수에 따라 캐릭터가 살짝 통통해지고, 씨앗이 볼 쪽으로 빨려 들어가며 반짝임
+     · 볼주머니 연출 v4 (2026-12-05 사용자 요청 “씨앗을 먹음 햄스터 볼이 볼록해져야됨”)
+       캐릭터 PNG를 실시간으로 픽셀 비틀기(lens warp)해서 씨앗 3·7·12·18·25개마다 볼 단계 0~5가 오르고,
+       양쪽 볼이 실제로 빵빵해지며(볼 확대 + 얼굴 옆 실루엣 확장 + 볼 하이라이트·그늘), 먹는 순간 ‘볼록’ 튀고
+       돌·고추에 부딪히면 볼이 쏙 줄어든다. 씨앗이 볼 쪽으로 빨려 들어가는 연출 유지 · 결과 카드 얼굴도 그 라운드 볼 상태 그대로
      · 맨 위 오늘 날짜·요일·날씨(김해 기본, 누르면 현위치 Open-Meteo 날씨로 새로고침)
      · 한/EN 토글(localStorage 'seedGame.lang' 기억) · 📲 설치(카톡 인앱 intent:// 안내) · 📤 공유 · 🏠 와글링월드게임으로
      · 폰 뒤로가기(history.pushState/popstate): 안내판 → 결과 → 게임 → 첫 화면 순서로 자연스럽게
@@ -247,6 +250,13 @@
   @keyframes hamShake{0%,100%{transform:translateX(0) rotate(0)}
     20%{transform:translateX(-7px) rotate(-3deg)}45%{transform:translateX(7px) rotate(3deg)}
     70%{transform:translateX(-4px) rotate(-2deg)}}
+  /* 씨앗을 먹어 볼이 한 단계 빵빵해질 때 «볼록» 튀는 연출 / 부딪혀 줄어들 때 «쏙» */
+  .field .ham .ham-pic.gulp{animation:cheekGulp .44s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes cheekGulp{0%{transform:scale(1,1)}
+    34%{transform:scale(1.1,.92)}62%{transform:scale(.98,1.025)}100%{transform:scale(1,1)}}
+  .field .ham .ham-pic.squish{animation:cheekSquish .46s ease-out}
+  @keyframes cheekSquish{0%{transform:scale(1,1)}
+    30%{transform:scale(.93,1.055)}68%{transform:scale(1.012,.994)}100%{transform:scale(1,1)}}
   /* 씨앗이 볼주머니로 빨려 들어가는 연출 */
   .field .seedlet{position:absolute;width:13px;height:13px;z-index:7;pointer-events:none;opacity:0;
     animation:seedLet .62s cubic-bezier(.25,1.2,.4,1) forwards}
@@ -274,6 +284,7 @@
   .popup.bad{color:#C02838}
   .popup.gold{color:#9A5E00}
   .popup.star{color:#8A4A00;font-size:1.3rem}
+  .popup.puff{color:#A8541C;font-size:1.02rem}
   @keyframes popUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}
     22%{opacity:1;transform:translate(-50%,-16px) scale(1.14)}
     100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
@@ -674,6 +685,7 @@
       newRec: '🎉 신기록!', again: '다시 하기', change: '난이도 바꾸기', shareRes: '결과 공유',
       praiseTop: '해바라기 밭의 주인공이에요! 🌻', praiseHigh: '볼주머니가 빵빵해요! 😆',
       praiseMid: '잘 모았어요! 다음엔 더! 👍', praiseLow: '천천히 다시 해 보세요! 할 수 있어요 🌱',
+      puffUp: '볼록!', puffFull: '볼 만땅! 😆',
       navHome: '와글링게임', install: '설치', share: '공유', sound: '소리',
       navAria: '빠른 메뉴', navHomeAria: '와글링월드게임으로 돌아가기', installAria: '폰 홈 화면에 바로가기 추가하기',
       shareAria: '이 게임 링크 공유하기', soundAria: '소리 켜기·끄기', helpAria: '게임 안내 다시 보기', close: '닫기',
@@ -699,10 +711,10 @@
       instChrome: '🌐 크롬으로 바로 열기', gotIt: '알겠어요',
       helpTitle: '해바라기씨 모으기', helpSub: '30초 동안 톡톡!',
       helpLead: '미미·테오의 볼주머니를 가득 채워 주세요. 손가락 하나면 충분해요!',
-      helpR1: '<b>해바라기씨</b>를 톡 누르면 1점, 볼주머니가 통통해져요.',
+      helpR1: '<b>해바라기씨</b>를 톡 누르면 1점, 먹을수록 볼주머니가 빵빵해져요.',
       helpR2: '<b>황금씨앗</b>은 3점! 반짝반짝 빛나요.',
       helpR3: '<b>별씨앗</b>을 누르면 6초 <b>피버 타임</b> — 점수가 두 배!',
-      helpR4: '<b>조약돌·매운 고추</b>는 누르지 마세요. 콤보가 끊기고 시간이 2초 줄어요.',
+      helpR4: '<b>조약돌·매운 고추</b>는 누르지 마세요. 콤보가 끊기고 시간 2초와 볼주머니가 줄어요.',
       helpR5: '최고 기록은 <b>이 기기에만</b> 저장돼요. 로그인·광고 없음!',
       foot: '무료 · 광고 없음 · 기록은 이 기기에만 저장돼요',
       toastLink: '🔗 링크가 복사됐어요!', toastLinkFail: '링크를 복사하지 못했어요. 주소창의 주소를 길게 눌러 복사해 주세요.',
@@ -738,6 +750,7 @@
       newRec: '🎉 New record!', again: 'Play again', change: 'Change level', shareRes: 'Share result',
       praiseTop: 'You own the sunflower field! 🌻', praiseHigh: 'Those cheeks are stuffed! 😆',
       praiseMid: 'Nice gathering — more next time! 👍', praiseLow: 'Take it slow, you can do it! 🌱',
+      puffUp: 'Puff!', puffFull: 'Cheeks full! 😆',
       navHome: 'Games', install: 'Install', share: 'Share', sound: 'Sound',
       navAria: 'Quick menu', navHomeAria: 'Back to Waggling World Games', installAria: 'Add to the phone Home Screen',
       shareAria: 'Share this game link', soundAria: 'Sound on or off', helpAria: 'How to play', close: 'Close',
@@ -763,10 +776,10 @@
       instChrome: '🌐 Open in Chrome', gotIt: 'Got it',
       helpTitle: 'Sunflower Seed Catch', helpSub: 'Tap for 30 seconds!',
       helpLead: 'Fill Mimi and Theo\'s cheek pouches. One finger is all you need!',
-      helpR1: 'Tap a <b>sunflower seed</b> for 1 point — the cheeks get rounder.',
+      helpR1: 'Tap a <b>sunflower seed</b> for 1 point — the cheeks puff up as you fill them.',
       helpR2: 'A <b>golden seed</b> is 3 points and sparkles!',
       helpR3: 'Tap a <b>star seed</b> for a 6-second <b>fever</b> — double points!',
-      helpR4: 'Do not tap <b>stones or hot chilies</b>. Your combo breaks and 2 seconds are lost.',
+      helpR4: 'Do not tap <b>stones or hot chilies</b>. Your combo breaks, 2 seconds are lost and the cheeks deflate.',
       helpR5: 'Your best score stays <b>on this device only</b>. No sign-in, no ads!',
       foot: 'Free · no ads · scores are saved on this device only',
       toastLink: '🔗 Link copied!', toastLinkFail: 'Could not copy the link. Long-press the address bar and copy it.',
@@ -856,9 +869,20 @@
   var CHAR_KEY = 'seedGame.char';
   var CHAR = 'mimi';
   var ART = {
-    mimi: './assets/mimi.png?v=2',
-    theo: './assets/theo.png?v=2'
+    mimi: './assets/mimi.png?v=3',
+    theo: './assets/theo.png?v=3'
   };
+  /* 볼주머니 해부도 — 얼굴 안에서 양쪽 볼이 있는 자리(0~1 비율)와 크기
+     w·h: 원본 PNG 픽셀 · pts: [왼볼, 오른볼] 중심 · rx·ry: 볼 반지름 · spread: 얼굴이 옆으로 퍼지는 정도 */
+  var CHEEK = {
+    mimi: { w: 473, h: 470, pts: [[0.186, 0.556], [0.796, 0.556]], rx: 0.140, ry: 0.120, face: 0.50, spread: 0.090 },
+    theo: { w: 559, h: 470, pts: [[0.262, 0.566], [0.726, 0.566]], rx: 0.138, ry: 0.118, face: 0.50, spread: 0.094 }
+  };
+  /* 단계별 볼록함(0 = 빈 볼 → 마지막 = 만땅) · STAGE_AT[n]: 그 단계가 되는 씨앗 수 */
+  var PUFF = [0, 0.15, 0.31, 0.48, 0.68, 0.90];
+  var STAGE_AT = [0, 3, 7, 12, 18, 25];
+  var IMG = {}, IMG_READY = {}, STG = { mimi: [], theo: [] }, FACE_URL = {};
+  var warpOK = true, cheekStage = 0;
   try {
     var cq = (location.search || '').match(/[?&]char=(mimi|theo)\b/i);
     if (cq) { CHAR = cq[1].toLowerCase(); }
@@ -869,16 +893,25 @@
     }
   } catch (e) {}
 
-  /* 두 캐릭터 미리 받아 두기 (전환할 때 깜빡임 없이) */
+  /* 두 캐릭터 미리 받아 두기 (전환할 때 깜빡임 없이) — 볼록 그림을 그리려면 픽셀도 필요하다 */
   (function preloadChars() {
-    try {
-      var a = new Image(); a.src = ART.mimi;
-      var b = new Image(); b.src = ART.theo;
-    } catch (e) {}
+    ['mimi', 'theo'].forEach(function (k) {
+      try {
+        var im = new Image();
+        im.onload = function () {
+          IMG_READY[k] = true;
+          if (k === CHAR) repaintChars();
+        };
+        im.src = ART[k];
+        IMG[k] = im;
+      } catch (e) {}
+    });
   })();
 
   function charHTML() {
-    return '<img class="ham-pic" src="' + ART[CHAR] + '" alt="" draggable="false">';
+    var cfg = CHEEK[CHAR] || CHEEK.mimi;
+    var pad = Math.round(cfg.w * 0.045);
+    return '<canvas class="ham-pic" width="' + (cfg.w + pad * 2) + '" height="' + cfg.h + '" aria-hidden="true"></canvas>';
   }
   function setChar(name, save) {
     CHAR = (name === 'theo') ? 'theo' : 'mimi';
@@ -896,8 +929,225 @@
     var t = document.getElementById('avaTheo');
     if (m && !m.firstChild) m.innerHTML = '<img class="ava-pic" src="' + ART.mimi + '" alt="" draggable="false">';
     if (t && !t.firstChild) t.innerHTML = '<img class="ava-pic" src="' + ART.theo + '" alt="" draggable="false">';
-    // 볼주머니 연출 상태 유지
-    if (typeof setCheeks === 'function' && game && game.running) setCheeks(game.seeds);
+    repaintChars();
+  }
+  function repaintChars() {
+    paintTo(document.getElementById('demoHam'), 0);
+    paintTo(document.getElementById('ham'), cheekStage);
+  }
+
+  /* ══════════ 볼주머니: 씨앗을 먹을수록 볼이 빵빵해지는 그림 ══════════ */
+  function smoothstep(e0, e1, x) {
+    var t = (x - e0) / (e1 - e0);
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    return t * t * (3 - 2 * t);
+  }
+
+  /* 원본 PNG를 단계만큼 «볼록»하게 비튼 그림을 만든다
+     · 양쪽 볼: 중심은 그대로 두고 볼 안쪽을 살짝 확대(렌즈처럼) → 붉은 볼과 털이 커진다
+     · 얼굴 아래쪽 띠: 옆으로 조금 퍼지게 해서 볼 옆 실루엣까지 빵빵해진다
+     · 볼 위에는 부드러운 하이라이트·그늘을 얹어 둥글게 보이게 한다 */
+  function buildStage(ch, stage) {
+    var im = IMG[ch], cfg = CHEEK[ch];
+    if (!im || !im.complete || !im.naturalWidth || !cfg) return null;
+    var W = im.naturalWidth, H = im.naturalHeight;
+    var pad = Math.round(W * 0.045), cw = W + pad * 2;  /* 볼이 옆으로 퍼져도 잘리지 않게 양옆 여백 */
+    var s = PUFF[stage] || 0;
+    var cv = document.createElement('canvas');
+    cv.width = cw; cv.height = H;
+    var ctx = cv.getContext('2d');
+    if (!s) { ctx.drawImage(im, pad, 0); return cv; }
+
+    var tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = H;
+    var tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(im, 0, 0);
+    var sd = tctx.getImageData(0, 0, W, H).data;
+
+    var N = W * H, i, j;
+    var pr = new Float32Array(N), pg = new Float32Array(N), pb = new Float32Array(N), pa = new Float32Array(N);
+    for (i = 0, j = 0; i < N; i++, j += 4) {
+      var a = sd[j + 3] / 255;
+      pa[i] = a; pr[i] = sd[j] * a; pg[i] = sd[j + 1] * a; pb[i] = sd[j + 2] * a;
+    }
+
+    var pts = [], k;
+    for (k = 0; k < cfg.pts.length; k++) {
+      var q = {
+        cx: cfg.pts[k][0] * W, cy: cfg.pts[k][1] * H,
+        rx: Math.max(10, cfg.rx * W), ry: Math.max(10, cfg.ry * H)
+      };
+      q.x0 = q.cx - q.rx; q.x1 = q.cx + q.rx; q.y0 = q.cy - q.ry; q.y1 = q.cy + q.ry;
+      pts.push(q);
+    }
+    var cxf = cfg.face * W;
+    var G = (cfg.spread || 0.09) * s;
+    var out = ctx.createImageData(cw, H);
+    var od = out.data;
+    /* 볼도 아니고 얼굴 띠도 아닌 줄은 손대지 않고 그대로 복사 (빠르게) */
+    var rowTop = 0.40 * H, rowBot = 0.88 * H;
+    var sd32 = new Uint32Array(sd.buffer, sd.byteOffset, N), od32 = new Uint32Array(od.buffer, od.byteOffset, cw * H);
+
+    for (var y = 0; y < H; y++) {
+      if (y < rowTop || y > rowBot) {
+        od32.set(sd32.subarray(y * W, y * W + W), y * cw + pad);
+        continue;
+      }
+      var band = G * smoothstep(0.40, 0.54, y / H) * (1 - smoothstep(0.70, 0.88, y / H));
+      var inv = 1 / (1 + band);
+      var row = y * cw;
+      for (var xx = 0; xx < cw; xx++) {
+        var x = xx - pad;
+        var sx = x, sy = y;
+        for (k = 0; k < pts.length; k++) {
+          var p = pts[k];
+          if (x < p.x0 || x > p.x1 || y < p.y0 || y > p.y1) continue;
+          var dx = (x - p.cx) / p.rx, dy = (y - p.cy) / p.ry;
+          var t2 = dx * dx + dy * dy;
+          if (t2 < 1) {
+            var d1 = 1 - t2;
+            var f = 1 - s * d1 * d1;
+            sx = p.cx + (x - p.cx) * f;
+            sy = p.cy + (y - p.cy) * f;
+          }
+        }
+        sx = cxf + (sx - cxf) * inv;
+        if (sx < 0) sx = 0; else if (sx > W - 1.002) sx = W - 1.002;
+        if (sy < 0) sy = 0; else if (sy > H - 1.002) sy = H - 1.002;
+        var x0 = sx | 0, y0 = sy | 0;
+        var fx = sx - x0, fy = sy - y0;
+        var w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+        var i00 = y0 * W + x0, i10 = i00 + 1, i01 = i00 + W, i11 = i01 + 1;
+        var oa = pa[i00] * w00 + pa[i10] * w10 + pa[i01] * w01 + pa[i11] * w11;
+        var o = (row + xx) * 4;
+        if (oa > 0.0005) {
+          od[o] = (pr[i00] * w00 + pr[i10] * w10 + pr[i01] * w01 + pr[i11] * w11) / oa;
+          od[o + 1] = (pg[i00] * w00 + pg[i10] * w10 + pg[i01] * w01 + pg[i11] * w11) / oa;
+          od[o + 2] = (pb[i00] * w00 + pb[i10] * w10 + pb[i01] * w01 + pb[i11] * w11) / oa;
+          od[o + 3] = oa * 255;
+        } else { od[o] = 0; od[o + 1] = 0; od[o + 2] = 0; od[o + 3] = 0; }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+
+    /* 볼 위 하이라이트 + 아래쪽 은은한 그늘 (그림 안쪽에만) */
+    ctx.globalCompositeOperation = 'source-atop';
+    for (k = 0; k < pts.length; k++) {
+      var q2 = pts[k];
+      var dir = (q2.cx < cxf) ? -1 : 1;
+      var hx = q2.cx + dir * q2.rx * 0.22, hy = q2.cy - q2.ry * 0.40;
+      var hr = Math.max(q2.rx, q2.ry) * 1.25;
+      var g1 = ctx.createRadialGradient(hx + pad, hy, 0, hx + pad, hy, hr);
+      g1.addColorStop(0, 'rgba(255,255,255,' + (0.26 * s).toFixed(3) + ')');
+      g1.addColorStop(0.50, 'rgba(255,252,242,' + (0.09 * s).toFixed(3) + ')');
+      g1.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.ellipse(hx + pad, hy, q2.rx * 1.18, q2.ry * 1.06, 0, 0, Math.PI * 2); ctx.fill();
+
+      var gx2 = q2.cx + dir * q2.rx * 0.08, gy2 = q2.cy + q2.ry * 0.66;
+      var gr2 = ctx.createRadialGradient(gx2 + pad, gy2, 0, gx2 + pad, gy2, q2.rx * 0.86);
+      gr2.addColorStop(0, 'rgba(178,108,48,' + (0.10 * s).toFixed(3) + ')');
+      gr2.addColorStop(1, 'rgba(178,108,48,0)');
+      ctx.fillStyle = gr2;
+      ctx.beginPath(); ctx.ellipse(gx2 + pad, gy2, q2.rx * 0.90, q2.ry * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    return cv;
+  }
+
+  function stageCanvas(ch, stage) {
+    var arr = STG[ch] || (STG[ch] = []);
+    stage = Math.max(0, Math.min(PUFF.length - 1, stage | 0));
+    if (arr[stage]) return arr[stage];
+    if (!warpOK) return null;
+    var cv = null;
+    try { cv = buildStage(ch, stage); } catch (e) { warpOK = false; }
+    if (cv) arr[stage] = cv;
+    return cv;
+  }
+
+  function paintTo(host, stage) {
+    if (!host) return;
+    var cv = host.querySelector('canvas.ham-pic');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var src = null, pad = 0;
+    if (IMG_READY[CHAR]) {
+      src = stageCanvas(CHAR, stage) || IMG[CHAR];
+      pad = Math.round((CHEEK[CHAR] || CHEEK.mimi).w * 0.045);
+    }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (src === IMG[CHAR]) ctx.drawImage(src, pad, 0, cv.width - pad * 2, cv.height);
+    else if (src) ctx.drawImage(src, 0, 0);
+    /* 캔버스를 못 쓰는 낯선 브라우저에서는 예전처럼 몸이 살짝 커지는 연출로 대신한다 */
+    if (!warpOK) {
+      var f = Math.min(1, (stage | 0) / (PUFF.length - 1));
+      cv.style.transform = 'scale(' + (1 + 0.075 * f).toFixed(3) + ',' + (1 + 0.045 * f).toFixed(3) + ')';
+    }
+  }
+
+  function seedStage(n) {
+    var st = 0;
+    for (var i = STAGE_AT.length - 1; i > 0; i--) { if (n >= STAGE_AT[i]) { st = i; break; } }
+    return st;
+  }
+
+  /* 볼이 지금 몇 단계인지 그림으로 반영 (+ 통통 튀는 연출) */
+  function setCheeks(n, silent) {
+    var st = seedStage(n || 0);
+    var prev = cheekStage;
+    cheekStage = st;
+    paintTo(document.getElementById('ham'), st);
+    if (silent || st === prev) return;
+    var cv = document.querySelector('#ham canvas.ham-pic');
+    if (cv && warpOK) {
+      cv.classList.remove('gulp', 'squish');
+      void cv.offsetWidth;
+      cv.classList.add(st > prev ? 'gulp' : 'squish');
+    }
+    if (st > prev) {
+      sndPuff(st);
+      if (st === PUFF.length - 1) { cheekFull(); }
+      else cheekPop(t('puffUp'), st >= 3 ? 'gold' : '');
+    }
+  }
+
+  /* 볼 쪽(얼굴) 위치를 놀이터 좌표로 */
+  function cheekPoint(side) {
+    var cv = document.querySelector('#ham canvas.ham-pic');
+    if (!cv || !fieldEl) return null;
+    var fr = fieldEl.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+    if (!cr.width) return null;
+    var fx = (side === 'l') ? 0.26 : (side === 'r' ? 0.74 : 0.5);
+    return {
+      x: (cr.left - fr.left) + cr.width * fx,
+      y: (cr.top - fr.top) + cr.height * (side ? 0.55 : 0.07)
+    };
+  }
+  function cheekPop(text, cls) {
+    var p = cheekPoint('c');
+    if (p) popup(p.x, p.y, text, cls || 'puff');
+  }
+  function cheekFull() {
+    var p;
+    p = cheekPoint('l');
+    if (p) { sparks(p.x, p.y, '#FFD75E', 7); }
+    p = cheekPoint('r');
+    if (p) { sparks(p.x, p.y, '#FFD75E', 7); }
+    var c = cheekPoint('c');
+    if (c) popup(c.x, c.y, t('puffFull'), 'star');
+    sndPuff(9);
+  }
+
+  /* 다음 단계 그림을 미리 그려 둔다 (먹는 순간 멈칫하지 않게) */
+  function warmStages(ch) {
+    var i = 0;
+    (function next() {
+      i++;
+      if (i >= PUFF.length) return;
+      try { stageCanvas(ch, i); } catch (e) { return; }
+      setTimeout(next, 40);
+    })();
   }
   function syncCharPicker() {
     $$('.who-btn').forEach(function (b) {
@@ -1138,6 +1388,11 @@
   function sndGold() { tone(880, 0.1, 'triangle', 0.12); tone(1319, 0.13, 'sine', 0.1, 0.07); }
   function sndStar() { [660, 880, 1100, 1320].forEach(function (f, i) { tone(f, 0.14, 'sine', 0.11, i * 0.065); }); }
   function sndBad() { slide(220, 70, 0.28, 0.12); }
+  function sndPuff(stage) {
+    var base = [0, 620, 700, 780, 880, 990][Math.min(5, stage | 0)] || 700;
+    tone(base, 0.09, 'sine', 0.09);
+    tone(base * 1.5, 0.11, 'triangle', 0.07, 0.05);
+  }
   function sndStart() { tone(523, 0.1, 'sine', 0.1); tone(784, 0.14, 'sine', 0.1, 0.08); }
   function sndEnd() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.2, 'sine', 0.11, i * 0.11); }); }
   function syncSoundBtn() {
@@ -1364,7 +1619,7 @@
   };
   var game = {
     mode: 'easy', running: false, paused: false, over: true,
-    score: 0, time: 30, combo: 0, bestCombo: 0, seeds: 0, fever: 0,
+    score: 0, time: 30, combo: 0, bestCombo: 0, seeds: 0, pouch: 0, fever: 0,
     items: [], last: 0, raf: 0, spawnIn: 0, W: 0, H: 0, best: 0, newRec: false, hintShown: true
   };
   var resultVisible = false;
@@ -1407,7 +1662,7 @@
     var cfg = CFG[mode] || CFG.easy;
     game.mode = mode;
     game.running = true; game.paused = false; game.over = false;
-    game.score = 0; game.time = cfg.sec; game.combo = 0; game.bestCombo = 0; game.seeds = 0;
+    game.score = 0; game.time = cfg.sec; game.combo = 0; game.bestCombo = 0; game.seeds = 0; game.pouch = 0;
     game.fever = 0; game.spawnIn = 380; game.last = 0; game.newRec = false; game.hintShown = false;
     game.best = getBest(mode);
     clearItems();
@@ -1419,7 +1674,7 @@
     setTimeout(function () { if (game.running) $('#tapHint').classList.add('gone'); }, 2400);
     renderHud();
     fieldSize();
-    setCheeks(0);
+    setCheeks(0, true);
     setWow(false);
     $('#field').classList.remove('fever');
     $('#feverBar').hidden = true;
@@ -1434,6 +1689,7 @@
     sndStart();
     if (game.raf) cancelAnimationFrame(game.raf);
     game.raf = requestAnimationFrame(loop);
+    warmStages(CHAR);
   }
 
   function renderHud() {
@@ -1556,15 +1812,7 @@
     if (box) box.innerHTML = '';
   }
 
-  /* 볼주머니: 사진 캐릭터를 살짝 통통하게(천천히 부풀며) + 씨앗이 볼로 빨려 들어가는 연출 */
-  function setCheeks(n) {
-    var pic = document.querySelector('#ham .ham-pic');
-    if (!pic) return;
-    var f = Math.min(1, n / 14);
-    var sx = (1 + 0.075 * f).toFixed(3);
-    var sy = (1 + 0.045 * f).toFixed(3);
-    pic.style.transform = 'scale(' + sx + ',' + sy + ')';
-  }
+  /* 씨앗이 볼로 빨려 들어가는 연출 (볼 그림은 위의 buildStage가 그린다) */
   function seedIntoCheek(x, y) {
     var pic = document.querySelector('#ham .ham-pic');
     if (!pic || !fieldEl) return;
@@ -1653,8 +1901,10 @@
     if (type === 'stone' || type === 'chili') {
       game.combo = 0;
       game.time = Math.max(0, game.time - 2);
+      game.pouch = Math.max(0, game.pouch - 2);
       setWow(true);
       shakeHam();
+      setCheeks(game.pouch);
       popup(x, y, t('hazardPop'), 'bad');
       sparks(x, y, '#E5533B', 6);
       sndBad();
@@ -1680,9 +1930,10 @@
     var gain = base * (game.fever > 0 ? 2 : 1);
     game.score += gain;
     game.seeds += 1;
+    game.pouch += (type === 'gold') ? 2 : 1;
     game.combo += 1;
     if (game.combo > game.bestCombo) game.bestCombo = game.combo;
-    setCheeks(game.seeds);
+    setCheeks(game.pouch);
     seedIntoCheek(x, y);
     hopHam();
     popup(x, y, '+' + gain, type === 'gold' ? 'gold' : '');
@@ -1706,6 +1957,17 @@
   fieldEl.addEventListener('pointerdown', onFieldDown, { passive: false });
 
   /* ══════════ 결과 ══════════ */
+  /* 결과 카드 얼굴도 그 라운드에 채운 만큼 빵빵한 얼굴로 */
+  function resultFaceHTML() {
+    var url = ART[CHAR];
+    var key = CHAR + ':' + cheekStage;
+    if (FACE_URL[key]) return '<img class="res-face" src="' + FACE_URL[key] + '" alt="">';
+    try {
+      var sc = stageCanvas(CHAR, cheekStage);
+      if (sc) { url = sc.toDataURL('image/png'); FACE_URL[key] = url; }
+    } catch (e) {}
+    return '<img class="res-face" src="' + url + '" alt="">';
+  }
   function praise(score, mode) {
     var th = mode === 'easy' ? [34, 22, 10] : (mode === 'hard' ? [52, 36, 20] : [44, 29, 15]);
     if (score >= th[0]) return { msg: t('praiseTop') };
@@ -1715,8 +1977,7 @@
   }
   function renderResult(mode, score, seeds, combo, best, isNew, keepScoreOnly) {
     var p = praise(score, mode);
-    var face = '<img class="res-face" src="' + ART[CHAR] + '" alt="">';
-    $('#resEmo').innerHTML = face;
+    $('#resEmo').innerHTML = resultFaceHTML();
     $('#resPraise').textContent = p.msg;
     $('#resScore').textContent = score;
     $('#resSeeds').textContent = seeds;
@@ -1871,7 +2132,8 @@
       return {
         lang: LANG, char: CHAR, mode: game.mode, running: game.running, paused: game.paused,
         score: game.score, time: Math.round(game.time * 10) / 10, combo: game.combo,
-        seeds: game.seeds, fever: Math.round(game.fever * 10) / 10, items: game.items.length,
+        seeds: game.seeds, pouch: game.pouch, cheekStage: cheekStage,
+        fever: Math.round(game.fever * 10) / 10, items: game.items.length,
         best: { easy: getBest('easy'), normal: getBest('normal'), hard: getBest('hard') },
         screen: !$('#resWrap').hidden ? 'result' : (!$('#gameScreen').hidden ? 'play' : 'intro'),
         historyState: stateName(),
@@ -1893,7 +2155,20 @@
     resume: function () { if (game.running) { game.paused = false; game.last = 0; } },
     setLang: setLang,
     setChar: setChar,
-    openHelp: openHelp
+    openHelp: openHelp,
+    /* 볼주머니 검사용 */
+    cheek: function () {
+      var cv = document.querySelector('#ham canvas.ham-pic');
+      var arr = STG[CHAR] || [];
+      return {
+        char: CHAR, stage: cheekStage, pouch: game.pouch, maxStage: PUFF.length - 1,
+        stageAt: STAGE_AT.slice(), warpOK: warpOK,
+        canvas: cv ? { w: cv.width, h: cv.height, cssW: Math.round(cv.getBoundingClientRect().width), cssH: Math.round(cv.getBoundingClientRect().height) } : null,
+        built: arr.map(function (c) { return !!c; })
+      };
+    },
+    setPouch: function (n) { game.pouch = Math.max(0, n | 0); setCheeks(game.pouch); return cheekStage; },
+    puff: function (n) { cheekStage = Math.max(0, Math.min(PUFF.length - 1, n | 0)); paintTo(document.getElementById('ham'), cheekStage); return cheekStage; }
   };
 })();
 </script>
