@@ -3,7 +3,7 @@
    - 외부(다른 사이트·날씨 API) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'seed-game-v3';
+const CACHE = 'seed-game-v4';
 const SHELL = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const SHELL = [
   './icon-512.png',
   './icon-maskable-512.png',
   './assets/mimi.png',
+  './assets/mimi.png?v=3',
   './assets/theo.png',
+  './assets/theo.png?v=3',
   './apple-touch-icon.png'
 ];
 
@@ -65,7 +67,7 @@ self.addEventListener('fetch', (event) => {
   if (/\.(png|svg|webp|jpe?g|webmanifest|ico|json)$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(req);
+      const hit = await cache.match(req, { ignoreSearch: true });  /* ?v=3 같은 버전 표시는 무시하고 캐시에서 */
       if (hit) return hit;
       const res = await fetch(req);
       if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
