@@ -335,9 +335,11 @@ html.big .shoprow .sr-del{width:2.9rem;font-size:1.1rem}
 /* 알림 토스트 */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:9.2rem;z-index:80;background:rgba(42,33,27,.94);
   color:#FFF7E9;border-radius:1rem;padding:.62rem 1rem;font-size:.92rem;font-weight:900;letter-spacing:-.02em;
-  max-width:min(92vw,26rem);text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:pop .18s ease-out;
+  width:max-content;max-width:min(92vw,26rem);text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:pop .18s ease-out;
   word-break:keep-all}
 .toast.undo{display:flex;align-items:center;gap:.55rem;padding-right:.5rem;text-align:left}
+/* 이벤트 화면에서는 알림을 맨 아래로 — 상자·결과를 가리지 않게 */
+.toast.ev{bottom:calc(.8rem + env(safe-area-inset-bottom))}
 .toast.undo button{flex:0 0 auto;background:#F3D391;color:#3A2A1B;border-radius:.6rem;padding:.34rem .6rem;font-size:.82rem;font-weight:900;letter-spacing:-.02em}
 @keyframes pop{from{transform:translate(-50%,8px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 
@@ -402,7 +404,209 @@ html.big .steps .st-p{font-size:.98rem}
 .ownerNote{margin:.6rem 0 0;padding:.48rem .58rem;background:#F6E6C6;border-radius:.7rem;color:#6B4A18;
   font-size:.76rem;font-weight:800;line-height:1.42;letter-spacing:-.02em;word-break:keep-all}
 html.big .ownerNote{font-size:.82rem}
+.evhelp{margin:.5rem 0 0;padding:.5rem .6rem;background:#FFF3D6;border:2px solid #E9C77E;border-radius:.8rem;
+  color:#6B4A07;font-size:.8rem;font-weight:800;line-height:1.42;letter-spacing:-.02em;word-break:keep-all}
+.evhelp b{color:#8A3B0B}
+html.big .evhelp{font-size:.86rem}
 .helpcard .acts{margin-top:.7rem}
+
+/* ══════ 🎲 이벤트 (번호뽑기 · 당첨·꽝 · 사다리타기) ══════ */
+/* 머리말의 🎲 이벤트하기 — QR·사용법 줄 바로 아래, 한 줄 가득 찬 금색 버튼 */
+.evbtn{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.9rem;margin-top:.34rem;
+  padding:.3rem .55rem;border-radius:.85rem;border:2px solid #B0730E;
+  background:linear-gradient(180deg,#FFDE8A 0%,#F2A91F 100%);color:#4A2C05;text-align:left;
+  box-shadow:0 3px 0 #B0730E,0 5px 13px rgba(200,140,20,.26),inset 0 1px 0 rgba(255,255,255,.55)}
+.evbtn:active{transform:translateY(1px);filter:brightness(.97)}
+.evbtn .dice{flex:0 0 auto;font-size:1.5rem;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.evbtn .evb{flex:1;min-width:0;display:block}
+.evbtn .evb b{display:block;font-size:1.02rem;font-weight:900;letter-spacing:-.035em;line-height:1.15}
+.evbtn .evb em{display:block;font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:-.02em;color:#6B4A0B;line-height:1.2}
+.evbtn .go{flex:0 0 auto;font-size:1.1rem;font-weight:900;line-height:1;color:#7A5209}
+html.big .evbtn{min-height:3.5rem}
+html.big .evbtn .dice{font-size:1.7rem}
+html.big .evbtn .evb b{font-size:1.12rem}
+html.big .evbtn .evb em{font-size:.74rem}
+
+#evView{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:var(--cream)}
+#evView[hidden]{display:none !important}
+.evtop{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;
+  padding:calc(.5rem + env(safe-area-inset-top)) .7rem .55rem;background:var(--coffee);color:#FFF7E9;
+  box-shadow:0 3px 12px rgba(40,26,16,.22)}
+.evtop h2{flex:1 1 auto;min-width:0;margin:0;font-size:1.1rem;font-weight:900;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evback{flex:0 0 auto;display:flex;align-items:center;gap:.24rem;min-height:2.6rem;padding:0 .68rem;
+  border-radius:.75rem;background:rgba(255,247,233,.14);border:2px solid rgba(255,247,233,.45);
+  color:#FFF7E9;font-size:.88rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.evback:active{transform:translateY(1px)}
+.evback .ar{font-size:1.1rem;line-height:1}
+.evsnd{flex:0 0 auto;width:2.7rem;height:2.6rem;border-radius:.75rem;line-height:1;font-size:1.1rem;
+  background:rgba(255,247,233,.14);border:2px solid rgba(255,247,233,.45)}
+.evsnd[aria-pressed="false"]{opacity:.55}
+.evbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:.55rem .7rem calc(1.1rem + env(safe-area-inset-bottom))}
+.evlead{margin:0 0 .5rem;text-align:center;font-size:.82rem;font-weight:800;color:var(--ink3);
+  letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+html.big .evlead{font-size:.86rem}
+
+/* 이벤트 종류 — 색이 다른 사각 카드 3장 */
+.evmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:.38rem}
+.evmode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;
+  min-height:3.2rem;padding:.24rem .12rem;border-radius:.8rem;border:2px solid #E4D5B8;
+  background:#FFFDF8;color:#7A6446;font-size:.8rem;font-weight:900;letter-spacing:-.045em;
+  line-height:1.1;white-space:nowrap;box-shadow:0 2px 0 rgba(120,90,50,.07)}
+.evmode .e1{font-size:1.08rem;line-height:1}
+.evmode:active{transform:translateY(1px)}
+#evMNum{border-color:#E8D3A0;background:#FFFCEF;color:#8A6A12}
+#evMWin{border-color:#EFC9D1;background:#FFF7F9;color:#9C3450}
+#evMLad{border-color:#C2E2D6;background:#F3FBF8;color:#1F6B5C}
+#evMNum[aria-selected="true"]{background:#F6C542;border-color:#B0730E;color:#4A2C05;
+  box-shadow:0 3px 0 #B0730E,0 5px 12px rgba(200,140,20,.25)}
+#evMWin[aria-selected="true"]{background:#D2617A;border-color:#A63A55;color:#FFF8F9;
+  box-shadow:0 3px 0 #8E2F46,0 5px 12px rgba(166,58,85,.24)}
+#evMLad[aria-selected="true"]{background:#2E8A74;border-color:#1F6B5C;color:#F2FBF8;
+  box-shadow:0 3px 0 #17604F,0 5px 12px rgba(31,107,92,.24)}
+html.big .evmode{font-size:.76rem;min-height:3.4rem}
+html.big .evmode .e1{font-size:1.05rem}
+.evsub{margin:.45rem 0 .1rem;text-align:center;font-size:.76rem;font-weight:800;color:#8B7A6B;
+  letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+html.big .evsub{font-size:.8rem}
+
+/* 인원수 · 당첨 수 */
+.evpeople{display:flex;align-items:center;gap:.4rem;margin:.5rem 0 .2rem;background:#FBF3E2;
+  border:2px solid #EFE0C4;border-radius:1rem;padding:.32rem .48rem}
+.evpeople[hidden]{display:none !important}
+.evlabel{flex:0 0 auto;font-size:.8rem;font-weight:900;color:var(--ink2);letter-spacing:-.02em;white-space:nowrap}
+.evstep{flex:0 0 auto;width:3rem;height:3rem;border-radius:.85rem;border:2px solid #DCC9A6;background:#fff;
+  color:var(--coffee);font-size:1.5rem;font-weight:900;line-height:1;padding:0}
+.evstep:disabled{opacity:.35}
+.evstep:active{transform:translateY(1px)}
+.evcount{flex:1;text-align:center;font-size:1.42rem;font-weight:900;color:var(--coffee);white-space:nowrap}
+html.big .evcount{font-size:1.36rem}
+.evquick{display:flex;gap:.3rem;overflow-x:auto;padding:.1rem 0 .2rem;scrollbar-width:none}
+.evquick::-webkit-scrollbar{display:none}
+.evquick[hidden]{display:none !important}
+.evq{flex:0 0 auto;min-height:2.5rem;padding:.25rem .66rem;border-radius:2rem;border:2px solid #E4D5B8;
+  background:#FFFDF7;color:#6B5A43;font-size:.84rem;font-weight:900}
+.evq[aria-pressed="true"]{background:#F6E2B6;border-color:#C99A2E;color:#6B4A0B}
+
+/* 뽑기 상자 */
+.evstage{position:relative;display:block;width:100%;margin:.4rem 0 0;padding:0;
+  border:2px solid #F0DFBF;border-radius:1.1rem;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF7 0%,#FFF3DF 100%);cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.evstage[hidden]{display:none !important}
+.evstage svg{display:block;width:100%;height:auto}
+.evstage:focus-visible{outline:3px solid #F0C98E;outline-offset:2px}
+.evpet{position:absolute;left:.3rem;bottom:.15rem;font-size:2rem;line-height:1;pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(80,50,20,.2));animation:evBob 2.7s ease-in-out infinite}
+@keyframes evBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6%) rotate(2deg)}}
+.evspark{animation:evSpark 2.8s ease-in-out infinite}
+@keyframes evSpark{0%,100%{opacity:.45}50%{opacity:1}}
+.evboxg{transform-box:fill-box;transform-origin:50% 88%}
+.evstage.shake .evboxg{animation:evBoxShake .55s ease-in-out}
+@keyframes evBoxShake{
+  0%,100%{transform:rotate(0) translateY(0)}
+  14%{transform:rotate(-2.6deg) translateY(-2px)}
+  30%{transform:rotate(2.4deg) translateY(1px)}
+  46%{transform:rotate(-1.8deg)}
+  62%{transform:rotate(1.4deg)}
+  80%{transform:rotate(-.7deg)}}
+.evball{position:absolute;left:50%;top:11%;width:6.4rem;height:6.4rem;margin-left:-3.2rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 34% 26%,#ffffff 0%,var(--b1,#C9553D) 34%,var(--b2,#9E4430) 100%);
+  box-shadow:0 10px 22px rgba(60,30,10,.3),inset 0 -10px 20px rgba(0,0,0,.18);
+  color:#fff;font-size:2.7rem;font-weight:900;line-height:1;letter-spacing:-.02em;
+  text-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.evball::after{content:"";position:absolute;left:1rem;top:.8rem;width:1.35rem;height:.9rem;
+  border-radius:50%;background:rgba(255,255,255,.5);transform:rotate(-24deg)}
+.evball[hidden]{display:none}
+.evball.pop{animation:evBallPop .52s cubic-bezier(.2,1.35,.42,1) both}
+@keyframes evBallPop{
+  0%{transform:translateY(34%) scale(.22);opacity:0}
+  58%{transform:translateY(-9%) scale(1.09);opacity:1}
+  78%{transform:translateY(0) scale(.96)}
+  100%{transform:translateY(0) scale(1)}}
+.evball.drop{animation:evBallDrop .46s cubic-bezier(.45,0,.7,.45) both}
+@keyframes evBallDrop{
+  0%{transform:translateY(0) scale(1);opacity:1}
+  30%{transform:translateY(-5%) scale(1.02);opacity:1}
+  100%{transform:translateY(70%) scale(.34);opacity:0}}
+html.big .evball{width:6rem;height:6rem;margin-left:-3rem;font-size:2.4rem}
+/* 큰 글씨·좁은 폰: 뒤로가기 버튼을 넓히고 제목은 숨겨 잘리지 않게 */
+html.big .evtop h2{display:none}
+html.big .evback{flex:1 1 auto;justify-content:center;font-size:1rem}
+html.big .evladsvg{height:12rem}
+
+/* 남은 공 · 결과 확인 */
+.evinfo{display:flex;align-items:center;gap:.5rem;margin:.45rem .1rem .05rem}
+.evinfo[hidden]{display:none !important}
+.evremain{font-size:1.04rem;font-weight:900;color:var(--coffee);white-space:nowrap}
+.evpeek{margin-left:auto;flex:0 0 auto;min-height:2.3rem;padding:.25rem .7rem;border-radius:2rem;
+  border:1.5px solid #E4D5B8;background:#FFFDF7;color:#8B7A6B;font-size:.76rem;font-weight:900;line-height:1.2}
+.evpeek[hidden]{display:none !important}
+.evpeek[aria-expanded="true"]{background:#F6E2B6;border-color:#C99A2E;color:#6B4A0B}
+.evguide{margin:.3rem .1rem .1rem;text-align:center;font-size:.9rem;font-weight:900;color:#7A6446;
+  line-height:1.35;word-break:keep-all}
+.evguide[hidden]{display:none !important}
+.evseq{margin:.1rem .1rem .2rem;font-size:.84rem;font-weight:800;color:var(--ink2);line-height:1.45;
+  max-height:4.4rem;overflow:auto;word-break:keep-all}
+.evseq[hidden]{display:none !important}
+.evdone{margin:.35rem 0 .2rem;text-align:center}
+.evdone[hidden]{display:none !important}
+.evdone p{margin:.1rem 0 .45rem;font-size:1rem;font-weight:900;color:var(--accent)}
+.evgo{width:100%;min-height:3.1rem;border-radius:.95rem;border:2px solid var(--coffee);
+  background:var(--coffee);color:#FFF7E9;font-size:1.02rem;font-weight:900;letter-spacing:-.02em}
+.evgo:active{transform:translateY(1px)}
+.evgo:disabled{opacity:.45}
+
+/* 사다리타기 */
+.evlad[hidden]{display:none !important}
+.evladbar{display:flex;align-items:center;gap:.4rem;margin:.5rem 0 .3rem}
+.evladtip{flex:1;min-width:0;font-size:.72rem;font-weight:800;color:#8A7255;line-height:1.25;word-break:keep-all}
+.evladedit{flex:0 0 auto;min-height:2.4rem;padding:.2rem .6rem;border-radius:2rem;border:2px solid #CDAE76;
+  background:#FFF8E8;color:#7A5A20;font-size:.74rem;font-weight:900;white-space:nowrap}
+.evladedit[aria-pressed="true"]{background:#FFF1D8;border-color:var(--gold);color:#8A6210}
+html.big .evladtip{display:none}
+html.big .evladedit{flex:1;font-size:.78rem}
+.evladnames,.evladres{display:flex;gap:.16rem}
+.evladcell{flex:1 1 0;min-width:0;width:100%;text-align:center;border:2px solid #E4D5B8;border-radius:.6rem;
+  background:#FFFDF7;padding:.26rem .04rem;font-size:.68rem;font-weight:900;color:var(--coffee);
+  min-height:2.35rem;line-height:1.2;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;white-space:nowrap;letter-spacing:-.02em;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.evladcell.nm{border-color:#CDAE76;background:linear-gradient(180deg,#FFF8E8,#F7E8C8)}
+.evladcell.res{background:#FBF3E2}
+.evladcell:active{transform:translateY(1px)}
+.evladcell.hit{border-color:var(--accent);background:#FFF1E7;color:#8A3A16;
+  box-shadow:0 0 0 .16rem rgba(240,180,41,.3)}
+.evladin{flex:1 1 0;min-width:0;width:100%;text-align:center;border:2px solid #E4D5B8;border-radius:.6rem;
+  background:#FFFDF7;padding:.26rem .04rem;font-size:.68rem;font-weight:900;color:var(--coffee);
+  min-height:2.35rem;line-height:1.2;font-family:inherit}
+.evladin.res{background:#FBF3E2}
+.evladin:focus{outline:2px solid #F0C98E;outline-offset:1px;background:#fff}
+html.big .evladcell,html.big .evladin{font-size:.62rem}
+.evladsvg{display:block;width:100%;height:14.5rem;margin:.2rem 0}
+.evcol{stroke:#D8C6A6;stroke-width:3;stroke-linecap:round}
+.evrung{stroke:#C2A782;stroke-width:3;stroke-linecap:round}
+.evtrail{fill:none;stroke:#C0562B;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .18s}
+.evtrail.on{opacity:.88}
+.evdot{fill:#F0B429;stroke:#FFF7E9;stroke-width:2.8}
+.evdot[hidden]{display:none}
+.evladsum{margin:.35rem .1rem .1rem;text-align:center;font-size:.94rem;font-weight:900;color:#7A6446;
+  min-height:1.3rem;word-break:keep-all}
+
+/* 아래 버튼 */
+.evfoot{display:flex;gap:.42rem;margin-top:.55rem}
+.evfoot .evghost{flex:1;min-height:2.85rem;padding:0 .4rem;border-radius:.85rem;border:2px solid #DCC9A6;
+  background:#FFFDF7;color:#6B5A43;font-size:.84rem;font-weight:900;letter-spacing:-.03em}
+.evfoot .evghost[hidden]{display:none !important}
+.evfoot .evghost[aria-pressed="true"]{background:#FFF1D8;border-color:var(--gold);color:#8A6210}
+.evfoot .evghost:active{transform:translateY(1px)}
+html.big .evfoot .evghost{font-size:.8rem;min-height:3.1rem}
+
+@media (prefers-reduced-motion:reduce){
+  .evpet,.evspark,.evball.pop,.evball.drop,.evstage.shake .evboxg{animation:none !important}
+}
 
 /* 아주 좁은 폰 */
 @media (max-width:359px){
@@ -414,6 +618,11 @@ html.big .ownerNote{font-size:.82rem}
   html.big .qrrow{grid-template-columns:1.45fr 1fr}
   html.big .qrpick{font-size:.98rem}
   html.big .helpbtn{font-size:.86rem}
+  .evmode{font-size:.74rem;letter-spacing:-.05em}
+  .evmode .e1{font-size:.98rem}
+  .evstep{width:2.7rem;height:2.7rem;font-size:1.34rem}
+  .evlabel{font-size:.76rem}
+  .evcount{font-size:1.24rem}
 }
 
 </style>
@@ -436,6 +645,11 @@ html.big .ownerNote{font-size:.82rem}
       <span class="ic" aria-hidden="true">❓</span><span id="helpBtnTxt">사용법</span>
     </button>
   </div>
+  <button type="button" class="evbtn" id="evBtn" aria-haspopup="dialog" aria-label="이벤트하기 — 번호뽑기 · 당첨꽝 · 사다리타기">
+    <span class="dice" aria-hidden="true">🎲</span>
+    <span class="evb"><b id="evBtnTxt">이벤트하기</b><em id="evBtnSub">번호뽑기 · 사다리타기</em></span>
+    <span class="go" aria-hidden="true">›</span>
+  </button>
   <div class="ctrl">
     <button type="button" class="pill" id="langBtn" aria-pressed="false" aria-label="영어 메뉴판으로 보기">
       <span class="ic" aria-hidden="true">🌐</span><span id="langTxt">EN</span>
@@ -557,6 +771,130 @@ html.big .ownerNote{font-size:.82rem}
   <section class="helpcard" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div id="helpBody"></div>
   </section>
+</div>
+
+<!-- 🎲 이벤트 (번호뽑기 · 당첨·꽝 · 사다리타기) -->
+<div class="evview" id="evView" hidden role="dialog" aria-modal="true" aria-label="이벤트" aria-labelledby="evTitle">
+  <div class="evtop">
+    <button type="button" class="evback" id="evBack" aria-label="메뉴판으로 돌아가기">
+      <span class="ar" aria-hidden="true">←</span><span id="evBackTxt">메뉴판</span>
+    </button>
+    <h2 id="evTitle">🎲 이벤트</h2>
+    <button type="button" class="evsnd" id="evSnd" aria-pressed="true" aria-label="효과음 끄기">🔊</button>
+  </div>
+
+  <div class="evbody" id="evBody">
+    <p class="evlead" id="evLead">번호뽑기 · 당첨꽝 · 사다리타기로 테이블에서 즐겨 보세요</p>
+
+    <div class="evmodes" role="tablist" aria-label="이벤트 종류">
+      <button type="button" class="evmode" id="evMNum" role="tab" aria-selected="true" data-ev-mode="num">
+        <span class="e1" aria-hidden="true">🔢</span><span id="evMNumTxt">번호뽑기</span></button>
+      <button type="button" class="evmode" id="evMWin" role="tab" aria-selected="false" data-ev-mode="win">
+        <span class="e1" aria-hidden="true">🎁</span><span id="evMWinTxt">당첨·꽝</span></button>
+      <button type="button" class="evmode" id="evMLad" role="tab" aria-selected="false" data-ev-mode="lad">
+        <span class="e1" aria-hidden="true">🪜</span><span id="evMLadTxt">사다리타기</span></button>
+    </div>
+    <p class="evsub" id="evSub">상자를 톡 누르면 1~4번이 겹치지 않게 한 번씩 나와요</p>
+
+    <div class="evpeople" id="evPeople">
+      <span class="evlabel" id="evPeopleL">총 인원수</span>
+      <button type="button" class="evstep" id="evPMinus" aria-label="한 명 줄이기">−</button>
+      <span class="evcount" id="evPCount" aria-live="polite">4명</span>
+      <button type="button" class="evstep" id="evPPlus" aria-label="한 명 늘리기">＋</button>
+    </div>
+    <div class="evquick" id="evQuick" role="group" aria-label="인원수 빠른 선택">
+      <button type="button" class="evq" data-np="2">2명</button>
+      <button type="button" class="evq" data-np="3">3명</button>
+      <button type="button" class="evq" data-np="4">4명</button>
+      <button type="button" class="evq" data-np="5">5명</button>
+      <button type="button" class="evq" data-np="6">6명</button>
+      <button type="button" class="evq" data-np="8">8명</button>
+      <button type="button" class="evq" data-np="10">10명</button>
+    </div>
+    <div class="evpeople" id="evWinRow" hidden>
+      <span class="evlabel" id="evWinL">당첨 수</span>
+      <button type="button" class="evstep" id="evWinMinus" aria-label="당첨 하나 줄이기">−</button>
+      <span class="evcount" id="evWinCount" aria-live="polite">1명</span>
+      <button type="button" class="evstep" id="evWinPlus" aria-label="당첨 하나 늘리기">＋</button>
+    </div>
+
+    <div class="evstage" id="evStage" role="button" tabindex="0" aria-label="뽑기 상자 누르기">
+      <svg viewBox="0 0 360 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="evBoxGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E5B471"/><stop offset="1" stop-color="#BE8038"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="180" cy="218" rx="148" ry="13" fill="#F1E3CB"/>
+        <g class="evspark" fill="#EFC778">
+          <path d="M74 80 l3.2 7.4 7.4 3.2 -7.4 3.2 -3.2 7.4 -3.2 -7.4 -7.4 -3.2 7.4 -3.2z"/>
+          <path d="M296 92 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6z"/>
+          <path d="M272 46 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2z"/>
+          <path d="M58 138 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2z"/>
+          <path d="M318 152 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2z"/>
+        </g>
+        <g class="evboxg">
+          <g transform="rotate(-16 182 168)">
+            <rect x="118" y="142" width="124" height="30" rx="7" fill="#C98A4B"/>
+            <rect x="125" y="149" width="110" height="18" rx="5" fill="#E3B77C"/>
+            <rect x="118" y="142" width="124" height="7" rx="3.5" fill="#EFC778"/>
+          </g>
+          <rect x="126" y="156" width="108" height="22" rx="6" fill="#6B4326"/>
+          <ellipse cx="180" cy="165" rx="42" ry="6.5" fill="#4B2C13" opacity=".72"/>
+          <rect x="118" y="174" width="124" height="54" rx="8" fill="url(#evBoxGrad)"/>
+          <rect x="118" y="174" width="124" height="7" rx="3.5" fill="#EFC778" opacity=".85"/>
+          <rect x="118" y="196" width="124" height="5" fill="#EFC778" opacity=".55"/>
+          <rect x="122" y="177" width="9" height="48" fill="#EFC778" opacity=".42"/>
+          <rect x="229" y="177" width="9" height="48" fill="#EFC778" opacity=".42"/>
+          <rect x="158" y="200" width="44" height="22" rx="7" fill="#FFF6E2"/>
+          <g transform="translate(180,211) scale(.5)">
+            <path d="M0 0 C-7 -4 -8 -14 0 -15 C8 -14 7 -4 0 0 Z" fill="#6FA87C"/>
+            <path d="M0 0 C-7 -4 -8 -14 0 -15 C8 -14 7 -4 0 0 Z" fill="#6FA87C" transform="rotate(118)"/>
+            <path d="M0 0 C-7 -4 -8 -14 0 -15 C8 -14 7 -4 0 0 Z" fill="#6FA87C" transform="rotate(238)"/>
+            <circle r="2.6" fill="#4E8A5C"/>
+          </g>
+          <rect x="126" y="226" width="22" height="9" rx="4.5" fill="#A9713A"/>
+          <rect x="212" y="226" width="22" height="9" rx="4.5" fill="#A9713A"/>
+          <g fill="#FFF3DA" opacity=".78">
+            <circle cx="141" cy="186" r="2.4"/><circle cx="219" cy="186" r="2.4"/>
+          </g>
+        </g>
+      </svg>
+      <span class="evpet" aria-hidden="true">🐹</span>
+      <div class="evball" id="evBall" hidden><span id="evBallTxt">4</span></div>
+    </div>
+    <p class="sr" id="evLive" role="status" aria-live="polite"></p>
+
+    <div id="evBag">
+      <div class="evinfo">
+        <span class="evremain" id="evRemain">남은 공 4개</span>
+        <button type="button" class="evpeek" id="evPeek" aria-expanded="false" aria-controls="evSeq">결과 확인</button>
+      </div>
+      <p class="evguide" id="evGuide">상자를 톡 눌러 주세요!</p>
+      <p class="evseq" id="evSeq" hidden>아직 뽑은 번호가 없어요</p>
+      <div class="evdone" id="evDone" hidden>
+        <p id="evDoneMsg">🎉 모든 번호를 다 뽑았어요!</p>
+        <button type="button" class="evgo" id="evReset2">🔄 다시 섞기</button>
+      </div>
+    </div>
+
+    <div class="evlad" id="evLad" hidden>
+      <div class="evladbar">
+        <span class="evladtip" id="evLadTip">이름을 누르면 그 사람 사다리만 타요</span>
+        <button type="button" class="evladedit" id="evLadEdit" aria-pressed="false">✏️ 이름·결과 수정</button>
+      </div>
+      <div class="evladnames" id="evLadNames" aria-label="참가자 이름"></div>
+      <svg class="evladsvg" id="evLadSvg" viewBox="0 0 360 250" preserveAspectRatio="none" role="img" aria-label="사다리타기 그림"></svg>
+      <div class="evladres" id="evLadRes" aria-label="결과 칸"></div>
+      <button type="button" class="evgo" id="evLadGo" style="margin-top:.5rem">🪜 사다리 시작!</button>
+      <p class="evladsum" id="evLadSum" aria-live="polite"></p>
+    </div>
+
+    <div class="evfoot">
+      <button type="button" class="evghost" id="evAuto" aria-pressed="true">🙈 번호 자동 숨김</button>
+      <button type="button" class="evghost" id="evShuffle">🔄 다시 섞기</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
@@ -1124,6 +1462,10 @@ function renderHead(){
   $('#qrBtn').setAttribute('aria-label', t('가게 QR 찍기 — 카메라나 사진으로 메뉴판 열기', 'Scan the shop QR with the camera or a photo'));
   $('#helpBtnTxt').textContent = t('사용법', 'How to');
   $('#helpBtn').setAttribute('aria-label', t('쓰는 방법 보기', 'See how to use this'));
+  $('#evBtnTxt').textContent = t('이벤트하기', 'Play an Event');
+  $('#evBtnSub').textContent = t('번호뽑기 · 사다리타기', 'Draw & Ladder');
+  $('#evBtn').setAttribute('aria-label', t('이벤트하기 — 번호뽑기 · 당첨꽝 · 사다리타기',
+    'Play an event — number draw, winner/blank, ladder'));
   $('#howtoTxt').textContent = t('가게 QR을 찍으면 우리 가게 메뉴판으로 바뀌어요 · 처음엔 예시 메뉴로 연습해 보세요',
     'Scan the shop QR to switch to that shop\'s menu · try the sample menu first');
   $('#howtoBand').hidden = !DEMO;
@@ -1764,6 +2106,8 @@ function helpHtml(){
         return '<li><span class="n" aria-hidden="true">' + s.n + '</span>'
           + '<div><span class="st-b">' + s.b + '</span><p class="st-p">' + s.p + '</p></div></li>';
       }).join('') + '</ol>'
+    + '<p class="evhelp">' + t('🎲 테이블 이벤트도 있어요 — 위의 <b>「🎲 이벤트하기」</b>를 누르면 번호뽑기 · 당첨꽝 · 사다리타기로 한 분씩 뽑을 수 있어요.',
+        '🎲 There is a table event too — tap <b>"🎲 Play an Event"</b> above for a number draw, winner/blank or ladder.') + '</p>'
     + '<p class="ownerNote">' + t('사장님이신가요? 「와글링 테이블 사장님용」에서 무료로 매장용 QR 스티커를 만들 수 있어요.',
         'Are you the owner? Make free table QR stickers in the "Wagling Table for owners" app.') + '</p>'
     + '<div class="acts">'
@@ -1788,9 +2132,9 @@ function closeHelp(){
 var toastT = null;
 function toast(msg, undoFn){
   var el = $('#toast');
-  el.className = 'toast';
+  el.className = 'toast' + (evShown ? ' ev' : '');
   if(undoFn){
-    el.className = 'toast undo';
+    el.className = 'toast undo' + (evShown ? ' ev' : '');
     el.innerHTML = '<span>' + esc(msg) + '</span><button type="button" id="undoBtn">' + t('되돌리기', 'Undo') + '</button>';
     el.querySelector('#undoBtn').addEventListener('click', function(ev){
       ev.stopPropagation();
@@ -1836,6 +2180,7 @@ function bind(){
     WTDay.paint();
     if(sheet !== 'closed') renderSheet();
     if(!$('#helpModal').hidden) $('#helpBody').innerHTML = helpHtml();
+    if(evShown) evRender();
   });
   $('#bigBtn').addEventListener('click', function(){
     BIG = !BIG;
@@ -1968,6 +2313,7 @@ function bind(){
     if(sheet !== 'closed') closeSheet();
   });
   window.addEventListener('hashchange', function(){
+    if(evShown) evHide(true);
     store = readStore();
     loadExtra();
     cart = {};
@@ -1977,17 +2323,646 @@ function bind(){
   });
 }
 
+/* ══════════════════════════════════════════════════════
+   🎲 이벤트 — 번호뽑기 · 당첨·꽝 · 사다리타기
+   · 손님용 앱 안에서 바로 즐기는 테이블 게임 (메뉴판은 그대로)
+   · 공은 뽑힌 뒤 약 2.5초 보였다가 저절로 사라져 다음 사람에게 번호가 새지 않음
+     (🙈 번호 자동 숨김을 끄면 손으로 눌러 숨길 때까지 남아 있음)
+   · 결과는 접힌 채로 시작 → 「결과 확인」을 눌러야 보임(앞사람 결과 스포일러 방지)
+   · 열기 = 뒤로가기 기록 1층 쌓기 → 안드로이드 뒤로가기·화면의 ← 버튼 모두 메뉴판으로
+   ══════════════════════════════════════════════════════ */
+var K_EV = 'wt_cust_event_v1';
+var EV = { mode: 'num', n: 4, win: 1, auto: true, picked: [], wpicked: [], peek: false,
+           ladder: { names: [], results: [] } };
+var evShown = false, evPushed = false, evEdit = false;
+var evGeo = null, evMap = {}, evBusy = false, evToken = 0;
+var evShakeT = null, evBallHide = null, evBallOut = null, evAutoT = null;
+var EV_BALL_MS = 2500;
+
+function evLoad(){
+  try{
+    var j = JSON.parse(localStorage.getItem(K_EV) || 'null');
+    if(!j || typeof j !== 'object') return;
+    if(j.mode === 'num' || j.mode === 'win' || j.mode === 'lad') EV.mode = j.mode;
+    var n = j.n | 0; if(n >= 2 && n <= 50) EV.n = n;
+    var w = j.win | 0; if(w >= 1) EV.win = w;
+    if(typeof j.auto === 'boolean') EV.auto = j.auto;
+    var L = j.ladder;
+    if(L && Array.isArray(L.names)) EV.ladder.names = L.names.filter(function(x){ return typeof x === 'string'; })
+      .slice(0, 50).map(function(x){ return x.slice(0, 8); });
+    if(L && Array.isArray(L.results)) EV.ladder.results = L.results.filter(function(x){ return typeof x === 'string'; })
+      .slice(0, 50).map(function(x){ return x.slice(0, 16); });
+  }catch(e){}
+  if(EV.mode === 'lad') EV.n = Math.min(6, Math.max(2, EV.n));
+  EV.win = Math.max(1, Math.min(EV.win, EV.n - 1));
+}
+function evSave(){
+  try{
+    localStorage.setItem(K_EV, JSON.stringify({ mode: EV.mode, n: EV.n, win: EV.win, auto: EV.auto,
+      ladder: { names: EV.ladder.names, results: EV.ladder.results } }));
+  }catch(e){}
+}
+function evRemain(){ var out = [], i; for(i = 1; i <= EV.n; i++){ if(EV.picked.indexOf(i) < 0) out.push(i); } return out; }
+function evWinLeft(){ var c = 0; EV.wpicked.forEach(function(x){ if(x === 'w') c++; }); return Math.max(0, EV.win - c); }
+function evLoseLeft(){ var c = 0; EV.wpicked.forEach(function(x){ if(x === 'l') c++; }); return Math.max(0, (EV.n - EV.win) - c); }
+function evLeft(){ return EV.mode === 'win' ? evWinLeft() + evLoseLeft() : (EV.mode === 'num' ? evRemain().length : 0); }
+function evTaken(){ return EV.mode === 'win' ? EV.wpicked.length : (EV.mode === 'num' ? EV.picked.length : 0); }
+function evAny(){ return EV.picked.length + EV.wpicked.length; }
+function evPalette(){
+  var P = [['#E06A4B','#B4402A'],['#4F9B72','#2F6B4F'],['#EBC047','#B07C10'],
+           ['#5A8FBF','#39628C'],['#A57BC4','#7A4E9C'],['#E08B5C','#B45A2E'],['#4FA9A0','#2E746E']];
+  /* 색을 번호에 엮지 않아 공 색만 보고 결과를 짐작할 수 없게 */
+  return P[Math.floor(Math.random() * P.length)];
+}
+function evPaintBall(kind, text){
+  var b = $('#evBall'), p;
+  if(!b) return;
+  b.classList.remove('winball', 'loseball');
+  if(kind === 'w'){ p = ['#F8C94A', '#D9820F']; b.classList.add('winball'); }
+  else if(kind === 'l'){ p = ['#B3C6BD', '#6C8A80']; b.classList.add('loseball'); }
+  else { p = evPalette(); }
+  b.style.setProperty('--b1', p[0]);
+  b.style.setProperty('--b2', p[1]);
+  $('#evBallTxt').textContent = text;
+  var len = String(text || '').length;
+  b.style.fontSize = len > 3 ? '1.8rem' : (len > 2 ? '2.25rem' : '');
+}
+function evGuide(){
+  var g = $('#evGuide');
+  if(!g) return;
+  if(EV.mode === 'lad' || !evLeft() || !$('#evBall').hidden){ g.hidden = true; return; }
+  g.textContent = evTaken() ? t('다음 분이 상자를 눌러 주세요!', 'Next person, tap the box!')
+    : t('상자를 톡 눌러 주세요!', 'Tap the box!');
+  g.hidden = false;
+}
+function evHideBall(instant){
+  var b = $('#evBall');
+  if(!b) return;
+  clearTimeout(evBallHide); clearTimeout(evBallOut); clearTimeout(evAutoT);
+  if(b.hidden){ b.classList.remove('drop', 'pop', 'winball', 'loseball'); evGuide(); return; }
+  if(instant){
+    b.hidden = true; b.classList.remove('drop', 'pop', 'winball', 'loseball'); evGuide(); return;
+  }
+  b.classList.remove('pop', 'drop');
+  void b.offsetWidth;
+  b.classList.add('drop');
+  evBallOut = setTimeout(function(){
+    b.hidden = true;
+    b.classList.remove('drop', 'pop', 'winball', 'loseball');
+    evGuide();
+  }, 470);
+}
+function evPop(kind, text){
+  var b = $('#evBall'), st = $('#evStage');
+  if(!b || !st) return;
+  clearTimeout(evBallHide); clearTimeout(evBallOut); clearTimeout(evAutoT);
+  b.classList.remove('drop');
+  b.hidden = false;
+  evPaintBall(kind, text);
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+  st.classList.remove('shake');
+  void st.offsetWidth;
+  st.classList.add('shake');
+  clearTimeout(evShakeT);
+  evShakeT = setTimeout(function(){ st.classList.remove('shake'); }, 620);
+  evGuide();
+  if(EV.auto) evBallHide = setTimeout(function(){ evHideBall(); }, EV_BALL_MS);
+}
+function evClick(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!window.__wtAC){ window.__wtAC = new AC(); }
+    if(window.__wtAC.state === 'suspended' && window.__wtAC.resume){ window.__wtAC.resume(); }
+  }catch(e){}
+}
+function evDing(big){
+  if(!SOUND) return;
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!window.__wtAC){ window.__wtAC = new AC(); }
+    var ac = window.__wtAC;
+    if(ac.state === 'suspended' && ac.resume){ ac.resume(); }
+    var t0 = ac.currentTime;
+    (big ? [784, 1047, 1319] : [784, 1175]).forEach(function(f, i){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      var tt = t0 + i * 0.09;
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.16, tt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.34);
+      o.connect(g); g.connect(ac.destination);
+      o.start(tt); o.stop(tt + 0.36);
+    });
+  }catch(e){}
+}
+function evSeqText(){
+  var en = (LANG === 'en');
+  if(EV.mode === 'win'){
+    return EV.wpicked.length
+      ? (en ? 'Order: ' : '뽑힌 순서: ') + EV.wpicked.map(function(x, i){
+          return en ? ((i + 1) + (x === 'w' ? ' Winner!' : ' Blank')) : ((i + 1) + '번째 ' + (x === 'w' ? '당첨!' : '꽝'));
+        }).join(' → ')
+      : t('아직 뽑은 공이 없어요', 'No balls drawn yet');
+  }
+  return EV.picked.length
+    ? (LANG === 'en' ? 'Order: ' : '뽑힌 순서: ') + EV.picked.map(function(x){ return LANG === 'en' ? ('#' + x) : (x + '번'); }).join(' → ')
+    : t('아직 뽑은 번호가 없어요', 'No numbers drawn yet');
+}
+
+/* 화면 그리기 */
+function evRender(){
+  var m = EV.mode, lad = (m === 'lad'), win = (m === 'win'), left = evLeft(), has = evTaken() > 0;
+  $('#evTitle').textContent = t('🎲 이벤트', '🎲 Event');
+  $('#evBackTxt').textContent = t('메뉴판', 'Menu');
+  $('#evBack').setAttribute('aria-label', t('메뉴판으로 돌아가기', 'Back to the menu'));
+  $('#evLead').textContent = t('번호뽑기 · 당첨꽝 · 사다리타기로 테이블에서 즐겨 보세요',
+    'Number draw, winner/blank or ladder — play right at your table');
+  $('#evMNumTxt').textContent = t('번호뽑기', 'Numbers');
+  $('#evMWinTxt').textContent = t('당첨·꽝', 'Win/Blank');
+  $('#evMLadTxt').textContent = t('사다리타기', 'Ladder');
+  ['num', 'win', 'lad'].forEach(function(k){
+    var id = k === 'num' ? '#evMNum' : (k === 'win' ? '#evMWin' : '#evMLad');
+    $(id).setAttribute('aria-selected', m === k ? 'true' : 'false');
+  });
+  $('#evSub').textContent = win
+    ? t('상자를 톡 누르면 당첨·꽝 공이 한 번씩 나와요 · 인원수만큼 뽑아요',
+        'Tap the box for a winner or blank ball · one ball per person')
+    : (lad ? t('2~6명 · ✏️ 수정에서 이름과 결과를 바꿔요',
+               '2–6 people · change names and results with ✏️')
+           : t('상자를 톡 누르면 1~' + EV.n + '번이 겹치지 않게 한 번씩 나와요',
+               'Tap the box · numbers 1–' + EV.n + ' come out once each, no repeats'));
+  $('#evPeopleL').textContent = t('총 인원수', 'People');
+  $('#evPCount').textContent = LANG === 'en' ? (EV.n + (EV.n === 1 ? ' person' : ' people')) : (EV.n + '명');
+  $('#evPMinus').disabled = EV.n <= 2;
+  $('#evPPlus').disabled = EV.n >= (lad ? 6 : 50);
+  $('#evPMinus').setAttribute('aria-label', t('한 명 줄이기', 'One fewer person'));
+  $('#evPPlus').setAttribute('aria-label', t('한 명 늘리기', 'One more person'));
+  $('#evQuick').hidden = lad;
+  $$('#evQuick .evq').forEach(function(b){
+    var k = parseInt(b.getAttribute('data-np'), 10);
+    b.textContent = LANG === 'en' ? (k + 'p') : (k + '명');
+    b.setAttribute('aria-pressed', k === EV.n ? 'true' : 'false');
+  });
+  $('#evWinRow').hidden = !win;
+  $('#evWinL').textContent = t('당첨 수', 'Winners');
+  $('#evWinCount').textContent = LANG === 'en' ? (EV.win + (EV.win === 1 ? ' winner' : ' winners')) : (EV.win + '명');
+  $('#evWinMinus').disabled = EV.win <= 1;
+  $('#evWinPlus').disabled = EV.win >= EV.n - 1;
+  $('#evWinMinus').setAttribute('aria-label', t('당첨 하나 줄이기', 'One fewer winner'));
+  $('#evWinPlus').setAttribute('aria-label', t('당첨 하나 늘리기', 'One more winner'));
+  $('#evStage').hidden = lad;
+  $('#evBag').hidden = lad;
+  $('#evLad').hidden = !lad;
+  $('#evStage').setAttribute('aria-label', win ? t('당첨·꽝 상자 누르기', 'Tap the winner box')
+    : t('번호뽑기 상자 누르기', 'Tap the number box'));
+  if(win) $('#evRemain').textContent = t('당첨 ' + evWinLeft() + ' · 꽝 ' + evLoseLeft(),
+    'Win ' + evWinLeft() + ' · Blank ' + evLoseLeft());
+  else $('#evRemain').textContent = t('남은 공 ' + left + '개', 'Remaining: ' + left);
+  $('#evSeq').textContent = evSeqText();
+  $('#evSeq').hidden = lad || !EV.peek || !has;
+  $('#evPeek').hidden = lad || !has;
+  $('#evPeek').textContent = EV.peek ? t('결과 숨기기', 'Hide Results') : t('결과 확인', 'Show Results');
+  $('#evPeek').setAttribute('aria-expanded', EV.peek ? 'true' : 'false');
+  var done = !lad && left === 0;
+  $('#evDone').hidden = !done;
+  $('#evDoneMsg').textContent = win ? t('🎉 모든 공을 다 뽑았어요!', '🎉 All the balls are drawn!')
+    : t('🎉 모든 번호를 다 뽑았어요!', '🎉 All the numbers are drawn!');
+  $('#evReset2').textContent = t('🔄 다시 섞기', '🔄 Reshuffle');
+  $('#evAuto').hidden = lad;
+  $('#evAuto').textContent = win ? t('🙈 결과 자동 숨김', '🙈 Auto-hide result') : t('🙈 번호 자동 숨김', '🙈 Auto-hide number');
+  $('#evAuto').setAttribute('aria-pressed', EV.auto ? 'true' : 'false');
+  $('#evShuffle').textContent = lad ? t('🔄 새 사다리', '🔄 New ladder') : t('🔄 다시 섞기', '🔄 Reshuffle');
+  $('#evSnd').textContent = SOUND ? '🔊' : '🔕';
+  $('#evSnd').setAttribute('aria-pressed', SOUND ? 'true' : 'false');
+  $('#evSnd').setAttribute('aria-label', SOUND ? t('효과음 끄기', 'Turn sound off') : t('효과음 켜기', 'Turn sound on'));
+  var le = $('#evLadEdit');
+  if(le){
+    le.textContent = evEdit ? t('✅ 수정 끝내기', '✅ Done Editing') : t('✏️ 이름·결과 수정', '✏️ Edit Names');
+    le.setAttribute('aria-pressed', evEdit ? 'true' : 'false');
+  }
+  $('#evLadTip').textContent = t('이름을 누르면 그 사람 사다리만 타요', "Tap a name to run that person's ladder only");
+  $('#evLadGo').textContent = t('🪜 사다리 시작!', '🪜 Start Ladder!');
+  if(lad) evLadEnsure();
+  evGuide();
+}
+
+/* 모드 · 인원 · 당첨 수 바꾸기 (기록이 있으면 5초 되돌리기) */
+function evSnap(){ return { mode: EV.mode, n: EV.n, win: EV.win, picked: EV.picked.slice(), wpicked: EV.wpicked.slice() }; }
+function evApply(s){
+  EV.mode = s.mode; EV.n = s.n; EV.win = s.win;
+  EV.picked = s.picked.slice(); EV.wpicked = s.wpicked.slice();
+  EV.peek = false; evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
+}
+function evReset(goneMsg, undoMsg){
+  var before = evSnap();
+  EV.picked = []; EV.wpicked = []; EV.peek = false;
+  evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
+  if(goneMsg) toast(goneMsg, function(){ evApply(before); toast(undoMsg); });
+}
+function evSetMode(m){
+  if(m !== 'num' && m !== 'win' && m !== 'lad') return;
+  if(m === EV.mode) return;
+  var before = evSnap(), picks = evAny();
+  EV.mode = m;
+  if(m === 'lad'){ EV.n = Math.min(6, Math.max(2, EV.n)); EV.win = Math.max(1, Math.min(EV.win, EV.n - 1)); }
+  EV.picked = []; EV.wpicked = []; EV.peek = false; evEdit = false;
+  evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
+  var name = m === 'win' ? t('🎁 당첨·꽝', '🎁 Winner / Blank') : (m === 'lad' ? t('🪜 사다리타기', '🪜 Ladder') : t('🔢 번호뽑기', '🔢 Number Draw'));
+  var msg = picks ? t(name + ' 모드로 바꿨어요 (뽑은 기록은 지웠어요)', 'Switched to ' + name + ' (drawn results cleared)')
+                  : t(name + ' 모드로 바꿨어요', 'Switched to ' + name);
+  toast(msg, function(){ evApply(before); toast(t('되돌렸어요', 'Undone')); });
+}
+function evSetWin(k){
+  k = Math.max(1, Math.min(EV.n - 1, parseInt(k, 10) || 1));
+  if(k === EV.win) return;
+  var before = evSnap(), had = EV.wpicked.length;
+  EV.win = k; EV.wpicked = []; EV.peek = false; evHideBall(true); evSave(); evRender();
+  toast(t('당첨 ' + k + '개 · 꽝 ' + (EV.n - k) + '개로 맞췄어요', k + ' winners · ' + (EV.n - k) + ' blanks') +
+    (had ? t(' (뽑은 기록은 지웠어요)', ' (drawn results cleared)') : ''),
+    function(){ evApply(before); toast(t('되돌렸어요', 'Undone')); });
+}
+function evSetPeople(tot){
+  tot = Math.max(2, Math.min(EV.mode === 'lad' ? 6 : 50, parseInt(tot, 10) || 4));
+  if(tot === EV.n) return;
+  var before = evSnap(), picks = evAny();
+  EV.n = tot;
+  EV.win = Math.max(1, Math.min(EV.win, tot - 1));
+  EV.picked = []; EV.wpicked = []; EV.peek = false;
+  evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
+  toast((LANG === 'en' ? ('Set to ' + tot + ' people') : (tot + '명으로 맞췄어요')) +
+    (picks ? t(' (뽑은 기록은 지웠어요)', ' (drawn results cleared)') : ''),
+    function(){ evApply(before); toast(t('되돌렸어요', 'Undone')); });
+}
+function evShuffleNow(){
+  if(EV.mode === 'lad'){ evLadNew(); return; }
+  var before = evSnap();
+  EV.picked = []; EV.wpicked = []; EV.peek = false; evHideBall(true); evSave(); evRender();
+  toast(t('공을 새로 섞었어요. 상자를 눌러 뽑아 보세요 🎲', 'Balls reshuffled. Tap the box to draw 🎲'),
+    evAny() || before.picked.length || before.wpicked.length ? function(){ evApply(before); toast(t('되돌렸어요', 'Undone')); } : null);
+}
+function evShuffle(){
+  if(EV.mode === 'lad'){ evLadNew(); return; }
+  evShuffleNow();
+}
+function evDrawNum(){
+  var rem = evRemain(), pick;
+  if(!rem.length){ toast(t('모든 번호를 다 뽑았어요! 다시 섞기를 눌러 주세요 🎉', 'All numbers are drawn! Tap Reshuffle 🎉')); return; }
+  pick = rem[Math.floor(Math.random() * rem.length)];
+  EV.picked.push(pick);
+  evSave();
+  evPop('n', String(pick));
+  evDing(false);
+  evRender();
+  $('#evLive').textContent = LANG === 'en' ? ('Number ' + pick + ' drawn. Remaining: ' + evRemain().length)
+    : (pick + '번이 나왔어요. 남은 공 ' + evRemain().length + '개');
+  say(t(pick + '번', 'Number ' + pick));
+  if(rem.length === 1) toast(t('마지막 공이에요! 🎉', 'That is the last ball! 🎉'));
+}
+function evDrawWin(){
+  var w = evWinLeft(), l = evLoseLeft(), total = w + l, res;
+  if(!total){ toast(t('모든 공을 다 뽑았어요! 다시 섞기를 눌러 주세요 🎉', 'All balls are drawn! Tap Reshuffle 🎉')); return; }
+  res = (Math.random() * total < w) ? 'w' : 'l';
+  EV.wpicked.push(res);
+  evSave();
+  evPop(res, res === 'w' ? t('당첨!', 'WIN') : t('꽝', 'LOSE'));
+  evDing(res === 'w');
+  evRender();
+  $('#evLive').textContent = LANG === 'en'
+    ? ((res === 'w' ? 'Winner' : 'Blank') + ' drawn. Remaining: ' + (total - 1))
+    : ((res === 'w' ? '당첨' : '꽝') + '이 나왔어요. 남은 공 ' + (total - 1) + '개');
+  say(t(res === 'w' ? '당첨!' : '꽝', res === 'w' ? 'Winner!' : 'Blank'));
+  if(total === 1) toast(t('마지막 공이에요! 🎉', 'That is the last ball! 🎉'));
+}
+function evDrawBall(){
+  if(EV.mode === 'lad') return;
+  evClick();   /* 첫 손길에 소리 잠금 해제 */
+  if(EV.mode === 'win') return evDrawWin();
+  return evDrawNum();
+}
+
+/* ── 사다리타기 ── */
+function evCancel(){ evToken++; evBusy = false; }
+function evLadData(){
+  if(!EV.ladder || typeof EV.ladder !== 'object') EV.ladder = { names: [], results: [] };
+  if(!Array.isArray(EV.ladder.names)) EV.ladder.names = [];
+  if(!Array.isArray(EV.ladder.results)) EV.ladder.results = [];
+  return EV.ladder;
+}
+function evKoName(i){ return (i + 1) + '번'; }
+function evEnName(i){ return 'P' + (i + 1); }
+function evKoRes(i){ return i === 0 ? '☕ 커피 쏘기' : '😊 통과'; }
+function evEnRes(i){ return i === 0 ? '☕ Buy coffee' : '😊 Pass'; }
+/* 기본으로 채워 둔 이름·결과는 보는 언어를 따라간다 (직접 고친 값은 그대로) */
+function evLadLocal(i, val, isName){
+  var ko = isName ? evKoName(i) : evKoRes(i), en = isName ? evEnName(i) : evEnRes(i);
+  if(!val || val === ko || val === en) return LANG === 'en' ? en : ko;
+  return val;
+}
+function evLadSync(){
+  var d = evLadData(), n = EV.n, i;
+  for(i = 0; i < n; i++){
+    if(typeof d.names[i] !== 'string' || !d.names[i]) d.names[i] = evKoName(i);
+    if(typeof d.results[i] !== 'string' || !d.results[i]) d.results[i] = evKoRes(i);
+  }
+  d.names.length = n; d.results.length = n;
+  return d;
+}
+function evLadBuild(){
+  var n = EV.n, W = 360, H = 250, top = 24, bot = H - 24, R = 9, rows = [], x = [], i, r;
+  for(i = 0; i < n; i++) x.push(W * (i + 0.5) / n);
+  for(r = 0; r < R; r++){
+    var rungs = [], used = {};
+    for(i = 0; i < n - 1; i++){
+      if(used[i - 1]) continue;
+      if(Math.random() < 0.52){ rungs.push(i); used[i] = 1; }
+    }
+    if(!rungs.length && n > 1){ rungs.push(Math.floor(Math.random() * (n - 1))); }
+    rows.push(rungs);
+  }
+  evGeo = { n: n, W: W, H: H, top: top, bot: bot, x: x, rows: rows,
+    rowY: rows.map(function(_, ri){ return top + (bot - top) * (ri + 1) / (R + 1); }) };
+  evMap = {};
+  evLadPaint();
+}
+function evLadPaint(){
+  var g = evGeo, n = g.n, i, html = '';
+  evLadSync();
+  for(i = 0; i < n; i++){
+    html += '<line class="evcol" x1="' + g.x[i] + '" y1="' + g.top + '" x2="' + g.x[i] + '" y2="' + g.bot + '"/>';
+  }
+  g.rows.forEach(function(rungs, ri){
+    rungs.forEach(function(c){
+      html += '<line class="evrung" x1="' + g.x[c] + '" y1="' + g.rowY[ri] + '" x2="' + g.x[c + 1] + '" y2="' + g.rowY[ri] + '"/>';
+    });
+  });
+  html += '<g id="evLadTrails"></g>';
+  html += '<circle class="evdot" id="evDot" r="8" cx="-20" cy="-20" hidden/>';
+  $('#evLadSvg').innerHTML = html;
+  $('#evLadSum').textContent = '';
+  $('#evLadGo').disabled = false;
+  evLadCells();
+}
+function evLadCells(){
+  var d = evLadSync(), n = d.names.length, i, cellN = '', cellR = '';
+  if(evEdit){
+    for(i = 0; i < n; i++){
+      cellN += '<input class="evladin" data-lad="name" data-i="' + i + '" value="' + esc(evLadLocal(i, d.names[i], true))
+        + '" maxlength="8" aria-label="' + esc(t((i + 1) + '번 참가자 이름', 'Player name ' + (i + 1))) + '">';
+      cellR += '<input class="evladin res" data-lad="res" data-i="' + i + '" value="' + esc(evLadLocal(i, d.results[i], false))
+        + '" maxlength="16" aria-label="' + esc(t((i + 1) + '번 결과 칸', 'Result ' + (i + 1))) + '">';
+    }
+  }else{
+    for(i = 0; i < n; i++){
+      var nm = evLadLocal(i, d.names[i], true), rs = evLadLocal(i, d.results[i], false);
+      cellN += '<button type="button" class="evladcell nm" data-lad="name" data-i="' + i + '" aria-label="'
+        + esc(nm) + ' · ' + esc(t('사다리 타기', 'run ladder')) + '">' + esc(nm) + '</button>';
+      cellR += '<button type="button" class="evladcell res" data-lad="res" data-i="' + i + '" aria-label="'
+        + esc(t((i + 1) + '번 결과 ', 'result ' + (i + 1) + ': ') + rs) + '">' + esc(rs) + '</button>';
+    }
+  }
+  $('#evLadNames').innerHTML = cellN;
+  $('#evLadRes').innerHTML = cellR;
+  $$('#evLad input.evladin').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var dd = evLadSync(), arr = (inp.getAttribute('data-lad') === 'name') ? dd.names : dd.results;
+      arr[parseInt(inp.getAttribute('data-i'), 10)] = inp.value;
+      evLadFitCells();
+      evSave();
+    });
+  });
+  $$('#evLad button.evladcell').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(b.getAttribute('data-lad') === 'name') evLadRunFrom(parseInt(b.getAttribute('data-i'), 10));
+      else toast(t('결과를 바꾸려면 ✏️ 이름·결과 수정을 눌러 주세요', 'To change a result, tap ✏️ Edit Names'));
+    });
+  });
+  requestAnimationFrame(evLadFitCells);
+}
+function evLadSetEdit(on){
+  evEdit = !!on;
+  if(!evGeo || evGeo.n !== EV.n) evLadBuild();
+  else evLadCells();
+  var b = $('#evLadEdit');
+  if(b){
+    b.setAttribute('aria-pressed', evEdit ? 'true' : 'false');
+    b.textContent = evEdit ? t('✅ 수정 끝내기', '✅ Done Editing') : t('✏️ 이름·결과 수정', '✏️ Edit Names');
+  }
+  if(!evEdit){
+    try{ var ae = document.activeElement; if(ae && ae.blur) ae.blur(); }catch(e){}
+    toast(t('이제 이름을 누르면 그 사람 사다리를 바로 타요 🪜', 'Now tap a name to run that ladder 🪜'));
+  }else{
+    toast(t('칸을 눌러 이름·결과를 고쳐 주세요. 다 고치면 ✅ 수정 끝내기',
+      'Tap a cell to edit a name or result, then press ✅ Done Editing'));
+  }
+}
+function evLadFitCells(){
+  $$('#evLad .evladin, #evLad .evladcell').forEach(function(el){
+    el.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(el).fontSize) || 11, guard = 0;
+    while(guard++ < 12 && el.scrollWidth > el.clientWidth && size > 7){
+      size -= 0.5;
+      el.style.fontSize = size + 'px';
+    }
+  });
+}
+function evLadEnsure(){ if(!evGeo || evGeo.n !== EV.n) evLadBuild(); }
+function evLadPath(start){
+  var g = evGeo, col = start, pts = [{ x: g.x[col], y: g.top }];
+  g.rows.forEach(function(rungs, ri){
+    var y = g.rowY[ri];
+    if(rungs.indexOf(col) >= 0){ pts.push({ x: g.x[col], y: y }, { x: g.x[col + 1], y: y }); col = col + 1; }
+    else if(rungs.indexOf(col - 1) >= 0){ pts.push({ x: g.x[col], y: y }, { x: g.x[col - 1], y: y }); col = col - 1; }
+  });
+  pts.push({ x: g.x[col], y: g.bot });
+  return { pts: pts, end: col };
+}
+var EV_LAD_COLORS = ['#C0562B', '#2E7D5B', '#B07C10', '#39628C', '#7A4E9C', '#2E746E'];
+function evLadAnimate(start){
+  return new Promise(function(resolve){
+    var path = evLadPath(start), NS = 'http://www.w3.org/2000/svg';
+    var poly = document.createElementNS(NS, 'polyline');
+    poly.setAttribute('class', 'evtrail on');
+    poly.setAttribute('data-start', String(start));
+    poly.style.stroke = EV_LAD_COLORS[start % EV_LAD_COLORS.length];
+    poly.setAttribute('points', path.pts.map(function(p){ return p.x + ',' + p.y; }).join(' '));
+    var trails = $('#evLadTrails');
+    if(!trails){ resolve(path.end); return; }
+    trails.appendChild(poly);
+    var dot = $('#evDot');
+    dot.removeAttribute('hidden');
+    var segs = [], total = 0, i;
+    for(i = 1; i < path.pts.length; i++){
+      var a = path.pts[i - 1], b = path.pts[i];
+      var L = Math.hypot(b.x - a.x, b.y - a.y);
+      segs.push({ a: a, b: b, L: L }); total += L;
+    }
+    var DUR = Math.max(600, Math.min(1000, total * 1.1)), t0 = performance.now();
+    function frame(now){
+      var k = Math.min(1, (now - t0) / DUR), dist = k * total, acc = 0,
+        pos = path.pts[path.pts.length - 1], j;
+      for(j = 0; j < segs.length; j++){
+        if(dist <= acc + segs[j].L){
+          var f = segs[j].L ? (dist - acc) / segs[j].L : 1;
+          pos = { x: segs[j].a.x + (segs[j].b.x - segs[j].a.x) * f, y: segs[j].a.y + (segs[j].b.y - segs[j].a.y) * f };
+          break;
+        }
+        acc += segs[j].L;
+      }
+      dot.setAttribute('cx', pos.x); dot.setAttribute('cy', pos.y);
+      if(k < 1) requestAnimationFrame(frame);
+      else { dot.setAttribute('hidden', ''); resolve(path.end); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function evLadShowResult(start, end){
+  var d = evLadSync();
+  var name = evLadLocal(start, d.names[start], true), res = evLadLocal(end, d.results[end], false);
+  var box = $('#evLadRes').children[end];
+  if(box) box.classList.add('hit');
+  $('#evLadSum').textContent = '🪜 ' + name + ' → ' + res;
+  $('#evLive').textContent = LANG === 'en' ? (name + ' → ' + res) : (name + ' 결과는 ' + res);
+  evDing(false);
+  say(t(name + ', ' + res, name + ', ' + res));
+}
+function evLadRun(){
+  if(evBusy) return;
+  if(!evGeo || evGeo.n !== EV.n) evLadBuild();
+  var idx = -1, j;
+  for(j = 0; j < EV.n; j++){ if(evMap[j] === undefined){ idx = j; break; } }
+  if(idx < 0){ toast(t('모두 다 탔어요! 다시 섞기를 눌러 새 사다리를 만들어 보세요 🪜',
+    'Everyone has played! Tap New ladder for a new one 🪜')); return; }
+  evBusy = true;
+  var tok = ++evToken;
+  $('#evLadGo').disabled = true;
+  (function step(){
+    if(tok !== evToken || EV.mode !== 'lad' || !evGeo){ evBusy = false; return; }
+    var k = -1, i;
+    for(i = 0; i < EV.n; i++){ if(evMap[i] === undefined){ k = i; break; } }
+    if(k < 0){ evBusy = false; $('#evLadGo').disabled = false; return; }
+    evLadAnimate(k).then(function(end){
+      if(tok !== evToken) return;
+      evMap[k] = end;
+      evLadShowResult(k, end);
+      setTimeout(step, 340);
+    });
+  })();
+}
+function evLadRunFrom(start){
+  if(evEdit || evBusy) return;
+  if(!evGeo || evGeo.n !== EV.n) evLadBuild();
+  if(!(start >= 0 && start < EV.n)) return;
+  evBusy = true;
+  var tok = ++evToken;
+  $('#evLadGo').disabled = true;
+  var old = $('#evLadTrails').querySelector('polyline[data-start="' + start + '"]');
+  if(old && old.parentNode) old.parentNode.removeChild(old);
+  evLadAnimate(start).then(function(end){
+    if(tok !== evToken) return;
+    evMap[start] = end;
+    evLadShowResult(start, end);
+    evBusy = false;
+    $('#evLadGo').disabled = false;
+  });
+}
+function evLadNew(){
+  evCancel(); evGeo = null; evMap = {};
+  evLadBuild();
+  toast(t('새 사다리를 만들었어요. 「🪜 사다리 시작!」을 눌러 보세요 🪜',
+    'New ladder ready. Tap “🪜 Start Ladder!” 🪜'));
+}
+
+/* 열기 · 닫기 (안드로이드 뒤로가기 1층) */
+function evShow(){
+  if(evShown) return;
+  evShown = true;
+  evHideBall(true); evCancel(); evGeo = null; evMap = {}; EV.peek = false; evEdit = false;
+  $('#evView').hidden = false;
+  $('#toast').hidden = true;
+  document.body.style.overflow = 'hidden';
+  evRender();
+  try { history.pushState({ wtEv: 1 }, '', location.href); evPushed = true; }
+  catch(e){ evPushed = false; }
+  try { $('#evBack').focus(); } catch(e){}
+  say(t('이벤트를 열었어요. 상자를 눌러 보세요.', 'Event opened. Tap the box.'));
+}
+function evHide(fromPop){
+  if(!evShown) return;
+  evShown = false;
+  evHideBall(true); evCancel();
+  $('#evView').hidden = true;
+  document.body.style.overflow = '';
+  stopSay();
+  try { $('#evBtn').focus(); } catch(e){}
+  if(!fromPop && evPushed){ evPushed = false; try { history.back(); } catch(e){} }
+  else { evPushed = false; }
+}
+function evBind(){
+  $('#evBtn').addEventListener('click', evShow);
+  $('#evBack').addEventListener('click', function(){ evHide(false); });
+  $('#evSnd').addEventListener('click', function(){
+    SOUND = !SOUND; savePrefs(); renderHead(); evRender();
+    if(SOUND){ say(t('소리를 켰어요.', 'Sound on.')); evDing(true); } else stopSay();
+  });
+  $$('#evView [data-ev-mode]').forEach(function(b){
+    b.addEventListener('click', function(){ evSetMode(b.getAttribute('data-ev-mode')); });
+  });
+  $('#evPMinus').addEventListener('click', function(){ evSetPeople(EV.n - 1); });
+  $('#evPPlus').addEventListener('click', function(){ evSetPeople(EV.n + 1); });
+  $$('#evQuick .evq').forEach(function(b){
+    b.addEventListener('click', function(){ evSetPeople(parseInt(b.getAttribute('data-np'), 10)); });
+  });
+  $('#evWinMinus').addEventListener('click', function(){ evSetWin(EV.win - 1); });
+  $('#evWinPlus').addEventListener('click', function(){ evSetWin(EV.win + 1); });
+  $('#evStage').addEventListener('click', evDrawBall);
+  $('#evStage').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); evDrawBall(); }
+  });
+  $('#evBall').addEventListener('click', function(e){ e.stopPropagation(); evHideBall(); });
+  $('#evPeek').addEventListener('click', function(){
+    EV.peek = !EV.peek;
+    evRender();
+  });
+  $('#evLadGo').addEventListener('click', evLadRun);
+  $('#evLadEdit').addEventListener('click', function(){ evLadSetEdit(!evEdit); });
+  $('#evShuffle').addEventListener('click', evShuffle);
+  $('#evReset2').addEventListener('click', evShuffleNow);
+  $('#evAuto').addEventListener('click', function(){
+    EV.auto = !EV.auto;
+    evSave(); evRender();
+    toast(EV.auto ? t('뽑은 공을 잠시 뒤 저절로 숨겨요', 'The ball will hide by itself in a moment')
+      : t('공을 눌러 숨길 때까지 보여 줘요', 'The ball stays until you tap it'));
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && evShown){ evHide(false); }
+  });
+  window.addEventListener('popstate', function(){ if(evShown) evHide(true); });
+}
+function evInit(){ evLoad(); evBind(); }
+
 /* ── 시작 ───────────────────────────────────────────── */
 loadPrefs();
 shops = readShops();
 store = readStore();
 loadExtra();
 bind();
+evInit();
 render();
 WTDay.init();
 if(DEMO){
   /* 예시 메뉴판 — 사장님 QR로 열면 사라진다 */
   setTimeout(function(){ toast(t('예시 메뉴판이에요 · QR을 찍으면 우리 가게 메뉴가 나와요', 'Sample menu · scan your shop QR for your own menu')); }, 700);
+}
+/* 홈 화면 설치 요건 + 새 버전 바로 반영 (menu-customer/sw.js) */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
 }
 })();
 
