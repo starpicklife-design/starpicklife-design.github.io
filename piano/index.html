@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-05 와글링 피아노 (Wagling Piano) v6.3 · 수록곡 음표·박자·가사 전수 검수
+<!-- build: 2026-12-05 와글링 피아노 (Wagling Piano) v6.5 · 삭제 확인창 · 악보에서 다른 곡 · 악기 15가지
+     · v6.5: 악기 15가지 — 기존 6가지(피아노·실로폰·오르간·기타·플루트·바이올린) + 하프·오르골·칼림바·첼로·색소폰·일렉기타·가야금·해금·아코디언
+       - 실제 악기 녹음(MusyngKite 사운드폰트): orchestral_harp · music_box · kalimba · cello · alto_sax ·
+         electric_guitar_clean · koto(가야금) · fiddle(해금) · accordion — 녹음 RMS를 재어 기존 6악기와 같은 음량으로 맞춤(trim)
+       - 녹음이 없거나 인터넷이 없을 때: 악기마다 배음·어택 소리·떨림·필터를 달리한 대체합성음(하프 뜯는 소리, 오르골 금속 배음,
+         칼림바 입자감, 첼로·해금·색소폰 활/숨 떨림, 일렉기타 톱니, 가야금 농현, 아코디언 리드 떨림)
+       - 메인 화면은 [ 지금 악기 + 악기 바꾸기 ▾ ] 버튼 하나 → 누르면 15가지 선택창(세로 3×5 / 가로 5×3) → 한 번 누르면 바로 적용·닫힘
+       - 큰 피아노는 악기 줄을 옆으로 민다(가로에 15개) · 녹음한 멜로디는 그 때 악기를 함께 저장해 다시 들을 때도 그 악기로 울린다
+     · v6.4: 🗑️(내 멜로디·프롬프트 보관함)을 누르면 바로 지우지 않고 앱 안 확인 창을 띄움
+       - 「곡 이름」 + “지우면 이 기기에서 사라져요 · 5초 동안 되돌릴 수 있어요” + [취소](기본) · [삭제](빨강)
+       - 바깥 영역·ESC·폰 뒤로가기·[취소]는 지우지 않음 · [삭제]를 눌렀을 때만 지움 (5초 되돌리기는 그대로)
+     · v6.4: 🎼 악보 창 위에 곡 전환 줄 — 방금 녹음한 멜로디와 저장해 둔 내 멜로디(이름·음 수·길이)를
+       칩으로 늘어놓고, 누르면 창을 닫지 않고 그 자리에서 악보·AI 글·이미지 저장 대상이 바로 바뀜 · ▶ 듣기 버튼 추가 · 서비스워커 v11
      · v6.3: 수록 10곡의 계이름·박자·가사 음절 배분을 표준 악보와 대조해 바로잡음 (서비스워커 v10)
        - 생일 축하합니다: 4마디째 ‘생일’이 파(F4)로 한 옥타브 낮게 들어가 곡이 뚝 끊기던 것 → 파(F5).
          마디마다 니(1박)+다(1박)로 길이를 통일해 4구절 모두 6박(3/4 두 마디)으로 맞춤 (총 24박)
@@ -218,13 +230,16 @@ img,svg{max-width:100%}
 .labBtn{flex:0 0 auto;min-height:2.7rem;border-radius:.72rem;border:1.5px solid #CDBE9F;
   background:#FFFDF7;color:#4A3A1A;font-weight:900;font-size:.9rem;padding:0 .56rem;white-space:nowrap}
 .labBtn:active{transform:translateY(1px)}
-.timbres{display:grid;grid-template-columns:repeat(3,1fr);gap:.26rem;margin-top:.34rem}
-.timbres button{flex:1 1 0;min-width:0;min-height:2.5rem;border-radius:.72rem;border:1.5px solid #D8CBAE;
-  background:#FFFDF7;color:#4A3A1A;font-weight:900;font-size:.8rem;line-height:1.12;padding:.16rem .05rem;
-  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.timbres button b{display:block;font-size:.98rem;line-height:1.08}
-.timbres button[aria-pressed="true"]{background:linear-gradient(180deg,#FFEFC9,#FFD98A);
-  border-color:#E9A93A;color:#5B3A05;box-shadow:0 2px 8px rgba(230,160,50,.35)}
+/* ── 악기 고르기 (버튼 하나 → 선택창) ───────── */
+.timbres{display:block;margin-top:.34rem}
+.tmbtn{display:flex;align-items:center;gap:.44rem;width:100%;min-height:2.75rem;border-radius:.72rem;
+  border:1.5px solid #D8CBAE;background:#FFFDF7;color:#4A3A1A;font-weight:900;padding:0 .6rem}
+.tmbtn:active{transform:translateY(1px)}
+.tmbtn b{flex:0 0 auto;font-size:1.2rem;line-height:1}
+.tmbtn span{flex:1 1 auto;min-width:0;font-size:.98rem;letter-spacing:-.03em;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmbtn i{flex:0 0 auto;font-style:normal;font-size:.74rem;font-weight:900;color:#93610E;
+  background:#FFF1D2;border:1px solid #F0DCB4;border-radius:999px;padding:.2rem .52rem;white-space:nowrap}
 .row2{display:flex;align-items:center;gap:.4rem;margin-top:.42rem;flex-wrap:nowrap}
 .row2 .volrow{flex:1 1 auto;min-width:0;margin-top:0;padding:0 .1rem}
 .volrow{display:flex;align-items:center;gap:.4rem;margin-top:.42rem;padding:0 .1rem}
@@ -524,6 +539,34 @@ img,svg{max-width:100%}
   display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.88rem;
   border:1.5px solid #D8CBAE;background:#FFFDF7;color:#4A3A1A;text-decoration:none;text-align:center;padding:0 .3rem}
 .mcard .mrow .pri{background:linear-gradient(180deg,#FFDB8A,#F2AC2E);border-color:#D99320;color:#3B2A05}
+/* ── 삭제 확인 창 (휴식: 취소가 기본, 삭제는 빨간 강조) ── */
+.modal.sub{z-index:85;background:rgba(25,20,40,.42)}
+.mcard.confirm{max-width:20rem;text-align:center}
+.mcard.confirm h3{font-size:1.06rem;margin:0 0 .5rem;line-height:1.35}
+.mcard.confirm .delname{display:block;margin:.05rem 0 .55rem;padding:.5rem .65rem;border-radius:.7rem;
+  background:#FFF3DA;border:1.5px solid #F0DCB4;font-size:1rem;font-weight:900;letter-spacing:-.03em;
+  color:#3B2A05;line-height:1.35;word-break:break-word;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.mcard.confirm .delname[hidden]{display:none}
+.mcard.confirm .delnote{margin:0 0 .85rem;font-size:.82rem;color:var(--ink2);line-height:1.5;white-space:pre-line}
+.mcard .mrow .danger{background:linear-gradient(180deg,#FF9C86,#E0442B);border-color:#C43B23;color:#FFF8F4}
+/* ── 악기 선택창 (15가지) ─────────────── */
+.tmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.34rem;margin:.1rem 0 .7rem}
+.tmgrid button{min-height:3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.06rem;border-radius:.7rem;border:1.5px solid #D8CBAE;background:#FFFDF7;color:#4A3A1A;
+  font-weight:900;font-size:.84rem;line-height:1.1;padding:.22rem .1rem}
+.tmgrid button b{font-size:1.12rem;line-height:1}
+.tmgrid button i{font-style:normal;font-size:.74rem;font-weight:900;letter-spacing:-.02em;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmgrid button[aria-pressed="true"]{background:linear-gradient(180deg,#FFEFC9,#FFD98A);
+  border-color:#E9A93A;color:#5B3A05;box-shadow:0 2px 8px rgba(230,160,50,.35)}
+.tmgrid button:active{transform:translateY(1px)}
+@media (min-width:560px){ .tmgrid{grid-template-columns:repeat(5,1fr)} }
+@media (max-height:560px){
+  .tmgrid{gap:.26rem;margin-bottom:.5rem}
+  .tmgrid button{min-height:2.5rem;font-size:.78rem}
+  .tmgrid button b{font-size:1rem}
+}
 /* 좁은 폰: 상단 버튼을 조금 줄여 앱 이름과 한 줄에 (건반이 화면에 다 들어오게) */
 @media (max-width:419px){
   .brand .sub{display:none}
@@ -583,8 +626,11 @@ img,svg{max-width:100%}
   .histrow{display:none}
   .ctl,.rangechip{min-height:2.45rem;font-size:.86rem}
   .recbtn,.recchip,.recbtn2{min-height:2.45rem;font-size:.78rem}
-  .labBtn,.timbres button{min-height:2.3rem;font-size:.72rem}
-  .timbres button b{font-size:.9rem}
+  .labBtn{min-height:2.3rem;font-size:.72rem}
+  .timbres .tmbtn{min-height:2.35rem}
+  .timbres .tmbtn span{font-size:.86rem}
+  .timbres .tmbtn b{font-size:1rem}
+  .timbres .tmbtn i{font-size:.66rem;padding:.15rem .42rem}
   .drum,.loop{min-height:2.3rem;font-size:.7rem}
   .drum b,.loop b{font-size:.9rem}
   .volrow{margin-top:0}
@@ -619,8 +665,10 @@ img,svg{max-width:100%}
   .ctl,.rangechip{min-height:2.5rem;font-size:.88rem}
   .recbtn,.recchip,.recbtn2{min-height:2.5rem;font-size:.8rem}
   .labBtn{min-height:2.45rem;font-size:.84rem}
-  .timbres button{min-height:2.3rem;font-size:.72rem}
-  .timbres button b{font-size:.88rem}
+  .timbres .tmbtn{min-height:2.35rem}
+  .timbres .tmbtn span{font-size:.86rem}
+  .timbres .tmbtn b{font-size:1rem}
+  .timbres .tmbtn i{font-size:.66rem;padding:.15rem .42rem}
   .drum,.loop{min-height:2.5rem;font-size:.74rem}
   .drum b,.loop b{font-size:.92rem}
   .volrow{margin-top:0}
@@ -637,14 +685,15 @@ img,svg{max-width:100%}
   .histrow,.showpos{display:none}
   :root{--kbh:clamp(112px,19vh,190px)}
   .showbox{padding-bottom:.42rem}
-  .timbres button{min-height:2.35rem;font-size:.76rem}
+  .timbres .tmbtn{min-height:2.35rem}
+  .timbres .tmbtn span{font-size:.88rem}
   .drum,.loop{min-height:2.45rem}
   .kbwrap{margin-top:.24rem;padding-bottom:.42rem}
 }
 /* 조금 더 짧은 폰(661~799px): 건반·리듬 줄을 조금 더 줄여 건반 전체가 보이게 */
 @media (min-height:661px) and (max-height:799px){
   :root{--kbh:clamp(108px,16.8vh,180px)}
-  .timbres button{min-height:2.25rem}
+  .timbres .tmbtn{min-height:2.25rem}
   .drum,.loop{min-height:2.3rem}
   .showbox{padding:.26rem .5rem .3rem}
   .showmain{min-height:2.3rem}
@@ -709,6 +758,25 @@ html.big{font-size:22px}
 .shbtns button.pri{background:linear-gradient(180deg,#FFDB8A,#F2AC2E);border-color:#D99320;color:#3B2A05}
 .shbtns button.ai{grid-column:1 / -1;background:linear-gradient(180deg,#EAF3FF,#CFE1FB);border-color:#8FB6E6;color:#173A63}
 .shbtns.one{grid-template-columns:1fr}
+/* ── 악보 창 안의 곡 전환기 · 듣기 ── */
+.shpick{margin:.02rem 0 .5rem}
+.shpicktop{display:flex;align-items:center;gap:.4rem;min-height:2.6rem}
+.shpicklab{flex:1 1 auto;min-width:0;font-size:.78rem;font-weight:900;color:#93610E;
+  letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shplaybtn{flex:0 0 auto;min-height:2.6rem;border-radius:.65rem;border:1.5px solid #D99320;
+  background:linear-gradient(180deg,#FFEFC6,#FFD98A);color:#5B3A05;font-weight:900;font-size:.82rem;padding:0 .72rem}
+.shplaybtn.on{background:linear-gradient(180deg,#FFE2B6,#FFC277);border-color:#CE8418}
+.shpickrow{display:flex;gap:.34rem;overflow-x:auto;overflow-y:hidden;padding:.14rem .05rem .3rem;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.shpickrow[hidden]{display:none}
+.shpickchip{flex:0 0 auto;max-width:11.5rem;min-height:2.7rem;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:.02rem;padding:.3rem .55rem;border-radius:.65rem;
+  border:1.5px solid #EADFCE;background:#FFFDF7;color:#4A3A1A;text-align:left;scroll-snap-align:start}
+.shpickchip b{display:block;max-width:10.3rem;font-size:.82rem;font-weight:900;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shpickchip i{display:block;font-style:normal;font-size:.68rem;font-weight:800;color:var(--ink2);white-space:nowrap}
+.shpickchip.on{border-color:#E9A93A;background:linear-gradient(180deg,#FFF3D6,#FFE7B4)}
+.shpickchip.on b{color:#5B3A05}
 .vxsheetmeta{margin:.1rem 0 .5rem;border:1px solid #EAD3A6;background:#FFF7E4;border-radius:.55rem;
   padding:.3rem .48rem;font-size:.78rem;font-weight:800;color:#7A5A16;line-height:1.4}
 .shai{margin-top:.5rem}
@@ -769,8 +837,10 @@ html.big{font-size:22px}
   #viewKeys .labBtn{min-height:2.25rem;font-size:.84rem;border-radius:.6rem}
   #viewKeys .volrow input[type=range]{height:2.25rem}
   #viewKeys .timbres{margin-top:.24rem;gap:.24rem}
-  #viewKeys .timbres button{min-height:2rem;font-size:.7rem;border-radius:.6rem;padding:.1rem .04rem}
-  #viewKeys .timbres button b{font-size:.9rem;line-height:1.02}
+  #viewKeys .timbres .tmbtn{min-height:2.1rem;border-radius:.6rem;padding:0 .5rem}
+  #viewKeys .timbres .tmbtn b{font-size:.95rem;line-height:1.02}
+  #viewKeys .timbres .tmbtn span{font-size:.84rem}
+  #viewKeys .timbres .tmbtn i{font-size:.62rem;padding:.14rem .4rem}
   #viewKeys .drumrow{margin-top:.24rem;gap:.24rem}
   #viewKeys .drum,#viewKeys .loop{min-height:2rem;font-size:.7rem;border-radius:.6rem}
   #viewKeys .drum b,#viewKeys .loop b{font-size:.9rem;line-height:1.02}
@@ -961,12 +1031,9 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
     </div>
 
     <div class="timbres" id="timbres">
-      <button type="button" data-timbre="piano" aria-pressed="true"><b>🎹</b>피아노</button>
-      <button type="button" data-timbre="bell" aria-pressed="false"><b>🔔</b>실로폰</button>
-      <button type="button" data-timbre="organ" aria-pressed="false"><b>🎺</b>오르간</button>
-      <button type="button" data-timbre="guitar" aria-pressed="false"><b>🎸</b>기타</button>
-      <button type="button" data-timbre="flute" aria-pressed="false"><b>🪈</b>플루트</button>
-      <button type="button" data-timbre="violin" aria-pressed="false"><b>🎻</b>바이올린</button>
+      <button class="tmbtn" id="tmBtn" type="button" aria-haspopup="dialog">
+        <b id="tmBtnFace">🎹</b><span id="tmBtnName">피아노</span><i id="tmBtnHint">악기 바꾸기 ▾</i>
+      </button>
     </div>
 
     <div class="drumrow" id="drumRow">
@@ -1120,6 +1187,15 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
         <button type="button" data-timbre="guitar" aria-pressed="false"><b>🎸</b><i>기타</i></button>
         <button type="button" data-timbre="flute" aria-pressed="false"><b>🪈</b><i>플루트</i></button>
         <button type="button" data-timbre="violin" aria-pressed="false"><b>🎻</b><i>바이올린</i></button>
+        <button type="button" data-timbre="harp" aria-pressed="false"><b>💫</b><i>하프</i></button>
+        <button type="button" data-timbre="mbox" aria-pressed="false"><b>🎵</b><i>오르골</i></button>
+        <button type="button" data-timbre="kalimba" aria-pressed="false"><b>🎶</b><i>칼림바</i></button>
+        <button type="button" data-timbre="cello" aria-pressed="false"><b>🎼</b><i>첼로</i></button>
+        <button type="button" data-timbre="sax" aria-pressed="false"><b>🎷</b><i>색소폰</i></button>
+        <button type="button" data-timbre="egtr" aria-pressed="false"><b>⚡</b><i>일렉기타</i></button>
+        <button type="button" data-timbre="gayageum" aria-pressed="false"><b>🪕</b><i>가야금</i></button>
+        <button type="button" data-timbre="haegeum" aria-pressed="false"><b>🎋</b><i>해금</i></button>
+        <button type="button" data-timbre="accordion" aria-pressed="false"><b>🪗</b><i>아코디언</i></button>
       </div>
       <span class="bgsp" aria-hidden="true"></span>
       <div class="bgrec">
@@ -1200,6 +1276,13 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
 <div class="modal" id="sheetModal" hidden>
   <div class="mcard wide" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <h3 id="shTitle">🎼 악보</h3>
+    <div class="shpick" id="shPick">
+      <div class="shpicktop">
+        <span class="shpicklab" id="shPickLab">🎼 다른 곡 악보 보기</span>
+        <button class="shplaybtn" id="shPlay" type="button">▶ 듣기</button>
+      </div>
+      <div class="shpickrow" id="shPickRow" hidden></div>
+    </div>
     <div class="shimg"><canvas id="shCanvas" width="1200" height="700"></canvas></div>
     <div class="shbtns">
       <button id="shSave" class="pri" type="button">🖼️ 이미지 저장</button>
@@ -1224,6 +1307,29 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       <button id="vxSheetSave" class="pri" type="button">🖼️ 악보 이미지 저장</button>
     </div>
     <div class="mrow" style="margin-top:.5rem"><button id="vxSheetClose" type="button">닫기</button></div>
+  </div>
+</div>
+
+<!-- 악기 고르기 (15가지) -->
+<div class="modal" id="tmModal" hidden>
+  <div class="mcard wide" role="dialog" aria-modal="true" aria-labelledby="tmModalTitle">
+    <h3 id="tmModalTitle">🎼 악기 고르기</h3>
+    <p class="mini" id="tmModalLead">누르면 바로 그 악기로 바뀌어요</p>
+    <div class="tmgrid" id="tmGrid"></div>
+    <div class="mrow"><button id="tmModalClose" type="button">닫기</button></div>
+  </div>
+</div>
+
+<!-- 삭제 확인 (휴지통) -->
+<div class="modal sub" id="delModal" hidden>
+  <div class="mcard confirm" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" aria-describedby="delNote">
+    <h3 id="delTitle">🗑️ 멜로디를 지울까요?</h3>
+    <span class="delname" id="delName"></span>
+    <p class="delnote" id="delNote"></p>
+    <div class="mrow">
+      <button id="delCancel" type="button">취소</button>
+      <button id="delOk" class="danger" type="button">삭제</button>
+    </div>
   </div>
 </div>
 
@@ -1279,6 +1385,10 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       shareTitle:'와글링 피아노', shareText:'불빛 따라 치는 피아노 — 도레미 계이름 크게, 쉬운 화음, 동요 10곡 무료',
       shareCopied:'주소를 복사했어요 · 붙여넣기 해 주세요', shareCopyFail:'복사가 안 됐어요. 주소창의 주소를 복사해 주세요',
       tmGuitar:'기타', tmFlute:'플루트', tmViolin:'바이올린',
+      tmHarp:'하프', tmMbox:'오르골', tmKalimba:'칼림바', tmCello:'첼로', tmSax:'색소폰',
+      tmEgtr:'일렉기타', tmGayageum:'가야금', tmHaegeum:'해금', tmAccordion:'아코디언',
+      tmHint:'악기 바꾸기 ▾', tmPickTitle:'🎼 악기 고르기', tmPickLead:'누르면 바로 그 악기로 바뀌어요',
+      tmPicked:'지금 악기: {n}',
       recStart:'🔴 녹음', recStop:'⏹️ 멈춤', melChip:'📂 내 멜로디', sheetBtn:'🎼 악보',
       recOn:'녹음 시작 · 건반을 눌러 멜로디를 만들어요', recEmpty:'녹음된 음이 없어요 · 건반을 눌러 보세요',
       noteUnit:'음', melDefault:'내 멜로디', melTitle:'🎙️ 내 멜로디', melLead:'이 기기에만 저장돼요 · 최대 20곡',
@@ -1287,6 +1397,9 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       playLbl:'다시 듣기', sheetLbl:'악보 보기', delLbl:'멜로디 지우기',
       melFull:'저장 공간이 부족해요 · 오래된 멜로디를 지워 주세요',
       saveTitle:'멜로디 이름', saveBtn:'저장', cancelBtn:'취소', closeBtn:'닫기',
+      delTitleM:'🗑️ 멜로디를 지울까요?', delTitleV:'🗑️ 프롬프트를 지울까요?',
+      delNote:'지우면 이 기기에서 사라져요\n5초 동안 되돌릴 수 있어요', delOk:'삭제',
+      shPickLab:'🎼 다른 곡 악보 보기', shLiveLab:'🎙️ 방금 녹음', shPlay:'▶ 듣기', shStop:'⏹ 멈춤',
       noSheet:'먼저 녹음해 주세요', shTitle:'악보', shSave:'🖼️ 이미지 저장', shShare:'📤 이미지 공유', shAi:'🤖 AI 작곡용 복사',
       shAiLead:'AI에 붙여넣을 글 (몽이·수노·ChatGPT)', aiCopied:'AI 작곡용 글을 복사했어요 · 몽이나 수노·ChatGPT에 붙여넣어요',
       aiManual:'아래 글을 길게 눌러 복사해 주세요',
@@ -1375,6 +1488,10 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       shareTitle:'Wagling Piano', shareText:'A follow-the-lights piano — big Do-Re-Mi labels, easy chords, 10 free songs',
       shareCopied:'Link copied — paste it anywhere', shareCopyFail:'Copy failed. Please copy the address bar link.',
       tmGuitar:'guitar', tmFlute:'flute', tmViolin:'violin',
+      tmHarp:'harp', tmMbox:'music box', tmKalimba:'kalimba', tmCello:'cello', tmSax:'sax',
+      tmEgtr:'electric guitar', tmGayageum:'gayageum', tmHaegeum:'haegeum', tmAccordion:'accordion',
+      tmHint:'Change ▾', tmPickTitle:'🎼 Choose an instrument', tmPickLead:'Tap one to switch right away',
+      tmPicked:'Now: {n}',
       recStart:'🔴 Record', recStop:'⏹️ Stop', melChip:'📂 My tunes', sheetBtn:'🎼 Score',
       recOn:'Recording · tap the keys to make a melody', recEmpty:'No notes recorded · tap some keys',
       noteUnit:'notes', melDefault:'My melody', melTitle:'🎙️ My melodies', melLead:'Saved on this device only · up to 20',
@@ -1383,6 +1500,9 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       playLbl:'Play', sheetLbl:'Show score', delLbl:'Delete melody',
       melFull:'Storage is full · delete an old melody',
       saveTitle:'Melody name', saveBtn:'Save', cancelBtn:'Cancel', closeBtn:'Close',
+      delTitleM:'🗑️ Delete this melody?', delTitleV:'🗑️ Delete this prompt?',
+      delNote:'It will be removed from this device\nYou can undo for 5 seconds', delOk:'Delete',
+      shPickLab:'🎼 See other tunes', shLiveLab:'🎙️ Just recorded', shPlay:'▶ Listen', shStop:'⏹ Stop',
       noSheet:'Record something first', shTitle:'Score', shSave:'🖼️ Save image', shShare:'📤 Share image', shAi:'🤖 Copy for AI',
       shAiLead:'Text for AI (Mong-i · Suno · ChatGPT)', aiCopied:'Copied · paste it into Mong-i, Suno or ChatGPT',
       aiManual:'Long-press the text below to copy',
@@ -1446,7 +1566,7 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       S.startMidi = Math.max(24, Math.min(96, Number(S.startMidi) || 60));
       S.startMidi = 12 * Math.round(S.startMidi / 12);
       if(S.speed !== 0.7 && S.speed !== 1 && S.speed !== 1.2) S.speed = 1;
-      if(['piano','bell','organ','guitar','flute','violin'].indexOf(S.timbre) < 0) S.timbre = 'piano';
+      if(TMS.indexOf(S.timbre) < 0) S.timbre = 'piano';
       if(['sol','letter'].indexOf(S.label) < 0) S.label = 'sol';
       if(['ko','en'].indexOf(S.lang) < 0) S.lang = 'ko';
     }catch(e){}
@@ -1571,7 +1691,16 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
     organ:  { host:'sf', file:'church_organ',         trim:1.6, atk:0.02,  rel:0.3  },
     guitar: { host:'sf', file:'acoustic_guitar_nylon',trim:2.7, atk:0.003, rel:0.2  },
     flute:  { host:'sf', file:'flute',                trim:3.0, atk:0.05,  rel:0.28 },
-    violin: { host:'sf', file:'violin',               trim:4.2, atk:0.09,  rel:0.32 }
+    violin: { host:'sf', file:'violin',               trim:4.2, atk:0.09,  rel:0.32 },
+    harp:   { host:'sf', file:'orchestral_harp',      trim:4.0, atk:0.003, rel:0.3  },
+    mbox:   { host:'sf', file:'music_box',            trim:5.0, atk:0.002, rel:0.22 },
+    kalimba:{ host:'sf', file:'kalimba',              trim:10.0,atk:0.002, rel:0.18 },
+    cello:  { host:'sf', file:'cello',                trim:4.5, atk:0.06,  rel:0.3  },
+    sax:    { host:'sf', file:'alto_sax',             trim:1.0, atk:0.03,  rel:0.26 },
+    egtr:   { host:'sf', file:'electric_guitar_clean',trim:4.0, atk:0.003, rel:0.22 },
+    gayageum:{host:'sf', file:'koto',                 trim:2.1, atk:0.003, rel:0.28 },
+    haegeum:{ host:'sf', file:'fiddle',               trim:2.0, atk:0.07,  rel:0.3  },
+    accordion:{host:'sf', file:'accordion',           trim:3.8, atk:0.02,  rel:0.26 }
   };
   var SND = { st:{}, q:[], run:0, hideT:0 };
 
@@ -1742,12 +1871,17 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
     var to = (kb && kb.dataset.to) ? parseInt(kb.dataset.to, 10) : from + 19;
     sndWarm(S.timbre, from - 1, to + 1);
   }
-  /* 악기를 바꾸면 그 악기만 메모리에 남긴다(피아노는 늘 남겨 둠) */
+  /* 악기를 바꾸면 그 악기만 메모리에 남긴다(피아노는 늘 남겨 둠)
+     · 15가지가 되었으니 녹음 지도(기기 저장에서 바로 다시 읽힘)까지 함께 비운다 */
   function sndFocus(tm){
     Object.keys(SND.st).forEach(function(k){
       if(k === tm || k === 'piano') return;
       var s = SND.st[k];
       s.bufs = {}; s.use = [];
+      if(s.map || s.mapP){
+        s.map = null; s.mapP = null; s.raw = {}; s.pend = {};
+        if(s.phase === 'ready') s.phase = 'idle';
+      }
     });
   }
   function sndWant(tm, midi){
@@ -1794,13 +1928,18 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
 
     // 녹음 샘플은 그대로 · 대체음(합성)일 때만 악기별 로우패스로 부드럽게
     var tail = out;
-    if(!hit && (tm === 'piano' || tm === 'guitar' || tm === 'violin')){
-      var lp = c.createBiquadFilter();
-      lp.type = 'lowpass';
-      if(tm === 'piano'){ lp.frequency.value = Math.min(6800, Math.max(1400, f * 8)); lp.Q.value = 0.7; }
-      else if(tm === 'guitar'){ lp.frequency.value = Math.min(5200, Math.max(1200, f * 6.5)); lp.Q.value = 1.1; }
-      else { lp.frequency.value = Math.min(4200, Math.max(1000, f * 4.2)); lp.Q.value = 0.9; }
-      out.connect(lp); tail = lp;
+    if(!hit){
+      /* [가장 높은 컷, 배음 배수, 가장 낮은 컷, Q] */
+      var LPSET = { piano:[6800, 8, 1400, 0.7], guitar:[5200, 6.5, 1200, 1.1], violin:[4200, 4.2, 1000, 0.9],
+                    harp:[6400, 7.5, 1200, 0.7], cello:[3200, 4.6, 800, 0.9], haegeum:[3600, 5.0, 900, 1.3],
+                    sax:[4400, 4.6, 900, 1.1], accordion:[4000, 5.0, 900, 0.9], egtr:[4600, 6.0, 1000, 1.2],
+                    gayageum:[5600, 7.0, 1100, 1.0] }[tm];
+      if(LPSET){
+        var lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = Math.min(LPSET[0], Math.max(LPSET[2], f * LPSET[1])); lp.Q.value = LPSET[3];
+        out.connect(lp); tail = lp;
+      }
     }
     if(pan){ tail.connect(pan); pan.connect(AU.master); } else { tail.connect(AU.master); }
 
@@ -1890,6 +2029,58 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
       var vibV = vibrato(5.8, 9);
       if(vibV){ vibV.connect(vo1.detune); vibV.connect(vo2.detune); vibV.connect(vo3.detune); }
       touch(f * 2.6, 0.045, 0.16, 0.6);
+    } else if(tm === 'harp'){
+      peak = 0.2; life = 2.3;
+      osc(1.0, 1.0, 0, 'triangle'); osc(2.0, 0.42, 0, 'sine'); osc(3.0, 0.2, 0, 'sine');
+      osc(4.0, 0.1, 0, 'sine'); osc(5.0, 0.05, 0, 'sine'); osc(6.0, 0.025, 0, 'sine');
+      touch(f * 5.2, 0.05, 0.03, 1.1);
+    } else if(tm === 'mbox'){
+      peak = 0.2; life = 1.5;
+      osc(1.0, 1.0, 0, 'sine'); osc(2.0, 0.16, 0, 'sine'); osc(3.9, 0.18, 0, 'sine');
+      osc(5.4, 0.11, 0, 'sine'); osc(7.1, 0.055, 0, 'sine'); osc(9.3, 0.03, 0, 'sine');
+      touch(f * 8.5, 0.05, 0.02, 2.2);
+    } else if(tm === 'kalimba'){
+      peak = 0.22; life = 1.15;
+      var ka = osc(1.0, 1.0, 0, 'sine'); osc(1.004, 0.35, 0, 'sine');
+      osc(2.0, 0.26, 0, 'sine'); osc(3.01, 0.13, 0, 'sine'); osc(5.02, 0.05, 0, 'sine');
+      if(ka){ try{ ka.frequency.setValueAtTime(Math.min(16000, f * 1.012), t0);
+        ka.frequency.exponentialRampToValueAtTime(Math.min(16000, f), t0 + 0.07); }catch(e){} }
+      touch(f * 3.4, 0.045, 0.03, 1.3);
+    } else if(tm === 'cello'){
+      peak = 0.14;
+      var co1 = osc(1.0, 0.9, -5, 'sawtooth'), co2 = osc(1.0, 0.6, 5, 'sawtooth'), co3 = osc(2.0, 0.2, 0, 'triangle');
+      var vibC = vibrato(4.7, 6);
+      if(vibC){ vibC.connect(co1.detune); vibC.connect(co2.detune); }
+      touch(f * 2.1, 0.04, 0.2, 0.55);
+    } else if(tm === 'sax'){
+      peak = 0.13;
+      var sx1 = osc(1.0, 0.9, -4, 'square'), sx2 = osc(1.0, 0.5, 4, 'sawtooth'), sx3 = osc(3.0, 0.16, 0, 'sine');
+      var vibS = vibrato(5.1, 8);
+      if(vibS){ vibS.connect(sx1.detune); vibS.connect(sx2.detune); }
+      touch(f * 3.6, 0.05, 0.3, 0.7);
+    } else if(tm === 'egtr'){
+      peak = 0.2; life = 1.5;
+      osc(1.0, 1.0, 0, 'sawtooth'); osc(1.0, 0.5, 7, 'sawtooth');
+      osc(2.0, 0.3, -4, 'square'); osc(3.0, 0.12, 0, 'sawtooth');
+      touch(f * 5.5, 0.06, 0.02, 1.4);
+    } else if(tm === 'gayageum'){
+      peak = 0.2; life = 1.8;
+      var ga = osc(1.0, 1.0, 0, 'triangle'); osc(2.0, 0.46, 3, 'sine'); osc(3.0, 0.22, -3, 'sine'); osc(4.0, 0.1, 0, 'sine');
+      if(ga){ try{ ga.frequency.setValueAtTime(Math.min(16000, f * 1.02), t0);
+        ga.frequency.exponentialRampToValueAtTime(Math.min(16000, f * 0.998), t0 + 0.12); }catch(e){} }
+      touch(f * 4.4, 0.06, 0.04, 1.0);
+    } else if(tm === 'haegeum'){
+      peak = 0.13;
+      var he1 = osc(1.0, 0.85, -6, 'sawtooth'), he2 = osc(1.0, 0.55, 6, 'square'), he3 = osc(2.0, 0.18, 0, 'sawtooth');
+      var vibH = vibrato(6.2, 11);
+      if(vibH){ vibH.connect(he1.detune); vibH.connect(he2.detune); }
+      touch(f * 2.4, 0.05, 0.22, 0.7);
+    } else if(tm === 'accordion'){
+      peak = 0.13;
+      var ac1 = osc(1.0, 0.8, -7, 'sawtooth'), ac2 = osc(1.0, 0.7, 7, 'square'), ac3 = osc(1.0, 0.35, 0, 'sawtooth');
+      var trem = vibrato(5.6, 6);      /* 리드 떨림 */
+      if(trem){ trem.connect(ac1.detune); trem.connect(ac2.detune); trem.connect(ac3.detune); }
+      touch(f * 2.8, 0.035, 0.16, 0.9);
     } else {
       peak = 0.15;
       osc(1.0, 1.0, 0, 'sine'); osc(2.0, 0.44, 0, 'sine'); osc(3.0, 0.2, 0, 'sine');
@@ -1898,8 +2089,9 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
     }
 
     var g = out.gain;
-    if(tm === 'organ' || tm === 'flute' || tm === 'violin'){
-      var atk = tm === 'violin' ? 0.1 : 0.06;
+    var HOLD = { organ:0.06, flute:0.06, violin:0.1, cello:0.09, sax:0.05, haegeum:0.11, accordion:0.05 };
+    if(HOLD[tm] != null){
+      var atk = HOLD[tm];
       g.linearRampToValueAtTime(peak, t0 + atk);
       g.setTargetAtTime(peak * (tm === 'violin' ? 0.9 : 0.86), t0 + atk + 0.02, tm === 'violin' ? 1.1 : 0.7);
       return 0;
@@ -2001,7 +2193,10 @@ body.bigopen .toast{bottom:auto;top:calc(.5rem + env(safe-area-inset-top))}
      · 화면을 다시 그려도 감시자는 한 번만 붙도록 el._wired 로 잠금 */
   function releaseOf(tm){
     return tm === 'violin' ? 0.3 : tm === 'organ' ? 0.28 : tm === 'flute' ? 0.26 :
-           tm === 'bell' ? 0.2 : tm === 'guitar' ? 0.18 : 0.2;
+           tm === 'bell' ? 0.2 : tm === 'guitar' ? 0.18 :
+           tm === 'harp' ? 0.28 : tm === 'mbox' ? 0.24 : tm === 'kalimba' ? 0.22 :
+           tm === 'cello' ? 0.32 : tm === 'sax' ? 0.26 : tm === 'egtr' ? 0.2 :
+           tm === 'gayageum' ? 0.26 : tm === 'haegeum' ? 0.3 : tm === 'accordion' ? 0.24 : 0.2;
   }
   function wireKb(el, onDown, onUp){
     if(!el) return;
@@ -2532,6 +2727,9 @@ C4 2 ·` }
     $('#sheetBtn').textContent = t('sheetBtn');
     $('#tmTitle').textContent = t('saveTitle');
     $('#tmSave').textContent = t('saveBtn');
+    $('#tmModalTitle').textContent = t('tmPickTitle');
+    $('#tmModalLead').textContent = t('tmPickLead');
+    $('#tmModalClose').textContent = t('closeBtn');
     $('#tmCancel').textContent = t('cancelBtn');
     $('#melTitle').textContent = t('melTitle');
     $('#melLead').textContent = t('melLead');
@@ -2547,7 +2745,8 @@ C4 2 ·` }
       if(k) b.innerHTML = '<b>' + b.querySelector('b').textContent + '</b>' + t(k);
     });
     renderMelList();
-    if(SH.model && !$('#sheetModal').hidden){ $('#shText').value = sheetText(SH.mel, SH.model); }
+    if(SH.model && !$('#sheetModal').hidden){ $('#shText').value = sheetText(SH.mel, SH.model); paintShPick(SH.mel); }
+    if(DELQ && MODS.indexOf('delModal') >= 0) paintDel();
     if(!lastNote){
       $('#showBig').textContent = t('showEmpty');
       $('#showLetter').textContent = (S.label === 'letter') ? '도' : 'C4';
@@ -2584,26 +2783,59 @@ C4 2 ·` }
     $('#showPos').textContent = posText(midi);          // 가운데 도 · 첫째 음
   }
 
-  var TIMBRE_FACE = { piano:'🎹', bell:'🔔', organ:'🎺', guitar:'🎸', flute:'🪈', violin:'🎻' };
+  /* 15가지 악기 — 순서: 원래 6가지 + 새로 넣은 9가지 */
+  var TMS = ['piano','bell','organ','guitar','flute','violin',
+             'harp','mbox','kalimba','cello','sax','egtr','gayageum','haegeum','accordion'];
+  var TIMBRE_FACE = { piano:'🎹', bell:'🔔', organ:'🎺', guitar:'🎸', flute:'🪈', violin:'🎻',
+                      harp:'💫', mbox:'🎵', kalimba:'🎶', cello:'🎼', sax:'🎷', egtr:'⚡',
+                      gayageum:'🪕', haegeum:'🎋', accordion:'🪗' };
+  var TM_NAME = { piano:'tmPiano2', bell:'tmBell2', organ:'tmOrgan2', guitar:'tmGuitar', flute:'tmFlute',
+                  violin:'tmViolin', harp:'tmHarp', mbox:'tmMbox', kalimba:'tmKalimba', cello:'tmCello',
+                  sax:'tmSax', egtr:'tmEgtr', gayageum:'tmGayageum', haegeum:'tmHaegeum', accordion:'tmAccordion' };
+  function tmLabel(tm){ return t(TM_NAME[tm] || 'tmPiano2'); }
   function renderTimbres(){
-    var nameKey = { piano:'tmPiano2', bell:'tmBell2', organ:'tmOrgan2', guitar:'tmGuitar', flute:'tmFlute', violin:'tmViolin' };
-    $$('#timbres button').forEach(function(b){
-      var tm = b.dataset.timbre;
-      b.innerHTML = '<b>' + (TIMBRE_FACE[tm] || '🎵') + '</b>' + t(nameKey[tm] || 'tmPiano2');
-      b.setAttribute('aria-label', t(nameKey[tm] || 'tmPiano2'));
-      b.setAttribute('aria-pressed', tm === S.timbre ? 'true' : 'false');
-    });
+    /* ① 메인 화면: 지금 악기 버튼 하나 */
+    var face = $('#tmBtnFace'), nm = $('#tmBtnName'), hint = $('#tmBtnHint');
+    if(face) face.textContent = TIMBRE_FACE[S.timbre] || '🎵';
+    if(nm) nm.textContent = tmLabel(S.timbre);
+    if(hint) hint.textContent = t('tmHint');
+    var mb = $('#tmBtn');
+    if(mb) mb.setAttribute('aria-label', tmLabel(S.timbre) + ' · ' + t('tmHint'));
+    /* ② 선택창·큰 피아노: 15가지 버튼 */
+    var grid = $('#tmGrid');
+    if(grid && !grid.children.length){
+      var html = '';
+      TMS.forEach(function(tm){
+        html += '<button type="button" data-timbre="' + tm + '" aria-pressed="false">' +
+          '<b>' + (TIMBRE_FACE[tm] || '🎵') + '</b><i></i></button>';
+      });
+      grid.innerHTML = html;
+    }
+    if(grid){
+      $$('#tmGrid button').forEach(function(b){
+        var tm = b.dataset.timbre;
+        b.querySelector('i').textContent = tmLabel(tm);
+        b.setAttribute('aria-label', tmLabel(tm));
+        b.setAttribute('aria-pressed', tm === S.timbre ? 'true' : 'false');
+      });
+    }
+    bigPaintTimbres();
   }
-  /* 악기 바꾸기 — 세로 화면과 큰 피아노가 같은 악기를 쓴다 */
+  function openTimbres(){
+    renderTimbres();
+    openModal('tmModal');
+    var on = $('#tmGrid button[aria-pressed="true"]');
+    if(on){ try{ on.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  }
+  /* 악기 바꾸기 — 메인 화면·선택창·큰 피아노가 같은 악기를 쓴다 */
   function setTimbre(tm){
-    if(['piano','bell','organ','guitar','flute','violin'].indexOf(tm) < 0) return;
+    if(TMS.indexOf(tm) < 0) return;
     S.timbre = tm; save(); renderTimbres();
     var rs = SND.st[S.timbre];
     if(rs && rs.phase === 'fail'){ rs.phase = 'idle'; rs.err = 0; rs.mapP = null; }   // 다시 시도
     sndFocus(S.timbre);
     if(BIG.on) sndWarmBig(); else sndWarmCur();
     paintSnd();
-    bigPaintTimbres();
     var m = lastNote == null ? 60 : lastNote;
     var v = noteOn(m, { timbre:S.timbre });
     setTimeout(function(){ stopNote(v, 0.3); }, 700);
@@ -3261,7 +3493,7 @@ C4 2 ·` }
     if(BIG.skip){ BIG.skip = false; return; }
     if(MODS.length){            /* 모달이 열려 있으면 뒤로가기 = 모달만 닫기 */
       if(MOD_PUSH > 0) MOD_PUSH--;
-      hideTopModal();
+      if(hideTopModal() === 'delModal') DELQ = null;
       return;
     }
     if(BIG.on){ bigClose(true); return; }
@@ -3409,10 +3641,18 @@ C4 2 ·` }
       sndWarmCur();
     });
 
-    $$('#timbres button').forEach(function(b){
-      b.addEventListener('click', function(){ setTimbre(b.dataset.timbre); });
+    /* 악기: 버튼 하나 → 선택창 → 누르면 바로 적용하고 창을 닫는다 */
+    $('#tmBtn').addEventListener('click', openTimbres);
+    $('#tmModalClose').addEventListener('click', function(){ closeModal('tmModal'); });
+    $('#tmGrid').addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('button[data-timbre]') : null;
+      if(!b) return;
+      setTimbre(b.dataset.timbre);
+      toast(t('tmPicked').replace('{n}', tmLabel(S.timbre)));
+      closeModal('tmModal');
     });
-
+    var tmm = document.getElementById('tmModal');
+    if(tmm) tmm.addEventListener('click', function(e){ if(e.target === tmm) closeModal('tmModal'); });
     $('#vol').addEventListener('input', function(){
       S.vol = Number(this.value) || 0; save();
       if(AU.master) AU.master.gain.value = masterLevel();
@@ -3428,7 +3668,23 @@ C4 2 ·` }
       if(e.key === 'Enter'){ e.preventDefault(); savePending(); }
     });
     $('#melClose').addEventListener('click', function(){ closeModal('melModal'); });
-    $('#shClose').addEventListener('click', function(){ closeModal('sheetModal'); });
+    $('#shClose').addEventListener('click', closeSheet);
+    $('#shPlay').addEventListener('click', function(){
+      var m = SH.mel;
+      if(!m || !m.notes || !m.notes.length) return;
+      playMelody(m);
+      paintShPlay(m);
+    });
+    $('#shPickRow').addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('button[data-sid]') : null;
+      if(!b) return;
+      var id = b.getAttribute('data-sid'), m = null;
+      if(id === 'live' && SH.live) m = SH.live;
+      else MEL.forEach(function(x){ if(x.id === id) m = x; });
+      if(!m){ paintShPick(SH.mel); return; }
+      showSheetMel(m);
+      try{ var a = $('#shPickRow .shpickchip.on'); if(a && a.scrollIntoView) a.scrollIntoView({ block:'nearest', inline:'center' }); }catch(err){}
+    });
     $('#shSave').addEventListener('click', saveSheetPng);
     $('#shShare').addEventListener('click', shareSheetPng);
     $('#shAi').addEventListener('click', copyAiText);
@@ -3442,12 +3698,18 @@ C4 2 ·` }
       if(!m) return;
       if(btn.dataset.act === 'play') playMelody(m);
       else if(btn.dataset.act === 'sheet') openSheet(m);
-      else if(btn.dataset.act === 'del') deleteMelody(m.id);
+      else if(btn.dataset.act === 'del') askDeleteMelody(m.id);
     });
-    ['titleModal', 'melModal', 'sheetModal'].forEach(function(id){
+    $('#delOk').addEventListener('click', delConfirm);
+    $('#delCancel').addEventListener('click', delCancel);
+    var dlm = document.getElementById('delModal');
+    if(dlm) dlm.addEventListener('click', function(e){ if(e.target === dlm) delCancel(); });
+    ['titleModal', 'melModal'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.addEventListener('click', function(e){ if(e.target === el) closeModal(id); });
     });
+    var shm = document.getElementById('sheetModal');
+    if(shm) shm.addEventListener('click', function(e){ if(e.target === shm) closeSheet(); });
 
     /* ── 쉬운 화음 ── */
     $$('#chordMode button').forEach(function(b){
@@ -3698,7 +3960,7 @@ C4 2 ·` }
     if(!PEND || !PEND.notes.length){ closeModal('titleModal'); return; }
     var title = ($('#tmInput').value || '').replace(/\s+/g, ' ').trim() || nextDefaultTitle();
     var m = { id:'m' + Date.now() + '-' + Math.floor(Math.random() * 1000), title: clip(title, 26),
-              notes: PEND.notes, dur: PEND.dur, created: Date.now() };
+              notes: PEND.notes, dur: PEND.dur, created: Date.now(), tm: S.timbre };
     if(PEND.loop){ m.loop = true; m.loopBpm = PEND.loopBpm || LOOP_BPM; }
     MEL.unshift(m);
     if(MEL.length > MEL_MAX) MEL = MEL.slice(0, MEL_MAX);
@@ -3750,6 +4012,57 @@ C4 2 ·` }
     var b = $('#undoBtn');
     if(b) b.addEventListener('click', undoDelete);
   }
+  /* ── 삭제 확인 창 ───────────────────── */
+  var DELQ = null;   /* { kind:'mel'|'vox', id:'…' } — 한 번 더 물어보고 지운다 */
+  function askDeleteMelody(id){
+    var m = null;
+    MEL.forEach(function(x){ if(x.id === id) m = x; });
+    if(!m) return;
+    askDelete('mel', m.id, m.title || t('melDefault'));
+  }
+  function askDeleteVox(id){
+    var v = null;
+    VOICES.forEach(function(x){ if(x.id === id) v = x; });
+    if(!v) return;
+    askDelete('vox', v.id, v.title || '');
+  }
+  function askDelete(kind, id, title){
+    DELQ = { kind:kind, id:id, title:String(title || '') };
+    paintDel();
+    openModal('delModal');
+    var cx = $('#delCancel');
+    if(cx){ try{ cx.focus({ preventScroll:true }); }catch(e){ try{ cx.focus(); }catch(e2){} } }
+  }
+  /* 확인 창 글자 — 언어를 바꿔도 지금 물어보는 곡 이름 그대로 다시 그린다 */
+  function paintDel(){
+    if(!DELQ) return;
+    var title = String(DELQ.title || ''), sel = '', nm = $('#delName');
+    if(title) sel = (S.lang === 'en') ? ('"' + title + '"') : ('「' + title + '」');
+    var tt = $('#delTitle'), nt = $('#delNote'), ok = $('#delOk'), cx = $('#delCancel');
+    if(tt) tt.textContent = (DELQ.kind === 'vox') ? t('delTitleV') : t('delTitleM');
+    if(nm){ nm.textContent = sel; nm.hidden = !sel; }
+    if(nt) nt.textContent = t('delNote');
+    if(ok) ok.textContent = t('delOk');
+    if(cx) cx.textContent = t('cancelBtn');
+  }
+  function closeDelModal(){
+    var el = document.getElementById('delModal');
+    if(MODS.indexOf('delModal') >= 0){ closeModal('delModal'); return; }
+    if(el && !el.hidden){ el.hidden = true; }
+  }
+  function delCancel(){
+    DELQ = null;
+    closeDelModal();
+  }
+  function delConfirm(){
+    var q = DELQ;
+    DELQ = null;
+    closeDelModal();
+    if(!q) return;
+    if(q.kind === 'vox') voxDelete(q.id);
+    else deleteMelody(q.id);
+  }
+
   function deleteMelody(id){
     var i = -1;
     for(var k = 0; k < MEL.length; k++){ if(MEL[k].id === id){ i = k; break; } }
@@ -3787,6 +4100,7 @@ C4 2 ·` }
     if(kb) Array.prototype.forEach.call(kb.querySelectorAll('.lit'), function(k){ k.classList.remove('lit'); });
     if(kb2) Array.prototype.forEach.call(kb2.querySelectorAll('.lit'), function(k){ k.classList.remove('lit'); });
     renderMelList();
+    paintShPlay();
   }
   function playMelody(m){
     if(!m || !m.notes || !m.notes.length) return;
@@ -3795,11 +4109,12 @@ C4 2 ·` }
     stopGuide();
     var token = PB.token;
     PB.id = m.id;
+    paintShPlay();
     var kb = $('#kbKeys'), kb2 = $('#bgKb');
     m.notes.forEach(function(n){
       PB.timers.push(setTimeout(function(){
         if(token !== PB.token) return;
-        var v = noteOn(n.midi);
+        var v = noteOn(n.midi, { timbre: m.tm || S.timbre });
         var el = kb ? keyIn(kb, n.midi) : null;
         var el2 = kb2 ? keyIn(kb2, n.midi) : null;
         if(el) el.classList.add('lit');
@@ -4585,7 +4900,7 @@ C4 2 ·` }
         if(!row) return;
         var id = row.getAttribute('data-id');
         var act = e.target.closest ? e.target.closest('button[data-act]') : null;
-        if(act && act.getAttribute('data-act') === 'del'){ voxDelete(id); return; }
+        if(act && act.getAttribute('data-act') === 'del'){ askDeleteVox(id); return; }
         var item = null;
         VOICES.forEach(function(v){ if(v.id === id) item = v; });
         if(item) voxCopy(item.text, true);
@@ -4946,11 +5261,13 @@ C4 2 ·` }
         }).join('+');
       });
       return 'Title: ' + (m.title || 'My melody') + ' / Tempo: ' + model.bpm + ' BPM, 4/4' +
+        ' / Instrument: ' + tmLabel(m.tm || S.timbre) +
         ' / Melody: ' + en.join(' - ') +
         '. Arrange and compose a piece based on this melody: warm bright piano, instrumental, about one minute.';
     }
     return '제목: ' + (m.title || '내 멜로디') + ' / 템포: ' + model.bpm + ' BPM · 4/4박자' +
-      ' / 멜로디 계이름: ' + parts.join(' - ') +
+      ' / 악기: ' + tmLabel(m.tm || S.timbre) +
+      ' / 멜로디 계이름: ' + parts.join(' - ') + +
       '. 이 멜로디를 바탕으로 편곡·작곡해 줘. 밝고 따뜻한 피아노 연주로, 가사 없이 1분 내외로.';
   }
 
@@ -4965,8 +5282,56 @@ C4 2 ·` }
       }
     }catch(e){ cb(null); }
   }
-  function openSheet(m){
+  function liveMel(){
+    if(!REC.notes.length) return null;
+    if(SH.live && SH.live.notes && SH.live.notes.length === REC.notes.length) return SH.live;
+    var dur = 0;
+    REC.notes.forEach(function(n){ if(n.t + (n.d || 0) > dur) dur = n.t + (n.d || 0); });
+    var m = { id:'live', title:($('#tmInput') && PEND) ? $('#tmInput').value : nextDefaultTitle(),
+              notes: REC.notes.slice(), dur: dur, tm: S.timbre };
+    if(REC.loop){ m.loop = true; m.loopBpm = REC.loopBpm || LOOP_BPM; }
+    return m;
+  }
+  /* ── 악보 창 안에서 다른 곡으로 바로 바꾸기 ── */
+  function paintShPlay(cur){
+    var b = $('#shPlay');
+    if(!b) return;
+    cur = cur || SH.mel;
+    var on = !!(cur && PB.id && PB.id === cur.id);
+    b.textContent = on ? t('shStop') : t('shPlay');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.disabled = !(cur && cur.notes && cur.notes.length);
+  }
+  function paintShPick(cur){
+    cur = cur || SH.mel;
+    var row = $('#shPickRow'), lab = $('#shPickLab');
+    var items = [];
+    if(SH.live) items.push(SH.live);
+    MEL.forEach(function(m){ items.push(m); });
+    if(!items.length && cur) items.push(cur);
+    if(row){
+      if(items.length < 2){ row.hidden = true; row.innerHTML = ''; }
+      else {
+        row.hidden = false;
+        var html = '';
+        items.forEach(function(m){
+          var on = !!(cur && m.id === cur.id);
+          var nm = (m.id === 'live') ? t('shLiveLab') : (m.title || t('melDefault'));
+          html += '<button class="shpickchip' + (on ? ' on' : '') + '" type="button" data-sid="' + esc(m.id) + '"' +
+            ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(nm + ' · ' + t('sheetLbl')) + '">' +
+            '<b>' + esc(nm) + '</b>' +
+            '<i>' + m.notes.length + t('noteUnit') + ' · ' + mmss((m.dur || 0) / 1000) + '</i></button>';
+        });
+        row.innerHTML = html;
+      }
+    }
+    if(lab) lab.hidden = !(row && !row.hidden);
+    paintShPlay(cur);
+  }
+  function showSheetMel(m){
     if(!m) return;
+    if(PB.id && m.id !== PB.id) stopPlayback();      /* 다른 곡으로 바꾸면 연주는 멈춤 */
     SH.mel = m;
     SH.model = scoreModel(m);
     drawScore($('#shCanvas'), m, SH.model);
@@ -4974,17 +5339,23 @@ C4 2 ·` }
     canvasBlob($('#shCanvas'), function(b){ SH.blob = b; });
     $('#shTitle').textContent = '🎼 ' + (m.title || t('shTitle'));
     $('#shText').value = sheetText(m, SH.model);
+    paintShPick(m);
+  }
+  function openSheet(m){
+    if(!m) return;
+    if(m.id === 'live') SH.live = m;
+    else SH.live = liveMel();            /* 방금 녹음한 게 있으면 선택지로 함께 */
+    showSheetMel(m);
     openModal('sheetModal');
+  }
+  function closeSheet(){
+    if(SH.mel && PB.id === SH.mel.id) stopPlayback();
+    closeModal('sheetModal');
   }
   function openSheetCurrent(){
     var m = null;
-    if(REC.notes.length){
-      var dur = 0;
-      REC.notes.forEach(function(n){ if(n.t + (n.d || 0) > dur) dur = n.t + (n.d || 0); });
-      m = { id:'live', title:($('#tmInput') && PEND) ? $('#tmInput').value : nextDefaultTitle(),
-            notes: REC.notes.slice(), dur: dur };
-      if(REC.loop){ m.loop = true; m.loopBpm = REC.loopBpm || LOOP_BPM; }
-    } else if(MEL.length) m = MEL[0];
+    if(REC.notes.length) m = liveMel();
+    else if(MEL.length) m = MEL[0];
     if(!m){ toast(t('noSheet')); return; }
     openSheet(m);
   }
@@ -5328,7 +5699,7 @@ C4 2 ·` }
   var BIG = { on:false, start:48, wn:0, rot:false, push:false, skip:false, ft:null };
   var BIGCHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'G7', 'C7'];
   var BIGPRESS = new Map();
-  var BG_TM_NAME = { piano:'tmPiano2', bell:'tmBell2', organ:'tmOrgan2', guitar:'tmGuitar', flute:'tmFlute', violin:'tmViolin' };
+  var BG_TM_NAME = TM_NAME;
 
   function bigStageW(){
     var st = $('#bgStage');
@@ -5376,10 +5747,14 @@ C4 2 ·` }
   function bigPaintTimbres(){
     $$('#bgTimbres button').forEach(function(b){
       var tm = b.dataset.timbre;
-      b.innerHTML = '<b>' + (TIMBRE_FACE[tm] || '🎵') + '</b><i>' + t(BG_TM_NAME[tm] || 'tmPiano2') + '</i>';
-      b.setAttribute('aria-label', t(BG_TM_NAME[tm] || 'tmPiano2'));
+      b.innerHTML = '<b>' + (TIMBRE_FACE[tm] || '🎵') + '</b><i>' + tmLabel(tm) + '</i>';
+      b.setAttribute('aria-label', tmLabel(tm));
       b.setAttribute('aria-pressed', tm === S.timbre ? 'true' : 'false');
     });
+    var on = $('#bgTimbres button[aria-pressed="true"]');
+    if(on && on.scrollIntoView && on.parentNode && on.parentNode.scrollWidth > on.parentNode.clientWidth){
+      try{ on.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
+    }
   }
   function bigRenderChords(){
     var box = $('#bgChords'); if(!box) return;
@@ -5742,6 +6117,28 @@ C4 2 ·` }
     strip:function(){ return Array.prototype.map.call(document.querySelectorAll('#gStrip .ncol'), function(c){ return c.textContent; }); },
     setVol:function(v){ S.vol = v; save(); if(AU.master) AU.master.gain.value = masterLevel(); },
     timbre:function(tm){ S.timbre = tm; save(); },
+    voicesLive:function(){ return Array.from(AU.live.values()).map(function(v){ return { tm:v.tm, midi:v.midi, smp:!!v.smp }; }); },
+    timbrePickOpen:function(){ openTimbres(); return MODS.slice(); },
+    timbreGrid:function(){
+      return Array.prototype.map.call(document.querySelectorAll('#tmGrid button'), function(b){
+        return { id:b.dataset.timbre, label:b.querySelector('i').textContent, face:b.querySelector('b').textContent,
+                 on:b.getAttribute('aria-pressed') === 'true' };
+      });
+    },
+    timbreChoose:function(tm){
+      var b = document.querySelector('#tmGrid button[data-timbre="' + tm + '"]');
+      if(b) b.click(); else setTimbre(tm);
+      return { tm:S.timbre, modals:MODS.slice(),
+               main:{ face:document.querySelector('#tmBtnFace').textContent,
+                      name:document.querySelector('#tmBtnName').textContent } };
+    },
+    timbreBtn:function(){
+      return { face:document.querySelector('#tmBtnFace').textContent,
+               name:document.querySelector('#tmBtnName').textContent,
+               hint:document.querySelector('#tmBtnHint').textContent,
+               big:Array.prototype.map.call(document.querySelectorAll('#bgTimbres button'), function(b){
+                 return { id:b.dataset.timbre, on:b.getAttribute('aria-pressed') === 'true', label:b.querySelector('i').textContent }; }) };
+    },
     showText:function(){ return { big:document.querySelector('#showBig').textContent, other:document.querySelector('#showOther').textContent, pos:document.querySelector('#showPos').textContent }; },
     ctxState:function(){ return AU.ctx ? AU.ctx.state : 'none'; },
     /* v2: 녹음 · 내 멜로디 · 악보 · 리듬 */
@@ -5751,6 +6148,19 @@ C4 2 ·` }
     recClear:function(){ REC.notes = []; paintRec(); return true; },
     melodies:function(){ return MEL.map(function(m){ return { id:m.id, title:m.title, n:m.notes.length, dur:m.dur, loop:!!m.loop }; }); },
     melodyDelete:function(id){ deleteMelody(id); return MEL.length; },
+    delAsk:function(kind, id){ if(kind === 'vox') askDeleteVox(id); else askDeleteMelody(id); return MODS.slice(); },
+    delState:function(){
+      var el = document.getElementById('delModal');
+      return { open:!!(el && !el.hidden), q:DELQ, modals:MODS.slice(),
+        title:document.getElementById('delTitle').textContent,
+        name:document.getElementById('delName').textContent,
+        nameHidden:document.getElementById('delName').hidden,
+        note:document.getElementById('delNote').textContent,
+        cancel:document.getElementById('delCancel').textContent,
+        ok:document.getElementById('delOk').textContent };
+    },
+    delYes:function(){ delConfirm(); return MODS.slice(); },
+    delNo:function(){ delCancel(); return MODS.slice(); },
     melodyUndo:function(){ undoDelete(); return MEL.length; },
     melodyPlay:function(id){ MEL.forEach(function(m){ if(m.id === id) playMelody(m); }); return PB.id; },
     sheetOpen:function(id){ var m = null; MEL.forEach(function(x){ if(x.id === id) m = x; }); openSheet(m || MEL[0]); return MODS.slice(); },
@@ -5760,6 +6170,24 @@ C4 2 ·` }
         w:document.querySelector('#shCanvas').width, h:document.querySelector('#shCanvas').height, blob:!!SH.blob } : null;
     },
     sheetTitle:function(){ return SH.mel ? SH.mel.title : null; },
+    sheetPick:function(){
+      return Array.prototype.map.call(document.querySelectorAll('#shPickRow .shpickchip'), function(b){
+        return { id:b.getAttribute('data-sid'), on:b.classList.contains('on'),
+          title:b.querySelector('b').textContent, meta:b.querySelector('i').textContent };
+      });
+    },
+    sheetChoose:function(id){
+      var b = document.querySelector('#shPickRow .shpickchip[data-sid="' + id + '"]');
+      if(b) b.click();
+      return { id:SH.mel ? SH.mel.id : null, title:document.querySelector('#shTitle').textContent,
+               on:Array.prototype.map.call(document.querySelectorAll('#shPickRow .shpickchip.on'),
+                 function(x){ return x.getAttribute('data-sid'); }) };
+    },
+    sheetPlayTap:function(){
+      var b = document.getElementById('shPlay');
+      if(b) b.click();
+      return { label:b.textContent, on:b.classList.contains('on'), pb:PB.id };
+    },
     sheetText:function(){ return document.querySelector('#shText') ? document.querySelector('#shText').value : ''; },
     sheetPng:function(){ return new Promise(function(res){ canvasBlob(document.querySelector('#shCanvas'), function(b){ res(b); }); }); },
     melodySave:function(title){ if(!PEND) return null; document.querySelector('#tmInput').value = title || ''; savePending(); return MEL.length; },
