@@ -2537,6 +2537,7 @@ function evRender(){
   $('#evAuto').textContent = win ? t('🙈 결과 자동 숨김', '🙈 Auto-hide result') : t('🙈 번호 자동 숨김', '🙈 Auto-hide number');
   $('#evAuto').setAttribute('aria-pressed', EV.auto ? 'true' : 'false');
   $('#evShuffle').textContent = lad ? t('🔄 새 사다리', '🔄 New ladder') : t('🔄 다시 섞기', '🔄 Reshuffle');
+  $('#evShuffle').hidden = done;   /* 다 뽑았을 땐 위의 큰 「다시 섞기」만 */
   $('#evSnd').textContent = SOUND ? '🔊' : '🔕';
   $('#evSnd').setAttribute('aria-pressed', SOUND ? 'true' : 'false');
   $('#evSnd').setAttribute('aria-label', SOUND ? t('효과음 끄기', 'Turn sound off') : t('효과음 켜기', 'Turn sound on'));
@@ -2557,12 +2558,6 @@ function evApply(s){
   EV.mode = s.mode; EV.n = s.n; EV.win = s.win;
   EV.picked = s.picked.slice(); EV.wpicked = s.wpicked.slice();
   EV.peek = false; evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
-}
-function evReset(goneMsg, undoMsg){
-  var before = evSnap();
-  EV.picked = []; EV.wpicked = []; EV.peek = false;
-  evCancel(); evGeo = null; evMap = {}; evHideBall(true); evSave(); evRender();
-  if(goneMsg) toast(goneMsg, function(){ evApply(before); toast(undoMsg); });
 }
 function evSetMode(m){
   if(m !== 'num' && m !== 'win' && m !== 'lad') return;
