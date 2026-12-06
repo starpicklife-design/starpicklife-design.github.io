@@ -44,16 +44,31 @@
     return o;
   }
 
+  function truncated(doc){
+    var sel = ['.head h1','.head .sub','.datebar .db-date','.datebar .db-wx','.datebar .db-place','.qbtn','.qbtn span',
+      '.turnbar .tb-name','.turnbar .tb-hint','.turnbar .tb-chip','.mode','.mode .sub','.actions .chip','.actions .lbl',
+      '.actions .bigbtn','.hintline','.pv .pv-nm','.pv .pv-ct','#bigBtn .tl','.sheetCard h2','.sheetCard .lead'];
+    var bad = [];
+    sel.forEach(function(s){
+      doc.querySelectorAll(s).forEach(function(el){
+        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+          bad.push(s + ' (' + el.scrollWidth + '>' + el.clientWidth + ') "' + (el.textContent||'').trim().slice(0,14) + '"');
+        }
+      });
+    });
+    return bad;
+  }
   function measure(f, label){
     var w = f.contentWindow, d = f.contentDocument;
     report[label] = {
       fonts: fonts(d),
       of: overflowList(d),
+      trunc: truncated(d),
       errs: (w.__qaErrs || []).slice(),
       big: { cls: d.documentElement.classList.contains('big'),
              pressed: d.querySelector('#bigBtn').getAttribute('aria-pressed'),
              ls: (function(){ try { return w.localStorage.getItem('wagleYut.big'); } catch(e){ return 'n/a'; } })() },
-      bodyScroll: { sh: d.documentElement.scrollHeight, ch: d.documentElement.clientHeight }
+      scroll: { sh: d.documentElement.scrollHeight, ch: d.documentElement.clientHeight }
     };
     out.textContent = JSON.stringify(report, null, 1);
   }
@@ -92,14 +107,27 @@
     frames.forEach(function(f){ try { f.contentDocument.querySelector('#introSkip').click(); } catch(e){} });
     await sleep(600);
     frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_setup'); });
-    /* 윷놀이 시작 → 게임 화면 */
-    frames.forEach(function(f){ try { f.contentDocument.querySelector('#startBtn').click(); } catch(e){} });
+    /* 윷놀이 시작 → 게임 화면 (390 프레임은 가족 5명으로) */
+    frames.forEach(function(f, k){
+      try {
+        if (k === 2) {
+          f.contentDocument.querySelector('#modeFamily').click();
+          var n5 = f.contentDocument.querySelector('#nums .num[data-n="5"]');
+          if (n5) n5.click();
+        }
+        f.contentDocument.querySelector('#startBtn').click();
+      } catch(e){}
+    });
     await sleep(1600);
     frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_game'); });
-    /* 🔠 크게 토글 */
+    /* 🔠 크게 토글 (한 단계 더) */
     frames.forEach(function(f){ try { f.contentDocument.querySelector('#bigBtn').click(); } catch(e){} });
     await sleep(500);
     frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_big'); });
+    /* 다시 한 번 → 기본(큰) 글씨로 복귀 + 저장값 */
+    frames.forEach(function(f){ try { f.contentDocument.querySelector('#bigBtn').click(); } catch(e){} });
+    await sleep(400);
+    frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_back'); });
     document.title = 'QA DONE';
   }
   run().catch(function(e){ out.textContent = 'QA ERROR ' + e; document.title = 'QA ERROR'; });
