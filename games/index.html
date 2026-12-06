@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B1A63">
-<!-- build: 2026-12-04 「와글링월드게임」(⚡) v13 · 독립 PWA 고정 — 매니페스트 id·start_url·scope 를 /games/ 절대 경로로(루트 허브와 다른 앱으로 인식·설치), 이름 「와글링월드게임」, sw cache v9(캐시 정리는 watt-games-* 만)
+<!-- build: 2026-12-06 「와글링월드게임」(⚡) v14 · 📷 QR — 머리말 QR 단추(게임방 주소 QR 크게 보기 · 주소 복사 · 이미지로 저장) + 게임 카드마다 작은 QR(그 게임 주소 QR) · 순수 JS QR 생성기(qr.js, 외부 API 없음) · 좁은 폰에서는 장식 ⚡ 숨기고 제목·QR 자리 우선 · sw cache v10
+     · 2026-12-04 v13: 독립 PWA 고정 — 매니페스트 id·start_url·scope 를 /games/ 절대 경로로(루트 허브와 다른 앱으로 인식·설치), 이름 「와글링월드게임」, sw cache v9(캐시 정리는 watt-games-* 만)
      · 2026-12-04 v12: 카톡(인앱) 설치 안내 — 「📲 이렇게 설치해요!」 + ⋮에 ↘ 화살표·「여기를 누르세요!」 말풍선, 1) 아래 점 세 개 ⋮ 2) 다른 브라우저로 열기 → 크롬 3) 크롬에서 설치, 막히면 「📋 주소 복사하기」, 삼성 인터넷은 ≡ → 현재 페이지 추가 → 홈 화면
      · 2026-12-04 v9: 링크 미리보기 제목 「와글링월드게임」 — 정적 <title> + Open Graph·Twitter 메타, sw cache v5
      · 2026-12-04 v8: 상단 소개 말풍선 삭제 — 날짜·날씨 바 아래로 게임 목록 바로 배치, sw cache v4
@@ -132,6 +133,19 @@
   .langbtn .lg .off{opacity:.4}
   html[lang="en"] .langbtn{background:linear-gradient(180deg,#FFE793,#FFC12E);border-color:#FFD75E;color:#4E3200;
     box-shadow:0 2px 0 #C48400,inset 0 1px 0 rgba(255,255,255,.7)}
+  /* ── 📷 QR 단추 — 로고 없이 작은 QR 그림 + QR 글자 (누르면 크게) ── */
+  .qrbtn{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:.1rem;
+    width:2.06rem;height:2.08rem;padding:.14rem 0 .1rem;border-radius:.78rem;
+    background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.14));
+    border:1.5px solid rgba(255,255,255,.52);
+    box-shadow:0 2px 0 rgba(20,10,50,.35),inset 0 1px 0 rgba(255,255,255,.4);
+    -webkit-tap-highlight-color:transparent}
+  .qrbtn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(20,10,50,.35)}
+  .qrbtn .qr-thumb{display:block;width:1.22rem;height:1.22rem;border-radius:.2rem;overflow:hidden;
+    background:#fff;padding:.05rem;box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .qrbtn .qr-thumb svg{display:block;width:100%;height:100%}
+  .qrbtn .qr-cap{font-size:.46rem;font-weight:900;line-height:1;letter-spacing:.08em;color:#FFFDF6;opacity:.94}
   .spark{position:relative;z-index:1;flex:0 0 auto;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;
     font-size:.98rem;line-height:1;
     background:radial-gradient(circle at 34% 28%,#FFF9D2,#FFC93C 72%);
@@ -139,6 +153,8 @@
     animation:sparkBob 2.8s ease-in-out infinite}
   @keyframes sparkBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
   .spark svg{width:1.14rem;height:1.14rem;display:block}
+  /* 좁은 폰에서는 장식 ⚡ 를 잠시 내리고 제목·QR·한/EN 자리를 먼저 챙김 */
+  @media (max-width:430px){ .spark{display:none} }
   html[lang="en"] .brand h1{font-size:1.26rem;letter-spacing:-.02em}
   html[lang="en"] .brand .sub{font-size:.79rem;white-space:normal;line-height:1.22}
   @media (max-width:355px){
@@ -148,6 +164,9 @@
     .brand .sub{font-size:.77rem}
     .spark{width:1.7rem;height:1.7rem;font-size:.86rem}
     .langbtn{height:1.98rem;padding:0 .4rem;font-size:.66rem}
+    .qrbtn{width:1.96rem;height:1.98rem;padding:.12rem 0 .08rem}
+    .qrbtn .qr-thumb{width:1.14rem;height:1.14rem}
+    .qrbtn .qr-cap{font-size:.44rem}
     html[lang="en"] .brand h1{font-size:1.11rem}
     html[lang="en"] .brand .sub{font-size:.74rem}
   }
@@ -207,12 +226,24 @@
   a.gcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sd),0 4px 10px rgba(56,42,102,.12)}
   @keyframes cardPop{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
   .gcard{animation:cardPop .4s cubic-bezier(.2,.8,.3,1) backwards}
-  .gcard:nth-child(2){animation-delay:.05s}
-  .gcard:nth-child(3){animation-delay:.1s}
-  .gcard:nth-child(4){animation-delay:.15s}
-  .gcard:nth-child(5){animation-delay:.2s}
-  .gcard:nth-child(6){animation-delay:.25s}
-  .gcard:nth-child(7){animation-delay:.3s}
+  .gwrap:nth-child(2) .gcard{animation-delay:.05s}
+  .gwrap:nth-child(3) .gcard{animation-delay:.1s}
+  .gwrap:nth-child(4) .gcard{animation-delay:.15s}
+
+  /* ── 게임 카드마다 작은 QR 단추 (누르면 그 게임 주소 QR) ── */
+  .gwrap{position:relative}
+  .gwrap .qchip{position:absolute;right:.52rem;bottom:.44rem;z-index:3;
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:2.2rem;height:1.5rem;padding:0 .34rem;margin:0;
+    font-family:inherit;font-size:.76rem;font-weight:900;letter-spacing:.02em;line-height:1;
+    color:#4A3D74;background:rgba(255,255,255,.95);border:1.5px solid #D9CFF0;border-radius:.5rem;
+    box-shadow:0 2px 0 rgba(90,70,150,.2);-webkit-tap-highlight-color:transparent}
+  /* 손가락으로 누르기 쉽게 보이지 않는 넓은 누름 자리 */
+  .gwrap .qchip::after{content:"";position:absolute;inset:-.42rem;border-radius:.8rem}
+  .gwrap .qchip:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(90,70,150,.2)}
+  .gwrap:nth-child(5) .gcard{animation-delay:.2s}
+  .gwrap:nth-child(6) .gcard{animation-delay:.25s}
+  .gwrap:nth-child(7) .gcard{animation-delay:.3s}
   .gcard[data-game="bulb"]{--c1:#FFFCE0;--c2:#FFE6A2;--bd:#FFCB52;--sd:#ECAF27}
   .gcard[data-game="golf"]{--c1:#EFF6FF;--c2:#E2E3FF;--bd:#B4C7F8;--sd:#8DA8E9}
   .gcard[data-game="safety"]{--c1:#FFF1E7;--c2:#FFD8C0;--bd:#FFB688;--sd:#ED9155}
@@ -454,6 +485,42 @@
   .instCopy:active{transform:translateY(2px);box-shadow:0 2px 0 #6AA92C}
   .instCopy .em{font-size:1.08rem;line-height:1}
 
+  /* ── 📷 QR 판 (게임방·게임 주소를 다른 폰으로) ── */
+  .qrWrap{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
+    background:rgba(28,18,62,.62);padding:1rem .8rem calc(1rem + env(safe-area-inset-bottom))}
+  .qrCard{width:100%;max-width:24rem;max-height:100%;overflow:auto;text-align:center;
+    border-radius:1.3rem;background:linear-gradient(180deg,#FFFEF8,#FFF8E6);
+    border:2px solid #FFE6AE;padding:.9rem .86rem .8rem;
+    box-shadow:0 12px 40px rgba(36,20,80,.42)}
+  .qrCard h3{margin:0 0 .1rem;font-size:1.16rem;line-height:1.25;font-weight:900;
+    color:#241B52;letter-spacing:-.03em}
+  .qrCard .qrLead{margin:.16rem 0 .62rem;font-size:.9rem;font-weight:700;color:var(--ink2);line-height:1.42}
+  .qrBig{width:min(64vw,14rem,36vh);margin:0 auto .52rem;padding:.42rem;background:#fff;
+    border:2px solid #FFE6AE;border-radius:1rem;
+    box-shadow:0 4px 0 #F4E4BA,0 10px 20px rgba(120,90,20,.14)}
+  .qrBig svg{display:block;width:100%;height:auto}
+  .qrCard .qrUrl{margin:0 0 .6rem;font-size:.78rem;font-weight:800;line-height:1.4;
+    color:#6B5B4C;word-break:break-all}
+  .qrActs{display:grid;grid-template-columns:1fr 1fr;gap:.44rem;margin:0 0 .44rem}
+  .qrActs button{min-height:2.7rem;border-radius:.85rem;font-size:.98rem;font-weight:900;
+    background:linear-gradient(160deg,#FFFFFF,#F6F1FF);border:2px solid #EADFFA;color:#2A1F55;
+    box-shadow:0 3px 0 #DCD0F2}
+  .qrActs button:active{transform:translateY(2px);box-shadow:0 1px 0 #DCD0F2}
+  .qrActs .qrSave{background:linear-gradient(180deg,#FFE793,#FFC02E);border-color:#EFAE1C;color:#4E3200;
+    box-shadow:0 3px 0 #C48400}
+  .qrActs .qrSave:active{box-shadow:0 1px 0 #C48400}
+  .qrCard .qrTip{margin:0 0 .62rem;font-size:.82rem;font-weight:700;color:#5A6478;line-height:1.4}
+  .qrOk{width:100%;min-height:2.75rem;border-radius:.85rem;
+    background:linear-gradient(180deg,#8BE3FF,#2FA9E0);color:#06304A;
+    font-size:1.06rem;font-weight:900;border:2px solid #1E8FC4;
+    box-shadow:0 4px 0 #1B7FB0,0 8px 16px rgba(20,120,170,.24)}
+  .qrOk:active{transform:translateY(2px);box-shadow:0 2px 0 #1B7FB0}
+  @media (max-height:640px){
+    .qrBig{width:min(52vw,11rem,30vh)}
+    .qrCard .qrLead{font-size:.86rem;margin-bottom:.46rem}
+    .qrCard .qrTip{display:none}
+  }
+
   html[lang="en"] .gmain h3{font-size:1.24rem;letter-spacing:-.015em}
   html[lang="en"] .gmain p{font-size:.98rem}
   html[lang="en"] .tag{font-size:.85rem}
@@ -476,6 +543,13 @@
         aria-label="영어로 보기 — Switch to English">
         <span class="glb" aria-hidden="true">🌐</span>
         <span class="lg" aria-hidden="true"><i id="lgKo">한</i><span class="sep">/</span><i id="lgEn">EN</i></span>
+      </button>
+      <!-- 📷 QR — 게임방 주소 QR 코드 크게 보기 -->
+      <button type="button" class="qrbtn" id="qrBtn" aria-haspopup="dialog"
+        aria-label="와글링월드게임 주소 QR 코드 · 크게 보기"
+        data-en-aria="Waggling World Games QR code · show big" title="QR 코드 크게 보기">
+        <span class="qr-thumb" id="qrThumb" aria-hidden="true"></span>
+        <span class="qr-cap" aria-hidden="true">QR</span>
       </button>
       <span class="spark" aria-hidden="true">
         <svg viewBox="0 0 24 24" role="presentation" focusable="false">
@@ -513,7 +587,8 @@
 
   <div class="games">
     <!-- ① 해미족 전구 켜기 (라이브) -->
-    <a class="gcard live" href="../bulb-game/" data-game="bulb"
+    <div class="gwrap">
+      <a class="gcard live" href="../bulb-game/" data-game="bulb"
       aria-label="해미족 전구 켜기 — 바로 플레이" data-en-aria="Hamii Bulb Puzzle — play now">
       <span class="art bulb" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -535,10 +610,16 @@
         <span class="tags"><span class="tag gold" data-en="6 levels">6단계</span><span class="tag" data-en="Hints">힌트 있음</span><span class="tag" data-en="Brain puzzle">두뇌 퍼즐</span></span>
       </span>
       <span class="badge go" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="해미족 전구 켜기 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ② 공벌레 우주 미니 파크골프 (라이브) -->
-    <a class="gcard live" href="../golf-game/" data-game="golf"
+    <div class="gwrap">
+      <a class="gcard live" href="../golf-game/" data-game="golf"
       aria-label="공벌레 우주 미니 파크골프 — 바로 플레이" data-en-aria="Pillbug Space Mini Golf — play now">
       <span class="art golf" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -569,10 +650,16 @@
         <span class="tags"><span class="tag gold" data-en="6 planets">6행성</span><span class="tag" data-en="No time limit">시간 제한 없음</span></span>
       </span>
       <span class="badge go" id="badgeGolf" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="공벌레 우주 미니 파크골프 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ③ 와글링 수호대 퀴즈 (라이브) -->
-    <a class="gcard live" href="../safety/" data-game="safety"
+    <div class="gwrap">
+      <a class="gcard live" href="../safety/" data-game="safety"
       aria-label="와글링 수호대 퀴즈 — 바로 플레이" data-en-aria="Wagle Guardians Quiz — play now">
       <span class="art safety" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -589,10 +676,16 @@
         <span class="tags"><span class="tag gold" data-en="10 questions">퀴즈 10</span><span class="tag">119·123</span><span class="tag" data-en="Checklists">점검표</span></span>
       </span>
       <span class="badge go" id="badgeSafety" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="와글링 수호대 퀴즈 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ④ 다이아몬드 성 탈출 다꾸 (라이브) -->
-    <a class="gcard live" href="../diary/" data-game="diary"
+    <div class="gwrap">
+      <a class="gcard live" href="../diary/" data-game="diary"
       aria-label="다이아몬드 성 탈출 다꾸 — 바로 플레이" data-en-aria="Diamond Castle Diary Escape — play now">
       <span class="art diary" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -620,10 +713,16 @@
         <span class="tags"><span class="tag gold" data-en="Escape">방탈출</span><span class="tag" data-en="Stickers">스티커</span><span class="tag" data-en="Diary">다꾸</span></span>
       </span>
       <span class="badge go" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="다이아몬드 성 탈출 다꾸 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ⑤ 해바라기씨 모으기 (라이브) -->
-    <a class="gcard live" href="../seed-game/" data-game="seed"
+    <div class="gwrap">
+      <a class="gcard live" href="../seed-game/" data-game="seed"
       aria-label="해바라기씨 모으기 — 바로 플레이" data-en-aria="Sunflower Seed Catch — play now">
       <span class="art seed" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -660,10 +759,16 @@
         <span class="tags"><span class="tag gold" data-en="30-sec rounds">30초 라운드</span><span class="tag" data-en="Easy · Normal · Hard">쉬움·보통·도전</span><span class="tag" data-en="Mimi &amp; Theo">미미·테오</span></span>
       </span>
       <span class="badge go" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="해바라기씨 모으기 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ⑥ 그림 짝 맞추기 (라이브) -->
-    <a class="gcard live" href="../match-game/" data-game="match"
+    <div class="gwrap">
+      <a class="gcard live" href="../match-game/" data-game="match"
       aria-label="그림 짝 맞추기 — 바로 플레이" data-en-aria="Picture Match — play now">
       <span class="art match" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -690,10 +795,16 @@
         <span class="tags"><span class="tag gold" data-en="12 · 16 · 20 cards">12·16·20장</span><span class="tag" data-en="Hints">힌트</span><span class="tag" data-en="Brain puzzle">두뇌 퍼즐</span></span>
       </span>
       <span class="badge go" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="그림 짝 맞추기 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
 
     <!-- ⑦ 와글몽 통통 점프 (라이브) -->
-    <a class="gcard live" href="../mong-jump/" data-game="mong"
+    <div class="gwrap">
+      <a class="gcard live" href="../mong-jump/" data-game="mong"
       aria-label="와글몽 통통 점프 — 바로 플레이" data-en-aria="Wagglemong Bouncy Jump — play now">
       <span class="art mong" aria-hidden="true">
         <svg viewBox="0 0 48 48" role="presentation" focusable="false">
@@ -718,7 +829,12 @@
         <span class="tags"><span class="tag gold" data-en="Easy · Normal · Challenge">쉬움·보통·도전</span><span class="tag" data-en="One finger">한 손가락</span><span class="tag" data-en="Records on this phone">내 기록</span></span>
       </span>
       <span class="badge go" data-en="▶ Play">▶ 바로</span>
-    </a>
+      </a>
+      <button type="button" class="qchip" aria-haspopup="dialog"
+        aria-label="와글몽 통통 점프 QR 코드 · 크게 보기" title="QR 코드 크게 보기">
+        <span aria-hidden="true">QR</span>
+      </button>
+    </div>
   </div>
 
   <section class="promise">
@@ -790,6 +906,27 @@
   </div>
 </div>
 
+<!-- 📷 QR 판 — 게임방·게임 주소를 다른 폰으로 바로 열기 -->
+<div class="qrWrap" id="qrWrap" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
+  <div class="qrCard">
+    <h3 id="qrTitle">📷 와글링월드게임 QR</h3>
+    <p class="qrLead" id="qrLead"
+      data-en="Point another phone's camera at this QR code and it opens right away.">다른 폰 카메라로 이 QR을 찍으면 바로 열려요.</p>
+    <div class="qrBig" id="qrBig"></div>
+    <p class="qrUrl" id="qrUrl">https://starpicklife-design.github.io/games/</p>
+    <div class="qrActs">
+      <button type="button" class="qrCopy" id="qrCopy"
+        data-en="Copy link">주소 복사</button>
+      <button type="button" class="qrSave" id="qrSave"
+        data-en="Save image">이미지로 저장</button>
+    </div>
+    <p class="qrTip" id="qrTip"
+      data-en="Saved image: send it in KakaoTalk or a text message. A screenshot works too.">이미지로 저장하면 카톡·문자로 보내기 좋아요. 화면을 캡처해 두어도 돼요.</p>
+    <button type="button" class="qrOk" id="qrOk" data-en="Close">닫기</button>
+  </div>
+</div>
+
+<script src="./qr.js"></script>
 <script>
 (function () {
   'use strict';
@@ -852,6 +989,8 @@
       if (k) k.classList.toggle('off', LANG === 'en');
       if (n) n.classList.toggle('off', LANG !== 'en');
     }
+    /* QR 판·카드 QR 단추 읽어 주기 문구도 지금 언어로 */
+    try { syncQrLabels(); } catch (e) {}
   }
 
   /* ── 토스트 ───────────────────────────── */
@@ -1100,6 +1239,185 @@
   }
   $('#shareBtn').addEventListener('click', shareRoom);
 
+  /* ══════════ 📷 QR — 게임방·게임 주소를 다른 폰으로 바로 열기 ══════════
+     · 머리말 QR 단추 → 게임방 주소 / 카드의 작은 QR 단추 → 그 게임 주소
+     · 순수 JS QR 생성기(window.QRGEN, ./qr.js) — 외부 API·인터넷 없이 그림
+     · 주소 복사 · PNG 그림 저장(카톡·문자로 보내기)  */
+  var qrWrap = $('#qrWrap'), qrTitleEl = $('#qrTitle'), qrLeadEl = $('#qrLead');
+  var qrBigEl = $('#qrBig'), qrUrlEl = $('#qrUrl'), qrTipEl = $('#qrTip');
+  var qrCopyBtn = $('#qrCopy'), qrSaveBtn = $('#qrSave'), qrOkBtn = $('#qrOk');
+  var qrBtnTop = $('#qrBtn'), qrThumbTop = $('#qrThumb');
+  var qrPushed = false, qrFrom = null;
+  var qrNow = { url: SITE, nameKo: '', nameEn: '' };
+
+  function qrNameNow() {
+    return LANG === 'en' ? (qrNow.nameEn || qrNow.nameKo) : (qrNow.nameKo || qrNow.nameEn);
+  }
+
+  /* 머리말 단추 안의 작은 QR 그림 */
+  function paintQrThumb() {
+    if (!qrThumbTop || !window.QRGEN) return;
+    try { qrThumbTop.innerHTML = window.QRGEN.svg(SITE, 'QR'); } catch (e) {}
+  }
+
+  function qrTitleNow() {
+    var nm = qrNameNow();
+    if (nm) return '📷 ' + nm;
+    return B('📷 와글링월드게임 QR', '📷 Waggling World Games QR');
+  }
+
+  /* QR 판 내용을 지금 언어로 다시 그리기 */
+  function paintQr() {
+    if (!qrWrap) return;
+    var nm = qrNameNow();
+    if (qrTitleEl) qrTitleEl.textContent = qrTitleNow();
+    if (qrUrlEl) qrUrlEl.textContent = qrNow.url;
+    if (qrBigEl) {
+      var label = nm
+        ? (LANG === 'en' ? nm + ' QR code' : nm + ' QR 코드')
+        : B('와글링월드게임 주소 QR 코드', 'Waggling World Games QR code');
+      try { qrBigEl.innerHTML = window.QRGEN ? window.QRGEN.svg(qrNow.url, label) : ''; } catch (e) { qrBigEl.innerHTML = ''; }
+    }
+    if (qrLeadEl) {
+      qrLeadEl.textContent = nm
+        ? B('다른 폰 카메라로 찍으면 이 게임이 바로 열려요.', 'Point another phone\'s camera at it and this game opens.')
+        : B('다른 폰 카메라로 찍으면 게임방이 바로 열려요.', 'Point another phone\'s camera at it and the arcade opens.');
+    }
+    if (qrCopyBtn) qrCopyBtn.setAttribute('aria-label', B('게임방 주소 복사하기', 'Copy the link'));
+    if (qrSaveBtn) qrSaveBtn.setAttribute('aria-label', B('QR 코드를 그림 파일로 저장하기', 'Save the QR code as an image'));
+    if (qrTipEl) qrTipEl.textContent = B('이미지로 저장하면 카톡·문자로 보내기 좋아요. 화면을 캡처해 두어도 돼요.',
+      'The saved image is handy to send in a chat. A screenshot works too.');
+  }
+
+  function qrOpen(url, nameKo, nameEn, from) {
+    if (!qrWrap) return;
+    qrNow = { url: url || SITE, nameKo: nameKo || '', nameEn: nameEn || '' };
+    paintQr();
+    qrFrom = from || qrBtnTop || null;
+    qrWrap.hidden = false;
+    try { history.pushState({ gamesQr: 1 }, ''); qrPushed = true; } catch (e) {}
+    try { qrOkBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function qrClose(byButton) {
+    if (!qrWrap || qrWrap.hidden) return;
+    qrWrap.hidden = true;
+    if (qrPushed) {
+      qrPushed = false;
+      if (byButton) { try { history.back(); } catch (e) {} }
+    }
+    try { if (qrFrom && qrFrom.focus) qrFrom.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* 주소 복사 */
+  function qrCopyTap() {
+    if (!qrNow.url) return;
+    copyText(qrNow.url,
+      function () { toast(B('🔗 주소를 복사했어요!' + '', '🔗 Link copied!')); },
+      function () { toast(B('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.',
+        'Couldn\'t copy. Long-press the address to copy it.')); });
+  }
+
+  /* QR 그림(PNG) 만들기 — 모듈을 그대로 캔버스에 채워 넣음 */
+  function qrCanvas(text, targetPx) {
+    if (!window.QRGEN || !window.QRGEN.build) return null;
+    var q = window.QRGEN.build(text);
+    if (!q) return null;
+    var pad = 4, n = q.size + pad * 2;
+    var cell = Math.max(4, Math.round(targetPx / n));
+    var size = cell * n;
+    var cv = document.createElement('canvas');
+    cv.width = size; cv.height = size;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#20180F';
+    for (var r = 0; r < q.size; r++) {
+      for (var c = 0; c < q.size; c++) {
+        if (q.modules[r][c]) ctx.fillRect((c + pad) * cell, (r + pad) * cell, cell, cell);
+      }
+    }
+    return cv;
+  }
+
+  function qrSaveTap() {
+    var nm = qrNameNow();
+    var base = nm ? nm.replace(/[\\/:*?"<>|]/g, '').trim() : '';
+    var fileName = (base ? '와글링-' + base : '와글링월드게임') + '-QR.png';
+    var cv = qrCanvas(qrNow.url, 720);
+    function openImage(url, revoke) {
+      try {
+        var a = document.createElement('a');
+        if ('download' in a) {
+          a.href = url; a.download = fileName; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          toast(B('🖼️ QR 그림을 저장했어요. 다운로드(사진)에서 볼 수 있어요.',
+            '🖼️ QR image saved — find it in Downloads/Photos.'));
+          if (revoke) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 8000);
+        } else {
+          window.open(url, '_blank');
+          toast(B('열린 그림을 길게 눌러 저장해 주세요.', 'Long-press the image to save it.'));
+        }
+      } catch (e) {
+        toast(B('그림을 저장하지 못했어요. 화면을 캡처해 주세요.', 'Couldn\'t save the image — please take a screenshot.'));
+      }
+    }
+    if (!cv) {
+      toast(B('QR 그림을 만들지 못했어요. 화면을 캡처해 주세요.', 'Couldn\'t make the image — please take a screenshot.'));
+      return;
+    }
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (blob) openImage(URL.createObjectURL(blob), true);
+        else openImage(cv.toDataURL('image/png'), false);
+      }, 'image/png');
+    } else {
+      openImage(cv.toDataURL('image/png'), false);
+    }
+  }
+
+  if (qrBtnTop) qrBtnTop.addEventListener('click', function () { qrOpen(SITE, '', '', qrBtnTop); });
+  if (qrCopyBtn) qrCopyBtn.addEventListener('click', qrCopyTap);
+  if (qrSaveBtn) qrSaveBtn.addEventListener('click', qrSaveTap);
+  if (qrOkBtn) qrOkBtn.addEventListener('click', function () { qrClose(true); });
+  if (qrWrap) qrWrap.addEventListener('click', function (e) { if (e.target === qrWrap) qrClose(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') qrClose(true); });
+
+  /* 게임 카드마다 작은 QR 단추 — 그 게임 주소 QR */
+  $$('.gwrap').forEach(function (w) {
+    var card = w.querySelector('.gcard'), chip = w.querySelector('.qchip');
+    if (!card || !chip) return;
+    chip.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var h3 = card.querySelector('h3');
+      var ko = h3 ? (h3.getAttribute('data-ko') || (LANG === 'ko' ? h3.textContent : '')).trim() : '';
+      var en = h3 ? (h3.getAttribute('data-en') || (LANG === 'en' ? h3.textContent : '')).trim() : '';
+      var url = SITE;
+      try { url = new URL(card.getAttribute('href'), location.href).href; } catch (err) {}
+      qrOpen(url, ko, en, chip);
+    });
+  });
+
+  /* 카드 QR 단추 읽어 주기(한/EN) */
+  function syncQrLabels() {
+    $$('.gwrap').forEach(function (w) {
+      var card = w.querySelector('.gcard'), chip = w.querySelector('.qchip');
+      if (!card || !chip) return;
+      var h3 = card.querySelector('h3');
+      if (!h3) return;
+      var name = LANG === 'en' ? (h3.getAttribute('data-en') || h3.textContent)
+                              : (h3.getAttribute('data-ko') || h3.textContent);
+      chip.setAttribute('aria-label', LANG === 'en'
+        ? name + ' QR code · show big' : name + ' QR 코드 · 크게 보기');
+      chip.setAttribute('title', LANG === 'en' ? 'Show the QR code' : 'QR 코드 크게 보기');
+    });
+    if (qrBtnTop) {
+      qrBtnTop.setAttribute('title', LANG === 'en' ? 'Show the QR code' : 'QR 코드 크게 보기');
+    }
+    paintQr();
+  }
+
+  paintQrThumb();
+
   /* ── 홈 화면 설치 ─────────────────────── */
   var instPrompt = null, instDone = false, instPushed = false;
   var instWrap = $('#instWrap'), installBtn = $('#installBtn'), installTop = $('#installTop');
@@ -1340,8 +1658,9 @@
   });
   syncInstallBtn();
 
-  /* 폰 뒤로가기: 설치 안내 판부터 닫기 */
+  /* 폰 뒤로가기: QR 판 · 설치 안내 판 순서로 닫기 */
   window.addEventListener('popstate', function () {
+    if (qrWrap && !qrWrap.hidden) { qrWrap.hidden = true; qrPushed = false; return; }
     if (!instWrap.hidden) { instWrap.hidden = true; instPushed = false; }
   });
 
@@ -1405,7 +1724,14 @@
       };
     },
     refreshWeather: refreshWeather,
-    setLang: setLang
+    setLang: setLang,
+    qr: {
+      open: function () { qrOpen(SITE, '', '', qrBtnTop); },
+      state: function () {
+        return { open: !!(qrWrap && !qrWrap.hidden), url: qrNow.url, name: qrNameNow(),
+                 svg: !!(qrBigEl && qrBigEl.querySelector('svg')) };
+      }
+    }
   };
 })();
 </script>
