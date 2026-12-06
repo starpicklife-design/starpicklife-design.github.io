@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>radiology 320 탐침 (임시)</title>
+<style>body{font:14px/1.6 -apple-system,sans-serif;margin:12px}pre{white-space:pre-wrap;background:#f4f8fb;padding:10px;border-radius:8px}</style>
+</head>
+<body>
+<h1>임시 검증 페이지</h1>
+<pre id="out">측정 중…</pre>
+<script>
+(function(){
+  var out = document.getElementById('out');
+  function show(o){ out.textContent = JSON.stringify(o, null, 2); }
+  var HOOK = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||"")+" @"+String(e.filename||"").split("/").pop()+":"+(e.lineno||""));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String((e.reason&&e.reason.message)||e.reason));});(function(){var c=window.console;["error","warn"].forEach(function(k){var o=c[k];c[k]=function(){window.__errs.push("console."+k+": "+Array.prototype.map.call(arguments,String).join(" "));o.apply(c,arguments);};});})();<\/script>';
+
+  fetch('./index.html', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(html){
+    var W = 320;
+    var f = document.createElement('iframe');
+    f.style.cssText = 'width:' + W + 'px;height:780px;border:1px solid #ccc';
+    document.body.appendChild(f);
+    var doc = f.contentDocument;
+    doc.open();
+    doc.write(html.replace(/<head[^>]*>/i, function(m){ return m + HOOK; }));
+    doc.close();
+
+    function measure(label){
+      var d = f.contentDocument, w = f.contentWindow;
+      var bad = [];
+      var all = d.querySelectorAll('.wrap *, .tabbar *');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        var r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.right > W + 0.5 || r.left < -0.5) {
+          bad.push({ t: el.tagName.toLowerCase(), c: (el.className || '').toString().slice(0, 40), txt: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 34), right: Math.round(r.right), left: Math.round(r.left) });
+        }
+      }
+      var tab = d.querySelector('.tabbar button span:not(.e)');
+      return {
+        screen: label,
+        innerWidth: w.innerWidth,
+        docScrollWidth: d.documentElement.scrollWidth,
+        bodyScrollWidth: d.body.scrollWidth,
+        overflowPx: d.documentElement.scrollWidth - w.innerWidth,
+        tabbarCols: getComputedStyle(d.querySelector('.tabbar')).gridTemplateColumns,
+        tabbarRowHeight: Math.round(d.querySelector('.tabbar').getBoundingClientRect().height),
+        overflowing: bad.slice(0, 12),
+        overflowingCount: bad.length,
+        errors: (w.__errs || []).slice()
+      };
+    }
+
+    setTimeout(function(){
+      var home = measure('home(320)');
+      // 하단 탭 '대학' 클릭 → 대학 화면 측정
+      var nav = f.contentDocument.querySelector('[data-go="uni"]');
+      if (nav) nav.click();
+      setTimeout(function(){
+        var uni = measure('uni(320)');
+        // 대학 화면에서 첫 과목 클릭 → 문제 화면 측정
+        var first = f.contentDocument.querySelector('#v-uni [data-act="start-subject"]');
+        if (first) first.click();
+        setTimeout(function(){
+          var quiz = measure('quiz(320)');
+          var qd = f.contentDocument;
+          var optBtn = qd.querySelector('#v-quiz [data-act="opt"]');
+          if (optBtn) optBtn.click();
+          setTimeout(function(){
+            var answered = measure('answered(320)');
+            answered.praise = (qd.querySelector('#v-quiz .praise') || {}).textContent || null;
+            answered.headline = (qd.querySelector('#v-quiz .exp .hd') || {}).textContent || null;
+            answered.tabOn = (function(){ var b = qd.querySelector('.tabbar button.on'); return b ? b.textContent.trim() : null; })();
+            answered.tag = (qd.querySelector('#v-quiz .tag') || {}).textContent || null;
+            show({ home: home, uni: uni, quiz: quiz, answered: answered });
+          }, 700);
+        }, 700);
+      }, 700);
+    }, 3200);
+  }).catch(function(e){ show({ fatal: String(e) }); });
+})();
+</script>
+</body>
+</html>
