@@ -1,11 +1,11 @@
-/* 안경사 국시 연습 · 가벼운 Service Worker (v1)
+/* 안경사 국시 연습 · 가벼운 Service Worker (v3)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html·data.js)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 아이콘·매니페스트는 캐시 우선 → 인터넷이 느리거나 끊겨도 열림
    - 이 폴더(/optician/) 밖의 주소는 절대 건드리지 않음
    - 외부(다른 사이트) 요청도 그대로 통과 · 개인정보 0% */
 
-const CACHE = 'optician-exam-v2';
+const CACHE = 'optician-exam-v3';
 const SHELL = [
   './',
   './index.html',
