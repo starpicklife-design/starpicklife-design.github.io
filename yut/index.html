@@ -1166,8 +1166,11 @@
     }
   }
 
+  /* 마지막으로 나온 윷가락 — 판을 다시 그릴 때도 결과 그대로 보이게 */
+  var tLand = null;
   function renderThrowStatic() {
-    drawThrow(0, null);
+    /* 던진 결과가 남아 있으면 그대로(도1·개2·걸3·윷4·모0 뒤집힘), 없으면 앞뒤 번갈아 */
+    drawThrow(-1, G.rolled ? tLand : null);
   }
   function setResult(txt) {
     var el = $('#tzResult');
@@ -1183,6 +1186,7 @@
     G.phase = 'busy';
     renderActions();
     var r = forced || rollYut();
+    tLand = null;
     sndThrow();
     animateThrow(r, function () {
       G.anim = false;
@@ -1483,7 +1487,7 @@
   function animateThrow(r, done) {
     fitThrow();
     var t0 = performance.now();
-    tRes = r;
+    tRes = r; tLand = r;
     cancelAnimationFrame(throwRaf);
     (function loop(now) {
       var t = (now - t0) / 1000;
