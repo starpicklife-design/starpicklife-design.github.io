@@ -1,9 +1,9 @@
 /* 어르신용 와글링 테이블 · Wagling Elder Table — 가벼운 Service Worker
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 주문 화면이 열리도록 앱 껍데기만 캐시
    - 외부(다른 사이트) 요청은 절대 건드리지 않음 · 개인정보 0%
-   - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
+   - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 (2026-12-06 · 📷 메뉴판 사진으로 넣기 · v4) */
 
-const CACHE = 'wagling-elder-v3-qr';
+const CACHE = 'wagling-elder-v4-photo';
 const SHELL = [
   './',
   './index.html',

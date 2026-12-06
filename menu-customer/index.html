@@ -61,18 +61,25 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .pill .ic{font-size:1.02rem;line-height:1}
 
 /* 📷 QR 찍기 · ❓ 사용법 — 첫 화면에서 한눈에 보이는 버튼 */
-.qrrow{display:grid;grid-template-columns:1.55fr 1fr;gap:.34rem;margin-top:.36rem}
-.qrpick,.helpbtn{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.6rem;
+.qrrow{display:grid;grid-template-columns:1.12fr 1fr;gap:.34rem;margin-top:.36rem}
+.qrpick,.photopick,.helpbtn{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.6rem;
   border-radius:.8rem;font-weight:900;letter-spacing:-.03em;white-space:nowrap;padding:0 .35rem;
   transition:transform .1s}
 .qrpick{background:#F6D98E;border:2px solid #F6D98E;color:#3A2A1B;font-size:1rem;
   box-shadow:0 2px 0 #C79B3E,0 5px 13px rgba(0,0,0,.18)}
 .qrpick .ic{font-size:1.16rem;line-height:1}
+/* 📷 메뉴판 사진 — QR 바로 옆에 같은 크기로 나란히 */
+.photopick{background:#FFF7E9;border:2px solid #E9CFA4;color:#3A2A1B;font-size:.94rem;
+  box-shadow:0 2px 0 #C9A970,0 4px 11px rgba(0,0,0,.14)}
+.photopick .ic{font-size:1.1rem;line-height:1}
 .helpbtn{background:rgba(255,247,233,.12);border:2px solid rgba(255,247,233,.5);color:#FFF7E9;font-size:.9rem}
-.qrpick:active,.helpbtn:active{transform:translateY(1px)}
-html.big .qrpick{min-height:3.05rem;font-size:1.04rem}
-html.big .helpbtn{min-height:3.05rem;font-size:.92rem}
-html.big .qrrow{grid-template-columns:1.5fr 1fr;gap:.3rem}
+/* 사용법은 두 버튼 아래 한 줄로 조용히 — 한 번 보면 되는 안내라서 */
+.qrrow .helpbtn{grid-column:1 / -1;min-height:2.05rem;font-size:.82rem;border-width:1.6px;
+  background:rgba(255,247,233,.09)}
+.qrpick:active,.photopick:active,.helpbtn:active{transform:translateY(1px)}
+html.big .qrpick,html.big .photopick{min-height:3.05rem;font-size:1.04rem}
+html.big .helpbtn{min-height:2.35rem;font-size:.88rem}
+html.big .qrrow{grid-template-columns:1.12fr 1fr;gap:.3rem}
 
 /* 큰 글씨 모드에서도 유틸리티 알약 셋이 화면 밖으로 나가지 않게 (320~360 폰) */
 html.big .ctrl{gap:.28rem}
@@ -410,6 +417,59 @@ html.big .ownerNote{font-size:.82rem}
 html.big .evhelp{font-size:.86rem}
 .helpcard .acts{margin-top:.7rem}
 
+/* ── 📷 메뉴판 사진으로 메뉴 넣기 ─────────────────── */
+.phwrap{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.phwrap[hidden]{display:none !important}
+.phcard{position:relative;width:100%;max-width:34rem;max-height:92vh;overflow:auto;background:var(--cream);
+  border-radius:1.4rem 1.4rem 0 0;padding:.5rem .85rem calc(.9rem + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(30,20,12,.3);animation:up .18s ease-out}
+.phcard .bar{width:3rem;height:.3rem;border-radius:1rem;background:#DCCDB8;margin:.15rem auto .5rem}
+.phcard h2{margin:0;font-size:1.24rem;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:.3rem;
+  word-break:keep-all}
+.phsub{margin:.16rem 0 0;font-size:.84rem;font-weight:700;color:var(--ink2);line-height:1.45;word-break:keep-all}
+.phpick{display:grid;gap:.42rem;margin:.62rem 0 0}
+.phpick[hidden]{display:none !important}
+.phbig{display:flex;align-items:center;justify-content:center;gap:.42rem;min-height:3.2rem;border-radius:.95rem;
+  border:2px solid #C79B3E;background:#F6D98E;color:#3A2A1B;font-size:1.04rem;font-weight:900;
+  letter-spacing:-.03em;box-shadow:0 2px 0 #C79B3E}
+.phbig.alt{background:#FFFDF7;border-color:#DCC9A6;color:#5A4739;box-shadow:0 2px 0 #DCC9A6}
+.phbig .e{font-size:1.24rem;line-height:1}
+.phbig:active{transform:translateY(1px)}
+.phprog{margin:.66rem 0 0;padding:.6rem .65rem;background:#FFFDF7;border:2px solid var(--line);border-radius:.9rem}
+.phprog[hidden]{display:none !important}
+.phbar{height:.68rem;border-radius:1rem;background:#EFE2CC;overflow:hidden}
+.phbar i{display:block;height:100%;width:0;border-radius:1rem;
+  background:linear-gradient(90deg,#F0B429,#C98A12);transition:width .25s}
+.phprog p{margin:.42rem 0 0;font-size:.86rem;font-weight:800;color:#6B5747;line-height:1.42;word-break:keep-all}
+.phres{margin:.62rem 0 0}
+.phres[hidden]{display:none !important}
+.phresTip{margin:0 0 .42rem;font-size:.86rem;font-weight:800;color:#6B4A18;line-height:1.42;word-break:keep-all}
+.phlist{display:grid;gap:.34rem;max-height:42vh;overflow:auto;overscroll-behavior:contain;padding-right:.1rem}
+.prow{display:grid;grid-template-columns:1fr 4.9rem 2.3rem 1.85rem;gap:.28rem;align-items:center;
+  background:#FFFDF7;border:2px solid var(--line);border-radius:.8rem;padding:.3rem .34rem}
+.prow:focus-within{border-color:#C99A2E}
+.prow .pn{min-width:0;width:100%;border:0;background:transparent;font:inherit;font-size:.95rem;font-weight:900;
+  color:var(--ink);padding:.2rem .1rem;border-radius:.4rem;letter-spacing:-.02em}
+.prow .pp{width:100%;border:0;background:#FBF3E2;border-radius:.45rem;text-align:right;font:inherit;
+  font-size:.9rem;font-weight:900;color:#8A4A1B;padding:.3rem .3rem;font-variant-numeric:tabular-nums}
+.prow .pc{width:100%;height:2.15rem;border-radius:.55rem;border:2px solid #E4D5B8;background:#FFF8E8;
+  font-size:1rem;line-height:1;padding:0}
+.prow .px{width:100%;height:2.15rem;border-radius:.55rem;border:2px solid #EADCC5;background:#FFFDF7;
+  color:#8B7A6B;font-size:.88rem;font-weight:900}
+.prow .pc:active,.prow .px:active{transform:translateY(1px)}
+.phacts{display:grid;grid-template-columns:1.5fr 1fr;gap:.4rem;margin:.58rem 0 0}
+.phgo{min-height:3.1rem;border-radius:.9rem;border:2px solid var(--coffee);background:var(--coffee);
+  color:#FFF7E9;font-size:1rem;font-weight:900;letter-spacing:-.02em}
+.phgo:disabled{opacity:.5}
+.phghost{min-height:3.1rem;border-radius:.9rem;border:2px solid #DCC9A6;background:#FFFDF7;color:#6B5A43;
+  font-size:.9rem;font-weight:900;letter-spacing:-.02em}
+.phclose{width:100%;min-height:2.5rem;margin:.5rem 0 0;border-radius:.8rem;border:2px solid #E4D5B8;
+  background:#FFFDF7;color:#6B5A43;font-size:.9rem;font-weight:900}
+html.big .phcard h2{font-size:1.3rem}
+html.big .phsub,html.big .phresTip{font-size:.9rem}
+html.big .phbig{min-height:3.45rem;font-size:1.08rem}
+html.big .prow .pn{font-size:1.02rem}
+
 /* ══════ 🎲 이벤트 (번호뽑기 · 당첨·꽝 · 사다리타기) ══════ */
 /* 머리말의 🎲 이벤트하기 — QR·사용법 줄 바로 아래, 한 줄 가득 찬 금색 버튼 */
 .evbtn{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.9rem;margin-top:.34rem;
@@ -615,9 +675,9 @@ html.big .evfoot .evghost{font-size:.8rem;min-height:3.1rem}
   .pill{font-size:.78rem}
   html.big .ctrl{gap:.24rem}
   html.big .pill{font-size:.76rem;gap:.2rem;padding:0 .22rem}
-  html.big .qrrow{grid-template-columns:1.45fr 1fr}
-  html.big .qrpick{font-size:.98rem}
-  html.big .helpbtn{font-size:.86rem}
+  html.big .qrrow{grid-template-columns:1.12fr 1fr}
+  html.big .qrpick,html.big .photopick{font-size:.96rem}
+  html.big .helpbtn{font-size:.84rem}
   .evmode{font-size:.74rem;letter-spacing:-.05em}
   .evmode .e1{font-size:.98rem}
   .evstep{width:2.7rem;height:2.7rem;font-size:1.34rem}
@@ -640,6 +700,9 @@ html.big .evfoot .evghost{font-size:.8rem;min-height:3.1rem}
   <div class="qrrow">
     <button type="button" class="qrpick" id="qrBtn" aria-haspopup="dialog" aria-label="가게 QR 찍기">
       <span class="ic" aria-hidden="true">📷</span><span id="qrBtnTxt">QR 찍기</span>
+    </button>
+    <button type="button" class="photopick" id="photoBtn" aria-haspopup="dialog" aria-label="메뉴판 사진으로 메뉴 넣기">
+      <span class="ic" aria-hidden="true">📷</span><span id="photoBtnTxt">메뉴 사진</span>
     </button>
     <button type="button" class="helpbtn" id="helpBtn" aria-haspopup="dialog" aria-label="쓰는 방법 보기">
       <span class="ic" aria-hidden="true">❓</span><span id="helpBtnTxt">사용법</span>
@@ -763,6 +826,35 @@ html.big .evfoot .evghost{font-size:.8rem;min-height:3.1rem}
   </div>
   <p class="scanNote" id="scanNote">카메라 화면은 이 폰 안에서만 읽고 저장하지 않아요 · 휴대폰 기본 카메라로 QR을 비춰도 바로 열려요</p>
   <input type="file" id="scanFile" accept="image/*" hidden aria-label="QR 사진 불러오기" />
+</div>
+
+<!-- 📷 메뉴판 사진으로 메뉴 넣기 -->
+<div class="phwrap" id="photoModal" hidden>
+  <div class="scrim" id="phScrim"></div>
+  <section class="phcard" role="dialog" aria-modal="true" aria-labelledby="phTitle">
+    <div class="bar" aria-hidden="true"></div>
+    <h2 id="phTitle">📷 메뉴판 사진으로 넣기</h2>
+    <p class="phsub" id="phSub">메뉴판을 한 장 찍으면 이름·가격이 저절로 적혀요 · 사진은 이 폰 안에서만 읽어요</p>
+    <div class="phpick" id="phPick">
+      <button type="button" class="phbig" id="phCam"><span class="e" aria-hidden="true">📷</span><span id="phCamTxt">메뉴판 사진 찍기</span></button>
+      <button type="button" class="phbig alt" id="phAlbum"><span class="e" aria-hidden="true">🖼️</span><span id="phAlbumTxt">앨범에서 고르기</span></button>
+    </div>
+    <div class="phprog" id="phProg" hidden>
+      <div class="phbar"><i id="phBar"></i></div>
+      <p id="phMsg">사진을 읽는 중…</p>
+    </div>
+    <div class="phres" id="phRes" hidden>
+      <p class="phresTip" id="phResTip">읽은 메뉴예요. 틀린 이름·가격은 눌러서 고치고, 빼려면 ✕ 를 누르세요</p>
+      <div class="phlist" id="phList"></div>
+      <div class="phacts">
+        <button type="button" class="phgo" id="phAdd">메뉴판에 넣기</button>
+        <button type="button" class="phghost" id="phRetry">다시 찍기</button>
+      </div>
+    </div>
+    <button type="button" class="phclose" id="phClose">✕ 닫기</button>
+    <input type="file" id="photoCam" accept="image/*" capture="environment" hidden aria-label="메뉴판 사진 찍기" />
+    <input type="file" id="photoFile" accept="image/*" hidden aria-label="앨범에서 메뉴판 사진 고르기" />
+  </section>
 </div>
 
 <!-- ❓ 사용법 -->
@@ -1460,6 +1552,10 @@ function renderHead(){
   /* 📷 QR 찍기 · ❓ 사용법 */
   $('#qrBtnTxt').textContent = t('QR 찍기', 'Scan QR');
   $('#qrBtn').setAttribute('aria-label', t('가게 QR 찍기 — 카메라나 사진으로 메뉴판 열기', 'Scan the shop QR with the camera or a photo'));
+  $('#photoBtnTxt').textContent = t('메뉴 사진', 'Menu photo');
+  $('#photoBtn').setAttribute('aria-label', t('메뉴판 사진으로 메뉴 넣기 — 찍거나 앨범에서 골라 이름·가격을 채우기',
+    'Add items from a menu photo — take one or pick from the album'));
+  if(!$('#photoModal').hidden) phHead();
   $('#helpBtnTxt').textContent = t('사용법', 'How to');
   $('#helpBtn').setAttribute('aria-label', t('쓰는 방법 보기', 'See how to use this'));
   $('#evBtnTxt').textContent = t('이벤트하기', 'Play an Event');
@@ -2096,8 +2192,8 @@ function helpHtml(){
       p: t('<em>＋ / −</em> 버튼으로 고른 뒤 아래 <em>「주문서 보기」</em>를 누르면 큰 글씨 주문서가 나와요. 직원분께 보여 드리면 좋아요.',
         'Choose with <em>＋ / −</em>, then tap <em>"Review order"</em> below — a large-print order sheet appears to show the staff.') },
     { n: '3️⃣', b: t('내 단골집 직접 넣기', 'Add your own regular shop'),
-      p: t('QR이 없는 가게는 <em>「✏️ 메뉴 직접 추가」</em>로 내가 자주 시키는 메뉴를 적어 두고 쓸 수 있어요.',
-        'For a shop without a QR, use <em>"✏️ Add a menu item"</em> to save the items you usually order.') }
+      p: t('QR이 없는 가게는 <em>「📷 메뉴 사진」</em>으로 메뉴판을 한 번 찍으면 이름·가격이 저절로 들어가요. 하나만 넣을 땐 <em>「✏️ 메뉴 직접 추가」</em>를 쓰세요.',
+        'For a shop without a QR, tap <em>"📷 Menu photo"</em> and photograph the menu — names and prices fill in. For a single item, use <em>"✏️ Add a menu item"</em>.') }
   ];
   return '<div class="bar" aria-hidden="true"></div>'
     + '<h2 id="helpTitle">' + t('❓ 이렇게 써요', '❓ How to use') + '</h2>'
@@ -2127,6 +2223,634 @@ function closeHelp(){
   $('#helpModal').hidden = true;
   document.body.style.overflow = sheet !== 'closed' ? 'hidden' : '';
   try { $('#helpBtn').focus(); } catch(e){}
+}
+
+/* ══════════════════════════════════════════════════════
+   📷 메뉴판 사진으로 메뉴 넣기 — 이 폰 안에서만 읽는 글자 인식 (0원)
+     · 사진을 고를 때만 Tesseract(kor+eng)를 CDN에서 한 번 불러온다
+       (사진을 안 쓰면 인터넷이 없어도 메뉴판·이벤트는 그대로 동작)
+     · 사진은 이 폰 안에서만 읽는다 — 서버로 보내지도, 저장하지도 않는다
+     · 글자 좌표로 왼쪽·오른쪽 단을 갈라 (이름, 가격)을 뽑고, 분류는 이름으로 짐작한다
+     · 뽑은 값은 확인 목록으로 먼저 보여 주고, 고치거나 빼고 나서 「메뉴판에 넣기」
+   ══════════════════════════════════════════════════════ */
+var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+var tessP = null;
+
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(tessP) return tessP;
+  tessP = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = TESS_URL; s.async = true;
+    s.onload = function(){ if(window.Tesseract) res(window.Tesseract); else rej(new Error('no-tesseract')); };
+    s.onerror = function(){ tessP = null; rej(new Error('net')); };
+    document.head.appendChild(s);
+    setTimeout(function(){ if(!window.Tesseract){ tessP = null; rej(new Error('timeout')); } }, 15000);
+  });
+  tessP.catch(function(){ tessP = null; });
+  return tessP;
+}
+function withTimeout(p, ms, tag){
+  return new Promise(function(res, rej){
+    var tm = setTimeout(function(){ rej(new Error(tag || 'timeout')); }, ms);
+    p.then(function(v){ clearTimeout(tm); res(v); }, function(e){ clearTimeout(tm); rej(e); });
+  });
+}
+
+/* 사진 → 읽기 좋게 줄인 그림 (EXIF 회전까지 반영) */
+function photoDown(file, max){
+  function fromImg(){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){
+        var s = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch(e){}
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.92));
+      };
+      img.onerror = function(){ try { URL.revokeObjectURL(url); } catch(e){} rej(new Error('img')); };
+      img.src = url;
+    });
+  }
+  if(window.createImageBitmap){
+    try {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function(bmp){
+        var s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        var w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch(e){}
+        ctx.drawImage(bmp, 0, 0, w, h);
+        try { bmp.close(); } catch(e){}
+        return c.toDataURL('image/jpeg', 0.92);
+      }, fromImg);
+    } catch(e){ return fromImg(); }
+  }
+  return fromImg();
+}
+
+
+
+/* ── 메뉴 글자 → (이름, 가격) — 좌표로 두 단을 가른다 ── */
+var MOCR = (function(){
+'use strict';
+/* ── 메뉴 글자 → (이름, 가격) ──
+   · 한 줄에 가격이 여러 번 나오면 가격 위치마다 잘라 각각 (이름, 가격)으로 만든다
+   · 사진에서는 글자 좌표로 왼쪽·오른쪽 단을 먼저 가른 뒤 같은 방식으로 읽는다 */
+var MENU_NUM_SRC = '\\d{1,3}(?:[,.\u00B7]\\d{3})+|\\d{1,3}[.]\\d{1,2}|\\d{2,6}';
+function menuNormLine(s){
+  return String(s == null ? '' : s)
+    .replace(/[|\u3163·•→▶►_]+/g, ' ')
+    .replace(/([.,])\s*([.,])+/g, '$1')
+    .replace(/(\d)[.·](\d{3})(?!\d)/g, '$1,$2')
+    .replace(/\s+/g, ' ').trim();
+}
+function menuPriceValue(raw, wonFlag){
+  var s = String(raw == null ? '' : raw).replace(/원/g, '').replace(/\s/g, '');
+  var won = !!wonFlag || /원/.test(String(raw == null ? '' : raw));
+  var dec = /^(\d{1,3})[.](\d{1,2})$/.exec(s), v;
+  if(dec){ var b = parseInt(dec[1], 10); v = (b < 1000) ? Math.round(parseFloat(b + '.' + dec[2]) * 1000) : b; }
+  else v = parseInt(s.replace(/[^0-9]/g, ''), 10);
+  if(!isFinite(v) || isNaN(v)) return null;
+  return { v: v, won: won };
+}
+function menuPriceOK(p, lenient){
+  if(!p) return false;
+  if(p.v < 100 || p.v > 300000) return false;
+  /* '원'이 안 붙은 숫자는 10원 단위만 가격으로 본다 — 메뉴 가격은 떨어지고, OCR이 읽은 잡음 숫자(90,606)는 걸러진다 */
+  if(!p.won && p.v % 10 !== 0) return false;
+  return !!lenient ? (p.v >= 1000) : (p.won || p.v >= 3000);
+}
+function menuPriceTokens(text, lenient){
+  var out = [], re = new RegExp('(?:' + MENU_NUM_SRC + ')\\s*(원)?', 'g'), m;
+  while((m = re.exec(text)) !== null){
+    if(!m[0]){ re.lastIndex++; continue; }
+    var ch = m.index > 0 ? text.charAt(m.index - 1) : '';
+    if(/[A-Za-z]/.test(ch)) continue;
+    var p = menuPriceValue(m[0], m[1]);
+    if(!menuPriceOK(p, lenient)) continue;
+    out.push({ v: p.v, won: p.won, start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+var MENU_JUNK_NAME = /^(menu|menus|price|prices|total|subtotal|tax|vat|item|items|new|hot|ice|onlyice|onlyhot|since|relax|art|life|green|house|greenhouse|bakeryroasterycafe|cafe|tea|coffee|noncoffee|adesmoothie|highball|season|alcohol|drink|drinks|가격|메뉴|합계|금액|원)$/i;
+function menuCleanName(raw){
+  var s = menuNormLine(raw).replace(/[()]+/g, ' ').replace(/\s+/g, ' ').trim();
+  var toks = s.split(' ').filter(Boolean), out = [];
+  for(var i = 0; i < toks.length; i++){
+    var t = toks[i];
+    if(!/[0-9A-Za-z\uAC00-\uD7A3]/.test(t)) continue;
+    if(/^[0-9]+$/.test(t)) continue;
+    if(/^[0-9]{1,2}[.,]$/.test(t)) continue;
+    out.push(t);
+  }
+  for(var q = 0; q < out.length; q++){
+    var tq = out[q], before;
+    do {
+      before = tq;
+      tq = tq.replace(/[^0-9A-Za-z\uAC00-\uD7A3]+$/, '').replace(/[0-9\u3131-\u318E]+$/, '');
+    } while(tq !== before && tq);
+    out[q] = tq;
+  }
+  out = out.filter(function(t){ return !!t; });
+  while(out.length > 1){
+    var t0 = out[0];
+    if(/[\uAC00-\uD7A3]/.test(t0)) break;
+    if(/^[A-Za-z]{3,}$/.test(t0)) break;
+    out.shift();
+  }
+  if(/[\uAC00-\uD7A3]/.test(out.join(''))){
+    while(out.length > 1 && !/[\uAC00-\uD7A3]/.test(out[out.length - 1])) out.pop();
+  }
+  s = out.join(' ').replace(/\s{2,}/g, ' ').trim();
+  if(/[\uAC00-\uD7A3]/.test(s)){
+    var a0 = s.search(/[\uAC00-\uD7A3]/), b0 = s.length - 1;
+    while(b0 > a0 && !/[\uAC00-\uD7A3]/.test(s.charAt(b0))) b0--;
+    s = s.slice(a0, b0 + 1);
+  }
+  s = s.replace(/\s{2,}/g, ' ').trim();
+  s = s.replace(/^[\s\-–—:•·,\.\/]+|[\s\-–—:•·,\.\/]+$/g, '').trim();
+  if(s.length > 40) s = s.slice(0, 40).trim();
+  return s;
+}
+function menuNameOK(name){
+  if(!name) return false;
+  var flat = name.replace(/\s/g, '');
+  if(flat.length < 2) return false;
+  if(MENU_JUNK_NAME.test(flat)) return false;
+  var hangul = (name.match(/[\uAC00-\uD7A3]/g) || []).length;
+  if(hangul === 0){
+    var latin = (name.match(/[A-Za-z]/g) || []).length;
+    if(latin < 3) return false;
+    var toks = name.split(/\s+/).filter(Boolean);
+    if(toks.length >= 2 && toks.every(function(t){ return t.length <= 2; })) return false;
+  }
+  return true;
+}
+function parseMenuLine(line, lenient){
+  var out = [], s = menuNormLine(line);
+  if(!s) return out;
+  var ps = menuPriceTokens(s, lenient);
+  if(!ps.length) return out;
+  var prevEnd = 0;
+  for(var i = 0; i < ps.length; i++){
+    var seg = s.slice(prevEnd, ps[i].start);
+    var name = menuCleanName(seg);
+    if(!name){
+      var tail = s.slice(ps[i].end, (i + 1 < ps.length) ? ps[i + 1].start : s.length);
+      name = menuCleanName(tail);
+    }
+    prevEnd = ps[i].end;
+    if(!menuNameOK(name)) continue;
+    out.push({ name: name, price: ps[i].v });
+  }
+  return out;
+}
+function menuDedupe(list){
+  var seen = {}, out = [];
+  for(var i = 0; i < list.length; i++){
+    var k = list[i].name.replace(/\s/g, '') + '|' + list[i].price;
+    if(seen[k]) continue;
+    seen[k] = 1; out.push(list[i]);
+  }
+  return out;
+}
+function parseMenuText(text){
+  var lines = String(text || '').split(/\r?\n/), out = [], pass;
+  for(pass = 0; pass < 2; pass++){
+    out = [];
+    for(var i = 0; i < lines.length; i++){
+      var items = parseMenuLine(lines[i], pass === 1);
+      for(var j = 0; j < items.length; j++) out.push(items[j]);
+    }
+    out = menuDedupe(out);
+    if(out.length) break;
+  }
+  return out;
+}
+function menuWordPrice(txt){
+  var t = menuNormLine(txt).replace(/[\s:;,.·%]+$/, '');
+  var core = '(?:' + MENU_NUM_SRC + ')';
+  var m = new RegExp('^\\s*(' + core + ')\\s*(원)?\\s*$').exec(t);
+  if(!m){
+    m = new RegExp('^\\s*(' + core + ')\\s*(원)?\\s*[0-9]+$').exec(t);
+    if(!m) return null;
+  }
+  return menuPriceValue(m[1], m[2]);
+}
+function menuJoinWords(ws, medCharW){
+  var out = '', prev = null;
+  for(var i = 0; i < ws.length; i++){
+    var w = ws[i], t = String(w.text || '').trim();
+    if(!t) continue;
+    if(!prev){ out = t; }
+    else {
+      var gap = w.bbox.x0 - prev.bbox.x1;
+      var cw1 = (prev.bbox.x1 - prev.bbox.x0) / Math.max(1, String(prev.text || '').length);
+      var cw2 = (w.bbox.x1 - w.bbox.x0) / Math.max(1, t.length);
+      var cw = medCharW || ((cw1 || cw2 || 10) + (cw2 || cw1 || 10)) / 2;
+      var spaced = gap > Math.max(2, cw * 0.85) && (String(prev.text || '').trim().length > 1 || t.length > 1);
+      out += (spaced ? ' ' : '') + t;
+    }
+    prev = w;
+  }
+  return out;
+}
+function menuOcrLines(data){
+  var lines = [], i, j;
+  try {
+    var ls = (data && data.lines) || [];
+    for(i = 0; i < ls.length; i++){
+      var ws = (ls[i].words || []).filter(function(w){ return w && w.text && String(w.text).trim() && w.bbox; });
+      if(ws.length) lines.push(ws);
+    }
+  } catch(e){}
+  if(lines.length) return lines;
+  var all = [];
+  try { all = ((data && data.words) || []).filter(function(w){ return w && w.text && String(w.text).trim() && w.bbox; }); } catch(e){ all = []; }
+  if(!all.length) return lines;
+  all = all.slice().sort(function(a, b){ return ((a.bbox.y0 + a.bbox.y1) / 2) - ((b.bbox.y0 + b.bbox.y1) / 2); });
+  var hs = all.map(function(w){ return w.bbox.y1 - w.bbox.y0; }).sort(function(a, b){ return a - b; });
+  var medH = hs[Math.floor(hs.length / 2)] || 20, cur = [], cy = 0;
+  for(i = 0; i < all.length; i++){
+    var yc = (all[i].bbox.y0 + all[i].bbox.y1) / 2;
+    if(!cur.length || Math.abs(yc - cy) <= Math.max(8, medH * 0.55)){ cur.push(all[i]); cy = (cy * (cur.length - 1) + yc) / cur.length; }
+    else { lines.push(cur); cur = [all[i]]; cy = yc; }
+  }
+  if(cur.length) lines.push(cur);
+  return lines;
+}
+function menuClusters(vals, tol){
+  var a = vals.slice().sort(function(x, y){ return x - y; }), out = [], cur = [], i;
+  for(i = 0; i < a.length; i++){
+    if(!cur.length || a[i] - cur[cur.length - 1] <= tol) cur.push(a[i]);
+    else { out.push(cur); cur = [a[i]]; }
+  }
+  if(cur.length) out.push(cur);
+  return out.map(function(g){
+    var s = 0; for(var k = 0; k < g.length; k++) s += g[k];
+    return { c: s / g.length, n: g.length };
+  });
+}
+function parseMenuFromOCR(data){
+  var lines = menuOcrLines(data), out = [], i, k, pass;
+  for(pass = 0; pass < 2; pass++){
+    var lenient = (pass === 1);
+    out = [];
+    var rights = [], maxX = 0, tokMap = [], medCharW = 20;
+    for(i = 0; i < lines.length; i++){
+      var row = lines[i].slice().sort(function(a, b){ return a.bbox.x0 - b.bbox.x0; });
+      tokMap[i] = row.map(function(w){
+        var p = menuWordPrice(w.text);
+        return { w: w, p: (menuPriceOK(p, lenient) ? p : null) };
+      });
+      var widths = [];
+      for(k = 0; k < row.length; k++){
+        var tt = String(row[k].text || '').trim();
+        if(tt) widths.push((row[k].bbox.x1 - row[k].bbox.x0) / tt.length);
+      }
+      widths.sort(function(a, b){ return a - b; });
+      tokMap[i].mcw = widths.length ? widths[Math.floor(widths.length / 2)] : medCharW;
+      for(k = 0; k < tokMap[i].length; k++){
+        if(tokMap[i][k].p) rights.push(tokMap[i][k].w.bbox.x1);
+        if(tokMap[i][k].w.bbox.x1 > maxX) maxX = tokMap[i][k].w.bbox.x1;
+      }
+    }
+    var bands = menuClusters(rights, Math.max(12, maxX * 0.04)).filter(function(b){ return b.n >= 2; });
+    var useBands = bands.length >= 2;
+    function colOf(w){
+      if(!useBands) return 0;
+      var c = (w.bbox.x0 + w.bbox.x1) / 2;
+      for(var b = 0; b < bands.length; b++){ if(c <= bands[b].c + 1) return b; }
+      return bands.length - 1;
+    }
+    for(i = 0; i < lines.length; i++){
+      var toks = tokMap[i], mcw = toks.mcw || medCharW, hasPrice = false, before = out.length;
+      for(k = 0; k < toks.length; k++){ if(toks[k].p){ hasPrice = true; break; } }
+      if(!hasPrice){
+        var ltxt = lines[i].slice().sort(function(a, b){ return a.bbox.x0 - b.bbox.x0; })
+                    .map(function(w){ return String(w.text || ''); }).join(' ');
+        var sub0 = parseMenuLine(ltxt, lenient);
+        for(k = 0; k < sub0.length; k++) out.push(sub0[k]);
+        continue;
+      }
+      for(k = 0; k < toks.length; k++){
+        if(!toks[k].p) continue;
+        var price = toks[k], col = colOf(price.w), nm = '', nameWs = [], limits = [3, 6], li;
+        for(li = 0; li < limits.length; li++){
+          nameWs = [];
+          var lastX0 = price.w.bbox.x0, near = true;
+          for(var j = k - 1; j >= 0; j--){
+            var t = toks[j];
+            if(t.p) break;
+            var wt = String(t.w.text || '').trim();
+            if(wt === '원' || wt === '￦' || wt === '₩') continue;
+            if(!near && lastX0 - t.w.bbox.x1 > mcw * limits[li]) break;
+            if(useBands){
+              var tc = colOf(t.w);
+              if(tc > col) break;
+              if(tc < col) continue;
+            }
+            if(t.w.bbox.x1 > price.w.bbox.x0) continue;
+            nameWs.unshift(t.w);
+            lastX0 = t.w.bbox.x0; near = false;
+          }
+          nm = menuCleanName(menuJoinWords(nameWs, mcw));
+          if(menuNameOK(nm)) break;
+        }
+        if(!menuNameOK(nm)) continue;
+        out.push({ name: nm, price: price.p.v });
+      }
+      if(out.length === before){
+        var ltxt2 = lines[i].slice().sort(function(a, b){ return a.bbox.x0 - b.bbox.x0; })
+                      .map(function(w){ return String(w.text || ''); }).join(' ');
+        var sub2 = parseMenuLine(ltxt2, lenient);
+        for(var s2 = 0; s2 < sub2.length; s2++) out.push(sub2[s2]);
+      }
+    }
+    out = menuDedupe(out);
+    if(out.length) break;
+  }
+  if(!out.length && data && data.text) out = parseMenuText(data.text);
+  return out;
+}
+
+  return { fromOCR: parseMenuFromOCR, fromText: parseMenuText };
+})();
+
+var PH = { busy: false, run: 0, worker: null, rows: [], pushed: false, skip: 0 };
+
+function phKey(s){ return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); }
+function phCatIcon(c){ return c === 1 ? '🧊' : (c === 0 ? '☕' : '🍽️'); }
+/* 이름만 보고 분류를 짐작한다 — 손님은 확인 목록에서 눌러 바꿀 수 있다 */
+function phGuessCat(name){
+  var s = String(name || '').toLowerCase();
+  if(/(아이스|iced|ice |콜드|cold|에이드|스무디|주스|쉐이크|식혜|수정과|화채|빙수)/.test(s)) return 1;
+  if(/(크루아상|케이크|쿠키|빵|토스트|베이글|도넛|와플|마카롱|김밥|라면|국수|우동|떡볶이|순대|튀김|어묵|밥|죽|샌드위치|샐러드|과일|디저트|피자|치킨|만두|아이스크림|호떡|붕어빵|약과|한과)/.test(s)) return 2;
+  return 0;
+}
+
+function phHead(){
+  $('#phTitle').textContent = t('📷 메뉴판 사진으로 넣기', '📷 Add from a menu photo');
+  $('#phSub').textContent = t('메뉴판을 한 장 찍으면 이름·가격이 저절로 적혀요 · 사진은 이 폰 안에서만 읽어요',
+    'One photo of the menu fills in the names and prices · read on this phone only');
+  $('#phCamTxt').textContent = t('메뉴판 사진 찍기', 'Take a menu photo');
+  $('#phAlbumTxt').textContent = t('앨범에서 고르기', 'Choose from album');
+  $('#phResTip').textContent = t('읽은 메뉴예요. 틀린 이름·가격은 눌러서 고치고, 빼려면 ✕ 를 누르세요',
+    'These are the items found — fix a name or price, or tap ✕ to drop one');
+  $('#phRetry').textContent = t('다시 찍기', 'Try another photo');
+  $('#phClose').textContent = t('✕ 닫기', '✕ Close');
+  phPaintAdd();
+}
+function phPaintAdd(){
+  var btn = $('#phAdd'), n = PH.rows.length;
+  if(!btn) return;
+  btn.disabled = n === 0;
+  btn.textContent = n ? t('메뉴판에 ' + n + '가지 넣기', 'Add ' + n + (n === 1 ? ' item' : ' items'))
+                      : t('넣을 메뉴가 없어요', 'Nothing to add');
+}
+function phReset(){
+  PH.rows = [];
+  $('#phPick').hidden = false;
+  $('#phProg').hidden = true;
+  $('#phRes').hidden = true;
+  $('#phBar').style.width = '0%';
+  $('#phList').innerHTML = '';
+  phPaintAdd();
+}
+function phProg(pct, msg){
+  $('#phProg').hidden = false;
+  $('#phBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(msg) $('#phMsg').textContent = msg;
+}
+function phKill(){
+  if(PH.worker){ try { PH.worker.terminate(); } catch(e){} PH.worker = null; }
+  PH.busy = false;
+}
+function openPhoto(){
+  if(!$('#photoModal').hidden) return;
+  phReset(); phHead();
+  $('#photoModal').hidden = false;
+  $('#toast').hidden = true;
+  document.body.style.overflow = 'hidden';
+  stopSay();
+  /* 폰 뒤로가기 한 번 = 이 창 닫기 (이벤트 화면과 같은 방식) */
+  if(!PH.pushed){ try { history.pushState({ wtPhoto: 1 }, ''); PH.pushed = true; } catch(e){} }
+  try { $('#phCam').focus(); } catch(e){}
+}
+function closePhoto(fromPop){
+  if($('#photoModal').hidden) return;
+  $('#photoModal').hidden = true;
+  PH.run++; phKill();
+  document.body.style.overflow = sheet !== 'closed' ? 'hidden' : '';
+  if(!fromPop && PH.pushed){ PH.pushed = false; PH.skip++; try { history.back(); } catch(e){ PH.skip--; } }
+  try { $('#photoBtn').focus(); } catch(e){}
+}
+function phPickFile(album){
+  if(PH.busy) return;
+  var inp = $(album ? '#photoFile' : '#photoCam');
+  if(!inp) return;
+  try { inp.value = ''; } catch(e){}
+  try { inp.click(); } catch(e){}
+}
+function phRowHtml(x, i){
+  var pv = x.p ? String(x.p) : '';
+  return '<div class="prow">'
+    + '<input class="pn" type="text" value="' + esc(x.n) + '" data-pn="' + i + '" maxlength="30" aria-label="' + t('메뉴 이름', 'Item name') + '" />'
+    + '<input class="pp" type="text" inputmode="numeric" value="' + pv + '" data-pp="' + i + '" maxlength="7" aria-label="' + t('가격', 'Price') + '" />'
+    + '<button type="button" class="pc" data-pc="' + i + '" aria-label="' + t('분류 바꾸기', 'Change category') + ' · ' + esc(catName(x.c)) + '">' + phCatIcon(x.c) + '</button>'
+    + '<button type="button" class="px" data-px="' + i + '" aria-label="' + t('이 메뉴 빼기', 'Drop this item') + '">✕</button>'
+    + '</div>';
+}
+function phPaintList(){
+  $('#phList').innerHTML = PH.rows.map(phRowHtml).join('');
+  phPaintAdd();
+}
+
+/* 사진 고르기 → 읽기 → 확인 목록 */
+function phStart(file){
+  if(!file || PH.busy) return;
+  var my = ++PH.run, ended = false;
+  function end(){
+    if(ended) return; ended = true;
+    phKill();
+  }
+  if(navigator.onLine === false){
+    phProg(0, t('인터넷이 없어 사진 글자 읽기를 못 했어요. 「✏️ 메뉴 직접 추가」로 적어 주세요 — 손으로 적는 건 인터넷 없이도 돼요.',
+      'No internet, so the photo cannot be read. Use "✏️ Add a menu item" — typing works offline.'));
+    return;
+  }
+  PH.busy = true;
+  $('#phPick').hidden = true;
+  $('#phRes').hidden = true;
+  phProg(3, t('📷 사진을 준비하는 중이에요…', '📷 Getting the photo ready…'));
+  withTimeout(photoDown(file, 1600), 20000, 'img')
+    .then(function(dataUrl){
+      if(my !== PH.run) return null;
+      phProg(6, t('📷 메뉴판을 읽을 준비를 하는 중이에요…', '📷 Getting ready to read the menu…'));
+      return withTimeout(loadTesseract(), 20000, 'load').then(function(T){
+        if(my !== PH.run) return null;
+        if(PH.worker) return PH.worker;
+        phProg(8, t('글자 읽기 준비 중… (처음 한 번은 20초쯤 걸려요)', 'Getting ready to read text… (about 20s the first time)'));
+        return withTimeout(T.createWorker('kor+eng', 1, { logger: function(m){
+          if(!m || my !== PH.run) return;
+          var st = String(m.status || '');
+          if(st === 'recognizing text'){
+            var p = Math.max(0, Math.min(1, m.progress || 0));
+            phProg(10 + p * 84, t('📷 메뉴판을 읽는 중… ' + Math.round(p * 100) + '%', '📷 Reading the menu… ' + Math.round(p * 100) + '%'));
+          } else if(st.indexOf('loading') === 0){
+            phProg(8, t('글자 읽기 준비 중… (처음 한 번은 20초쯤 걸려요)', 'Getting ready… (about 20s the first time)'));
+          }
+        }}), 45000, 'worker').then(function(w){ PH.worker = w; return w; });
+      }).then(function(w){
+        if(my !== PH.run || !w) return null;
+        phProg(10, t('📷 메뉴판을 읽는 중…', '📷 Reading the menu…'));
+        return withTimeout(w.recognize(dataUrl), 75000, 'ocr');
+      });
+    })
+    .then(function(r){
+      if(my !== PH.run) return;
+      end();
+      var list = r ? MOCR.fromOCR(r.data || {}) : [];
+      if(!list.length){
+        $('#phPick').hidden = false;
+        $('#phProg').hidden = true;
+        toast(t('사진에서 메뉴를 찾지 못했어요. 글자가 잘 보이게 다시 찍거나 「✏️ 메뉴 직접 추가」로 적어 주세요.',
+          'No menu items were found. Try again with clearer text, or add them by hand.'));
+        return;
+      }
+      PH.rows = list.slice(0, 80).map(function(x){
+        return { n: String(x.name).slice(0, 30), p: Math.max(0, x.price | 0), c: phGuessCat(x.name) };
+      });
+      $('#phProg').hidden = true;
+      $('#phRes').hidden = false;
+      phPaintList();
+      try { $('#phList').scrollTop = 0; } catch(e){}
+      say(t('사진에서 ' + PH.rows.length + '가지를 읽었어요. 확인해 보세요', 'Found ' + PH.rows.length + ' items — please check'));
+    })
+    .catch(function(err){
+      if(my !== PH.run) return;
+      end();
+      var tag = String((err && err.message) || '');
+      $('#phPick').hidden = false;
+      $('#phProg').hidden = true;
+      if(tag === 'load' || tag === 'net' || tag === 'timeout' || tag === 'worker'){
+        toast(t('사진 글자 읽기를 시작하지 못했어요. 인터넷을 확인하거나 「✏️ 메뉴 직접 추가」로 적어 주세요.',
+          'Could not start reading the photo. Check the internet, or add items by hand.'));
+      } else {
+        toast(t('사진을 읽지 못했어요. 「✏️ 메뉴 직접 추가」로 적는 건 그대로 됩니다.',
+          'Could not read the photo. Adding items by hand still works.'));
+      }
+    });
+}
+
+/* 확인 목록 → 메뉴판에 넣기 (내가 넣은 메뉴로 저장 · 되돌리기 제공) */
+function phApply(){
+  var list = [], i;
+  for(i = 0; i < PH.rows.length; i++){
+    var r = PH.rows[i];
+    var nm = String(r.n || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    if(!nm) continue;
+    list.push({ n: nm, p: Math.max(0, Math.min(999999, r.p | 0)), c: (r.c > 2 || r.c < 0) ? 0 : r.c });
+  }
+  if(!list.length){ toast(t('넣을 메뉴가 없어요', 'Nothing to add')); return; }
+  var before = extra.map(function(x){ return { n: x.n, p: x.p, c: x.c }; });
+  var seen = {};
+  allItems().forEach(function(it){ var k = phKey(it.n); if(k) seen[k] = 1; });
+  var added = 0, dup = 0, full = 0;
+  for(i = 0; i < list.length; i++){
+    var k2 = phKey(list[i].n);
+    if(!k2) continue;
+    if(seen[k2]){ dup++; continue; }
+    if(extra.length >= 60){ full++; continue; }
+    seen[k2] = 1;
+    extra.push(list[i]);
+    added++;
+  }
+  if(!added){
+    toast(dup ? t('사진에 있던 메뉴가 이미 다 들어 있어요', 'Those items are already on the menu')
+              : t('내가 넣는 메뉴는 60개까지예요', 'Up to 60 of your own items'));
+    return;
+  }
+  saveExtra();
+  curCat = 'all';
+  render();
+  closePhoto();
+  toast(t('📷 사진에서 ' + added + '가지를 넣었어요' + (dup ? ' (' + dup + '개는 이미 있어서 건너뜀)' : '')
+          + (full ? ' (' + full + '개는 60개를 넘어 건너뜀)' : ''),
+        '📷 Added ' + added + ' from the photo' + (dup ? ' (' + dup + ' already there)' : '')), function(){
+    extra = before.map(function(x){ return { n: x.n, p: x.p, c: x.c }; });
+    saveExtra();
+    render();
+    toast(t('사진으로 넣은 메뉴를 되돌렸어요', 'Removed the items added from the photo'));
+  });
+  say(t('사진에서 ' + added + '가지를 메뉴판에 넣었어요', 'Added ' + added + ' items to the menu'));
+  var card = $('#board .card[data-i="' + (store.items.length + extra.length - 1) + '"]');
+  if(card && card.scrollIntoView){ try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){} }
+}
+
+function phBind(){
+  $('#photoBtn').addEventListener('click', openPhoto);
+  $('#phCam').addEventListener('click', function(){ phPickFile(false); });
+  $('#phAlbum').addEventListener('click', function(){ phPickFile(true); });
+  $('#phRetry').addEventListener('click', function(){ phReset(); phPickFile(false); });
+  $('#phClose').addEventListener('click', function(){ closePhoto(); });
+  $('#phScrim').addEventListener('click', function(){ closePhoto(); });
+  var inputs = ['#photoCam', '#photoFile'];
+  for(var q = 0; q < inputs.length; q++){
+    (function(sel){
+      var inp = $(sel);
+      if(!inp) return;
+      inp.addEventListener('change', function(){
+        var f = inp.files && inp.files[0];
+        try { inp.value = ''; } catch(e){}
+        if(f) phStart(f);
+      });
+    })(inputs[q]);
+  }
+  $('#phList').addEventListener('input', function(e){
+    var el = e.target;
+    if(!el || !el.getAttribute) return;
+    var pn = el.getAttribute('data-pn'), pp = el.getAttribute('data-pp');
+    if(pn != null){
+      var a = +pn;
+      if(PH.rows[a]) PH.rows[a].n = String(el.value || '').slice(0, 30);
+    } else if(pp != null){
+      var b = +pp;
+      if(PH.rows[b]){
+        var d = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 7);
+        if(d !== el.value) el.value = d;
+        PH.rows[b].p = d ? parseInt(d, 10) : 0;
+      }
+    }
+  });
+  $('#phList').addEventListener('click', function(e){
+    var pc = e.target.closest('[data-pc]'), px = e.target.closest('[data-px]');
+    if(pc){
+      var i = parseInt(pc.getAttribute('data-pc'), 10), r = PH.rows[i];
+      if(r){
+        r.c = (r.c + 1) % 3;
+        pc.textContent = phCatIcon(r.c);
+        pc.setAttribute('aria-label', t('분류 바꾸기', 'Change category') + ' · ' + catName(r.c));
+      }
+      return;
+    }
+    if(px){
+      PH.rows.splice(parseInt(px.getAttribute('data-px'), 10), 1);
+      phPaintList();
+    }
+  });
+  $('#phAdd').addEventListener('click', phApply);
+  window.addEventListener('popstate', function(){
+    if(PH.skip > 0){ PH.skip--; return; }
+    if(PH.pushed){ PH.pushed = false; closePhoto(true); }
+  });
 }
 
 var toastT = null;
@@ -2171,6 +2895,7 @@ function savePrefs(){
 
 /* ── 사건 연결 ──────────────────────────────────────── */
 function bind(){
+  phBind();
   $('#langBtn').addEventListener('click', function(){
     LANG = LANG === 'en' ? 'ko' : 'en';
     document.documentElement.lang = LANG;
@@ -2308,6 +3033,7 @@ function bind(){
   });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
+    if(!$('#photoModal').hidden){ closePhoto(); return; }
     if(!$('#scanModal').hidden){ closeScan(); return; }
     if(!$('#helpModal').hidden){ closeHelp(); return; }
     if(sheet !== 'closed') closeSheet();

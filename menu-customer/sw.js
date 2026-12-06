@@ -2,9 +2,9 @@
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 메뉴판·이벤트가 열리도록 앱 껍데기만 캐시
    - 외부(다른 사이트) 요청은 절대 건드리지 않음 · 개인정보 0%
    - 메뉴판(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
-   - 캐시 이름을 바꾸면 예전 캐시는 activate에서 지운다 (2026-12-06 · 🎲 이벤트 추가) */
+   - 캐시 이름을 바꾸면 예전 캐시는 activate에서 지운다 (2026-12-06 · 📷 메뉴판 사진으로 넣기 추가 · v2) */
 
-const CACHE = 'wagle-customer-v1-ev1';
+const CACHE = 'wagle-customer-v2-photo';
 const SHELL = [
   './',
   './index.html',
