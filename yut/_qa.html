@@ -71,9 +71,14 @@
              ls: (function(){ try { return w.localStorage.getItem('wagleYut.big'); } catch(e){ return 'n/a'; } })() },
       scroll: { sh: d.documentElement.scrollHeight, ch: d.documentElement.clientHeight }
     };
+    var pl = d.querySelector('#players');
+    var pr = pl ? pl.getBoundingClientRect() : null;
+    rec.fits = { playersBottom: pr ? Math.round(pr.bottom) : -1, vh: d.documentElement.clientHeight,
+      headTop: Math.round((d.querySelector('.datebar').getBoundingClientRect().top)) };
     report[label] = rec;
     summary[label] = (rec.of.docOverflowX ? 'OF' + rec.of.docOverflowX : 'of0') + ' oe' + rec.of.offscreen.length +
-      ' tr' + rec.trunc.length + ' er' + rec.errs.length + (rec.big.cls ? ' BIG' : '') + (rec.scroll.sh > rec.scroll.ch ? ' VSCROLL' : '');
+      ' tr' + rec.trunc.length + ' er' + rec.errs.length + (rec.big.cls ? ' BIG' : '') +
+      (rec.fits.playersBottom > rec.fits.vh ? ' CLIP' + (rec.fits.playersBottom - rec.fits.vh) : ' fits');
     out.textContent = 'SUMMARY\n' + Object.keys(summary).map(function(k){ return k + ': ' + summary[k]; }).join('\n') + '\n\n' + JSON.stringify(report, null, 1);
   }
 
