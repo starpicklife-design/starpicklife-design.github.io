@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#232C57" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-06 와글링 피아노 (Wagling Piano) v6.6 · 악기 4버튼(다른거 선택창) · 큰 피아노 버튼 복구
-     · v6.6: 악기 고르기를 대표 4버튼으로 — 「🎹 피아노」「🔔 실로폰」「🎻 바이올린」「✨ 다른거」
-       - 「다른거」를 누르면 나머지 12가지 선택창(오르간·기타·플루트·하프·오르골·칼림바·첼로·색소폰·일렉기타·가야금·해금·아코디언)
+<!-- build: 2026-12-06 와글링 피아노 (Wagling Piano) v6.6.1 · 악기 4버튼(다른악기 선택창) · 큰 피아노 버튼 복구
+     · v6.6.1: 악기 선택 버튼 문구 「다른거」→「다른악기」 (세로 화면·큰 피아노 가로 화면 모두) · 서비스워커 v13
+     · v6.6: 악기 고르기를 대표 4버튼으로 — 「🎹 피아노」「🔔 실로폰」「🎻 바이올린」「✨ 다른악기」
+       - 「다른악기」를 누르면 나머지 12가지 선택창(오르간·기타·플루트·하프·오르골·칼림바·첼로·색소폰·일렉기타·가야금·해금·아코디언)
          → 한 번 누르면 바로 적용·닫힘 · 15가지 악기 음원·기능은 그대로
-       - 다른 악기를 고르면 「다른거」 버튼이 그 악기 얼굴·이름으로 바뀌어 지금 악기를 알려 줌
+       - 다른 악기를 고르면 「다른악기」 버튼이 그 악기 얼굴·이름으로 바뀌어 지금 악기를 알려 줌
      · v6.6: 큰 피아노(가로) — v6.5에서 악기 15개를 한 줄에 늘어놓아 밀려나던 녹음·재생·복사·세로로 버튼을 되살림
        - 악기 줄을 4버튼으로 줄이고, 녹음·재생·내 멜로디·악보·복사·세로로를 한 화면에 다 보이게(좁으면 줄을 접음)
        - 큰 피아노에서도 📂 내 멜로디·🎼 악보 창을 그대로 열 수 있음 · 서비스워커 v12
@@ -236,7 +237,7 @@ img,svg{max-width:100%}
 .labBtn{flex:0 0 auto;min-height:2.7rem;border-radius:.72rem;border:1.5px solid #CDBE9F;
   background:#FFFDF7;color:#4A3A1A;font-weight:900;font-size:.9rem;padding:0 .56rem;white-space:nowrap}
 .labBtn:active{transform:translateY(1px)}
-/* ── 악기 고르기 (대표 4버튼 · 「다른거」→ 나머지 선택창) ───────── */
+/* ── 악기 고르기 (대표 4버튼 · 「다른악기」→ 나머지 선택창) ───────── */
 .timbres{display:grid;grid-template-columns:repeat(4,1fr);gap:.24rem;margin-top:.34rem}
 .tmrep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.02rem;
   min-width:0;min-height:2.75rem;border-radius:.72rem;border:1.5px solid #D8CBAE;
@@ -1043,7 +1044,7 @@ body.bigopen .toast{bottom:calc(.55rem + env(safe-area-inset-bottom));top:auto}
       <button class="tmrep" type="button" data-timbre="bell" aria-pressed="false"><b>🔔</b><i>실로폰</i></button>
       <button class="tmrep" type="button" data-timbre="violin" aria-pressed="false"><b>🎻</b><i>바이올린</i></button>
       <button class="tmrep more" id="tmMore" type="button" aria-haspopup="dialog">
-        <b id="tmMoreFace">✨</b><i id="tmMoreName">다른거</i>
+        <b id="tmMoreFace">✨</b><i id="tmMoreName">다른악기</i>
       </button>
     </div>
 
@@ -1196,7 +1197,7 @@ body.bigopen .toast{bottom:calc(.55rem + env(safe-area-inset-bottom));top:auto}
         <button type="button" data-timbre="bell" aria-pressed="false"><b>🔔</b><i>실로폰</i></button>
         <button type="button" data-timbre="violin" aria-pressed="false"><b>🎻</b><i>바이올린</i></button>
         <button type="button" class="more" id="bgTmMore" aria-haspopup="dialog">
-          <b id="bgTmMoreFace">✨</b><i id="bgTmMoreName">다른거</i>
+          <b id="bgTmMoreFace">✨</b><i id="bgTmMoreName">다른악기</i>
         </button>
       </div>
       <span class="bgsp" aria-hidden="true"></span>
@@ -1314,7 +1315,7 @@ body.bigopen .toast{bottom:calc(.55rem + env(safe-area-inset-bottom));top:auto}
   </div>
 </div>
 
-<!-- 악기 고르기 (「다른거」 → 나머지 12가지) -->
+<!-- 악기 고르기 (「다른악기」 → 나머지 12가지) -->
 <div class="modal" id="tmModal" hidden>
   <div class="mcard wide" role="dialog" aria-modal="true" aria-labelledby="tmModalTitle">
     <h3 id="tmModalTitle">✨ 다른 악기 고르기</h3>
@@ -1391,7 +1392,7 @@ body.bigopen .toast{bottom:calc(.55rem + env(safe-area-inset-bottom));top:auto}
       tmGuitar:'기타', tmFlute:'플루트', tmViolin:'바이올린',
       tmHarp:'하프', tmMbox:'오르골', tmKalimba:'칼림바', tmCello:'첼로', tmSax:'색소폰',
       tmEgtr:'일렉기타', tmGayageum:'가야금', tmHaegeum:'해금', tmAccordion:'아코디언',
-      tmHint:'다른 악기', tmMore:'다른거', tmPickTitle:'✨ 다른 악기 고르기', tmPickLead:'피아노·실로폰·바이올린 말고 12가지 · 모두 15가지 악기',
+      tmHint:'다른 악기', tmMore:'다른악기', tmPickTitle:'✨ 다른 악기 고르기', tmPickLead:'피아노·실로폰·바이올린 말고 12가지 · 모두 15가지 악기',
       tmPicked:'지금 악기: {n}',
       recStart:'🔴 녹음', recStop:'⏹️ 멈춤', melChip:'📂 내 멜로디', sheetBtn:'🎼 악보',
       recOn:'녹음 시작 · 건반을 눌러 멜로디를 만들어요', recEmpty:'녹음된 음이 없어요 · 건반을 눌러 보세요',
@@ -2797,10 +2798,10 @@ C4 2 ·` }
                   violin:'tmViolin', harp:'tmHarp', mbox:'tmMbox', kalimba:'tmKalimba', cello:'tmCello',
                   sax:'tmSax', egtr:'tmEgtr', gayageum:'tmGayageum', haegeum:'tmHaegeum', accordion:'tmAccordion' };
   function tmLabel(tm){ return t(TM_NAME[tm] || 'tmPiano2'); }
-  /* 대표 4버튼: 피아노 · 실로폰 · 바이올린 + 「다른거」(나머지 12가지 선택창) */
+  /* 대표 4버튼: 피아노 · 실로폰 · 바이올린 + 「다른악기」(나머지 12가지 선택창) */
   var TM_BASIC = ['piano','bell','violin'];
   var TM_OTHERS = TMS.filter(function(tm){ return TM_BASIC.indexOf(tm) < 0; });
-  /* 「다른거」 버튼: 다른 악기를 쓰고 있으면 그 악기를 얼굴로 보여 주고, 아니면 ✨ 다른거 */
+  /* 「다른악기」 버튼: 다른 악기를 쓰고 있으면 그 악기를 얼굴로 보여 주고, 아니면 ✨ 다른악기 */
   function paintTmMore(btn, faceEl, nameEl){
     if(!btn) return;
     var other = TM_BASIC.indexOf(S.timbre) < 0;
@@ -3659,7 +3660,7 @@ C4 2 ·` }
       sndWarmCur();
     });
 
-    /* 악기: 대표 3버튼 + 「다른거」→ 나머지 선택창 → 누르면 바로 적용하고 창을 닫는다 */
+    /* 악기: 대표 3버튼 + 「다른악기」→ 나머지 선택창 → 누르면 바로 적용하고 창을 닫는다 */
     $$('#timbres .tmrep[data-timbre]').forEach(function(b){
       b.addEventListener('click', function(){ setTimbre(b.dataset.timbre); });
     });
