@@ -556,7 +556,7 @@
     h += '<div class="sec"><h2>바로 시작</h2><span class="more">' + D.cards.length + '장 암기카드</span></div>';
     h += '<div class="quick">';
     h += '  <button type="button" data-go="mockintro"><span class="e">⏱️</span>실전 모의고사<span class="s">40문항 · 50분 · 과목별 채점</span></button>';
-    h += '  <button type="button" data-go="cards"><span class="e">🗂️</span>공식 암기카드<span class="s">공식·법규·의학용어 한눈에</span></button>';
+    h += '  <button type="button" data-go="cards"><span class="e">🗂️</span>공식 암기카드<span class="s">공식·법규·의학용어·영어·면접</span></button>';
     h += '  <button type="button" data-go="notes"><span class="e">📝</span>오답노트<span class="s">' + wrongIds().length + '문항 다시 풀기</span></button>';
     h += '  <button type="button" data-go="notes" data-tab="bm"><span class="e">⭐</span>북마크<span class="s">' + bmIds().length + '문항 모아 보기</span></button>';
     h += '</div>';
@@ -1006,6 +1006,7 @@
     h += '</button>';
     h += '<div class="navrow">';
     h += '  <button type="button" class="btn ghost" data-act="card-prev">←</button>';
+    h += '  <button type="button" class="btn ghost" data-act="card-speak" aria-label="카드 읽어주기">🔊</button>';
     h += '  <button type="button" class="btn ' + (S.known[key] ? 'ghost' : '') + '" data-act="card-known">' + (S.known[key] ? '외움 취소' : '✅ 외웠어요') + '</button>';
     h += '  <button type="button" class="btn ghost" data-act="card-next">→</button>';
     h += '</div>';
@@ -1086,6 +1087,7 @@
       case 'card-prev': cardIdx = (cardIdx - 1 + cardsFiltered().length) % cardsFiltered().length; flipped = false; renderCards(); break;
       case 'card-next': cardIdx = (cardIdx + 1) % cardsFiltered().length; flipped = false; renderCards(); break;
       case 'card-known': toggleKnown(); break;
+      case 'card-speak': cardSpeak(); break;
       case 'card-cat': cardCat = b.getAttribute('data-cat'); cardIdx = 0; flipped = false; renderCards(); break;
       case 'note-tab': noteTab = b.getAttribute('data-tab'); renderNotes(); break;
       case 'review-all': startReview(noteTab === 'wrong' ? wrongIds() : bmIds(), 0); break;
@@ -1110,29 +1112,52 @@
     else { S.known[key] = 1; toast('✅ 외운 카드로 표시했어요'); }
     save(); renderCards();
   }
+  function cardSpeak(){
+    var list = cardsFiltered();
+    var c = list[cardIdx];
+    if (!c) return;
+    function clean(s){ return String(s || '').replace(/·/g, '. '); }
+    if (c.k === '실무 영어') {
+      speakQueue([{ text: c.f, lang:'en-US' }, { text: '뜻과 팁. ' + clean(c.d), lang:'ko-KR' }]);
+      toast('🔊 영어 문장을 먼저 읽어 드려요');
+    } else {
+      speakQueue([{ text: c.t + '. ' + clean(c.f) + '. ' + clean(c.d), lang:'ko-KR' }]);
+      toast('🔊 읽어 드려요');
+    }
+  }
 
   /* ═══════════ 읽어주기 · 효과음 ═══════════ */
-  var koVoice = null;
+  var koVoice = null, enVoice = null;
   function pickVoice(){
     try {
       var vs = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf('ko') === 0) { koVoice = vs[i]; break; } }
+      for (var i = 0; i < vs.length; i++) {
+        var lg = (vs[i].lang) ? vs[i].lang.toLowerCase() : '';
+        if (!koVoice && lg.indexOf('ko') === 0) koVoice = vs[i];
+        if (!enVoice && lg.indexOf('en') === 0) enVoice = vs[i];
+      }
     } catch (e) {}
   }
   if ('speechSynthesis' in window) {
     pickVoice();
     try { window.speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
   }
-  function speak(text){
+  function speakQueue(parts){
     if (!('speechSynthesis' in window)) { toast('이 기기에서는 읽어주기를 쓸 수 없어요'); return; }
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; u.rate = 0.96; u.pitch = 1;
-      if (koVoice) u.voice = koVoice;
-      window.speechSynthesis.speak(u);
+      parts.forEach(function(p){
+        if (!p || !p.text) return;
+        var lang = p.lang || 'ko-KR';
+        var u = new SpeechSynthesisUtterance(p.text);
+        u.lang = lang; u.rate = (lang === 'en-US') ? 0.9 : 0.96; u.pitch = 1;
+        var v = (lang === 'en-US') ? enVoice : koVoice;
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      });
     } catch (e) { toast('읽어주기를 시작하지 못했어요'); }
   }
+  function speak(text){ speakQueue([{ text: text, lang:'ko-KR' }]); }
   function speakCurrent(){
     if (!QZ || QZ.finished) return;
     var q = QID[QZ.ids[QZ.i]];
