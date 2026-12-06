@@ -74,7 +74,8 @@
   }
 
   async function run(){
-    try { localStorage.removeItem('wagleYut.big'); localStorage.removeItem('wagleYut.setup'); } catch(e){}
+    try { localStorage.removeItem('wagleYut.big'); localStorage.removeItem('wagleYut.setup'); localStorage.removeItem('wagleYut.lang'); } catch(e){}
+    var STOP = new URLSearchParams(location.search).get('stop') || '';
     var row = document.getElementById('row');
     var frames = [];
     for (var i = 0; i < SIZES.length; i++) {
@@ -101,6 +102,27 @@
       report['frame' + k] = { size: SIZES[k][0] + 'x' + SIZES[k][1], hasApp: !!f.contentWindow.__yut, intro: !f.contentDocument.querySelector('#intro').hidden };
     });
     out.textContent = JSON.stringify(report, null, 1);
+
+    if (STOP) {
+      await sleep(900);
+      frames.forEach(function(f){ try { f.contentDocument.querySelector('#introSkip').click(); } catch(e){} });
+      if (STOP === 'game' || STOP === 'big') {
+        await sleep(700);
+        frames.forEach(function(f, k){
+          try {
+            if (k === 2) { f.contentDocument.querySelector('#modeFamily').click(); var n5 = f.contentDocument.querySelector('#nums .num[data-n="5"]'); if (n5) n5.click(); }
+            f.contentDocument.querySelector('#startBtn').click();
+          } catch(e){}
+        });
+        await sleep(1200);
+      }
+      if (STOP === 'big') {
+        frames.forEach(function(f){ try { f.contentDocument.querySelector('#bigBtn').click(); } catch(e){} });
+        await sleep(400);
+      }
+      document.title = 'QA STOP ' + STOP;
+      return;
+    }
 
     /* 안내 화면 측정 */
     frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_intro'); });
