@@ -171,6 +171,32 @@
   }
   .ctl[aria-pressed="true"]{background:var(--coffee);border-color:var(--coffee);color:#FFF7E9}
   .ctl:active{transform:scale(.98)}
+  /* 🔊 메뉴 읽어 주기 단추 — 켜져 있으면 금빛(설치 단추와 같은 결) */
+  .ctl.snd[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--gold-lite),var(--gold));
+    border-color:#C08E1F;color:#33260D;
+    box-shadow:0 .18rem .45rem rgba(217,162,39,.3);
+  }
+  .ctl.snd .snd-e{font-size:1.05em;line-height:1}
+
+  /* ── 🔊 카드마다 이름 듣기 단추 (QR 단추 옆) ── */
+  .chipgroup{display:inline-flex;align-items:center;gap:.22rem;position:relative;z-index:2}
+  .schip{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-width:1.6rem;height:1.06rem;padding:0 .24rem;margin:0;
+    font-family:inherit;font-size:.64rem;font-weight:900;line-height:1;
+    color:#245740;background:#FFFFFF;border:1.5px solid var(--t-line);border-radius:.4rem;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .schip:active{transform:scale(.94)}
+  .schip:focus-visible{outline:2.5px solid rgba(46,125,91,.55);outline-offset:2px}
+  .schip.playing{background:linear-gradient(180deg,var(--gold-lite),var(--gold));border-color:#C08E1F}
+  /* 스크린리더에게만 들리는 안내말 (화면에는 안 보임) */
+  .srLive{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+    overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
+  }
+  html.big .schip{min-width:2.3rem;height:2.2rem;font-size:.92rem;border-radius:.62rem}
 
   /* ── 🗂 분류 탭 (전체 · 👴 어르신용 · 🏠 생활 · 🎈 놀이) ──
      칩 폭은 글자에 맞추고, 좁은 폰에서는 2+2, 넓은 화면에서는 한 줄 4개 */
@@ -395,34 +421,47 @@
     margin-top:.55rem;
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;
   }
+  /* 카드마다 다른 파스텔 바탕 + 선명한 테두리 (--t-bg·--t-line·--t-soft)
+     인접한 카드끼리 색이 겹치지 않게 6가지 결을 돌려 가며 칠합니다.
+     글씨는 진한 먹색 그대로 → 저시력·어르신도 또렷하게 */
   .app{
+    --t-bg:#FFFFFF; --t-line:var(--orange); --t-soft:#FFF3DC;
     display:flex;flex-direction:column;gap:.12rem;
-    background:var(--card);border:2px solid var(--orange);
+    background:var(--t-bg);border:2px solid var(--t-line);
     border-radius:.8rem;padding:.4rem .48rem .36rem;
     text-decoration:none;color:inherit;box-shadow:0 .14rem .4rem rgba(58,40,25,.07);
     transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
     -webkit-tap-highlight-color:transparent;overflow:hidden;
   }
-  .app:hover,.app:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--orange-deep)}
+  main > .app[data-tone="1"]{--t-bg:#FFF3D3; --t-line:#DFA61F; --t-soft:#FFE6A6}   /* 꿀빛 */
+  main > .app[data-tone="2"]{--t-bg:#E7F4EC; --t-line:#2E7D5B; --t-soft:#CBE8D8}   /* 민트 */
+  main > .app[data-tone="3"]{--t-bg:#E8F1FC; --t-line:#2C6DA8; --t-soft:#CBDFF5}   /* 하늘 */
+  main > .app[data-tone="4"]{--t-bg:#F1ECFB; --t-line:#7551A6; --t-soft:#DCCFF1}   /* 라일락 */
+  main > .app[data-tone="5"]{--t-bg:#FDEBEF; --t-line:#C25468; --t-soft:#F7D2DB}   /* 분홍 */
+  main > .app[data-tone="6"]{--t-bg:#E6F3F4; --t-line:#24787C; --t-soft:#C9E6E8}   /* 청록 */
+  .app:hover,.app:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
   .app:focus-visible{outline:3px solid rgba(217,162,39,.55);outline-offset:2px}
   .app:active{transform:translateY(0) scale(.995)}
-  /* 카드 전체를 누르면 열리는 링크(카드 위에 겹쳐 놓기) + 오른쪽 아래 작은 QR 단추 */
+  /* 카드 위쪽 글(아이콘·이름·설명)은 ‘읽어 주기’ 영역 — 누르면 그 앱 이름+설명을 들려줌
+     오른쪽 아래 「바로 열기 →」 링크를 눌러야 그 앱이 열립니다 */
   .app{position:relative}
+  .app-main{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  /* 지금 읽어 주고 있는 카드 — 굵은 테두리로 한눈에 */
+  .app.speaking{border-color:var(--coffee);box-shadow:0 0 0 .18rem rgba(62,44,34,.22),var(--shadow)}
   /* 분류 탭에서 걸러 낸 카드는 자리·읽어 주기 모두에서 빠짐 */
   .app[hidden]{display:none !important}
   /* 탭을 눌러 새로 나타난 카드만 살짝 떠오르며 나타남 */
   .app.cat-in{animation:catIn .26s ease}
   @keyframes catIn{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){ .app.cat-in{animation:none} }
-  .app-link{position:absolute;inset:0;z-index:1;border-radius:inherit;text-decoration:none}
-  .app:focus-within{outline:3px solid rgba(217,162,39,.55);outline-offset:2px}
+  .app:focus-within{outline:3px solid rgba(62,44,34,.5);outline-offset:2px}
   .footrow{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-top:auto}
   .qchip{
     position:relative;z-index:2;flex:0 0 auto;
     display:inline-flex;align-items:center;justify-content:center;
     min-width:1.5rem;height:1.06rem;padding:0 .26rem;margin:0;
     font-family:inherit;font-size:.53rem;font-weight:900;letter-spacing:.04em;line-height:1;
-    color:#8A6A20;background:#FFF8E9;border:1.5px solid #E8D3A8;border-radius:.4rem;
+    color:#3E2C22;background:#FFFFFF;border:1.5px solid var(--t-line);border-radius:.4rem;
     cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
   .qchip:active{transform:scale(.94)}
@@ -437,8 +476,8 @@
     width:2.45rem;height:2.45rem;border-radius:.58rem;margin:0;
     display:flex;align-items:center;justify-content:center;
     font-size:1.4rem;line-height:1;
-    background:linear-gradient(160deg,#FFF3DC,#F9E5BE);
-    border:1.5px solid #F0DFBB;
+    background:#FFFFFF;
+    border:1.5px solid var(--t-line);
   }
   .app h2{
     grid-area:title;align-self:center;margin:0;min-width:0;
@@ -446,18 +485,23 @@
     letter-spacing:-.045em;color:var(--coffee);
   }
   .app p{
-    grid-area:sub;margin:0;font-size:.64rem;line-height:1.32;font-weight:700;color:var(--ink2);
+    grid-area:sub;margin:0;font-size:.64rem;line-height:1.32;font-weight:700;color:#46362A;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
   /* 작고 아담한 ‘바로 열기 →’ 알약 배지 (카드 전체 너비 님지 않게) */
   .open{
-    align-self:center;margin-top:0;
+    align-self:center;margin-top:0;position:relative;z-index:2;
     display:inline-flex;align-items:center;justify-content:center;gap:.16rem;
     background:linear-gradient(180deg,var(--gold-lite),var(--gold));
     color:#33260D;font-weight:900;font-size:.6rem;letter-spacing:-.01em;
+    border:1.5px solid #C08E1F;
     border-radius:999px;padding:.08rem .44rem;line-height:1.5;
+    text-decoration:none;
     box-shadow:0 .08rem .24rem rgba(217,162,39,.28);
+    -webkit-tap-highlight-color:transparent;
   }
+  .open:focus-visible{outline:3px solid rgba(62,44,34,.55);outline-offset:2px}
+  .open:active{transform:scale(.97)}
   .open .arrow{font-size:.95em;transform:translateY(-.02em)}
   .app:hover .open,.app:focus-visible .open{filter:brightness(1.04)}
 
@@ -513,6 +557,7 @@
     .mood{padding:.12rem .46rem;font-size:.62rem;gap:.18rem}
     .tip{font-size:.65rem;padding:.32rem .5rem}
     .ctl{padding:.2rem .62rem;font-size:.7rem;min-height:2.1rem}
+    .schip{min-width:1.5rem;height:1.15rem;font-size:.58rem;padding:0 .2rem}
     /* 초소형 화면: 2열은 너무 좁아 1열 아담 카드 (아이콘·이름·버튼 한 줄) */
     main{grid-template-columns:1fr;gap:.4rem}
     .app{flex-direction:row;align-items:center;gap:.5rem;padding:.45rem .55rem}
@@ -588,12 +633,13 @@
 
     <p class="tip">
       <b data-ko="📲 스마트폰 홈 화면에 추가해서 앱처럼 쓰세요." data-en="📲 Add it to your phone's home screen and use it like an app.">📲 스마트폰 홈 화면에 추가해서 앱처럼 쓰세요.</b>
-      <span data-ko="‘앱으로 설치하기’를 누르면 방법을 하나하나 알려 드려요." data-en="Tap ‘Install as an app’ and we will walk you through it.">‘앱으로 설치하기’를 누르면 방법을 하나하나 알려 드려요.</span>
+      <span data-ko="🔊 카드를 누르면 앱 이름과 설명을 읽어 드려요. 「바로 열기」를 누르면 그 앱이 열려요." data-en="🔊 Tap a card to hear its name and what it does. Tap “Open now” to open it.">🔊 카드를 누르면 앱 이름과 설명을 읽어 드려요. 「바로 열기」를 누르면 그 앱이 열려요.</span>
     </p>
 
     <div class="controls">
       <button class="ctl" id="langBtn" type="button" aria-pressed="false" aria-label="영어로 보기">🌐 <span data-ko="한 / EN" data-en="EN / 한">한 / EN</span></button>
       <button class="ctl" id="bigBtn" type="button" aria-pressed="false" aria-label="글씨 크게 보기">🔍 <span data-ko="글씨 크게" data-en="Bigger text">글씨 크게</span></button>
+      <button class="ctl snd" id="soundBtn" type="button" aria-pressed="true" aria-label="메뉴 소리 끄기" title="누르면 메뉴 읽어 주기를 꺼요"><span class="snd-e" aria-hidden="true">🔊</span> <span class="snd-w">소리 켜짐</span></button>
     </div>
 
     <div class="cats" id="cats" role="group" aria-label="앱 분류">
@@ -606,8 +652,7 @@
 
   <main>
 
-    <div class="app" data-app="table-customer" data-cat="life">
-      <a class="app-link" href="./menu-customer/" aria-label="바로 열기"></a>
+    <div class="app" data-app="table-customer" data-cat="life" data-tone="1">
       <div class="app-main">
         <span class="ico" aria-hidden="true">☕</span>
         <h2 data-ko="와글링 테이블 (손님용)" data-en="Wagling Table (Customer)">와글링 테이블 (손님용)</h2>
@@ -615,12 +660,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./menu-customer/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="table-owner" data-cat="life">
-      <a class="app-link" href="./menu-owner/" aria-label="바로 열기"></a>
+    <div class="app" data-app="table-owner" data-cat="life" data-tone="2">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📷</span>
         <h2 data-ko="와글링 테이블 (사장님용)" data-en="Wagling Table (Owner)">와글링 테이블 (사장님용)</h2>
@@ -628,12 +672,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./menu-owner/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="senior-home" data-cat="senior">
-      <a class="app-link" href="./senior/" aria-label="바로 열기"></a>
+    <div class="app" data-app="senior-home" data-cat="senior" data-tone="3">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🏡</span>
         <h2 data-ko="와글링 어르신" data-en="Wagling Senior">와글링 어르신</h2>
@@ -641,12 +684,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./senior/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="elder" data-cat="senior">
-      <a class="app-link" href="./elder-menu/" aria-label="바로 열기"></a>
+    <div class="app" data-app="elder" data-cat="senior" data-tone="4">
       <div class="app-main">
         <span class="ico" aria-hidden="true">👴</span>
         <h2 data-ko="어르신용 와글링 테이블" data-en="Wagling Elder Table">어르신용 와글링 테이블</h2>
@@ -654,12 +696,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./elder-menu/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="caregiver" data-cat="life">
-      <a class="app-link" href="./caregiver/" aria-label="바로 열기"></a>
+    <div class="app" data-app="caregiver" data-cat="life" data-tone="5">
       <div class="app-main">
         <span class="ico" aria-hidden="true">💗</span>
         <h2 data-ko="와글링 요양돌봄" data-en="Wagling Caregiver">와글링 요양돌봄</h2>
@@ -667,12 +708,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./caregiver/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="storage" data-cat="life">
-      <a class="app-link" href="./storage/" aria-label="바로 열기"></a>
+    <div class="app" data-app="storage" data-cat="life" data-tone="6">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📦</span>
         <h2 data-ko="와글링 잡동사니정리" data-en="Wagling Tidy">와글링 잡동사니정리</h2>
@@ -680,12 +720,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./storage/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="cart" data-cat="life">
-      <a class="app-link" href="./fridge/" aria-label="바로 열기"></a>
+    <div class="app" data-app="cart" data-cat="life" data-tone="1">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🛒</span>
         <h2 data-ko="와글링 장바구니" data-en="Wagling Cart">와글링 장바구니</h2>
@@ -693,12 +732,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./fridge/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="pill" data-cat="senior">
-      <a class="app-link" href="./care/" aria-label="바로 열기"></a>
+    <div class="app" data-app="pill" data-cat="senior" data-tone="2">
       <div class="app-main">
         <span class="ico" aria-hidden="true">💊</span>
         <h2 data-ko="와글링 효도 약통" data-en="Wagling Pill Box">와글링 효도 약통</h2>
@@ -706,12 +744,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./care/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="phone" data-cat="senior">
-      <a class="app-link" href="./phonebook/" aria-label="바로 열기"></a>
+    <div class="app" data-app="phone" data-cat="senior" data-tone="3">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📞</span>
         <h2 data-ko="와글링 전화부" data-en="Wagling Phonebook">와글링 전화부</h2>
@@ -719,12 +756,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./phonebook/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="namecard" data-cat="life">
-      <a class="app-link" href="./namecard/" aria-label="바로 열기"></a>
+    <div class="app" data-app="namecard" data-cat="life" data-tone="4">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📇</span>
         <h2 data-ko="와글링 명함집" data-en="Wagling Namecards">와글링 명함집</h2>
@@ -732,12 +768,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./namecard/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="trip" data-cat="life">
-      <a class="app-link" href="./dining/" aria-label="바로 열기"></a>
+    <div class="app" data-app="trip" data-cat="life" data-tone="5">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🍽️</span>
         <h2 data-ko="와글링 한국식당" data-en="Wagling Korean Dining">와글링 한국식당</h2>
@@ -745,12 +780,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./dining/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="party" data-cat="life">
-      <a class="app-link" href="./party/" aria-label="바로 열기"></a>
+    <div class="app" data-app="party" data-cat="life" data-tone="6">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🎄</span>
         <h2 data-ko="와글링 홀리데이 파티" data-en="Wagling Holiday Party">와글링 홀리데이 파티</h2>
@@ -758,12 +792,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./party/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="lyrics" data-cat="life">
-      <a class="app-link" href="./lyrics/" aria-label="바로 열기"></a>
+    <div class="app" data-app="lyrics" data-cat="life" data-tone="1">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🎤</span>
         <h2 data-ko="와글링 노래방" data-en="Wagling Karaoke">와글링 노래방</h2>
@@ -771,12 +804,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./lyrics/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="schedule" data-cat="life">
-      <a class="app-link" href="./schedule/" aria-label="바로 열기"></a>
+    <div class="app" data-app="schedule" data-cat="life" data-tone="2">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📅</span>
         <h2 data-ko="와글링 스케줄" data-en="Wagling Schedule">와글링 스케줄</h2>
@@ -784,12 +816,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./schedule/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="piano" data-cat="play">
-      <a class="app-link" href="./piano/" aria-label="바로 열기"></a>
+    <div class="app" data-app="piano" data-cat="play" data-tone="3">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🎹</span>
         <h2 data-ko="와글링 피아노" data-en="Wagling Piano">와글링 피아노</h2>
@@ -797,12 +828,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./piano/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="lang" data-cat="play">
-      <a class="app-link" href="./pronounce/" aria-label="바로 열기"></a>
+    <div class="app" data-app="lang" data-cat="play" data-tone="4">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🔤</span>
         <h2 data-ko="와글링 외국어" data-en="Wagling Language">와글링 외국어</h2>
@@ -810,12 +840,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./pronounce/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="fit" data-cat="life">
-      <a class="app-link" href="./fit/" aria-label="바로 열기"></a>
+    <div class="app" data-app="fit" data-cat="life" data-tone="5">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🏃</span>
         <h2 data-ko="와글링 운동" data-en="Wagling Fit">와글링 운동</h2>
@@ -823,12 +852,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./fit/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="fortune" data-cat="life">
-      <a class="app-link" href="./fortune/" aria-label="바로 열기"></a>
+    <div class="app" data-app="fortune" data-cat="life" data-tone="6">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🔮</span>
         <h2 data-ko="와글링 운세" data-en="Wagling Fortune">와글링 운세</h2>
@@ -836,12 +864,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./fortune/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="card" data-cat="life">
-      <a class="app-link" href="./card/" aria-label="바로 열기"></a>
+    <div class="app" data-app="card" data-cat="life" data-tone="1">
       <div class="app-main">
         <span class="ico" aria-hidden="true">💳</span>
         <h2 data-ko="와글링 가계부" data-en="Waggling Ledger">와글링 가계부</h2>
@@ -849,12 +876,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./card/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="autopay" data-cat="life">
-      <a class="app-link" href="./autopay/" aria-label="바로 열기"></a>
+    <div class="app" data-app="autopay" data-cat="life" data-tone="2">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📅</span>
         <h2 data-ko="와글링 자동이체" data-en="Wagling Auto-pay">와글링 자동이체</h2>
@@ -862,12 +888,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./autopay/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="cardmaker" data-cat="life">
-      <a class="app-link" href="./card-maker/" aria-label="바로 열기"></a>
+    <div class="app" data-app="cardmaker" data-cat="life" data-tone="3">
       <div class="app-main">
         <span class="ico" aria-hidden="true">💌</span>
         <h2 data-ko="와글링 카드꾸미기" data-en="Wagling Card Maker">와글링 카드꾸미기</h2>
@@ -875,12 +900,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./card-maker/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="diary" data-cat="life">
-      <a class="app-link" href="./diary/" aria-label="바로 열기"></a>
+    <div class="app" data-app="diary" data-cat="life" data-tone="4">
       <div class="app-main">
         <span class="ico" aria-hidden="true">💎</span>
         <h2 data-ko="다이아몬드 성 탈출 다꾸" data-en="Diamond Castle Diary">다이아몬드 성 탈출 다꾸</h2>
@@ -888,12 +912,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./diary/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="sansu" data-cat="play">
-      <a class="app-link" href="./sansu/" aria-label="바로 열기"></a>
+    <div class="app" data-app="sansu" data-cat="play" data-tone="5">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🧮</span>
         <h2 data-ko="와글링 산수" data-en="Wagling Numbers">와글링 산수</h2>
@@ -901,12 +924,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./sansu/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="math" data-cat="play">
-      <a class="app-link" href="./math/" aria-label="바로 열기"></a>
+    <div class="app" data-app="math" data-cat="play" data-tone="6">
       <div class="app-main">
         <span class="ico" aria-hidden="true">📘</span>
         <h2 data-ko="와글링 수학" data-en="Wagling Math">와글링 수학</h2>
@@ -914,12 +936,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./math/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="brain" data-cat="play">
-      <a class="app-link" href="./brain/" aria-label="바로 열기"></a>
+    <div class="app" data-app="brain" data-cat="play" data-tone="1">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🧩</span>
         <h2 data-ko="와글링 치매예방" data-en="Wagling Brain Play">와글링 치매예방</h2>
@@ -927,12 +948,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./brain/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="english-hole" data-cat="play">
-      <a class="app-link" href="./english-hole/" aria-label="바로 열기"></a>
+    <div class="app" data-app="english-hole" data-cat="play" data-tone="2">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🕳️</span>
         <h2 data-ko="와글링 영어블랙홀" data-en="Wagling English Black Hole">와글링 영어블랙홀</h2>
@@ -940,12 +960,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./english-hole/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="science" data-cat="play">
-      <a class="app-link" href="./science/" aria-label="바로 열기"></a>
+    <div class="app" data-app="science" data-cat="play" data-tone="3">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🔬</span>
         <h2 data-ko="와글링 과학" data-en="Wagling Science">와글링 과학</h2>
@@ -953,12 +972,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./science/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="garden" data-cat="life">
-      <a class="app-link" href="./garden/" aria-label="바로 열기"></a>
+    <div class="app" data-app="garden" data-cat="life" data-tone="4">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🌱</span>
         <h2 data-ko="와글링 텃밭" data-en="Wagling Garden">와글링 텃밭</h2>
@@ -966,12 +984,11 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./garden/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
-    <div class="app" data-app="tour" data-cat="life">
-      <a class="app-link" href="./tour/" aria-label="바로 열기"></a>
+    <div class="app" data-app="tour" data-cat="life" data-tone="5">
       <div class="app-main">
         <span class="ico" aria-hidden="true">🏯</span>
         <h2 data-ko="와글링 한국여행" data-en="Wagling Korea Travel">와글링 한국여행</h2>
@@ -979,7 +996,7 @@
       </div>
       <div class="footrow">
         <button type="button" class="qchip" aria-haspopup="dialog" aria-label="QR 코드 보기">QR</button>
-        <span class="open" aria-hidden="true"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></span>
+        <a class="open" href="./tour/"><span data-ko="바로 열기" data-en="Open now">바로 열기</span> <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
@@ -1055,6 +1072,7 @@
 </div>
 
 <div class="miniToast" id="miniToast" role="status" aria-live="polite"></div>
+<div class="srLive" id="srLive" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 (function(){
   var root = document.documentElement;
@@ -1086,6 +1104,7 @@
     syncCatAria();
     /* 설치 버튼 둘째 줄·열려 있는 설치 안내 판도 새 언어로 */
     try{ syncTopInstall(); }catch(e){}
+    try{ renderSound(); }catch(e){}
     try{ if(modal && !modal.hidden) openInstall(); }catch(e){}
   }
 
@@ -1101,6 +1120,270 @@
   });
   bigBtn.addEventListener('click', function(){
     applyBig(!root.classList.contains('big'));
+  });
+
+  /* ═════════ 🔊 메뉴 읽어 주기 — Web Speech API(speechSynthesis) ═════════
+     시각이 불편한 분도 소리만 듣고 앱을 찾을 수 있게:
+     · 카드(아이콘·이름·설명)를 톡 누르면 → 이동하지 않고 「이름. 설명」을 읽어 줌
+     · 「바로 열기 →」를 누르면 → 「○○을 엽니다」 짧게 읽고 그 앱으로 이동
+     · 카드마다 작은 🔊 단추 → 이름+설명을 다시 듣기
+     · 분류 탭(전체·어르신용·생활·놀이) → 탭 이름을 짧게
+     · 위의 🔊 소리 단추로 켜고 끔(이 기기에 기억) — 기본은 켜짐
+     읽는 동안은 화면에도 같은 말을 살짝 띄우고(스크린리더용 aria-live 는 따로), 카드 테두리를 굵게 */
+  var soundBtn = document.getElementById('soundBtn');
+  var srLive   = document.getElementById('srLive');
+  var KEY_SND  = 'wagling.portal.sound';
+  var sndEngine = null;
+  try{
+    if(window.speechSynthesis && window.SpeechSynthesisUtterance) sndEngine = window.speechSynthesis;
+  }catch(e){}
+  var soundOn = load(KEY_SND) !== '0';
+  var voiceKo = null, voiceEn = null, sndSeq = 0, sndDone = null, sndNavCancel = null;
+
+  function pickVoice(lang){
+    if(!sndEngine) return null;
+    var want = String(lang).toLowerCase(), exact = null, loose = null, list = [];
+    try{ list = sndEngine.getVoices() || []; }catch(e){ list = []; }
+    for(var i = 0; i < list.length; i++){
+      var lg = String(list[i].lang || '').replace('_', '-').toLowerCase();
+      if(!lg) continue;
+      if(lg === want && !exact) exact = list[i];
+      else if(!loose && lg.slice(0, 2) === want.slice(0, 2)) loose = list[i];
+    }
+    return exact || loose || null;
+  }
+  function refreshVoices(){ voiceKo = pickVoice('ko-KR'); voiceEn = pickVoice('en-US'); }
+  if(sndEngine){
+    refreshVoices();
+    try{ sndEngine.addEventListener('voiceschanged', refreshVoices); }
+    catch(e){ try{ sndEngine.onvoiceschanged = refreshVoices; }catch(e2){} }
+  }
+
+  /* 화면·스크린리더에 같은 안내말을 남김 */
+  function announce(text){
+    if(!srLive || !text) return;
+    srLive.textContent = '';
+    setTimeout(function(){ srLive.textContent = text; }, 40);
+  }
+
+  function stopSpeech(){
+    sndSeq++;                       /* 지금까지의 읽기·이동 콜백은 모두 무효로 */
+    sndDone = null;
+    if(sndEngine){ try{ sndEngine.cancel(); }catch(e){} }
+    var sp = document.querySelectorAll('.app.speaking');
+    for(var i = 0; i < sp.length; i++) sp[i].classList.remove('speaking');
+  }
+
+  /* 글 읽기 — 다 읽었거나(읽지 못했으면) done 을 딱 한 번 부릅니다 */
+  function speak(text, done){
+    var fin = done || null;
+    var hadSpeech = false;
+    if(sndEngine){ try{ hadSpeech = !!(sndEngine.speaking || sndEngine.pending); }catch(e){} }
+    stopSpeech();
+    if(!soundOn || !sndEngine || !text){ if(fin) fin(); return false; }
+    var my = ++sndSeq;              /* 이 읽기의 번호 — 더 새 읽기가 시작되면 무시됨 */
+    var u, myTimer = null, closed = false;
+    try{ u = new SpeechSynthesisUtterance(text); }catch(e){ if(fin) fin(); return false; }
+    u.lang = isEn() ? 'en-US' : 'ko-KR';
+    var v = isEn() ? voiceEn : voiceKo;
+    if(!v){ refreshVoices(); v = isEn() ? voiceEn : voiceKo; }
+    if(v) u.voice = v;
+    u.rate   = isEn() ? 1.04 : 1.08;   /* 또렷하되 답답하지 않게 */
+    u.pitch  = 1;
+    u.volume = 1;
+    var finish = function(){
+      if(closed) return;
+      closed = true;
+      if(myTimer){ clearTimeout(myTimer); myTimer = null; }
+      if(my !== sndSeq) return;     /* 이미 새로운 읽기가 시작됨 — 옛 콜백은 조용히 버림 */
+      sndDone = null;
+      if(fin) fin();
+    };
+    sndDone = finish;
+    u.onend = finish;
+    u.onerror = finish;
+    /* onend 가 안 오는 기기에서도 멈추지 않게 — 글 길이에 맞춘 안전 시간 */
+    myTimer = setTimeout(finish, Math.max(1400, Math.min(4000, 600 + String(text).length * 150)));
+    var start = function(){
+      try{
+        if(sndEngine.paused) sndEngine.resume();
+        sndEngine.speak(u);
+      }catch(e){ finish(); }
+    };
+    if(hadSpeech) setTimeout(start, 70); else start();   /* 방금 읽던 말을 끊고 바로 새로 읽기 */
+    return true;
+  }
+
+  /* 읽기 좋게 — 괄호는 쉼표처럼, 공백 정리 */
+  function cleanSpoken(t){
+    return String(t || '').replace(/[()（）\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function cardName(card){
+    var h2 = card ? card.querySelector('h2') : null;
+    if(!h2) return '';
+    return cleanSpoken(isEn() ? (h2.getAttribute('data-en') || h2.textContent)
+                              : (h2.getAttribute('data-ko') || h2.textContent));
+  }
+  function cardSub(card){
+    var p = card ? card.querySelector('p') : null;
+    if(!p) return '';
+    return cleanSpoken(isEn() ? (p.getAttribute('data-en') || p.textContent)
+                              : (p.getAttribute('data-ko') || p.textContent));
+  }
+  function cardOf(el){
+    var t = el;
+    while(t && t.nodeType === 1){
+      if(t.classList && t.classList.contains('app')) return t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+  /* ‘○○을/를 엽니다’ — 받침에 맞춰 조사를 고름 */
+  function withObjectParticle(name){
+    var n = String(name || '').replace(/[^0-9A-Za-z\uAC00-\uD7A3]+$/, '');
+    var ch = n.slice(-1);
+    if(!/[\uAC00-\uD7A3]/.test(ch)) return name + ' 을';
+    var code = ch.charCodeAt(0) - 0xAC00;
+    return name + ((code % 28) ? '을' : '를');
+  }
+
+  /* 카드 위쪽(아이콘·이름·설명)을 누르면 — 이동하지 않고 이름 + 설명 읽기 */
+  function hearCard(card, chip){
+    if(!card) return;
+    var name = cardName(card), sub = cardSub(card);
+    var text = sub ? name + '. ' + sub : name;
+    announce(text);
+    var started = speak(text, function(){
+      card.classList.remove('speaking');
+      if(chip) chip.classList.remove('playing');
+    });
+    if(started){
+      card.classList.add('speaking');
+      if(chip) chip.classList.add('playing');
+    }
+  }
+
+  /* 카드마다 작은 🔊 단추 — QR 단추 옆에 (이동하지 않음) */
+  function buildListenChips(){
+    var cards = document.querySelectorAll('main > .app');
+    for(var i = 0; i < cards.length; i++){
+      var foot = cards[i].querySelector('.footrow');
+      if(!foot || foot.querySelector('.schip')) continue;
+      var group = document.createElement('span');
+      group.className = 'chipgroup';
+      var q = foot.querySelector('.qchip');
+      if(q){ foot.insertBefore(group, q); group.appendChild(q); }
+      else { foot.insertBefore(group, foot.firstChild); }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'schip';
+      b.innerHTML = '<span aria-hidden="true">🔊</span>';
+      group.appendChild(b);
+    }
+  }
+
+  function renderSound(){
+    if(!soundBtn) return;
+    var on = soundOn;
+    soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', on ? T('메뉴 소리 끄기', 'Turn menu sound off') : T('메뉴 소리 켜기', 'Turn menu sound on'));
+    soundBtn.setAttribute('title', on ? T('누르면 메뉴 읽어 주기를 꺼요', 'Tap to turn menu reading off') : T('누르면 메뉴 이름을 읽어 드려요', 'Tap to read menu names aloud'));
+    var e = soundBtn.querySelector('.snd-e'), w = soundBtn.querySelector('.snd-w');
+    if(e) e.textContent = on ? '🔊' : '🔇';
+    if(w) w.textContent = on ? T('소리 켜짐', 'Sound on') : T('소리 꺼짐', 'Sound off');
+  }
+  function applySound(on){
+    soundOn = !!on;
+    store(KEY_SND, soundOn ? '1' : '0');
+    renderSound();
+  }
+  if(soundBtn){
+    soundBtn.addEventListener('click', function(){
+      applySound(!soundOn);
+      if(soundOn){
+        var msg = T('소리를 켰어요. 카드를 누르면 이름과 설명을 읽어 드려요.', 'Sound is on. Tap a card and I will read its name and what it does.');
+        announce(msg);
+        speak(msg);
+      } else {
+        stopSpeech();
+        toast(T('🔇 소리를 껐어요', '🔇 Sound off'));
+      }
+    });
+  }
+  renderSound();
+  window.addEventListener('pagehide', function(){ try{ if(sndEngine) sndEngine.cancel(); }catch(e){} });
+
+  /* 카드의 🔊 — 이동하지 않고 이름 + 설명만 듣기 */
+  document.addEventListener('click', function(e){
+    var t = e.target, chip = null;
+    while(t && t.nodeType === 1){
+      if(t.classList && t.classList.contains('schip')){ chip = t; break; }
+      t = t.parentNode;
+    }
+    if(!chip) return;
+    e.preventDefault();
+    var card = cardOf(chip);
+    if(!card) return;
+    if(!soundOn){
+      var msg = T('소리가 꺼져 있어요. 위의 🔊 소리 켜짐을 누르면 들을 수 있어요.', 'Sound is off. Turn on the 🔊 sound button above to listen.');
+      announce(msg);
+      toast(msg);
+      return;
+    }
+    hearCard(card, chip);
+  });
+
+  /* 카드 위쪽(아이콘·이름·설명·여백) — 여기서는 이동하지 않고 읽어 주기만 */
+  document.addEventListener('click', function(e){
+    var t = e.target, card = null;
+    while(t && t.nodeType === 1){
+      if(t.classList && t.classList.contains('app')){ card = t; break; }
+      t = t.parentNode;
+    }
+    if(!card) return;
+    /* 「바로 열기」·QR·🔊 단추는 각자 처리 */
+    if(e.target.closest && e.target.closest('.open, .qchip, .schip')) return;
+    if(!soundOn){
+      var off = T('소리가 꺼져 있어요. 위의 🔊 소리 켜짐을 누르면 들을 수 있어요.', 'Sound is off. Turn on the 🔊 sound button above to listen.');
+      toast(off);
+      return;
+    }
+    hearCard(card, null);
+  });
+
+  /* 「바로 열기 →」 — 「○○을 엽니다」 짧게 읽고 그 앱으로 이동 */
+  document.addEventListener('click', function(e){
+    if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;  /* 새 탭 열기 등은 그대로 */
+    var t = e.target, link = null;
+    while(t && t.nodeType === 1){
+      if(t.classList && t.classList.contains('open')){ link = t; break; }
+      t = t.parentNode;
+    }
+    if(!link) return;
+    var href = link.getAttribute('href');
+    if(!href || href.charAt(0) === '#') return;
+    var card = cardOf(link), name = cardName(card);
+    if(!soundOn || !sndEngine || !name) return;   /* 소리가 꺼져 있으면 원래처럼 바로 이동 */
+    e.preventDefault();
+    var said = T(withObjectParticle(name) + ' 엽니다', 'Opening ' + name);
+    announce(said);
+    /* 이전에 누른 「열기」는 취소 — 마지막으로 누른 앱만 열기 */
+    if(sndNavCancel){ try{ sndNavCancel(); }catch(err){} sndNavCancel = null; }
+    var moved = false, cancelled = false, guard = null;
+    var cancelNav = function(){ cancelled = true; if(guard){ clearTimeout(guard); guard = null; } };
+    sndNavCancel = cancelNav;
+    var go = function(){
+      if(moved || cancelled) return;
+      moved = true;
+      sndNavCancel = null;
+      if(guard){ clearTimeout(guard); guard = null; }
+      try{ location.assign(link.href); }catch(err2){ location.href = href; }
+    };
+    /* 읽기가 늦어도 답답하지 않게 — 2.6초 뒤에는 이동 */
+    guard = setTimeout(go, 2600);
+    var started = speak(said, go);
+    if(started) card.classList.add('speaking');
+    else { clearTimeout(guard); go(); }
   });
 
   /* ═════════ 🗓 오늘 날짜 · 🌤 날씨 · 🕊 마음 동그라미 ═════════ */
@@ -1601,7 +1884,7 @@
 
   function appQrOpen(card){
     if(!appQrModal || !card) return;
-    var a  = card.querySelector('.app-link');
+    var a  = card.querySelector('.open');
     var h2 = card.querySelector('h2');
     var p  = card.querySelector('p');
     var en = isEn();
@@ -1642,24 +1925,34 @@
     }
   });
 
-  /* 카드 링크·QR 단추 읽어 주기(한/EN) */
+  /* 카드·단추 읽어 주기(한/EN) — 스크린리더도 같은 구조로 읽도록 */
   function syncCardAria(){
     var en = isEn();
-    var cards = document.querySelectorAll('.app');
+    buildListenChips();
+    var cards = document.querySelectorAll('main > .app');
     for(var i = 0; i < cards.length; i++){
-      var c = cards[i], a = c.querySelector('.app-link'), q = c.querySelector('.qchip');
+      var c = cards[i];
+      var op = c.querySelector('.open'), q = c.querySelector('.qchip'), s = c.querySelector('.schip');
       var h2 = c.querySelector('h2'), p = c.querySelector('p');
       var name = h2 ? (en ? h2.getAttribute('data-en') : h2.getAttribute('data-ko')) : '';
-      var sub  = p  ? (en ? p.getAttribute('data-en')  : p.getAttribute('data-ko'))  : '';
       if(!name) continue;
       if(h2 && !h2.id) h2.id = 'appT' + i;
-      if(a && h2){
-        a.setAttribute('aria-labelledby', h2.id);
-        a.removeAttribute('aria-label');
+      if(p && !p.id) p.id = 'appP' + i;
+      /* 카드 한 덩어리 — 제목(이름)과 설명을 함께 읽어 줌 */
+      c.setAttribute('role', 'group');
+      if(h2) c.setAttribute('aria-labelledby', h2.id);
+      if(p)  c.setAttribute('aria-describedby', p.id);
+      if(op){
+        op.setAttribute('aria-label', en ? name + ' · open this app' : name + ' · 이 앱 열기');
+        op.setAttribute('title', en ? 'Open ' + name : name + ' 열기');
       }
       if(q){
-        q.setAttribute('aria-label', (en ? name + ' QR code · show big' : name + ' QR 코드 · 크게 보기'));
+        q.setAttribute('aria-label', en ? name + ' QR code · show big' : name + ' QR 코드 · 크게 보기');
         q.setAttribute('title', en ? 'Show the QR code' : 'QR 코드 크게 보기');
+      }
+      if(s){
+        s.setAttribute('aria-label', en ? 'Hear ' + name + ' and what it does' : name + ' 이름과 설명 듣기');
+        s.setAttribute('title', en ? 'Listen without opening' : '이동하지 않고 듣기');
       }
     }
   }
@@ -1762,7 +2055,10 @@
   countCats();
   for(var ci = 0; ci < catBtns.length; ci++){
     catBtns[ci].addEventListener('click', function(){
-      applyCat(this.getAttribute('data-cat'));
+      var k = this.getAttribute('data-cat');
+      applyCat(k);
+      /* 탭 이름을 짧게 읽어 줌(소리가 켜져 있을 때만) */
+      if(soundOn) speak(catTxt(k));
     });
   }
   window.addEventListener('hashchange', function(){
