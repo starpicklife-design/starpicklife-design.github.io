@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#E7F5FC">
-<meta name="description" content="방사선사 국시 연습 — 방사선이론·방사선응용·의료관계법규·실기(실무) 80문항과 대학 전공 기초 13과목 195문항, 기초부터 차근차근 5지선다·상세 해설·오답노트·암기카드·실전 모의고사. 가입 없음, 광고 없음, 100% 무료.">
-<title>방사선사 국시 연습 · 4과목 80문항 + 대학 전공 기초 195문항</title>
+<meta name="description" content="방사선사 국시 연습 — 방사선이론·방사선응용·의료관계법규·실기(실무) 80문항과 대학 전공 기초 13과목 390문항(총 470문항), 기초부터 차근차근 5지선다·상세 해설·오답노트·암기카드·실전 모의고사. 가입 없음, 광고 없음, 100% 무료.">
+<title>방사선사 국시 연습 · 4과목 80문항 + 대학 전공 기초 390문항(총 470문항)</title>
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -318,7 +318,7 @@
       <div class="logo" aria-hidden="true">🩻</div>
       <div class="brand-txt">
         <h1>방사선사 국시 연습</h1>
-        <p>국시 4과목 80 · 대학 전공 기초 195문항</p>
+        <p>국시 4과목 80 · 대학 전공 기초 390문항</p>
       </div>
     </div>
 
@@ -631,6 +631,7 @@
     });
     h += '<div class="card" style="margin-top:12px"><div style="font-size:.84rem;font-weight:900;color:var(--navy);margin-bottom:4px">이렇게 공부해 보세요</div><div style="font-size:.8rem;font-weight:700;color:var(--ink2);line-height:1.6">① 1번부터 기초 문제로 몸을 풀고 ② 해설로 이유를 확인하고 ③ 별표(⭐)를 눌러 두었다가 시험 전날 다시 보세요. 틀린 문제는 오답노트에 자동으로 쌓이고, 맞히면 칭찬이 나옵니다.</div></div>';
     h += '<div class="navrow" style="margin-top:2px"><button type="button" class="btn ghost" data-go="uni">🎓 대학 전공 기초 보기</button></div>';
+    h += '<div class="navrow"><button type="button" class="btn ghost" data-act="reset-exam">🔄 기록 초기화</button></div>';
     $('#v-subjects').innerHTML = h;
   }
 
@@ -647,6 +648,7 @@
     h += '</div>';
 
     h += '<div class="navrow" style="margin-top:0;margin-bottom:6px"><button type="button" class="btn" data-act="start-uni-all">' + (a.done ? '안 푼 문제부터 이어 풀기' : '전체 ' + UNTOTAL + '문항 풀기') + '</button></div>';
+    h += '<div class="navrow" style="margin-top:0;margin-bottom:6px"><button type="button" class="btn ghost" data-act="reset-uni">🔄 기록 초기화</button></div>';
     h += '<p class="hint">전공 과목을 처음 배우는 사람도 부담 없이 풀 수 있는 기초 문제만 모았어요. 틀려도 괜찮으니 해설을 읽으며 하나씩 익혀 보세요.</p>';
 
     GRP.forEach(function(grp){
@@ -1100,6 +1102,8 @@
     switch (act) {
       case 'start-subject': startSubject(b.getAttribute('data-sid')); break;
       case 'start-uni-all': startUnivAll(); break;
+      case 'reset-exam': askReset('exam'); break;
+      case 'reset-uni': askReset('uni'); break;
       case 'opt': answerOpt(parseInt(b.getAttribute('data-i'), 10)); break;
       case 'next': nextQ(); break;
       case 'prev': prevQ(); break;
@@ -1131,9 +1135,28 @@
     }
   });
 
+  /* ═══════════ 기록 초기화 ═══════════ */
+  function askReset(track){
+    var isUni = (track === 'uni');
+    var label = isUni ? '대학 전공 기초' : '국시 4과목';
+    var list = isUni ? (UD.questions || []) : (D.questions || []);
+    var ids = list.map(function(q){ return q.id; });
+    var done = 0;
+    for (var i = 0; i < ids.length; i++) { if (S.ans[ids[i]]) done++; }
+    if (!done) { toast(label + ' 풀이 기록이 아직 없어요. 한 문제부터 풀어 보세요 😊'); return; }
+    var ok = window.confirm('[' + label + '] 풀이 기록 ' + done + '문항을 처음부터 다시 풀 수 있게 초기화할까요?\n\n맞힌·틀린 기록과 정답률이 0%가 됩니다. 북마크와 암기카드 외움 표시는 그대로 남아요.');
+    if (!ok) return;
+    for (var j = 0; j < ids.length; j++) { delete S.ans[ids[j]]; }
+    save();
+    toast('기록이 초기화됐어요. 처음부터 다시 풀어 보세요!');
+    if (cur.v === 'uni') renderUni();
+    else if (cur.v === 'subjects') renderSubjects();
+    else if (cur.v === 'home') renderHome();
+    else render(cur);
+  }
+
   function toggleBm(){
-    if (!QZ || QZ.finished) return;
-    var id = QZ.ids[QZ.i];
+    if (!QZ || QZ.finished) return;    var id = QZ.ids[QZ.i];
     if (S.bm[id]) { delete S.bm[id]; toast('북마크를 풀었어요'); }
     else { S.bm[id] = 1; toast('⭐ 북마크에 담았어요'); }
     save(); renderQuiz();
