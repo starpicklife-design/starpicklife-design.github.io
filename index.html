@@ -442,8 +442,8 @@
   .app:hover,.app:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
   .app:focus-visible{outline:3px solid rgba(217,162,39,.55);outline-offset:2px}
   .app:active{transform:translateY(0) scale(.995)}
-  /* 카드 위쪽 글(아이콘·이름·설명)은 ‘읽어 주기’ 영역 — 누르면 그 앱 이름+설명을 들려줌
-     오른쪽 아래 「바로 열기 →」 링크를 눌러야 그 앱이 열립니다 */
+  /* 카드는 통째로 ‘바로 열기’ — 톡 누르면 앱 이름만 읽으면서 곧바로 그 앱으로 이동
+     (QR·🔊 단추만 이동하지 않고 제자리에서 각자 동작) */
   .app{position:relative}
   .app-main{cursor:pointer;-webkit-tap-highlight-color:transparent}
   /* 지금 읽어 주고 있는 카드 — 굵은 테두리로 한눈에 */
@@ -633,7 +633,7 @@
 
     <p class="tip">
       <b data-ko="📲 스마트폰 홈 화면에 추가해서 앱처럼 쓰세요." data-en="📲 Add it to your phone's home screen and use it like an app.">📲 스마트폰 홈 화면에 추가해서 앱처럼 쓰세요.</b>
-      <span data-ko="🔊 카드를 누르면 앱 이름과 설명을 읽어 드려요. 「바로 열기」를 누르면 그 앱이 열려요." data-en="🔊 Tap a card to hear its name and what it does. Tap “Open now” to open it.">🔊 카드를 누르면 앱 이름과 설명을 읽어 드려요. 「바로 열기」를 누르면 그 앱이 열려요.</span>
+      <span data-ko="🔊 카드를 한 번 누르면 앱 이름을 읽으면서 바로 그 앱이 열려요." data-en="🔊 Tap a card once: it says the app name and opens right away.">🔊 카드를 한 번 누르면 앱 이름을 읽으면서 바로 그 앱이 열려요.</span>
     </p>
 
     <div class="controls">
@@ -1127,9 +1127,9 @@
 
   /* ═════════ 🔊 메뉴 읽어 주기 — Web Speech API(speechSynthesis) ═════════
      시각이 불편한 분도 소리만 듣고 앱을 찾을 수 있게:
-     · 카드(아이콘·이름·설명)를 톡 누르면 → 이동하지 않고 「이름. 설명」을 읽어 줌
-     · 「바로 열기 →」를 누르면 → 「○○을 엽니다」 짧게 읽고 그 앱으로 이동
-     · 카드마다 작은 🔊 단추 → 이름+설명을 다시 듣기
+     · 카드(아이콘·이름·설명·여백)나 「바로 열기 →」를 톡 누르면 → 한 번에 그 앱으로 이동
+       (이름만 읽으면서 곧바로 넘어감 — 설명은 읽지 않아 기다림이 없음)
+     · 카드마다 작은 🔊 단추 → 이동하지 않고 이름+설명을 듣기
      · 분류 탭(전체·어르신용·생활·놀이) → 탭 이름을 짧게
      · 위의 🔊 소리 단추로 켜고 끔(이 기기에 기억) — 기본은 켜짐
      읽는 동안은 화면에도 같은 말을 살짝 띄우고(스크린리더용 aria-live 는 따로), 카드 테두리를 굵게 */
@@ -1141,7 +1141,8 @@
     if(window.speechSynthesis && window.SpeechSynthesisUtterance) sndEngine = window.speechSynthesis;
   }catch(e){}
   var soundOn = load(KEY_SND) !== '0';
-  var voiceKo = null, voiceEn = null, sndSeq = 0, sndDone = null, sndNavCancel = null;
+  var voiceKo = null, voiceEn = null, sndSeq = 0, sndDone = null;
+  var navLeaving = false;   /* 카드를 눌러 이동하는 중 — 말이 끊기지 않게 취소하지 않음 */
 
   function pickVoice(lang){
     if(!sndEngine) return null;
@@ -1177,8 +1178,9 @@
     for(var i = 0; i < sp.length; i++) sp[i].classList.remove('speaking');
   }
 
-  /* 글 읽기 — 다 읽었거나(읽지 못했으면) done 을 딱 한 번 부릅니다 */
-  function speak(text, done){
+  /* 글 읽기 — 다 읽었거나(읽지 못했으면) done 을 딱 한 번 부릅니다
+     onstart: 소리가 실제로 시작되는 순간(카드 이동을 ‘읽으면서’ 바로 시작할 때 씀) */
+  function speak(text, done, onstart){
     var fin = done || null;
     var hadSpeech = false;
     if(sndEngine){ try{ hadSpeech = !!(sndEngine.speaking || sndEngine.pending); }catch(e){} }
@@ -1205,6 +1207,7 @@
     sndDone = finish;
     u.onend = finish;
     u.onerror = finish;
+    if(onstart) u.onstart = function(){ if(closed) return; try{ onstart(); }catch(e){} };
     /* onend 가 안 오는 기기에서도 멈추지 않게 — 글 길이에 맞춘 안전 시간 */
     myTimer = setTimeout(finish, Math.max(1400, Math.min(4000, 600 + String(text).length * 150)));
     var start = function(){
@@ -1241,15 +1244,6 @@
     }
     return null;
   }
-  /* ‘○○을/를 엽니다’ — 받침에 맞춰 조사를 고름 */
-  function withObjectParticle(name){
-    var n = String(name || '').replace(/[^0-9A-Za-z\uAC00-\uD7A3]+$/, '');
-    var ch = n.slice(-1);
-    if(!/[\uAC00-\uD7A3]/.test(ch)) return name + ' 을';
-    var code = ch.charCodeAt(0) - 0xAC00;
-    return name + ((code % 28) ? '을' : '를');
-  }
-
   /* 카드 위쪽(아이콘·이름·설명)을 누르면 — 이동하지 않고 이름 + 설명 읽기 */
   function hearCard(card, chip){
     if(!card) return;
@@ -1307,7 +1301,7 @@
     soundBtn.addEventListener('click', function(){
       applySound(!soundOn);
       if(soundOn){
-        var msg = T('소리를 켰어요. 카드를 누르면 이름과 설명을 읽어 드려요.', 'Sound is on. Tap a card and I will read its name and what it does.');
+        var msg = T('소리를 켰어요. 카드를 누르면 이름을 읽으면서 바로 열려요.', 'Sound is on. Tap a card: it says the name and opens right away.');
         announce(msg);
         speak(msg);
       } else {
@@ -1317,7 +1311,10 @@
     });
   }
   renderSound();
-  window.addEventListener('pagehide', function(){ try{ if(sndEngine) sndEngine.cancel(); }catch(e){} });
+  window.addEventListener('pagehide', function(){
+    if(navLeaving) return;   /* 카드를 눌러 넘어가는 중이면 이름 읽기를 끝까지 */
+    try{ if(sndEngine) sndEngine.cancel(); }catch(e){}
+  });
 
   /* 카드의 🔊 — 이동하지 않고 이름 + 설명만 듣기 */
   document.addEventListener('click', function(e){
@@ -1339,57 +1336,62 @@
     hearCard(card, chip);
   });
 
-  /* 카드 위쪽(아이콘·이름·설명·여백) — 여기서는 이동하지 않고 읽어 주기만 */
-  document.addEventListener('click', function(e){
-    var t = e.target, card = null;
-    while(t && t.nodeType === 1){
-      if(t.classList && t.classList.contains('app')){ card = t; break; }
-      t = t.parentNode;
+  /* 카드 톡(이름·아이콘·설명·여백·「바로 열기」) → 앱 이름만 읽으면서 곧바로 그 앱으로
+     · 한 번 누르면 바로 열림 — 두 번 누를 필요 없음
+     · 이름을 읽기 시작한 뒤 아주 짧게만(NAV_LEAD) 기다렸다가 넘어가
+       소리가 통째로 씹히지 않으면서도 답답하지 않게 */
+  var NAV_LEAD = 160;   /* 이름이 들리기 시작한 뒤 넘어가기까지(아주 짧게) */
+  function cardLink(card){
+    if(!card) return null;
+    var a = card.querySelector('a.open[href]');
+    if(a) return a;
+    var all = card.querySelectorAll('a[href]'), i;
+    for(i = 0; i < all.length; i++){
+      var h = all[i].getAttribute('href');
+      if(h && h.charAt(0) !== '#') return all[i];
     }
-    if(!card) return;
-    /* 「바로 열기」·QR·🔊 단추는 각자 처리 */
-    if(e.target.closest && e.target.closest('.open, .qchip, .schip')) return;
-    if(!soundOn){
-      var off = T('소리가 꺼져 있어요. 위의 🔊 소리 켜짐을 누르면 들을 수 있어요.', 'Sound is off. Turn on the 🔊 sound button above to listen.');
-      toast(off);
-      return;
-    }
-    hearCard(card, null);
-  });
+    return null;
+  }
+  function openCard(card, link){
+    var target = link || cardLink(card);
+    if(!card || !target) return false;
+    var href = target.getAttribute('href') || '';
+    if(!href || href.charAt(0) === '#') return false;
+    var name = cardName(card);
+    var moved = false, timer = null;
+    var go = function(){
+      if(moved) return;
+      moved = true;
+      if(timer){ clearTimeout(timer); timer = null; }
+      navLeaving = true;        /* 넘어가면서 이름 읽기가 끊기지 않게 취소하지 않음 */
+      var url = target.href || href;
+      try{ location.assign(url); }catch(err){ location.href = href; }
+    };
+    if(!name || !soundOn || !sndEngine){ go(); return true; }   /* 소리가 꺼져 있으면 말 없이 바로 */
+    announce(name);
+    var started = speak(name, null, function(){                 /* 이름만 — 설명은 읽지 않음 */
+      /* 이름 소리가 실제로 시작되면 → 아주 짧게만 두고 곧바로 그 앱으로 */
+      if(moved) return;
+      if(timer){ clearTimeout(timer); timer = null; }
+      timer = setTimeout(go, NAV_LEAD);
+    });
+    if(started) card.classList.add('speaking');
+    /* 소리가 시작되지 않는 기기에서도 기다리지 않게 — 0.9초 뒤에는 그냥 이동 */
+    timer = setTimeout(go, started ? 900 : 0);
+    return true;
+  }
 
-  /* 「바로 열기 →」 — 「○○을 엽니다」 짧게 읽고 그 앱으로 이동 */
+  /* 카드 안 어디를 눌러도 한 번에 열림(QR·🔊 단추만 제자리에서 각자 동작) */
   document.addEventListener('click', function(e){
     if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;  /* 새 탭 열기 등은 그대로 */
-    var t = e.target, link = null;
-    while(t && t.nodeType === 1){
-      if(t.classList && t.classList.contains('open')){ link = t; break; }
-      t = t.parentNode;
-    }
-    if(!link) return;
-    var href = link.getAttribute('href');
-    if(!href || href.charAt(0) === '#') return;
-    var card = cardOf(link), name = cardName(card);
-    if(!soundOn || !sndEngine || !name) return;   /* 소리가 꺼져 있으면 원래처럼 바로 이동 */
+    var t = e.target;
+    if(!t || t.nodeType !== 1) return;
+    if(t.closest && t.closest('.qchip, .schip')) return;
+    var link = (t.closest && t.closest('a.open')) || null;
+    var card = link ? cardOf(link) : cardOf(t);
+    if(!card) return;
+    if(!openCard(card, link)) return;   /* 열 주소가 없는 카드는 그대로 */
     e.preventDefault();
-    var said = T(withObjectParticle(name) + ' 엽니다', 'Opening ' + name);
-    announce(said);
-    /* 이전에 누른 「열기」는 취소 — 마지막으로 누른 앱만 열기 */
-    if(sndNavCancel){ try{ sndNavCancel(); }catch(err){} sndNavCancel = null; }
-    var moved = false, cancelled = false, guard = null;
-    var cancelNav = function(){ cancelled = true; if(guard){ clearTimeout(guard); guard = null; } };
-    sndNavCancel = cancelNav;
-    var go = function(){
-      if(moved || cancelled) return;
-      moved = true;
-      sndNavCancel = null;
-      if(guard){ clearTimeout(guard); guard = null; }
-      try{ location.assign(link.href); }catch(err2){ location.href = href; }
-    };
-    /* 읽기가 늦어도 답답하지 않게 — 2.6초 뒤에는 이동 */
-    guard = setTimeout(go, 2600);
-    var started = speak(said, go);
-    if(started) card.classList.add('speaking');
-    else { clearTimeout(guard); go(); }
   });
 
   /* ═════════ 🗓 오늘 날짜 · 🌤 날씨 · 🕊 마음 동그라미 ═════════ */
