@@ -1,4 +1,5 @@
-/* ⚡ 와글링월드게임 (Waggling World Games) · 가벼운 Service Worker (v10)
+/* ⚡ 와글링월드게임 (Waggling World Games) · 가벼운 Service Worker (v11)
+   - v11: 🪁 와글링 가족 윷놀이 카드(게임 8종) 반영 · 새 화면이 바로 보이도록 캐시 이름을 올림
    - v10: 📷 QR 생성기(qr.js)도 함께 캐시 — 인터넷이 끊겨도 QR 그림은 그대로 보임
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 게임방 껍데기만 열리도록 캐시
    - 이 앱 폴더(/games/) 밖의 요청은 절대 가로채지 않음 → 루트 허브·다른 앱과 충돌 없음
@@ -6,7 +7,7 @@
    - 외부(다른 사이트·유튜브·날씨 API) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'watt-games-v10';
+const CACHE = 'watt-games-v11';
 const CACHE_PREFIX = 'watt-games-';
 const SHELL = [
   './',
@@ -45,7 +46,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    /* 이 앱의 옛 캐시(watt-games-v1~v9)만 정리 — 다른 앱 캐시는 남겨 둔다 */
+    /* 이 앱의 옛 캐시(watt-games-v1~v10)만 정리 — 다른 앱 캐시는 남겨 둔다 */
     await Promise.all(
       keys
         .filter((k) => k !== CACHE && k.indexOf(CACHE_PREFIX) === 0)
