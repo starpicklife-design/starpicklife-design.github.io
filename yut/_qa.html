@@ -16,6 +16,7 @@
   var SIZES = [[320,568],[360,640],[390,844]];
   var CAPTURE = '<script>window.__qaErrs=[];window.addEventListener("error",function(e){window.__qaErrs.push((e.message||"error")+" @line"+(e.lineno||0)+":"+(e.colno||0))});window.addEventListener("unhandledrejection",function(e){window.__qaErrs.push("rejection:"+e.reason)});<\/script>';
   var report = {};
+  var summary = {};
   var out = document.getElementById('out');
 
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -60,7 +61,7 @@
   }
   function measure(f, label){
     var w = f.contentWindow, d = f.contentDocument;
-    report[label] = {
+    var rec = {
       fonts: fonts(d),
       of: overflowList(d),
       trunc: truncated(d),
@@ -70,7 +71,10 @@
              ls: (function(){ try { return w.localStorage.getItem('wagleYut.big'); } catch(e){ return 'n/a'; } })() },
       scroll: { sh: d.documentElement.scrollHeight, ch: d.documentElement.clientHeight }
     };
-    out.textContent = JSON.stringify(report, null, 1);
+    report[label] = rec;
+    summary[label] = (rec.of.docOverflowX ? 'OF' + rec.of.docOverflowX : 'of0') + ' oe' + rec.of.offscreen.length +
+      ' tr' + rec.trunc.length + ' er' + rec.errs.length + (rec.big.cls ? ' BIG' : '') + (rec.scroll.sh > rec.scroll.ch ? ' VSCROLL' : '');
+    out.textContent = 'SUMMARY\n' + Object.keys(summary).map(function(k){ return k + ': ' + summary[k]; }).join('\n') + '\n\n' + JSON.stringify(report, null, 1);
   }
 
   async function run(){
