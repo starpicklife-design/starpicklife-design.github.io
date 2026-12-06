@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>yut QA (임시)</title>
+<style>
+  body{margin:0;background:#222;color:#eee;font:13px/1.4 monospace}
+  #row{display:flex;gap:12px;padding:10px;align-items:flex-start}
+  .cell{position:relative}
+  .cell .tag{position:absolute;left:0;top:0;z-index:5;background:#000c;color:#fff;font-size:11px;padding:1px 4px}
+  iframe{border:1px solid #555;background:#fff;display:block}
+  #out{position:fixed;right:8px;top:8px;max-width:560px;max-height:930px;overflow:auto;background:#000d;padding:8px;white-space:pre-wrap;font-size:11.5px;border:1px solid #444}
+</style></head>
+<body>
+<div id="row"></div>
+<pre id="out">loading…</pre>
+<script>
+(function(){
+  var SIZES = [[320,568],[360,640],[390,844]];
+  var CAPTURE = '<script>window.__qaErrs=[];window.addEventListener("error",function(e){window.__qaErrs.push((e.message||"error")+" @line"+(e.lineno||0)+":"+(e.colno||0))});window.addEventListener("unhandledrejection",function(e){window.__qaErrs.push("rejection:"+e.reason)});<\/script>';
+  var report = {};
+  var out = document.getElementById('out');
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function overflowList(doc){
+    var vw = doc.documentElement.clientWidth, bad = [];
+    doc.querySelectorAll('*').forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && (r.right > vw + 1.5 || r.left < -1.5)) {
+        var id = el.id ? '#'+el.id : (el.className && typeof el.className === 'string' ? '.'+el.className.split(' ')[0] : el.tagName.toLowerCase());
+        bad.push(id + '[' + Math.round(r.left) + '~' + Math.round(r.right) + ']');
+      }
+    });
+    return { docOverflowX: doc.documentElement.scrollWidth - vw, vw: vw, offscreen: bad.slice(0, 6) };
+  }
+
+  function fonts(doc){
+    var pick = {h1:'.head h1', sub:'.head .sub', date:'.datebar', qbtn:'.qbtn', tbName:'.turnbar .tb-name',
+      tbHint:'.turnbar .tb-hint', chip:'.actions .chip', bigbtn:'.actions .bigbtn', hint:'.hintline',
+      lead:'.sheetCard .lead', modeSub:'.mode .sub', rules:'.rules', pvName:'.pv .pv-nm', bigBtn:'#bigBtn'};
+    var o = {};
+    Object.keys(pick).forEach(function(k){
+      var el = doc.querySelector(pick[k]);
+      if (el) { var cs = getComputedStyle(el); o[k] = Math.round(parseFloat(cs.fontSize)*10)/10; }
+    });
+    return o;
+  }
+
+  function measure(f, label){
+    var w = f.contentWindow, d = f.contentDocument;
+    report[label] = {
+      fonts: fonts(d),
+      of: overflowList(d),
+      errs: (w.__qaErrs || []).slice(),
+      big: { cls: d.documentElement.classList.contains('big'),
+             pressed: d.querySelector('#bigBtn').getAttribute('aria-pressed'),
+             ls: (function(){ try { return w.localStorage.getItem('wagleYut.big'); } catch(e){ return 'n/a'; } })() },
+      bodyScroll: { sh: d.documentElement.scrollHeight, ch: d.documentElement.clientHeight }
+    };
+    out.textContent = JSON.stringify(report, null, 1);
+  }
+
+  async function run(){
+    var row = document.getElementById('row');
+    var frames = [];
+    for (var i = 0; i < SIZES.length; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      var tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = SIZES[i][0] + '×' + SIZES[i][1];
+      cell.appendChild(tag);
+      var f = document.createElement('iframe');
+      f.width = SIZES[i][0]; f.height = SIZES[i][1];
+      cell.appendChild(f);
+      row.appendChild(cell);
+      frames.push(f);
+    }
+    var html = await fetch('./index.html?qa=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); });
+    var doc = html.replace('<head>', '<head>' + CAPTURE);
+    for (var j = 0; j < frames.length; j++) {
+      var fr = frames[j];
+      await new Promise(function(res){ fr.onload = res; fr.srcdoc = doc; });
+    }
+    await sleep(2200);
+    frames.forEach(function(f, k){
+      report['frame' + k] = { size: SIZES[k][0] + 'x' + SIZES[k][1], hasApp: !!f.contentWindow.__yut, intro: !f.contentDocument.querySelector('#intro').hidden };
+    });
+    out.textContent = JSON.stringify(report, null, 1);
+
+    /* 안내 화면 측정 */
+    frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_intro'); });
+    /* 안내 건너뛰기 → 인원·말 고르기 */
+    frames.forEach(function(f){ try { f.contentDocument.querySelector('#introSkip').click(); } catch(e){} });
+    await sleep(600);
+    frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_setup'); });
+    /* 윷놀이 시작 → 게임 화면 */
+    frames.forEach(function(f){ try { f.contentDocument.querySelector('#startBtn').click(); } catch(e){} });
+    await sleep(1600);
+    frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_game'); });
+    /* 🔠 크게 토글 */
+    frames.forEach(function(f){ try { f.contentDocument.querySelector('#bigBtn').click(); } catch(e){} });
+    await sleep(500);
+    frames.forEach(function(f, k){ measure(f, SIZES[k][0] + '_big'); });
+    document.title = 'QA DONE';
+  }
+  run().catch(function(e){ out.textContent = 'QA ERROR ' + e; document.title = 'QA ERROR'; });
+})();
+</script>
+</body></html>
