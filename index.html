@@ -1096,6 +1096,9 @@
     }
     langBtn.setAttribute('aria-pressed', en ? 'true' : 'false');
     langBtn.setAttribute('aria-label', en ? '한국어로 보기' : 'View in English');
+    var shBtn = document.getElementById('shareCta');
+    if(shBtn) shBtn.setAttribute('aria-label', en ? 'Share with a friend' : '친구에게 공유하기');
+    try{ applyBig(root.classList.contains('big')); }catch(e){}
     store(KEY_L, lang);
     renderToday();
     renderMood();
@@ -1111,7 +1114,7 @@
   function applyBig(on){
     root.classList.toggle('big', !!on);
     bigBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    bigBtn.setAttribute('aria-label', on ? '보통 글씨로 보기' : '글씨 크게 보기');
+    bigBtn.setAttribute('aria-label', on ? T('보통 글씨로 보기', 'Use normal text size') : T('글씨 크게 보기', 'Show bigger text'));
     store(KEY_B, on ? '1' : '0');
   }
 
@@ -1188,7 +1191,7 @@
     var v = isEn() ? voiceEn : voiceKo;
     if(!v){ refreshVoices(); v = isEn() ? voiceEn : voiceKo; }
     if(v) u.voice = v;
-    u.rate   = isEn() ? 1.04 : 1.08;   /* 또렷하되 답답하지 않게 */
+    u.rate   = isEn() ? 1.0 : 0.98;   /* 또렷하되 답답하지 않게 */
     u.pitch  = 1;
     u.volume = 1;
     var finish = function(){
@@ -1286,7 +1289,7 @@
     if(!soundBtn) return;
     var on = soundOn;
     soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    soundBtn.setAttribute('aria-label', on ? T('메뉴 소리 끄기', 'Turn menu sound off') : T('메뉴 소리 켜기', 'Turn menu sound on'));
+    soundBtn.setAttribute('aria-label', on ? T('메뉴 읽어 주기 끄기', 'Turn menu reading off') : T('메뉴 읽어 주기 켜기', 'Turn menu reading on'));
     soundBtn.setAttribute('title', on ? T('누르면 메뉴 읽어 주기를 꺼요', 'Tap to turn menu reading off') : T('누르면 메뉴 이름을 읽어 드려요', 'Tap to read menu names aloud'));
     var e = soundBtn.querySelector('.snd-e'), w = soundBtn.querySelector('.snd-w');
     if(e) e.textContent = on ? '🔊' : '🔇';
