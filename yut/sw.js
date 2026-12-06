@@ -1,11 +1,11 @@
-/* 🪁 와글링 가족 윷놀이 · 가벼운 Service Worker (v1)
+/* 🪁 와글링 가족 윷놀이 · 가벼운 Service Worker (v2)
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기만 열리도록 캐시
    - 이 앱 폴더(/yut/) 밖의 요청은 절대 가로채지 않음 → 게임방·루트 허브·다른 앱과 충돌 없음
    - 캐시 정리도 이 앱 것(wagle-yut-*)만 지움 → 다른 앱의 오프라인 캐시는 그대로
    - 외부(날씨 API·다른 사이트) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'wagle-yut-v1';
+const CACHE = 'wagle-yut-v2';
 const CACHE_PREFIX = 'wagle-yut-';
 const SHELL = [
   './',
