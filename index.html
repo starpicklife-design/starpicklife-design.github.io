@@ -1224,11 +1224,22 @@
   function cleanSpoken(t){
     return String(t || '').replace(/[()（）\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  /* 음성으로 읽을 이름 — 앞의 브랜드 이름(‘와글링 ’·‘와글 ’)은 빼고 핵심 이름만
+     (예: 와글링 테이블 → 테이블, 와글 효도 약통 → 효도 약통)
+     화면에 보이는 카드 제목과 스크린리더용 aria-label 은 그대로 둡니다 */
+  function hearName(t){
+    var s = String(t || '');
+    if(!isEn()){
+      var cut = s.replace(/^와글링\s*/, '').replace(/^와글\s*/, '');
+      if(cut) s = cut;          /* 이름이 ‘와글링’ 하나뿐이면 그대로 읽음 */
+    }
+    return s;
+  }
   function cardName(card){
     var h2 = card ? card.querySelector('h2') : null;
     if(!h2) return '';
-    return cleanSpoken(isEn() ? (h2.getAttribute('data-en') || h2.textContent)
-                              : (h2.getAttribute('data-ko') || h2.textContent));
+    return hearName(cleanSpoken(isEn() ? (h2.getAttribute('data-en') || h2.textContent)
+                                       : (h2.getAttribute('data-ko') || h2.textContent)));
   }
   function cardSub(card){
     var p = card ? card.querySelector('p') : null;
