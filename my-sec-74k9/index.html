@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0F2A43" />
+<meta name="robots" content="noindex, nofollow" />
+<!-- 📲 폰 홈 화면 설치(PWA) · 개인용 공부 앱 (주소는 공개하지 않고 혼자만 씀) -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="정보보안" />
+<meta name="description" content="나만의 정보보안 — 그림과 일상 비유로 배우는 해킹 방어, 내 폰·계정 방어부터 네트워크·웹 해킹, 암호와 법규까지. 기록은 이 기기에만 저장됩니다." />
+<title>나만의 정보보안 · 그림으로 배우는 해킹 방어</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L54 12 V30 C54 46 44 55 32 60 C20 55 10 46 10 30 V12 Z' fill='%230F2A43'/%3E%3Cpath d='M22 31 L29 38 L43 22' stroke='%2377E0B0' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --paper:#F7FAF7; --card:#FFFFFF; --ink:#16261F; --ink2:#5C6B64;
+  --navy:#0F2A43; --navy2:#173E5F;
+  --green:#177A5B; --green-d:#0E5C43; --green-bg:#E7F6EF; --green-line:#B7E0CD;
+  --blue:#2464A4; --blue-d:#1A4E82; --blue-bg:#EAF3FC; --blue-line:#C4DCF0;
+  --amber:#B87400; --amber-bg:#FFF5DC; --amber-line:#F0D792;
+  --red:#C23A2B; --red-bg:#FDECEA; --red-line:#EFBCB5;
+  --purple:#5A4FA8; --purple-d:#433A85; --purple-bg:#F1EEFC; --purple-line:#D3CBEF;
+  --line:#DFE8E2; --line2:#DCE6E0; --soft:#F1F7F3;
+  --shadow:0 2px 10px rgba(20,50,40,.08);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:18px;-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
+html.big{font-size:21px}
+body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  line-height:1.55;padding-bottom:calc(4.4rem + env(safe-area-inset-bottom));
+  word-break:keep-all;overflow-wrap:break-word}
+[hidden]{display:none !important}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+button,a,label,select,input,textarea{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2A5566;outline-offset:2px}
+img,svg{max-width:100%}
+p{margin:0}
+ul,ol{margin:.35rem 0;padding-left:1.15rem}
+li{margin:.12rem 0}
+strong{font-weight:900}
+code{font-family:var(--mono);font-size:.88em;background:#EDF4F0;border-radius:.3rem;padding:.05em .3em;color:#1E4D3A}
+
+/* ── 머리말 ─────────────────────────── */
+.top{background:linear-gradient(158deg,#0B1F33 0%,#123C57 55%,#1E5B57 100%);color:#F2FBF6;
+  padding:calc(.6rem + env(safe-area-inset-top)) .8rem .72rem;box-shadow:0 3px 14px rgba(10,30,40,.25)}
+.toprow{display:flex;align-items:flex-start;gap:.5rem}
+.toprow .brand{flex:1 1 auto;min-width:0}
+.top h1{margin:0;font-size:1.12rem;line-height:1.2;font-weight:900;letter-spacing:-.035em}
+.top .sub{margin:.14rem 0 0;font-size:.7rem;font-weight:800;opacity:.92;letter-spacing:-.01em}
+.bigbtn{flex:0 0 auto;border:1px solid rgba(242,251,246,.45);background:rgba(255,255,255,.13);color:#F2FBF6;
+  border-radius:.6rem;min-width:2.6rem;min-height:2.4rem;font-size:.72rem;font-weight:900;line-height:1.1;padding:.3rem .35rem}
+.bigbtn[aria-pressed="true"]{background:#9FE8C5;color:#0B3A2A;border-color:#9FE8C5}
+.dateline{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin-top:.5rem}
+.pill{display:inline-flex;align-items:center;gap:.28rem;background:rgba(255,255,255,.14);
+  border:1px solid rgba(242,251,246,.28);border-radius:999px;padding:.16rem .55rem;font-size:.73rem;font-weight:900;letter-spacing:-.01em}
+.pill.fire{background:rgba(120,224,176,.2);border-color:rgba(120,224,176,.5)}
+
+/* ── 본문 ───────────────────────────── */
+main{padding:.75rem .7rem 0;max-width:30rem;margin:0 auto}
+section[data-tab]{display:none}
+section[data-tab].active{display:block}
+.lead{font-size:.86rem;color:#3C5248;font-weight:700;line-height:1.55;margin:0 0 .7rem}
+h2.sec{font-size:1.08rem;margin:.2rem 0 .45rem;font-weight:900;letter-spacing:-.03em;color:#12271F}
+h2.sec .em{margin-right:.3rem}
+.h4{display:flex;align-items:center;gap:.4rem;font-size:.92rem;font-weight:900;color:#1E3A2F;margin:1rem 0 .35rem;letter-spacing:-.02em}
+.h4::before{content:"";width:.28rem;height:1.05rem;border-radius:3px;background:var(--green);flex:0 0 auto}
+.mini{font-size:.72rem;color:var(--ink2);font-weight:700}
+
+/* ── 카드 ───────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;box-shadow:var(--shadow);
+  overflow:hidden;margin:0 0 .7rem}
+.chead{display:flex;align-items:flex-start;gap:.55rem;width:100%;text-align:left;padding:.72rem .75rem .7rem;background:none}
+.chead:active{background:#F6FBF8}
+.chead .num{flex:0 0 auto;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;
+  font-size:.78rem;font-weight:900;background:var(--green-bg);color:var(--green-d);border:1px solid var(--green-line)}
+section[data-tab="net"] .chead .num{background:var(--blue-bg);color:var(--blue-d);border-color:var(--blue-line)}
+section[data-tab="web"] .chead .num{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+section[data-tab="crypto"] .chead .num{background:var(--purple-bg);color:var(--purple-d);border-color:var(--purple-line)}
+.chead .tx{flex:1 1 auto;min-width:0}
+.chead .ct{display:block;font-size:.97rem;font-weight:900;line-height:1.3;letter-spacing:-.025em;color:#14261E}
+.chead .ca{display:block;margin:.14rem 0 0;font-size:.73rem;font-weight:800;color:#6A7A72;line-height:1.35}
+.chev{flex:0 0 auto;width:1.4rem;height:1.4rem;display:grid;place-items:center;color:#8FA098;
+  transition:transform .18s ease;font-size:.8rem;margin-top:.1rem}
+.card.open .chev{transform:rotate(180deg)}
+.cbody{display:none;padding:0 .7rem .8rem;border-top:1px dashed var(--line2)}
+.card.open .cbody{display:block}
+.fig{background:var(--soft);border:1px solid var(--line2);border-radius:.8rem;padding:.4rem .3rem .3rem;margin:.5rem 0 .55rem}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:.66rem;font-weight:800;color:#7C8B83;text-align:center;padding:.2rem .3rem 0}
+.body p{font-size:.84rem;line-height:1.6;margin:.35rem 0;color:#26362E}
+.body p.tight{margin:.2rem 0}
+.body b{color:#0F3328}
+.note{border-radius:.7rem;padding:.5rem .6rem;font-size:.79rem;font-weight:700;line-height:1.55;margin:.5rem 0}
+.note .lbl{display:block;font-size:.64rem;font-weight:900;letter-spacing:.05em;margin-bottom:.1rem;opacity:.72}
+.note.tip{background:var(--amber-bg);border:1px solid var(--amber-line);color:#4B3500}
+.note.exam{background:var(--blue-bg);border:1px solid var(--blue-line);color:#173B59}
+.note.warn{background:var(--red-bg);border:1px solid var(--red-line);color:#5A1A14}
+.note.ok{background:var(--green-bg);border:1px solid var(--green-line);color:#14452F}
+.note.purple{background:var(--purple-bg);border:1px solid var(--purple-line);color:#332A66}
+.keyline{display:flex;flex-wrap:wrap;gap:.28rem;margin:.4rem 0}
+.tag{display:inline-block;font-size:.68rem;font-weight:900;background:#F0F6F2;border:1px solid #DCE8E0;
+  color:#3E5A4E;border-radius:999px;padding:.1rem .45rem}
+
+/* ── 표 ─────────────────────────────── */
+.tbwrap{overflow-x:auto;margin:.45rem 0 .3rem;-webkit-overflow-scrolling:touch}
+table.tb{width:100%;border-collapse:collapse;font-size:.7rem;line-height:1.42;min-width:0}
+.tb th{background:#EEF6F1;color:#24463A;font-weight:900;padding:.3rem .3rem;border:1px solid #D5E5DC;text-align:left;white-space:nowrap}
+.tb td{padding:.3rem .3rem;border:1px solid #E2EDE7;vertical-align:top}
+.tb td.c,.tb th.c{text-align:center}
+.tb .good{color:var(--green-d);font-weight:900}
+.tb .bad{color:var(--red);font-weight:900}
+.tb tr.hi td{background:#F0FAF2}
+.tb.mini2{font-size:.66rem}
+
+/* ── 홈 ─────────────────────────────── */
+.hero{background:linear-gradient(160deg,#EAF7F0,#FFFFFF 55%,#EAF3FC);border:1.5px solid #CFE9DC;
+  border-radius:1.1rem;padding:.8rem .8rem .75rem;box-shadow:var(--shadow);margin:0 0 .75rem}
+.hero h2{margin:0 0 .25rem;font-size:1.06rem;font-weight:900;letter-spacing:-.03em}
+.hero p{font-size:.82rem;color:#3E554B;font-weight:700;line-height:1.5}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.65rem 0 0}
+.qbtn{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;background:#fff;border:1.5px solid #C9E3D6;
+  border-radius:.8rem;padding:.5rem .55rem;text-align:left;box-shadow:0 2px 0 #DFEDE5}
+.qbtn:active{transform:translateY(1px);box-shadow:none}
+.qbtn .em{font-size:1.1rem;line-height:1.1}
+.qbtn .t{font-size:.8rem;font-weight:900;letter-spacing:-.02em}
+.qbtn .s{font-size:.66rem;font-weight:800;color:#75857C}
+.qbtn.full{grid-column:1 / -1;flex-direction:row;align-items:center;gap:.5rem}
+.qbtn.full .tx,.qbtn.full .t{display:flex;flex-direction:column;gap:.05rem}
+.qbtn.full .t{font-size:.82rem;font-weight:900;letter-spacing:-.02em}
+.qbtn.full .t .s{font-size:.66rem;color:#75857C;font-weight:800}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin:.5rem 0 .2rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.42rem .2rem;text-align:center}
+.stat b{display:block;font-size:1.02rem;font-weight:900;color:var(--navy);line-height:1.2}
+.stat span{font-size:.6rem;font-weight:800;color:#75857C;letter-spacing:-.01em}
+.mini2card{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.7rem .75rem;margin:0 0 .7rem;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(5rem + env(safe-area-inset-bottom));transform:translate(-50%,1rem);
+  background:#12332B;color:#EAFBF2;font-size:.78rem;font-weight:900;padding:.5rem .9rem;border-radius:999px;
+  box-shadow:0 8px 22px rgba(10,35,30,.32);opacity:0;pointer-events:none;transition:all .22s ease;z-index:60;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 필터 칩 ─────────────────────────── */
+.chips{display:flex;gap:.32rem;overflow-x:auto;padding:.15rem 0 .5rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid #CBDDD3;background:#fff;border-radius:999px;padding:.3rem .62rem;
+  font-size:.74rem;font-weight:900;color:#4E635A;letter-spacing:-.02em}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#EAFBF2}
+
+/* ── 버튼 ────────────────────────────── */
+.btn{border-radius:.6rem;padding:.4rem .66rem;font-size:.76rem;font-weight:900;border:1.5px solid #CFE0D7;
+  background:#fff;color:#274237;min-height:2.35rem;letter-spacing:-.01em}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#EAFBF2}
+.btn.ghost{background:#F3F9F5}
+.btn:disabled{opacity:.45}
+.prog{height:.45rem;background:#E3EDE6;border-radius:999px;overflow:hidden;margin:.3rem 0 .1rem}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#177A5B,#3FA97F);border-radius:999px;transition:width .25s}
+
+/* ── 퀴즈 ───────────────────────────── */
+.qbox{background:#fff;border:1.5px solid #CFE3D8;border-radius:1rem;padding:.8rem .75rem;box-shadow:var(--shadow);margin:0 0 .7rem}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:.4rem;font-size:.68rem;font-weight:900;color:#75857C;margin-bottom:.35rem}
+.qtext{font-size:.95rem;font-weight:900;line-height:1.5;letter-spacing:-.02em;color:#12271F;margin:.1rem 0 .6rem}
+.choice{display:block;width:100%;text-align:left;border:2px solid #DCE8E1;border-radius:.7rem;padding:.5rem .6rem;
+  font-size:.83rem;font-weight:700;line-height:1.45;margin:0 0 .38rem;background:#fff;color:#26362E}
+.choice:active{transform:translateY(1px)}
+.choice.ok{border-color:var(--green);background:var(--green-bg);color:#12402C}
+.choice.no{border-color:var(--red);background:var(--red-bg);color:#5A1A14}
+.choice .mark{display:inline-block;width:1.15rem;font-weight:900;color:#8A99A0}
+.choice.ok .mark{color:var(--green)}
+.choice.no .mark{color:var(--red)}
+.qbar{display:flex;gap:.4rem;align-items:center;margin-top:.25rem}
+.qbar .grow{flex:1 1 auto}
+.empty{text-align:center;color:#7E8E86;font-size:.82rem;font-weight:800;padding:1.2rem .6rem;background:#fff;
+  border:1px dashed #C6D6CD;border-radius:.8rem}
+.wrongitem{background:#fff;border:1px solid #E9DED9;border-radius:.75rem;padding:.55rem .6rem;margin:0 0 .45rem}
+.wrongitem .wq{font-size:.8rem;font-weight:900;line-height:1.45;color:#2A3B33}
+.wrongitem .wa{font-size:.72rem;font-weight:800;color:#8A5A52;margin-top:.2rem}
+.wrongitem .wc{font-size:.72rem;font-weight:800;color:#1E5C40;margin-top:.1rem}
+.wrongitem .we{font-size:.7rem;font-weight:700;color:#5C6B64;margin-top:.2rem;line-height:1.5}
+
+/* ── 하단 탭 ─────────────────────────── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(250,253,251,.97);border-top:1px solid #D8E5DD;
+  padding:.2rem .15rem calc(.22rem + env(safe-area-inset-bottom));box-shadow:0 -3px 16px rgba(20,50,40,.09);
+  backdrop-filter:saturate(140%) blur(6px)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;
+  min-height:2.75rem;text-decoration:none;color:#7C8B83;font-size:.6rem;font-weight:900;letter-spacing:-.02em;border-radius:.6rem}
+.tabbar a .ico{font-size:1.12rem;line-height:1.1;filter:grayscale(.35);opacity:.85}
+.tabbar a[aria-current="page"]{color:var(--green-d)}
+.tabbar a[aria-current="page"] .ico{filter:none;opacity:1;transform:translateY(-1px)}
+.tabbar a[aria-current="page"]::after{content:"";width:1.1rem;height:.16rem;border-radius:2px;background:var(--green);margin-top:.05rem}
+.tabbar a:active{background:#F0F7F3}
+
+.noscript{background:var(--red-bg);border:1px solid var(--red-line);color:#5A1A14;padding:.8rem;border-radius:.8rem;font-size:.85rem;font-weight:800}
+@media (max-width:359px){
+  html{font-size:17px}
+  .chead .ct{font-size:.93rem}
+  .tabbar a{font-size:.56rem}
+  .statgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:480px){ main{padding-top:1rem} }
+
+/* ── 📲 폰 홈 화면 설치 ─────────────────── */
+.pwaInst{display:none;width:100%;text-align:left;margin:0 0 .7rem;padding:0;
+  border:1.5px solid #A9D9C4;border-radius:1rem;background:linear-gradient(150deg,#EAF8F1,#DCF1E7);
+  box-shadow:0 2px 10px rgba(20,80,60,.10);color:var(--ink)}
+body.pwa-home .pwaInst{display:block}
+.pwaInst[hidden]{display:none !important}
+.pwaInst-in{display:flex;align-items:center;gap:.6rem;padding:.7rem .8rem}
+.pwaInst-em{flex:0 0 auto;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#177A5B;color:#fff;
+  display:grid;place-items:center;font-size:1.2rem;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.pwaInst-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+.pwaInst-mn{font-size:.95rem;font-weight:900;color:var(--green-d);letter-spacing:-.02em}
+.pwaInst-sb{font-size:.72rem;font-weight:700;color:#4B6A5D}
+.pwaInst-go{flex:0 0 auto;font-size:1.4rem;font-weight:900;color:#4E8F76}
+.pwaInst:active{transform:scale(.99)}
+
+.pwaSheet{position:fixed;inset:0;z-index:80;background:rgba(8,24,20,.52);display:flex;align-items:flex-end;justify-content:center}
+.pwaSheet[hidden]{display:none !important}
+.pwaSheet-card{width:100%;max-width:30rem;background:#fff;border-radius:1.2rem 1.2rem 0 0;
+  padding:1rem .9rem calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.pwaSheet-h{font-size:1.05rem;font-weight:900;color:var(--navy);margin:0 0 .35rem}
+.pwaSheet-lead{margin:0 0 .7rem;font-size:.82rem;font-weight:700;color:var(--ink2)}
+.pwaSheet-steps{list-style:none;margin:0 0 .6rem;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.pwaSheet-step{display:flex;align-items:center;gap:.55rem;background:#F3F9F5;border:1px solid #DCEAE1;
+  border-radius:.8rem;padding:.5rem .6rem;font-size:.83rem;font-weight:800;color:#21382E}
+.pwaSheet-num{flex:0 0 auto;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--green);color:#fff;
+  display:grid;place-items:center;font-size:.78rem;font-weight:900}
+.pwaSheet-txt{flex:1 1 auto;min-width:0}
+.pwaSheet-ui{flex:0 0 auto;font-size:1.05rem}
+.pwaSheet-tip{margin:0 0 .8rem;font-size:.75rem;font-weight:700;color:#6B7C74;line-height:1.5}
+.pwaSheet-ok{width:100%;padding:.8rem;border-radius:.9rem;background:var(--navy);color:#F2FBF6;
+  font-size:.95rem;font-weight:900;letter-spacing:-.02em}
+.pwaToast{position:fixed;left:50%;bottom:calc(5.6rem + env(safe-area-inset-bottom));transform:translate(-50%,.6rem);
+  z-index:90;background:#123C57;color:#F2FBF6;font-size:.82rem;font-weight:800;padding:.55rem .9rem;
+  border-radius:1rem;box-shadow:0 6px 20px rgba(0,10,20,.3);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;max-width:88vw;text-align:center}
+.pwaToast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <h1>나만의 정보보안</h1>
+      <p class="sub">그림으로 배우는 해킹 방어 · 정보보안기사</p>
+    </div>
+    <button class="bigbtn" id="bigBtn" type="button" aria-pressed="false" title="글씨 크기" aria-label="글씨 크게">가<big>＋</big></button>
+  </div>
+  <div class="dateline">
+    <span class="pill" id="todayPill">오늘 날짜</span>
+    <span class="pill fire" id="streakPill" hidden>🔥 1일째</span>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="noscript">이 앱은 화면을 움직이는 데 자바스크립트를 씁니다. 브라우저에서 자바스크립트를 허용해 주세요.</p></noscript>
+
+  <!-- 📲 폰 홈 화면 설치 — 홈 화면 앱으로 열면 저절로 숨김 -->
+  <button type="button" class="pwaInst" id="pwaInstBar" hidden
+    aria-label="폰 홈 화면에 나만의 정보보안 앱으로 담기">
+    <span class="pwaInst-in">
+      <span class="pwaInst-em" aria-hidden="true">📲</span>
+      <span class="pwaInst-tx">
+        <span class="pwaInst-mn">폰에 설치하기</span>
+        <span class="pwaInst-sb">홈 화면에 앱처럼 담아 두고 열어요</span>
+      </span>
+      <span class="pwaInst-go" aria-hidden="true">›</span>
+    </span>
+  </button>
+
+  <section data-tab="life" id="tab-life"></section>
+  <section data-tab="net" id="tab-net"></section>
+  <section data-tab="web" id="tab-web"></section>
+  <section data-tab="crypto" id="tab-crypto"></section>
+  <section data-tab="quiz" id="tab-quiz"></section>
+</main>
+
+<nav class="tabbar" aria-label="주요 화면">
+  <a href="#/life" data-tabbtn="life"><span class="ico">🛡️</span><span>내 방어</span></a>
+  <a href="#/net" data-tabbtn="net"><span class="ico">🌐</span><span>네트워크</span></a>
+  <a href="#/web" data-tabbtn="web"><span class="ico">💻</span><span>웹·시스템</span></a>
+  <a href="#/crypto" data-tabbtn="crypto"><span class="ico">🔑</span><span>암호·법규</span></a>
+  <a href="#/quiz" data-tabbtn="quiz"><span class="ico">🧩</span><span>퀴즈</span></a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 📲 홈 화면 설치 안내 판 (설치 창이 없을 때 단계 안내) -->
+<div class="pwaSheet" id="pwaSheet" hidden>
+  <div class="pwaSheet-card" role="dialog" aria-modal="true" aria-labelledby="pwaSheetTitle">
+    <h3 class="pwaSheet-h" id="pwaSheetTitle">📲 홈 화면에 앱으로 담기</h3>
+    <p class="pwaSheet-lead">한 번 담아 두면 인터넷이 느리거나 끊겨도 내 공부 앱이 바로 열려요.</p>
+    <ol class="pwaSheet-steps" id="pwaSheetSteps"></ol>
+    <p class="pwaSheet-tip" id="pwaSheetTip"></p>
+    <button type="button" class="pwaSheet-ok" id="pwaSheetOk">알겠어요</button>
+  </div>
+</div>
+<div class="pwaToast" id="pwaToast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== 그림 도우미 ===== */
+function vflow(items, opt){
+  opt = opt || {};
+  var rowH = opt.rowH || 48, w = 356, h = items.length * rowH + 10, g = '';
+  items.forEach(function(it, i){
+    var y = 6 + i * rowH, c = it.c || '#177A5B';
+    if (i < items.length - 1) g += '<line x1="30" y1="' + (y + 26) + '" x2="30" y2="' + (y + rowH + 6) + '" stroke="#C7D8CE" stroke-width="2.5" stroke-dasharray="4 4"/>';
+    g += '<circle cx="30" cy="' + (y + 14) + '" r="13" fill="' + c + '"/><text x="30" y="' + (y + 18.5) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">' + (i + 1) + '</text>';
+    g += '<text x="52" y="' + (y + 12) + '" font-size="12.5" font-weight="800" fill="#16324B">' + it.t + '</text>';
+    g += '<text x="52" y="' + (y + 29) + '" font-size="10.5" font-weight="700" fill="#5C6B64">' + it.s + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + (opt.alt || '단계 흐름도') + '">' + g + '</svg>';
+}
+function arrowDef(id, color){
+  color = color || '#7C93A8';
+  return '<defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + color + '"/></marker></defs>';
+}
+function face(cx, cy, r, mood, color){
+  mood = mood || 'bad'; color = color || '#C23A2B';
+  var g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#F6D3B4" stroke="#C99B72" stroke-width="1.2"/>';
+  var ex = r * 0.42, ey = -r * 0.2;
+  if (mood === 'bad'){
+    g += '<line x1="' + (cx - ex - 3) + '" y1="' + (cy + ey - 2) + '" x2="' + (cx - ex + 3) + '" y2="' + (cy + ey) + '" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round"/>';
+    g += '<line x1="' + (cx + ex - 3) + '" y1="' + (cy + ey) + '" x2="' + (cx + ex + 3) + '" y2="' + (cy + ey - 2) + '" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round"/>';
+    g += '<path d="M' + (cx - 5) + ' ' + (cy + r * 0.45) + ' Q' + cx + ' ' + (cy + r * 0.1) + ' ' + (cx + 5) + ' ' + (cy + r * 0.45) + '" stroke="' + color + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  } else {
+    g += '<circle cx="' + (cx - ex) + '" cy="' + (cy + ey) + '" r="1.6" fill="' + color + '"/><circle cx="' + (cx + ex) + '" cy="' + (cy + ey) + '" r="1.6" fill="' + color + '"/>';
+    g += '<path d="M' + (cx - 5) + ' ' + (cy + r * 0.3) + ' Q' + cx + ' ' + (cy + r * 0.65) + ' ' + (cx + 5) + ' ' + (cy + r * 0.3) + '" stroke="' + color + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  }
+  return g;
+}
+
+/* ===== 개념 카드 데이터 ===== */
+var CONCEPTS = [
+/* ───────── 탭 1. 내 폰·계정 해킹 방어 ───────── */
+{
+  id: 'phish', tab: 'life', k: '사회공학',
+  t: '피싱 · 스미싱 낚시 구조',
+  a: '긴급하다 → 링크 → 가짜 사이트',
+  figcap: '자물쇠(HTTPS)는 암호화일 뿐, 진짜 사이트라는 뜻이 아니에요',
+  svg: '<svg viewBox="0 0 360 240" role="img" aria-label="피싱 문자에서 가짜 사이트, 가짜 사이트에서 공격자로 이어지는 낚시 구조 그림">'
+    + '<rect x="0" y="0" width="360" height="240" fill="#FFFDF8"/>'
+    + arrowDef('p1a', '#C23A2B') + arrowDef('p1b', '#C23A2B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">① 낚시 바늘</text><text x="14" y="40" font-size="10" font-weight="800" fill="#C23A2B">문자·메일·메신저</text>'
+    + '<rect x="14" y="52" width="104" height="92" rx="10" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<rect x="24" y="64" width="84" height="12" rx="4" fill="#F6C9C3"/><text x="66" y="73.5" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">[긴급] 서비스 정지</text>'
+    + '<rect x="24" y="82" width="84" height="9" rx="3" fill="#FADCD8"/><rect x="24" y="96" width="84" height="9" rx="3" fill="#FADCD8"/>'
+    + '<rect x="30" y="112" width="72" height="14" rx="7" fill="#C23A2B"/><text x="66" y="122.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">bit.ly/긴급링크</text>'
+    + '<path d="M118 96 L146 96" stroke="#C23A2B" stroke-width="2.4" fill="none" marker-end="url(#p1a)"/>'
+    + '<text x="136" y="172" font-size="12" font-weight="900" fill="#16324B">② 가짜 사이트</text>'
+    + '<rect x="128" y="58" width="118" height="110" rx="8" fill="#fff" stroke="#C9B08A" stroke-width="2"/>'
+    + '<rect x="128" y="58" width="118" height="20" rx="8" fill="#EFE6D2"/><rect x="128" y="70" width="118" height="8" fill="#EFE6D2"/>'
+    + '<circle cx="140" cy="68" r="2.6" fill="#C23A2B"/><circle cx="149" cy="68" r="2.6" fill="#D9A74A"/><circle cx="158" cy="68" r="2.6" fill="#7FB069"/>'
+    + '<text x="190" y="72" font-size="9" font-weight="900" fill="#B23A2B" text-anchor="middle">은행-이벤트.co.kr</text>'
+    + '<rect x="142" y="88" width="90" height="12" rx="3" fill="#F4EFE6"/><text x="148" y="97" font-size="8" font-weight="800" fill="#8A7A5C">아이디</text>'
+    + '<rect x="142" y="106" width="90" height="12" rx="3" fill="#F4EFE6"/><text x="148" y="115" font-size="8" font-weight="800" fill="#8A7A5C">비밀번호</text>'
+    + '<rect x="142" y="124" width="90" height="14" rx="4" fill="#2C7B57"/><text x="187" y="134.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">🔒 로그인</text>'
+    + '<text x="187" y="152" font-size="7.5" font-weight="800" fill="#8E2A20" text-anchor="middle">자물쇠는 있지만 진짜 은행이 아님</text>'
+    + '<path d="M246 96 L272 96" stroke="#C23A2B" stroke-width="2.4" fill="none" marker-end="url(#p1b)"/>'
+    + '<text x="258" y="172" font-size="12" font-weight="900" fill="#16324B">③ 도둑몸</text>'
+    + '<rect x="262" y="62" width="84" height="102" rx="8" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/>'
+    + face(304, 96, 16, 'bad', '#6A2A22')
+    + '<rect x="276" y="120" width="56" height="11" rx="3" fill="#3A2F70"/><text x="304" y="128.5" font-size="8" font-weight="900" fill="#E8E2FF" text-anchor="middle">ID · PW · 카드</text>'
+    + '<rect x="276" y="136" width="56" height="11" rx="3" fill="#3A2F70"/><text x="304" y="144.5" font-size="8" font-weight="900" fill="#E8E2FF" text-anchor="middle">OTP 코드</text>'
+    + '<text x="180" y="200" font-size="10.5" font-weight="900" fill="#8E2A20" text-anchor="middle">낚시대는 세 단계로 걸어요: 긴급한 꼬리말 → 가짜 링크 → 가짜 로그인</text>'
+    + '<text x="180" y="218" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">스미싱은 이 구조가 문자로 온 것뿐이에요</text>'
+    + '</svg>',
+  body: '<p><b>피싱은 "진짜처럼 꾸민 가짜"로 정보를 낚는 수법</b>이에요. 메일·메신저로 오면 피싱, <b>문자(SMS)로 오면 스미싱</b>, 전화로 꾸며내면 보이스피싱입니다.</p>'
+    + '<p>구조는 늘 같아요. <b>① 초조하게 만드는 첫 문장</b>(서비스 정지, 대금 미납, 대박 이벤트) → <b>② 단축된 가짜 링크</b> → <b>③ 똑같이 생긴 가짜 로그인 화면</b>. 여기에 입력한 순간 아이디·비밀번호가 공격자에게 기록됩니다.</p>'
+    + '<ul>'
+    + '<li><b>자물쇠의 함정</b> — 주소줄의 🔒(HTTPS)은 <b>통신이 암호화된다</b>는 뜻이지 <b>진짜 사이트라는 뜻이 아니에요</b>. 사기 사이트도 자물쇠를 달 수 있어요.</li>'
+    + '<li><b>주소를 눈으로 대조</b> — <code>naver.com</code>과 <code>naver-secure.co.kr</code>은 전혀 다른 집이에요. 하이픈·오탈자(<code>payIadena</code>의 숫자 1)를 잘 봐요.</li>'
+    + '<li><b>링크 대신 공식 앱</b> — 은행·공공기관은 문자 속 링크를 누르지 말고, 내가 설치한 공식 앱이나 직접 입력한 주소로 들어가요.</li>'
+    + '<li><b>OTP 요구는 100% 사기</b> — 은행·경찰은 <b>인증번호를 절대 묻지 않아요</b>. 알려달라는 순간 사기입니다.</li>'
+    + '</ul>'
+    + '<div class="note tip"><span class="lbl">생활 수칙</span>문자로 온 링크는 누르지 말기 · 출처 불명 앱 설치 금지(스미싱 앱이 문자를 가로채요) · 의심되면 118(불법스팸대응센터)이나 각 기관 대표번호로 따로 확인.</div>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>스미싱 대응 순서: 링크 누르지 않기 → 출처 불명 앱 삭제(단말 악성앱 점검) → 스팸 신고(118) → 금융정보 점검.</div>'
+},
+{
+  id: 'otp', tab: 'life', k: '인증',
+  t: '2단계 인증(OTP) 방어 원리',
+  a: '비밀번호를 훔쳐도 두 번째 문에서 막힌다',
+  figcap: '지식(머리 속) + 소유(내 폰) — 다른 종류의 열쇠 두 개',
+  svg: '<svg viewBox="0 0 360 232" role="img" aria-label="비밀번호 한 개를 훔친 공격자가 두 번째 문 OTP에서 막히는 그림">'
+    + '<rect x="0" y="0" width="360" height="232" fill="#FFFDF8"/>'
+    + arrowDef('p2a', '#C23A2B') + arrowDef('p2b', '#7C93A8')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">① 훔친 열쇠로 첫 문은 열림</text>'
+    + '<rect x="14" y="38" width="78" height="96" rx="8" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + face(53, 70, 14, 'bad', '#8E2A20')
+    + '<rect x="26" y="94" width="54" height="12" rx="3" fill="#fff" stroke="#E8B4AD" stroke-width="1.5"/>'
+    + '<text x="53" y="103.5" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">🔑 훔친 비번</text>'
+    + '<text x="53" y="126" font-size="8.5" font-weight="800" fill="#5C6B64" text-anchor="middle">지식 요소 탈취</text>'
+    + '<path d="M92 86 L120 86" stroke="#C23A2B" stroke-width="2.4" fill="none" marker-end="url(#p2a)"/>'
+    + '<rect x="124" y="52" width="88" height="68" rx="8" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<rect x="140" y="70" width="56" height="34" rx="4" fill="#E8C56A"/><circle cx="168" cy="87" r="6" fill="#8A5B00"/>'
+    + '<text x="168" y="130" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">1단계 · 비밀번호</text>'
+    + '<text x="168" y="143" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">머리 속 지식 → 훔치면 열림</text>'
+    + '<path d="M212 86 L244 86" stroke="#7C93A8" stroke-width="2.4" stroke-dasharray="5 4" fill="none" marker-end="url(#p2b)"/>'
+    + '<text x="252" y="24" font-size="12" font-weight="900" fill="#16324B">② 두 번째 문에서 정지</text>'
+    + '<rect x="248" y="38" width="100" height="110" rx="8" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<rect x="266" y="54" width="64" height="40" rx="5" fill="#0F5C43"/>'
+    + '<text x="298" y="72" font-size="11" font-weight="900" fill="#9FE8C5" text-anchor="middle" font-family="monospace">492 713</text>'
+    + '<text x="298" y="86" font-size="7.5" font-weight="800" fill="#CFF3E1" text-anchor="middle">30초마다 바뀜</text>'
+    + '<text x="298" y="112" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">소유 요소 · 내 폰만 있음</text>'
+    + '<text x="298" y="126" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">훔친 비번으로는 못 열어요</text>'
+    + '<text x="298" y="140" font-size="13" font-weight="900" fill="#C23A2B" text-anchor="middle">✕ 공격자 정지</text>'
+    + '<text x="180" y="172" font-size="9.5" font-weight="900" fill="#0E5C43" text-anchor="middle">지식(비번) + 소유(기기·OTP) + 생체 — 다른 종류의 열쇠를 겹쳐요</text>'
+    + '<text x="180" y="190" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">비밀번호만 쓰면 "지식 한 개"가 곧 나의 전부가 돼요</text>'
+    + '<text x="180" y="210" font-size="10" font-weight="800" fill="#8E2A20" text-anchor="middle">⚠ 인증번호를 전화로 요구하는 곳은 사기 — 번호는 나에게만 있어야 해요</text>'
+    + '</svg>',
+  body: '<p><b>2단계 인증(2FA, MFA)</b>은 문이 두 개인 집이에요. 첫 문은 <b>지식</b>(비밀번호·PIN), 두 번째 문은 <b>소유</b>(내 폰의 OTP 앱·보안키)나 <b>생체</b>(지문·얼굴)로 엽니다.</p>'
+    + '<ul>'
+    + '<li><b>OTP 앱(TOTP)</b> — 폰이 30초마다 6자리 코드를 만들어요. 시간과 비밀값으로 계산하므로 <b>네트워크를 타지 않아</b> 가로채기 어려워요.</li>'
+    + '<li><b>SMS 인증은 차선책</b> — 문자는 유심 해킹·스미싱 앱으로 훔칠 수 있어요. 가능하면 OTP 앱이나 <b>패스키</b>를 쓰세요.</li>'
+    + '<li><b>인증번호는 알려주지 않기</b> — 진짜 서비스는 전화로 인증번호를 요구하지 않아요. "방금 온 6자리 알려줘요"는 100% 사기입니다.</li>'
+    + '<li><b>복구 코드 보관</b> — 폰을 잃어도 다시 들어올 수 있게 복구 코드를 종이에 따로 보관하세요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>인증 3요소: 지식 기반(소유아님)·소유 기반·생체 기반. 2요소 이상 = 다중 인증(MFA). 지식 요소만 두 개(비번+생년월일)는 2단계 인증이 아니에요.</div>'
+    + '<div class="note ok"><span class="lbl">지금 5분</span>메일·은행·SNS·클라우드 계정에 2단계 인증부터 켜세요. 비밀번호가 새어도 두 번째 문이 막아 줍니다.</div>'
+},
+{
+  id: 'mitm', tab: 'life', k: '네트워크',
+  t: '공용 와이파이 도청 vs VPN 터널',
+  a: '중간자(MITM) 공격과 암호화 통로',
+  figcap: '터널 없으면, 카페 와이파이는 벽 없는 대화',
+  svg: '<svg viewBox="0 0 360 258" role="img" aria-label="공용 와이파이 중간자 공격과 VPN 암호화 터널 비교 그림">'
+    + '<rect x="0" y="0" width="360" height="250" fill="#FFFDF8"/>'
+    + arrowDef('p3a', '#C23A2B') + arrowDef('p3b', '#C23A2B') + arrowDef('p3c', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#8E2A20">✕ 그냥 쓰는 공용 와이파이</text>'
+    + '<rect x="14" y="36" width="46" height="34" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="1.8"/><text x="37" y="57" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">내 폰</text>'
+    + '<rect x="150" y="24" width="60" height="56" rx="8" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + face(180, 44, 11, 'bad', '#6A2A22')
+    + '<text x="180" y="72" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">해커가 중간에 앉음</text>'
+    + '<rect x="300" y="36" width="46" height="34" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="1.8"/><text x="323" y="57" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">서버</text>'
+    + '<path d="M60 50 Q104 34 148 44" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p3a)"/>'
+    + '<path d="M212 50 Q256 30 298 48" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p3b)"/>'
+    + '<text x="104" y="70" font-size="8" font-weight="800" fill="#8E2A20" text-anchor="middle">"로그인합니다"</text>'
+    + '<text x="256" y="30" font-size="8" font-weight="800" fill="#8E2A20">"받았고, 몰래 복사"</text>'
+    + '<text x="180" y="96" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">가짜 와이파이 이름으로도 (Free WiFi 2)</text>'
+    + '<line x1="10" y1="112" x2="350" y2="112" stroke="#D5E0DA" stroke-width="1.5" stroke-dasharray="6 5"/>'
+    + '<text x="14" y="134" font-size="12" font-weight="900" fill="#0E5C43">○ VPN 터널을 쓰면</text>'
+    + '<rect x="14" y="148" width="46" height="34" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="1.8"/><text x="37" y="169" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">내 폰</text>'
+    + '<rect x="300" y="148" width="46" height="34" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="1.8"/><text x="323" y="169" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">서버</text>'
+    + '<path d="M58 150 Q180 122 302 150 L302 182 Q180 210 58 182 Z" fill="#E7F6EF" stroke="#177A5B" stroke-width="2.5"/>'
+    + '<text x="180" y="170" font-size="10" font-weight="900" fill="#0E5C43" text-anchor="middle">암호화 터널 — 밖에서는 내용을 못 봐요</text>'
+    + '<path d="M66 166 L296 166" stroke="#0E5C43" stroke-width="2.2" fill="none" marker-end="url(#p3c)"/>'
+    + '<rect x="130" y="196" width="100" height="30" rx="6" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.5"/>'
+    + face(146, 211, 8, 'bad', '#6A2A22')
+    + '<text x="192" y="215" font-size="8.5" font-weight="800" fill="#8E2A20" text-anchor="middle">해커가 두드려도 못 엿봄</text>'
+    + '<text x="180" y="248" font-size="9.5" font-weight="800" fill="#5C6B64" text-anchor="middle">HTTPS가 켜진 사이트는 자체 자물쇠가 있지만, 터널은 주소·앱 통신까지 가려요</text>'
+    + '</svg>',
+  body: '<p><b>중간자 공격(MITM)</b>은 전화기 두 대 사이에 몰래 끼어드는 도청이에요. 공격자는 <b>가짜 와이파이</b>(이름만 그럴듯한 Free WiFi)를 틀거나, 공용망 안에서 <b>패킷을 가로채 그대로 중계</b>합니다.</p>'
+    + '<ul>'
+    + '<li><b>빼앗을 수 있는 것</b> — HTTP(암호화 없음)로 오가는 아이디·비밀번호, 채팅 내용, 그리고 <b>세션 쿠키</b>(세션 하이재킹으로 로그인 상태를 통째로 빼앗음).</li>'
+    + '<li><b>VPN은 투명한 관</b> — 내 기기에서 회사(또는 VPN 서버)까지 <b>암호화 터널</b>을 미리 놓아, 같은 와이파이 사람들에게 주소·내용이 안 보여요.</li>'
+    + '<li><b>HTTPS가 기본값</b> — 요즘 사이트 대부분은 TLS로 암호화되니 폰의 <b>🔒 표시를 확인</b>하고, 경고가 뜨면 접속을 그만두세요.</li>'
+    + '</ul>'
+    + '<div class="note tip"><span class="lbl">생활 수칙</span>모르는 공용 와이파이에 연결하지 않기 · 그래도 쓴다면 결제·은행 앱은 셀룰러(LTE/5G)로 · 회사 자료는 회사 VPN으로만.</div>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>MITM은 도청(스누핑)과 세션 하이재킹으로 이어지고, 대응은 <b>암호화(HTTPS/VPN)</b>와 인증. 자세한 원리(ARP 스푸핑)는 네트워크 탭의 [ARP 스푸핑] 카드.</div>'
+},
+{
+  id: 'cred', tab: 'life', k: '비밀번호',
+  t: '비밀번호 재사용의 무너짐 (크리덴셜 스터핑)',
+  a: '한 곳에서 새면, 열쇠 뭉치가 도둑 손에',
+  figcap: '같은 열쇠로 모든 문을 여는 사람이 제일 위험해요',
+  svg: '<svg viewBox="0 0 360 244" role="img" aria-label="유출된 아이디와 비밀번호로 여러 사이트에 로그인 시도하는 크리덴셜 스터핑 그림">'
+    + '<rect x="0" y="0" width="360" height="244" fill="#FFFDF8"/>'
+    + arrowDef('p4a', '#C23A2B') + arrowDef('p4b', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">유출 DB에서 뽑은 열쇠 뭉치</text>'
+    + '<rect x="16" y="42" width="112" height="120" rx="10" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<circle cx="46" cy="66" r="7" fill="#C23A2B"/><circle cx="72" cy="60" r="7" fill="#D9683C"/><circle cx="98" cy="66" r="7" fill="#B23A2B"/>'
+    + '<line x1="46" y1="73" x2="46" y2="92" stroke="#C23A2B" stroke-width="3"/><line x1="72" y1="67" x2="72" y2="92" stroke="#D9683C" stroke-width="3"/><line x1="98" y1="73" x2="98" y2="92" stroke="#B23A2B" stroke-width="3"/>'
+    + '<rect x="30" y="96" width="84" height="26" rx="4" fill="#fff" stroke="#E8B4AD" stroke-width="1.5"/>'
+    + '<text x="72" y="106" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">qkr@… / 비번1234</text>'
+    + '<text x="72" y="116" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">한 사이트 유출분</text>'
+    + '<text x="72" y="140" font-size="8.5" font-weight="800" fill="#5C6B64" text-anchor="middle">자동 프로그램이 문마다 꽂아 봐요</text>'
+    + '<rect x="196" y="34" width="152" height="34" rx="7" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="204" y="50" font-size="8" font-weight="900" fill="#8E2A20">🛒 쇼핑몰 — 재사용 → 열림 ✕</text>'
+    + '<text x="204" y="62" font-size="8" font-weight="800" fill="#8E6A5A">포인트·쿠폰·주소 탈취</text>'
+    + '<rect x="196" y="76" width="152" height="34" rx="7" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="204" y="92" font-size="8" font-weight="900" fill="#8E2A20">🎮 게임 — 재사용 → 열림 ✕</text>'
+    + '<text x="204" y="104" font-size="8" font-weight="800" fill="#8E6A5A">캐릭터·아이템 털림</text>'
+    + '<rect x="196" y="118" width="152" height="34" rx="7" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="204" y="134" font-size="8" font-weight="900" fill="#0E5C43">🏦 은행 — 다른 비번+OTP → 버팀 ○</text>'
+    + '<text x="204" y="146" font-size="8" font-weight="800" fill="#3E6A58">비밀번호가 달라 실패 · 2단계 인증</text>'
+    + '<path d="M130 100 L192 52" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p4a)"/>'
+    + '<path d="M130 104 L192 94" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p4a)"/>'
+    + '<path d="M130 108 L192 134" stroke="#0E5C43" stroke-width="2.2" fill="none" marker-end="url(#p4b)"/>'
+    + '<text x="180" y="178" font-size="10.5" font-weight="900" fill="#0E5C43" text-anchor="middle">한 곳이 새면 같은 비번을 쓴 모든 곳이 무너져요</text>'
+    + '<text x="180" y="196" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">유출 → 사전 뭉치 정리 → 여러 사이트 자동 로그인 시도</text>'
+    + '<text x="180" y="216" font-size="10" font-weight="800" fill="#8E2A20" text-anchor="middle">이 수법을 크리덴셜 스터핑(자격 증명 끼워 넣기)이라고 해요</text>'
+    + '</svg>',
+  body: '<p><b>크리덴셜 스터핑</b>은 어딘가에서 유출된 아이디·비밀번호 뭉치를 들고 <b>다른 사이트들에 자동으로 로그인을 시도</b>하는 공격이에요. 사람은 비밀번호를 바꿔 쓰는 습관이 있으니, 한 곳이 털리면 여러 곳이 함께 털립니다.</p>'
+    + '<ul>'
+    + '<li><b>왜 통하는가</b> — 비밀번호를 재사용해서예요. 공격자는 시간이 아깝지 않아 몇만 개 계정을 하룻밤에 돌려 봅니다.</li>'
+    + '<li><b>방어 1 · 비밀번호를 사이트마다 따로</b> — 다 외울 필요 없어요. <b>비밀번호 관리자</b>(폰·브라우저 내장)가 대신 외워 줍니다.</li>'
+    + '<li><b>방어 2 · 길고 독특하게</b> — 8자 이상, 문장형(<code>김해바다-곶자왈-77!</code>처럼 내만 아는 문장)이 열두 자 암호보다 나을 때가 많아요.</li>'
+    + '<li><b>방어 3 · 2단계 인증</b> — 비밀번호가 새도 두 번째 문이 버텨 줍니다.</li>'
+    + '<li><b>방어 4 · 유출 알림</b> — 주요 계정은 유출 통보 알림을 켜 두고, 유출 소식이 오면 <b>그 비번을 쓴 모든 곳</b>을 바꿔요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>사전 공격·무작위 공격(전부 대입)은 비밀번호를 <b>직접</b> 맞추는 시도, 크리덴셜 스터핑은 <b>이미 유출된 자격 증명</b>을 재사용하는 공격.</div>'
+},
+{
+  id: 'breach', tab: 'life', k: '대응',
+  t: '개인정보 유출 시 즉시 대응 체크리스트',
+  a: '유출 문자·소식을 봤다면, 이 순서로',
+  figcap: '골든타임은 며칠이 아니라 몇 시간이에요',
+  svg: vflow([
+    { t: '출처와 범위 확인', s: '어디서 무엇이 새었나 — 공식 공지로 확인' },
+    { t: '해당 비밀번호 즉시 변경', s: '같은 비번 쓴 다른 사이트·앱도 전부 변경' },
+    { t: '2단계 인증 켜기·점검', s: '로그인 기록·연결된 기기 확인' },
+    { t: '금융 꼼꼼히 보기', s: '카드·계좌 내역 확인, 이상거래 시 즉시 정지' },
+    { t: '단말 점검', s: '모르는 앱 삭제·백신 검사, 필요시 초기화' },
+    { t: '신고·기록 남기기', s: '118 스팸신고·경찰 112 — 스크린샷 보관' }
+  ], { rowH: 46, alt: '개인정보 유출 시 6단계 대응 흐름도' }),
+  body: '<p>유출은 <b>내 실수가 아니어도</b> 일어나요(서비스 쪽 해킹, 제3자 유출). 중요한 건 얼마나 빨리 <b>2차 피해를 끊는가</b>입니다.</p>'
+    + '<ul>'
+    + '<li><b>비밀번호는 "그 사이트만" 바꾸지 않기</b> — 같은 비번을 쓴 모든 곳이 위험해요. 유출된 비번은 폐기, 앞으로도 재사용 금지.</li>'
+    + '<li><b>이름·전화번호만 새었을 때</b> — 즉시 피해는 없지만 <b>표적 스미싱·보이스피싱</b>의 재료가 돼요. 낯선 연락을 조심하고 가족에게도 알려 주세요.</li>'
+    + '<li><b>조직이라면</b> — 개인정보보호법상 유출 사실을 안 순간 <b>72시간 이내</b>에 신고(개보위·KISA)와 당사자 통지가 원칙이에요.</li>'
+    + '</ul>'
+    + '<div class="note warn"><span class="lbl">이런 연락은 2차 사기</span>"유출 보상해 드리겠습니다. 계좌와 인증번호를…" — 보상·환불을 이유로 계좌·OTP를 요구하면 무조건 사기예요. 공식 채널로 직접 확인하세요.</div>'
+},
+/* ───────── 탭 2. 네트워크·서버 방어 ───────── */
+{
+  id: 'port', tab: 'net', k: '네트워크 기초',
+  t: '포트와 포트 스캐닝',
+  a: '서버는 아파트, 포트는 현관 번호',
+  figcap: '몇 호 현관이 열려 있는지 밖에서 훑어보는 게 스캐닝이에요',
+  svg: '<svg viewBox="0 0 360 240" role="img" aria-label="서버를 아파트로 비유해 포트와 포트 스캐닝을 보여주는 그림">'
+    + '<rect x="0" y="0" width="360" height="240" fill="#FFFDF8"/>'
+    + arrowDef('p6a', '#2464A4')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">서버 = 아파트, 포트 = 현관 번호</text>'
+    + '<rect x="110" y="40" width="150" height="140" rx="8" fill="#EAF3FC" stroke="#8FA6BC" stroke-width="2"/>'
+    + '<rect x="110" y="40" width="150" height="18" rx="8" fill="#C4DCF0"/><text x="185" y="53" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">서버 한 대</text>'
+    + '<rect x="124" y="66" width="56" height="28" rx="4" fill="#fff" stroke="#8FA6BC" stroke-width="1.5"/><text x="152" y="84" font-size="9" font-weight="900" fill="#0E5C43" text-anchor="middle">22 SSH</text>'
+    + '<rect x="190" y="66" width="56" height="28" rx="4" fill="#fff" stroke="#8FA6BC" stroke-width="1.5"/><text x="218" y="84" font-size="9" font-weight="900" fill="#0E5C43" text-anchor="middle">443 HTTPS</text>'
+    + '<rect x="124" y="102" width="56" height="28" rx="4" fill="#fff" stroke="#8FA6BC" stroke-width="1.5"/><text x="152" y="120" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">80 HTTP</text>'
+    + '<rect x="190" y="102" width="56" height="28" rx="4" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.5"/><text x="218" y="120" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">3389 ✕닫기</text>'
+    + '<rect x="124" y="138" width="122" height="28" rx="4" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.5"/><text x="185" y="156" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">21 FTP · 23 텔넷 — 안 쓰면 문째</text>'
+    + '<rect x="20" y="70" width="72" height="96" rx="8" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + face(56, 100, 13, 'bad', '#7A5200')
+    + '<circle cx="56" cy="130" r="12" fill="#fff" stroke="#D9A74A" stroke-width="2"/><line x1="65" y1="139" x2="74" y2="148" stroke="#D9A74A" stroke-width="3" stroke-linecap="round"/>'
+    + '<text x="56" y="156" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">스캐너</text>'
+    + '<path d="M94 110 L106 110" stroke="#2464A4" stroke-width="2.2" fill="none" marker-end="url(#p6a)"/>'
+    + '<text x="56" y="180" font-size="7.5" font-weight="800" fill="#1A4E82" text-anchor="middle">1~65535번 전부 두드려 봄</text>'
+    + '<text x="185" y="196" font-size="10.5" font-weight="900" fill="#0E5C43" text-anchor="middle">열린 현관이 적을수록 들어올 문이 적어요</text>'
+    + '<text x="185" y="214" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">닫힌 창을 알려 줘도, 열린 창 번호를 알면 공격 표적이 됩니다</text>'
+    + '</svg>',
+  body: '<p><b>포트(port)는 서버에서 프로그램마다 달아 둔 번호판</b>이에요(0~65535). 웹서버 80/443, 메일 25, SSH 22처럼 번호가 정해져 있어서, 패킷이 어느 프로그램으로 갈지 정해집니다.</p>'
+    + '<ul>'
+    + '<li><b>포트 스캐닝</b> — 공격자가 1부터 65535까지 <b>열린 포트를 전부 두드려 확인</b>해요. 열린 포트가 곧 서비스 정보이고, 서비스 버전까지 알아내면 취약점 공격 준비가 끝납니다.</li>'
+    + '<li><b>대응 · 필요 없는 포트는 닫기</b> — 서비스하지 않는 프로그램을 아예 끄고, 방화벽은 <b>기본 차단 + 필요한 것만 허용</b>(화이트리스트)이 원칙이에요.</li>'
+    + '<li><b>대응 · 관리자용 문은 따로</b> — SSH·원격관리 포트는 내부망이나 VPN에서만 접근하게 제한해요.</li>'
+    + '</ul>'
+    + '<div class="note tip"><span class="lbl">기억 팁</span>포트 번호는 퀴즈 탭의 포켓 카드에 정리돼 있어요. 잘 나오는 것: <b>22(SSH), 23(텔넷), 25(SMTP), 53(DNS), 80(HTTP), 110(POP3), 443(HTTPS), 3389(RDP)</b>.</div>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>텔넷(23)은 평문이라 SSH(22)로 바꿔야 하고, 스캐닝 대응으로는 침입탐지시스템(포트스캔 탐지 패턴)과 불필요한 서비스 제거가 나와요.</div>'
+},
+{
+  id: 'ddos', tab: 'net', k: '가용성',
+  t: 'DoS · DDoS 공격과 차단',
+  a: '문 앞을 막아 서비스를 죽이는 공격',
+  figcap: '한 명이 막으면 DoS, 무리가 막으면 DDoS',
+  svg: '<svg viewBox="0 0 360 254" role="img" aria-label="DoS와 DDoS 공격과 트래픽 필터 차단 그림">'
+    + '<rect x="0" y="0" width="360" height="244" fill="#FFFDF8"/>'
+    + arrowDef('p7a', '#C23A2B') + arrowDef('p7b', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#8E2A20">DoS — 한 사람이 자리만 차지</text>'
+    + '<rect x="14" y="36" width="52" height="40" rx="6" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.8"/>'
+    + face(40, 56, 10, 'bad', '#6A2A22')
+    + '<text x="112" y="52" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">SYN 플러드: 악수만 하고</text>'
+    + '<text x="112" y="64" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">확인을 안 줘 연결만 쌓임</text>'
+    + '<rect x="14" y="86" width="96" height="44" rx="7" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="62" y="104" font-size="9.5" font-weight="900" fill="#1A4E82" text-anchor="middle">서버</text>'
+    + '<text x="62" y="118" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">연결 대기줄 만땅 → 멈춤</text>'
+    + '<line x1="10" y1="146" x2="350" y2="146" stroke="#D5E0DA" stroke-width="1.5" stroke-dasharray="6 5"/>'
+    + '<text x="14" y="168" font-size="12" font-weight="900" fill="#8E2A20">DDoS — 좀비 무리가 동시에 문을 두드림</text>'
+    + '<circle cx="34" cy="192" r="11" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.6"/><text x="34" y="196" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">🧟</text>'
+    + '<circle cx="62" cy="204" r="11" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.6"/><text x="62" y="208" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">🧟</text>'
+    + '<circle cx="90" cy="190" r="11" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.6"/><text x="90" y="194" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">🧟</text>'
+    + '<circle cx="118" cy="206" r="11" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.6"/><text x="118" y="210" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">🧟</text>'
+    + '<text x="76" y="244" font-size="8.5" font-weight="800" fill="#8E6A5A" text-anchor="middle">감염된 좀비 PC(봇넷) 수천~수만 대</text>'
+    + '<path d="M46 198 L108 176" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p7a)"/>'
+    + '<path d="M74 200 L108 182" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p7a)"/>'
+    + '<path d="M100 194 L108 188" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p7a)"/>'
+    + '<rect x="150" y="158" width="64" height="64" rx="8" fill="#E7F6EF" stroke="#177A5B" stroke-width="2.5"/>'
+    + '<text x="182" y="182" font-size="9.5" font-weight="900" fill="#0E5C43" text-anchor="middle">차단층</text>'
+    + '<text x="182" y="196" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">CDN · 스크러빙</text>'
+    + '<text x="182" y="210" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">이상 트래픽 걸러내기</text>'
+    + '<rect x="232" y="166" width="112" height="44" rx="7" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="288" y="184" font-size="9.5" font-weight="900" fill="#1A4E82" text-anchor="middle">서버 — 정상 손님만</text>'
+    + '<text x="288" y="198" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">서비스 계속 유지 ○</text>'
+    + '<path d="M216 190 L228 190" stroke="#0E5C43" stroke-width="2.2" fill="none" marker-end="url(#p7b)"/>'
+    + '</svg>',
+  body: '<p><b>DoS(서비스 거부)</b>는 가게 문 앞에 사람이 줄 서서 <b>정상 손님을 못 들어오게</b> 하는 공격이에요. 정보를 훔치는 게 목적이 아니라 <b>서버 자원(연결·대역폭·메모리)을 소진</b>시켜 멈추게 합니다.</p>'
+    + '<ul>'
+    + '<li><b>SYN 플러드</b> — 악수 절차의 첫 걸음만 하고 확인을 안 줘서 <b>연결 대기 자원을 다 채움</b>.</li>'
+    + '<li><b>DDoS(분산 서비스 거부)</b> — 세계 곳곳의 <b>감염된 좀비 PC(봇넷)</b>가 동시에 몰아치는 방식. 서버가 아무리 좋아도 인터넷 회선이 먼저 막힙니다.</li>'
+    + '<li><b>대응</b> — 트래픽 이상 감시(평소 대비 급증 알림), 출발지 필터링·속도 제한, <b>CDN/스크러빙 센터</b>로 공격 트래픽을 거르기, 회사라면 ISP 차단 요청.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>DoS/DDoS는 <b>가용성</b>을 공격합니다(기밀성 아님). 대응 기술로는 트래픽 필터링·임계치 기반 차단·CDN 분산이 나와요.</div>'
+    + '<div class="note ok"><span class="lbl">가정·개인은?</span>개인은 표적이 되기 어렵지만, 내 PC가 <b>좀비가 되어 남을 때리는 편</b>이 될 수 있어요. 백신·패치로 봇 감염을 막는 게 제 DoS 방어입니다.</div>'
+},
+{
+  id: 'arp', tab: 'net', k: '로컬망 공격',
+  t: 'ARP 스푸핑 — 이름표 바꿔치기',
+  a: '게이트웨이인 척해 패킷을 가로채기',
+  figcap: 'ARP는 인증이 없어서, 소리치는 이름표를 다 믿어요',
+  svg: '<svg viewBox="0 0 360 236" role="img" aria-label="ARP 스푸핑으로 패킷이 공격자를 거쳐 가는 그림">'
+    + '<rect x="0" y="0" width="360" height="236" fill="#FFFDF8"/>'
+    + arrowDef('p8a', '#C23A2B') + arrowDef('p8b', '#2464A4')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">같은 와이파이(로컬망) 안의 이야기</text>'
+    + '<rect x="14" y="60" width="88" height="64" rx="8" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="58" y="86" font-size="9.5" font-weight="900" fill="#1A4E82" text-anchor="middle">내 PC</text>'
+    + '<text x="58" y="100" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">패킷 목적지: 게이트웨이</text>'
+    + '<rect x="256" y="40" width="90" height="52" rx="8" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="301" y="62" font-size="9.5" font-weight="900" fill="#0E5C43" text-anchor="middle">공유기(진짜 관문)</text>'
+    + '<text x="301" y="76" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">인터넷으로 나가는 길</text>'
+    + '<rect x="150" y="86" width="86" height="70" rx="8" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2.5"/>'
+    + face(193, 110, 12, 'bad', '#6A2A22')
+    + '<text x="193" y="132" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">공격자(같은 망 안)</text>'
+    + '<text x="193" y="146" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">가짜 이름표 뿌림</text>'
+    + '<rect x="158" y="30" width="86" height="24" rx="6" fill="#fff" stroke="#EFBCB5" stroke-width="1.5"/>'
+    + '<text x="201" y="45" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">"나 게이트웨이야!" ×100</text>'
+    + '<path d="M102 86 L146 108" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p8a)"/>'
+    + '<path d="M222 96 L254 76" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p8a)"/>'
+    + '<text x="124" y="84" font-size="8" font-weight="800" fill="#8E2A20">패킷이 해커에게</text>'
+    + '<text x="240" y="96" font-size="8" font-weight="800" fill="#8E2A20">몰래 복사 후 전달</text>'
+    + '<rect x="150" y="170" width="196" height="46" rx="8" fill="#FFF6DC" stroke="#F0D792" stroke-width="1.8"/>'
+    + '<text x="248" y="188" font-size="9" font-weight="900" fill="#7A5200" text-anchor="middle">결과: 스니핑(훔쳐보기)</text>'
+    + '<text x="248" y="202" font-size="9" font-weight="900" fill="#7A5200" text-anchor="middle">세션 하이재킹(로그인 빼앗기)</text>'
+    + '<text x="80" y="192" font-size="10.5" font-weight="900" fill="#0E5C43" text-anchor="middle">대응</text>'
+    + '<text x="80" y="208" font-size="8.5" font-weight="800" fill="#3E6A58" text-anchor="middle">HTTPS · VPN,</text>'
+    + '<text x="80" y="220" font-size="8.5" font-weight="800" fill="#3E6A58" text-anchor="middle">스위치 ARP 점검(DAI)</text>'
+    + '</svg>',
+  body: '<p>컴퓨터는 같은 망 안에서 <b>MAC 주소(기계 번호)</b>로 서로를 찾고, 그 지도가 <b>ARP</b>라는 이름표 교환으로 만들어져요. 문제는 ARP에 <b>인증이 없어서</b> 아무나 "나 게이트웨이야!"라고 소리칠 수 있다는 점입니다.</p>'
+    + '<ul>'
+    + '<li><b>스푸핑(사칭)</b> — 공격자가 <b>가짜 ARP 응답을 계속 뿌려</b> 내 PC와 공유기의 지도를 바꿔치기해요. 그러면 패킷이 공격자를 거쳐 갑니다.</li>'
+    + '<li><b>되는 일</b> — <b>스니핑</b>(HTTPS가 아니면 내용 그대로 보임), <b>세션 하이재킹</b>(쿠키 훔쳐 로그인 상태 빼앗기), 통신 단절.</li>'
+    + '<li><b>대응</b> — <b>HTTPS·VPN으로 내용을 암호화</b>(가로채도 못 읽음), 스위치의 동적 ARP 검사(DAI), arpwatch 같은 탐지 도구로 MAC 변화 감시.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>ARP 스푸핑 = <b>MAC 주소 사칭</b>(IP가 아님). 스위치의 MAC 주소 테이블을 가득 채워 스위치를 허브처럼 동작시켜 훔쳐보는 건 <b>MAC 플러딩</b>으로 구분해요.</div>'
+},
+{
+  id: 'fwids', tab: 'net', k: '보안 장비',
+  t: '방화벽 vs IDS · IPS',
+  a: '성문 검사, 망원경 감시, 즉시 제지',
+  figcap: '문지기(방화벽)는 입구만 보고, 감시자는 안을 봐요',
+  svg: '<svg viewBox="0 0 360 244" role="img" aria-label="방화벽과 IDS IPS의 역할 차이 그림">'
+    + '<rect x="0" y="0" width="360" height="244" fill="#FFFDF8"/>'
+    + arrowDef('p9a', '#2464A4')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">바깥(인터넷) → 성(내부망)</text>'
+    + '<rect x="96" y="40" width="26" height="120" fill="#C9B08A"/>'
+    + '<rect x="122" y="40" width="26" height="120" fill="#D9C9A8"/>'
+    + '<rect x="122" y="76" width="26" height="48" rx="3" fill="#0F2A43"/>'
+    + '<text x="135" y="104" font-size="7.5" font-weight="900" fill="#9FE8C5" text-anchor="middle">방화벽</text>'
+    + '<rect x="88" y="26" width="68" height="14" rx="4" fill="#B08B55"/>'
+    + '<text x="135" y="178" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">문지기: IP·포트 명부 확인</text>'
+    + '<text x="135" y="191" font-size="8.5" font-weight="800" fill="#8E6A2A" text-anchor="middle">허용된 것만 통과(3~4계층)</text>'
+    + '<text x="46" y="96" font-size="9" font-weight="900" fill="#1A4E82" text-anchor="middle">외부</text>'
+    + '<text x="232" y="96" font-size="9" font-weight="900" fill="#0E5C43" text-anchor="middle">내부망</text>'
+    + '<path d="M56 100 L92 100" stroke="#2464A4" stroke-width="2.2" fill="none" marker-end="url(#p9a)"/>'
+    + '<rect x="212" y="40" width="132" height="64" rx="8" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<circle cx="240" cy="66" r="13" fill="#2464A4"/>'
+    + '<line x1="240" y1="46" x2="240" y2="34" stroke="#2464A4" stroke-width="3"/>'
+    + '<path d="M228 40 L240 30 L252 40" stroke="#2464A4" stroke-width="2.5" fill="none"/>'
+    + '<text x="278" y="60" font-size="9.5" font-weight="900" fill="#1A4E82">IDS — 망원경 감시자</text>'
+    + '<text x="278" y="74" font-size="8" font-weight="800" fill="#3E5670">이상 행동 발견 → 경보만</text>'
+    + '<text x="278" y="86" font-size="8" font-weight="800" fill="#3E5670">직접 못 막음(오탐 있음)</text>'
+    + '<rect x="212" y="116" width="132" height="64" rx="8" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<circle cx="240" cy="142" r="13" fill="#177A5B"/>'
+    + '<rect x="233" y="142" width="14" height="2.5" rx="1" fill="#9FE8C5"/><rect x="238.5" y="135" width="3" height="14" rx="1" fill="#9FE8C5"/>'
+    + '<text x="278" y="136" font-size="9.5" font-weight="900" fill="#0E5C43">IPS — 회선 위 경비</text>'
+    + '<text x="278" y="150" font-size="8" font-weight="800" fill="#3E6A58">통로 위에서 즉시 차단</text>'
+    + '<text x="278" y="162" font-size="8" font-weight="800" fill="#3E6A58">단, 오차단하면 서비스 마비</text>'
+    + '<text x="180" y="218" font-size="10.5" font-weight="900" fill="#0E5C43" text-anchor="middle">방화벽=출입 허가, IDS=탐지·경보, IPS=탐지·차단</text>'
+    + '<text x="180" y="234" font-size="9.5" font-weight="800" fill="#5C6B64" text-anchor="middle">셋이 한 몸이 된 장비를 UTM(통합위협관리)이라고 불러요</text>'
+    + '</svg>',
+  body: '<p>셋 다 "지키는 사람"이지만 <b>서는 자리와 권한</b>이 달라요.</p>'
+    + '<ul>'
+    + '<li><b>방화벽(Firewall)</b> — 내부망과 외부망 사이 <b>문지기</b>. 패킷의 <b>출발지·목적지 IP, 포트</b>를 보고 허용/차단(3~4계층). 웹 공격 본문 내용은 못 봐요.</li>'
+    + '<li><b>IDS(침입 탐지 시스템)</b> — 회선 옆에서 <b>망원경으로 훑는 감시자</b>. 공격 패턴을 발견해 <b>경보를 울리지만 직접 막지 않아요</b>. 놓치면 안 되니 감시 범위가 넓고, 오탐(오보)이 생길 수 있어요.</li>'
+    + '<li><b>IPS(침입 방지 시스템)</b> — 통로 <b>위에 서서 즉시 차단</b>까지 해요. 대신 오탐이면 정상 트래픽까지 끊는 부작용이 있습니다.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>IDS는 <b>패시브(탐지·통보)</b>, IPS는 <b>인라인(능동 차단)</b>. 방화벽이 막는 것: 포트·IP 기반. 방화벽도 못 막는 것: 허용된 포트로 들어오는 웹 공격(SQL 인젝션 등) → 그래서 WAF가 따로 필요해요.</div>'
+},
+{
+  id: 'tls', tab: 'net', k: '암호화 통신',
+  t: 'HTTPS(TLS) 자물쇠와 VPN',
+  a: '주고받는 내용을 봉투에 넣는 기술',
+  figcap: '핸드셰이크: 인증서 확인 → 열쇠 교환 → 암호화 시작',
+  svg: '<svg viewBox="0 0 360 250" role="img" aria-label="HTTP 엽서와 HTTPS 봉투, TLS 핸드셰이크와 VPN 터널 그림">'
+    + '<rect x="0" y="0" width="360" height="250" fill="#FFFDF8"/>'
+    + arrowDef('p10a', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">엽서 vs 봉투</text>'
+    + '<rect x="14" y="38" width="96" height="62" rx="6" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="62" y="58" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">HTTP = 엽서</text>'
+    + '<text x="62" y="72" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">내용이 그대로 보임</text>'
+    + '<text x="62" y="86" font-size="9" font-weight="900" text-anchor="middle">👀 아이디·비번</text>'
+    + '<rect x="126" y="38" width="110" height="62" rx="6" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="181" y="58" font-size="9" font-weight="900" fill="#0E5C43" text-anchor="middle">HTTPS = 봉투 🔒</text>'
+    + '<text x="181" y="72" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">TLS로 암호화</text>'
+    + '<text x="181" y="86" font-size="8" font-weight="800" fill="#3E6A58" text-anchor="middle">주소줄 자물쇠 = 이 봉투</text>'
+    + '<rect x="252" y="38" width="94" height="62" rx="6" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/>'
+    + '<text x="299" y="58" font-size="9" font-weight="900" fill="#433A85" text-anchor="middle">인증서(신분증)</text>'
+    + '<text x="299" y="72" font-size="8" font-weight="800" fill="#5A4FA8" text-anchor="middle">이 봉투 주인이</text>'
+    + '<text x="299" y="86" font-size="8" font-weight="800" fill="#5A4FA8" text-anchor="middle">진짜인지 CA가 보증</text>'
+    + '<text x="14" y="126" font-size="12" font-weight="900" fill="#16324B">TLS 핸드셰이크 3걸음</text>'
+    + '<circle cx="26" cy="148" r="11" fill="#2464A4"/><text x="26" y="152" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">1</text>'
+    + '<text x="44" y="145" font-size="9.5" font-weight="900" fill="#1A4E82">안녕 — 지원하는 암호 방식 보내기</text>'
+    + '<text x="44" y="158" font-size="8" font-weight="700" fill="#5C6B64">ClientHello · 서버가 인증서로 신분증 제시</text>'
+    + '<circle cx="26" cy="180" r="11" fill="#2464A4"/><text x="26" y="184" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">2</text>'
+    + '<text x="44" y="177" font-size="9.5" font-weight="900" fill="#1A4E82">열쇠 교환 — 공개키 기술로 세션키 합의</text>'
+    + '<text x="44" y="190" font-size="8" font-weight="700" fill="#5C6B64">이후 데이터는 빠른 대칭키(세션키)로 암호화</text>'
+    + '<circle cx="26" cy="212" r="11" fill="#177A5B"/><text x="26" y="216" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">3</text>'
+    + '<text x="44" y="215" font-size="9.5" font-weight="900" fill="#0E5C43">암호화 통신 시작</text>'
+    + '<rect x="196" y="140" width="150" height="88" rx="8" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="271" y="160" font-size="9.5" font-weight="900" fill="#1A4E82" text-anchor="middle">VPN은 이 터널을 통째로</text>'
+    + '<path d="M212 196 Q271 176 330 196" stroke="#2464A4" stroke-width="3" fill="none"/>'
+    + '<path d="M212 196 Q271 216 330 196" stroke="#2464A4" stroke-width="3" fill="none"/>'
+    + '<path d="M216 196 L326 196" stroke="#0E5C43" stroke-width="2.2" fill="none" marker-end="url(#p10a)"/>'
+    + '<text x="271" y="222" font-size="8" font-weight="800" fill="#3E5670" text-anchor="middle">IPSec(3계층 전체) · SSL VPN(앱 단위)</text>'
+    + '</svg>',
+  body: '<p><b>HTTPS는 HTTP에 TLS(구 SSL) 자물쇠를 채운 것</b>이에요. 엽서(HTTP)로 보내면 중간의 누구나 읽지만, 봉투(HTTPS)는 <b>받는 사람만 펼칠 수 있습니다</b>.</p>'
+    + '<ul>'
+    + '<li><b>겸직하는 보안 3종</b> — TLS는 <b>기밀성</b>(암호화), <b>무결성</b>(중간에 못 바꿈), <b>인증</b>(CA 서명 인증서로 진짜 서버 확인)을 한 번에 줘요.</li>'
+    + '<li><b>핸드셰이크</b> — 인사하고(지원 암호 교환), <b>인증서로 신원 확인</b>하고, <b>공개키 기술로 세션키를 합의</b>한 뒤 본 통신은 빠른 대칭키로 합니다.</li>'
+    + '<li><b>VPN</b> — 기기와 회사망(또는 VPN 서버) 사이에 <b>터널을 통째로 암호화</b>해요. IPSec은 네트워크 계층(3계층) 전체를, SSL VPN은 앱 단위로 뚫는 방식입니다.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>TLS는 <b>대칭키(데이터 암호화) + 공개키(키 교환·인증) 하이브리드</b>. SSL VPN은 포트 443을 써 방화벽을 넘기 쉬워 원격근무에 많이 써요.</div>'
+    + '<div class="note warn"><span class="lbl">주의</span>자물쇠(HTTPS)가 있어도 <b>가짜 사이트일 수 있어요</b>(피싱 카드 참고). 주소 확인이 먼저입니다.</div>'
+},
+/* ───────── 탭 3. 웹·시스템 해킹과 방어 ───────── */
+{
+  id: 'sqli', tab: 'web', k: '웹 공격',
+  t: 'SQL 인젝션 — 입력창이 문이 될 때',
+  a: '입력값이 명령으로 번역되는 순간',
+  figcap: '방어: 입력은 데이터로만 취급(PreparedStatement)',
+  svg: '<svg viewBox="0 0 360 244" role="img" aria-label="SQL 인젝션으로 인증이 우회되는 원리와 방어 그림">'
+    + '<rect x="0" y="0" width="360" height="244" fill="#FFFDF8"/>'
+    + arrowDef('p11a', '#B87400') + arrowDef('p11b', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">로그인창에 이걸 적으면</text>'
+    + '<rect x="14" y="38" width="118" height="96" rx="8" fill="#fff" stroke="#C9B08A" stroke-width="2"/>'
+    + '<text x="26" y="58" font-size="8.5" font-weight="900" fill="#5C6B64">아이디</text>'
+    + '<rect x="26" y="64" width="94" height="16" rx="4" fill="#FFF5DC" stroke="#F0D792" stroke-width="1.5"/>'
+    + '<text x="32" y="76" font-size="9" font-weight="900" fill="#8E2A20" font-family="monospace">\' OR \&#39;1\&#39;=\&#39;1</text>'
+    + '<text x="26" y="96" font-size="8.5" font-weight="900" fill="#5C6B64">비밀번호</text>'
+    + '<rect x="26" y="102" width="94" height="16" rx="4" fill="#F4EFE6"/>'
+    + '<rect x="26" y="124" width="94" height="0" fill="none"/>'
+    + '<path d="M134 86 L160 86" stroke="#B87400" stroke-width="2.2" fill="none" marker-end="url(#p11a)"/>'
+    + '<text x="147" y="76" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">서버가 문장으로 조립</text>'
+    + '<rect x="164" y="38" width="182" height="70" rx="8" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="174" y="58" font-size="9" font-weight="900" font-family="monospace" fill="#8E2A20">SELECT * FROM 회원</text>'
+    + '<text x="174" y="72" font-size="9" font-weight="900" font-family="monospace" fill="#8E2A20">WHERE id=\&#39;\&#39; OR \&#39;1\&#39;=\&#39;1</text>'
+    + '<text x="174" y="90" font-size="8.5" font-weight="800" fill="#8E6A5A">→ 조건이 언제나 참 → 전체 행 반환</text>'
+    + '<text x="255" y="100" font-size="0" fill="none">.</text>'
+    + '<rect x="286" y="114" width="60" height="40" rx="7" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="316" y="132" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">문이 열림 ✕</text>'
+    + '<text x="316" y="146" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">인증 우회</text>'
+    + '<path d="M250 108 L286 128" stroke="#B87400" stroke-width="2.2" fill="none" marker-end="url(#p11a)"/>'
+    + '<rect x="14" y="150" width="332" height="78" rx="8" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="28" y="172" font-size="10" font-weight="900" fill="#0E5C43">🛡 방어 — 명령과 데이터를 분리해요</text>'
+    + '<text x="28" y="190" font-size="8.5" font-weight="800" fill="#3E6A58" font-family="monospace">준비된 문장(PreparedStatement) = 값은 값으로만 주입</text>'
+    + '<text x="28" y="206" font-size="8.5" font-weight="800" fill="#3E6A58">입력값 검증 · 에러메시지 숨김 · DB 계정 최소 권한</text>'
+    + '<path d="M180 228 L180 228" stroke="none"/>'
+    + '<path d="M170 146 L150 148" stroke="none"/>'
+    + '</svg>',
+  body: '<p>로그인 창에 쓴 글이 <b>서버의 데이터베이스 명령(SQL)에 그대로 붙어 실행</b>되면, 입력창이 곧 문이 됩니다. <code>\&#39; OR \&#39;1\&#39;=\&#39;1</code>는 "조건이 언제나 참"이라는 문장 조각이에요.</p>'
+    + '<ul>'
+    + '<li><b>되는 일</b> — 비밀번호 없이 로그인 우회, 회원 정보·주문 내역 통째로 유출, DB 변경·삭제.</li>'
+    + '<li><b>방어 1 · 준비된 문장(PreparedStatement)</b> — SQL 명령과 사용자 값을 <b>완전히 분리</b>. 값은 아무리 이상하게 써도 데이터로만 취급돼요. <b>가장 확실한 대책</b>입니다.</li>'
+    + '<li><b>방어 2 · 입력값 검증</b> — 허용한 문자만 받기(화이트리스트), 길이 제한.</li>'
+    + '<li><b>방어 3 · 흔적 지우기</b> — DB 에러 메시지를 화면에 그대로 보이면 구조가 노출돼요. 공통 에러 화면으로.</li>'
+    + '<li><b>방어 4 · 최소 권한</b> — 웹앱이 쓰는 DB 계정에 관리자 권한을 주지 않기.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>SQL 인젝션 대응책으로 PreparedStatement(대소문자 표기 주의), 입력값 유효성 검사, 에러 처리, 최소 권한이 정답 선택지에 자주 나와요. 방화벽만으로는 못 막습니다(정상 포트로 들어오는 공격).</div>'
+},
+{
+  id: 'xsscsrf', tab: 'web', k: '웹 공격',
+  t: 'XSS · CSRF — 남의 신뢰를 빌려 쓰기',
+  a: '스크립트 심기 vs 위조 요청 보내기',
+  figcap: 'XSS는 내 사이트를 빌려 사용자를 공격, CSRF는 사용자 권한을 빌려 요청을 위조',
+  svg: '<svg viewBox="0 0 360 252" role="img" aria-label="XSS와 CSRF 공격 구조 비교 그림">'
+    + '<rect x="0" y="0" width="360" height="252" fill="#FFFDF8"/>'
+    + arrowDef('p12a', '#B87400') + arrowDef('p12b', '#C23A2B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#8E2A20">XSS — 악성 스크립트 심기</text>'
+    + '<rect x="14" y="36" width="104" height="54" rx="7" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<text x="66" y="56" font-size="9" font-weight="900" fill="#7A5200" text-anchor="middle">방명록 게시물</text>'
+    + '<text x="66" y="70" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle" font-family="monospace">안녕하세요</text>'
+    + '<text x="66" y="82" font-size="8" font-weight="900" fill="#C23A2B" text-anchor="middle" font-family="monospace">+ &lt;script&gt;쿠키훔치기&lt;/script&gt;</text>'
+    + '<rect x="150" y="36" width="84" height="54" rx="7" fill="#fff" stroke="#C9B08A" stroke-width="1.8"/>'
+    + '<text x="192" y="56" font-size="8.5" font-weight="900" fill="#5C6B64" text-anchor="middle">다음 방문자 브라우저</text>'
+    + '<text x="192" y="72" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">스크립트 실행!</text>'
+    + '<rect x="264" y="36" width="82" height="54" rx="7" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.8"/>'
+    + face(305, 56, 10, 'bad', '#6A2A22')
+    + '<text x="305" y="78" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">쿠키(로그인 지장) 탈취</text>'
+    + '<path d="M120 63 L146 63" stroke="#B87400" stroke-width="2" fill="none" marker-end="url(#p12a)"/>'
+    + '<path d="M236 63 L260 63" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p12b)"/>'
+    + '<text x="14" y="118" font-size="8.5" font-weight="800" fill="#3E5670">방어: 출력 이스케이프(태그를 문자로) · HttpOnly 쿠키 · CSP</text>'
+    + '<line x1="10" y1="130" x2="350" y2="130" stroke="#D5E0DA" stroke-width="1.5" stroke-dasharray="6 5"/>'
+    + '<text x="14" y="152" font-size="12" font-weight="900" fill="#1A4E82">CSRF — 위조 요청 날리기</text>'
+    + '<rect x="14" y="164" width="88" height="52" rx="7" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="58" y="184" font-size="8.5" font-weight="900" fill="#1A4E82" text-anchor="middle">나 — 은행 로그인 중</text>'
+    + '<text x="58" y="198" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">브라우저에 로그인 쿠키 있음</text>'
+    + '<rect x="132" y="164" width="96" height="52" rx="7" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="180" y="184" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">다른 사이트의 귀여운 그림</text>'
+    + '<text x="180" y="198" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">숨은 폼이 자동 제출됨</text>'
+    + '<rect x="256" y="164" width="90" height="52" rx="7" fill="#fff" stroke="#C9B08A" stroke-width="2"/>'
+    + '<text x="301" y="184" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">은행 서버</text>'
+    + '<text x="301" y="198" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">정말 로그인됨 → 요청 실행</text>'
+    + '<path d="M104 190 L128 190" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p12b)"/>'
+    + '<path d="M230 190 L252 190" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p12b)"/>'
+    + '<text x="14" y="240" font-size="8.5" font-weight="800" fill="#0E5C43">방어: CSRF 토큰(한 번짜리 비밀 스탬프) · SameSite 쿠키 · 중요 동작은 재확인</text>'
+    + '</svg>',
+  body: '<p>둘 다 "남의 신뢰를 빌려 쓰는" 공격이지만 방향이 달라요.</p>'
+    + '<ul>'
+    + '<li><b>XSS(사이트 간 스크립팅)</b> — 게시판·댓글에 <b>악성 스크립트를 심어</b>, 그걸 본 <b>다른 방문자의 브라우저에서 실행</b>시켜요. 쿠키·세션 탈취, 가짜 화면, 키로깅이 가능합니다.</li>'
+    + '<li><b>방어(XSS)</b> — 서버가 출력할 때 <b>특수문자를 이스케이프</b>(태그를 글자로), 쿠키에 <b>HttpOnly</b>(자바스크립트 읽기 금지), <b>CSP</b>(실행 가능한 스크립트 출처 제한).</li>'
+    + '<li><b>CSRF(사이트 간 요청 위조)</b> — 내가 로그인 중인 상태에서, 다른 사이트가 <b>내 이름(쿠키)으로 은행에 위조 요청</b>을 몰래 보내는 것. 브라우저는 쿠키를 자동으로 붙이기 때문에 서버는 진짜 요청으로 믿어요.</li>'
+    + '<li><b>방어(CSRF)</b> — 폼마다 <b>한 번짜리 CSRF 토큰</b> 넣기, 쿠키에 <b>SameSite</b> 설정(다른 사이트에서 오는 요청에 쿠키 안 붙임), 중요 동작은 비밀번호 재확인.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>XSS 대응은 출력값 이스케이프·HttpOnly, CSRF 대응은 토큰·Referer 검사·SameSite로 구분해요. XSS 공격 대상 = 사용자 브라우저, CSRF 공격 대상 = 서버의 요청 처리.</div>'
+},
+{
+  id: 'buffer', tab: 'web', k: '시스템 공격',
+  t: '버퍼 오버플로 — 넘친 물이 주소를 덮는다',
+  a: '정해진 크기보다 큰 입력으로 메모리를 덮어쓰기',
+  figcap: '컵(버퍼)에 넘치게 붓는 물(입력)이 옆의 복귀 주소를 바꿔요',
+  svg: '<svg viewBox="0 0 360 226" role="img" aria-label="버퍼 오버플로로 복귀 주소를 덮어쓰는 그림">'
+    + '<rect x="0" y="0" width="360" height="226" fill="#FFFDF8"/>'
+    + arrowDef('p13a', '#C23A2B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">프로그램의 컵 — 정해진 크기가 있어요</text>'
+    + '<rect x="60" y="52" width="92" height="86" rx="8" fill="#EAF3FC" stroke="#8FA6BC" stroke-width="2.5"/>'
+    + '<line x1="60" y1="86" x2="152" y2="86" stroke="#B23A2B" stroke-width="2" stroke-dasharray="5 4"/>'
+    + '<text x="156" y="90" font-size="8" font-weight="800" fill="#B23A2B">한계선(버퍼 크기)</text>'
+    + '<rect x="64" y="108" width="84" height="26" rx="3" fill="#9CC3E8"/><text x="106" y="125" font-size="8.5" font-weight="900" fill="#123A5C" text-anchor="middle">담긴 입력</text>'
+    + '<rect x="30" y="20" width="26" height="26" rx="5" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="1.8"/>'
+    + '<text x="43" y="38" font-size="11" font-weight="900" fill="#5A4FA8" text-anchor="middle">🫗</text>'
+    + '<path d="M56 34 Q66 44 96 48" stroke="#5A4FA8" stroke-width="2" fill="none" marker-end="url(#p13a)"/>'
+    + '<text x="60" y="160" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">한계 없이 계속 붓는 입력 (검사 없는 strcpy)</text>'
+    + '<rect x="196" y="52" width="52" height="40" rx="5" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<text x="222" y="70" font-size="8" font-weight="900" fill="#7A5200" text-anchor="middle">복귀 주소</text>'
+    + '<text x="222" y="83" font-size="7.5" font-weight="800" fill="#8E6A2A" text-anchor="middle">다음에 실행할 곳</text>'
+    + '<path d="M152 96 Q178 84 194 72" stroke="#C23A2B" stroke-width="2.4" fill="none" marker-end="url(#p13a)"/>'
+    + '<text x="176" y="112" font-size="8" font-weight="800" fill="#8E2A20">넘친 데이터가</text>'
+    + '<text x="176" y="122" font-size="8" font-weight="800" fill="#8E2A20">옆 칸을 덮음</text>'
+    + '<rect x="262" y="52" width="84" height="40" rx="5" fill="#FDECEA" stroke="#EFBCB5" stroke-width="2"/>'
+    + '<text x="304" y="70" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">공격자의 주소</text>'
+    + '<text x="304" y="83" font-size="7.5" font-weight="800" fill="#8E6A5A" text-anchor="middle">악성 명령으로 점프</text>'
+    + '<text x="180" y="186" font-size="10.5" font-weight="900" fill="#0E5C43" text-anchor="middle">방어: 경계 검사(길이 확인) · 스택카나리 · ASLR · DEP</text>'
+    + '<text x="180" y="205" font-size="9.5" font-weight="800" fill="#5C6B64" text-anchor="middle">컴파일러·OS가 컵에 경비원을 세워 두는 방식이에요</text>'
+    + '</svg>',
+  body: '<p>프로그램은 입력을 담아 두는 <b>정해진 크기의 컵(버퍼)</b>이 있어요. 길이 검사 없이 넘치게 붓으면, 넘친 데이터가 메모리 옆칸 — 특히 <b>돌아갈 주소(복귀 주소)</b> — 를 덮어 버립니다.</p>'
+    + '<ul>'
+    + '<li><b>결과</b> — 프로그램이 <b>공격자가 지정한 주소로 점프</b>해 악성 명령을 실행해요. 서버 권한(관리자)을 통째로 가져갈 수 있는 무서운 공격입니다.</li>'
+    + '<li><b>방어 · 코드 단계</b> — 입력 길이를 반드시 검사(<code>strcpy</code> 대신 <code>strncpy</code>/<code>fgets</code> 같은 경계 검사 함수).</li>'
+    + '<li><b>방어 · 시스템 단계</b> — <b>스택카나리</b>(컵에 파손 감지 센서), <b>ASLR</b>(주소를 매번 섞어 표적을 못 정하게), <b>DEP/NX</b>(데이터 영역에서 코드 실행 금지).</li>'
+    + '<li><b>방어 · 근본</b> — 메모리를 직접 만지지 않는 언어(자바·파이썬 등)나 메모리 안전 언어(Rust)로 쓰면 원천 발생하지 않아요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>버퍼 오버플로 방어로 <b>경계 검사, 스택 가드/카나리, ASLR, 실행 방지(DEP)</b>가 함께 나오는 선택지가 정답이에요.</div>'
+},
+{
+  id: 'ransom', tab: 'web', k: '악성코드',
+  t: '랜섬웨어와 3-2-1 백업',
+  a: '파일을 인질로 잡는 악성코드',
+  figcap: '몸값을 줘도 복구를 보장하지 않아요 — 백업이 유일한 보험이에요',
+  svg: '<svg viewBox="0 0 360 240" role="img" aria-label="랜섬웨어 감염 화면과 3-2-1 백업 규칙 그림">'
+    + '<rect x="0" y="0" width="360" height="240" fill="#FFFDF8"/>'
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#8E2A20">감염되면</text>'
+    + '<rect x="14" y="36" width="128" height="92" rx="8" fill="#0F1E2C" stroke="#1E3A52" stroke-width="2"/>'
+    + '<rect x="52" y="52" width="52" height="34" rx="6" fill="#B8862B"/>'
+    + '<rect x="66" y="66" width="24" height="16" rx="3" fill="none" stroke="#3A2F70" stroke-width="3"/>'
+    + '<path d="M71 66 v-6 a5 5 0 0 1 14 0 v6" stroke="#3A2F70" stroke-width="3" fill="none"/>'
+    + '<text x="78" y="104" font-size="8" font-weight="900" fill="#FF9A8A" text-anchor="middle">파일이 암호화됐습니다</text>'
+    + '<text x="78" y="116" font-size="7.5" font-weight="800" fill="#C7D3DE" text-anchor="middle">복원하려면 돈을 지불하세요…</text>'
+    + '<text x="88" y="166" font-size="8.5" font-weight="800" fill="#0E5C43" text-anchor="middle">감염 대응: 즉시 네트워크 분리</text>'
+    + '<text x="88" y="181" font-size="8.5" font-weight="800" fill="#0E5C43" text-anchor="middle">→ 초기화 후 백업으로 복구</text>'
+    + '<text x="88" y="196" font-size="8.5" font-weight="800" fill="#8E2A20" text-anchor="middle">돈을 줘도 복구 보장은 없어요</text>'
+    + '<text x="268" y="166" font-size="8" font-weight="900" fill="#7A5200" text-anchor="middle">⚠ 연결된 백업은 같이 암호화됨</text>'
+    + '<text x="268" y="181" font-size="8" font-weight="900" fill="#7A5200" text-anchor="middle">가끔 떼어 두는 오프라인 백업 필요</text>'
+    + '<text x="180" y="218" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">백신·최신 패치·출처 불명 첨부파일 금지가 선제 차단이에요</text>'
+    + '<text x="238" y="24" font-size="12" font-weight="900" fill="#0E5C43" text-anchor="middle">유일한 보험: 3-2-1 백업</text>'
+    + '<rect x="188" y="36" width="160" height="110" rx="8" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<rect x="204" y="52" width="40" height="28" rx="5" fill="#0F5C43"/><text x="224" y="70" font-size="8.5" font-weight="900" fill="#9FE8C5" text-anchor="middle">원본1</text>'
+    + '<rect x="252" y="52" width="40" height="28" rx="5" fill="#177A5B"/><text x="272" y="70" font-size="8.5" font-weight="900" fill="#D2F5E4" text-anchor="middle">원본2</text>'
+    + '<rect x="300" y="52" width="40" height="28" rx="5" fill="#3FA97F"/><text x="320" y="70" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">원본3</text>'
+    + '<text x="268" y="96" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">3 — 사본을 세 군데</text>'
+    + '<rect x="204" y="104" width="64" height="24" rx="5" fill="#fff" stroke="#B7E0CD" stroke-width="1.8"/><text x="236" y="119" font-size="8" font-weight="900" fill="#0E5C43" text-anchor="middle">💾 HDD</text>'
+    + '<rect x="276" y="104" width="64" height="24" rx="5" fill="#fff" stroke="#B7E0CD" stroke-width="1.8"/><text x="308" y="119" font-size="8" font-weight="900" fill="#0E5C43" text-anchor="middle">☁ 클라우드</text>'
+    + '<text x="268" y="140" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">2 — 서로 다른 매체 · 1 — 다른 장소</text>'
+    + '<text x="78" y="140" font-size="8" font-weight="800" fill="#8E6A5A" text-anchor="middle">경로: 메일 첨부 · 취약점 · 불법 프로그램</text>'
+    + '</svg>',
+  body: '<p><b>랜섬웨어</b>는 컴퓨터 안의 파일을 통째로 암호화한 뒤 <b>"돈을 내면 풀어 주겠다"며 인질</b>을 잡는 악성코드예요. 감염 경로는 악성 메일 첨부파일, 패치 안 된 취약점, 불법 프로그램입니다.</p>'
+    + '<ul>'
+    + '<li><b>선제 차단</b> — 백신 최신 상태, OS·프로그램 <b>보안 패치 즉시</b>, 출처 불명 첨부파일·크랙 프로그램 금지, 매크로 문서 경고 무시하지 않기.</li>'
+    + '<li><b>3-2-1 백업</b> — <b>3</b>벌의 사본, <b>2</b>가지 다른 매체(HDD·클라우드 등), <b>1</b>곳은 다른 장소(오프라인 보관 포함). 항상 연결된 백업은 랜섬웨어가 같이 암호화할 수 있어요.</li>'
+    + '<li><b>감염 직후</b> — <b>네트워크에서 즉시 분리</b>(전원보다 분리가 먼저), 초기화 후 백업으로 복구, 피해 신고(KISA 118).</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>랜섬웨어는 <b>가용성</b> 공격(파일 사용 불가). 대응 원칙: <b>정기 백업(오프라인 포함)</b>·패치·네트워크 분리. 몸값 지불은 권장되지 않아요.</div>'
+},
+{
+  id: 'upload', tab: 'web', k: '서버 공격',
+  t: '파일 업로드 취약점과 권한 상승',
+  a: '가면을 쓴 웹셸이 서버를 접수한다',
+  figcap: '업로드는 허용하되, 실행은 못 하게 — 분리가 핵심이에요',
+  svg: '<svg viewBox="0 0 360 240" role="img" aria-label="악성 파일 업로드에서 웹셸과 권한 상승까지의 흐름 그림">'
+    + '<rect x="0" y="0" width="360" height="240" fill="#FFFDF8"/>'
+    + arrowDef('p15a', '#C23A2B') + arrowDef('p15b', '#C23A2B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">① 업로드 창에 가면 쓴 파일</text>'
+    + '<rect x="14" y="38" width="120" height="78" rx="8" fill="#fff" stroke="#C9B08A" stroke-width="2"/>'
+    + '<text x="74" y="60" font-size="9" font-weight="900" fill="#5C6B64" text-anchor="middle">파일 첨부</text>'
+    + '<rect x="28" y="70" width="92" height="16" rx="4" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.5"/>'
+    + '<text x="74" y="81.5" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle" font-family="monospace">사진.jpg.php</text>'
+    + '<text x="74" y="106" font-size="7.5" font-weight="800" fill="#8E6A5A" text-anchor="middle">확장자만 흉내 낸 웹셸</text>'
+    + '<path d="M136 76 L164 76" stroke="#C23A2B" stroke-width="2.2" fill="none" marker-end="url(#p15a)"/>'
+    + '<text x="150" y="66" font-size="8" font-weight="800" fill="#8E2A20" text-anchor="middle">검사 없이 통과</text>'
+    + '<text x="252" y="24" font-size="12" font-weight="900" fill="#16324B">② 서버에 도착 → 명령 실행</text>'
+    + '<rect x="176" y="38" width="172" height="78" rx="8" fill="#0F1E2C" stroke="#1E3A52" stroke-width="2"/>'
+    + '<text x="188" y="60" font-size="8.5" font-weight="800" fill="#9FE8C5" font-family="monospace">https://…/uploads/사진.jpg.php</text>'
+    + '<text x="188" y="76" font-size="8.5" font-weight="800" fill="#FFD071" font-family="monospace">&gt; whoami → 웹서버 계정</text>'
+    + '<text x="188" y="92" font-size="8.5" font-weight="800" fill="#FF9A8A" font-family="monospace">&gt; 파일 목록·비밀 읽기…</text>'
+    + '<text x="262" y="134" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">웹셸 = 브라우저로 쓰는 원격 명령창</text>'
+    + '<path d="M200 118 L200 128" stroke="none"/>'
+    + '<text x="14" y="152" font-size="12" font-weight="900" fill="#16324B">③ 권한 상승 — 작은 발판을 넓힘</text>'
+    + '<rect x="14" y="162" width="98" height="24" rx="5" fill="#FFF6DC" stroke="#F0D792" stroke-width="1.8"/><text x="63" y="178" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">익명 사용자</text>'
+    + '<path d="M112 174 L132 174" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p15b)"/>'
+    + '<rect x="134" y="162" width="98" height="24" rx="5" fill="#FFF6DC" stroke="#F0D792" stroke-width="1.8"/><text x="183" y="178" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">웹서버 권한</text>'
+    + '<path d="M232 174 L252 174" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p15b)"/>'
+    + '<rect x="254" y="162" width="92" height="24" rx="5" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.8"/><text x="300" y="178" font-size="8.5" font-weight="900" fill="#8E2A20" text-anchor="middle">root(관리자) ✕</text>'
+    + '<text x="180" y="210" font-size="10" font-weight="900" fill="#0E5C43" text-anchor="middle">방어: 확장자·내용 검사, 업로드 폴더 실행 금지, 저장 위치 분리, 최소 권한</text>'
+    + '<text x="180" y="228" font-size="9.5" font-weight="800" fill="#5C6B64" text-anchor="middle">패치가 늦으면 이 경로는 계속 열려 있어요</text>'
+    + '</svg>',
+  body: '<p>게시판·프로필 사진처럼 <b>파일을 올려 주는 기능</b>은 검사만 하면 서버의 정문을 열어 주는 셈이에요.</p>'
+    + '<ul>'
+    + '<li><b>공격 흐름</b> — <code>사진.jpg.php</code>처럼 <b>검사를 속인 실행 파일(웹셸)</b>을 올림 → 업로드 폴더에 URL로 직접 접근해 <b>서버 명령 실행</b> → 내부 정보 유출 → <b>권한 상승</b>으로 관리자 권한 탈취.</li>'
+    + '<li><b>방어 · 검사</b> — 허용한 확장자만(화이트리스트), <b>파일 내용(시그니처)까지 확인</b>, 이미지라면 재가공(리사이즈)으로 코드 제거.</li>'
+    + '<li><b>방어 · 격리</b> — 업로드 폴더는 <b>실행 권한 제거</b>, 웹 경로 밖에 저장하고 별도 스크립트로 전송, 파일명은 난수로 바꿔 추측 못 하게.</li>'
+    + '<li><b>방어 · 권한</b> — 웹서버·DB 계정에 <b>최소 권한</b>만. 웹셸이 올라와도 큰일 나지 않게 하는 마지막 안전벨트예요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>웹셸은 <b>서버 측 스크립트(php·jsp·asp)로 만든 원격 명령 도구</b>. 방어책은 업로드 디렉터리의 실행 권한 제거와 확장자 화이트리스트가 정답 조합이에요.</div>'
+},
+/* ───────── 탭 4. 암호 · 전자서명 · 법규 ───────── */
+{
+  id: 'symkey', tab: 'crypto', k: '암호',
+  t: '대칭키 vs 공개키 암호',
+  a: '같은 열쇠 vs 자물쇠를 나눠 주기',
+  figcap: '공개키로 대화 상대를 골라, 대칭키로 빠르게 대화해요',
+  svg: '<svg viewBox="0 0 360 252" role="img" aria-label="대칭키와 공개키 암호 비교 그림">'
+    + '<rect x="0" y="0" width="360" height="252" fill="#FFFDF8"/>'
+    + arrowDef('p16a', '#5A4FA8') + arrowDef('p16b', '#C23A2B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#433A85">대칭키 — 같은 열쇠 하나</text>'
+    + '<rect x="14" y="38" width="70" height="52" rx="7" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/><text x="49" y="68" font-size="8.5" font-weight="900" fill="#433A85" text-anchor="middle">나의 상자</text>'
+    + '<rect x="120" y="38" width="70" height="52" rx="7" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/><text x="155" y="68" font-size="8.5" font-weight="900" fill="#433A85" text-anchor="middle">너의 상자</text>'
+    + '<rect x="92" y="94" width="26" height="16" rx="3" fill="#B8862B"/><circle cx="118" cy="102" r="4" fill="#8A5B00"/>'
+    + '<text x="105" y="126" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">🔑 동일한 키로 잠그고 열기</text>'
+    + '<text x="105" y="142" font-size="8.5" font-weight="800" fill="#8E2A20" text-anchor="middle">문제: 이 키를 어떻게 건네지?</text>'
+    + '<circle cx="176" cy="98" r="11" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.8"/><text x="176" y="102" font-size="9" font-weight="900" fill="#8E2A20" text-anchor="middle">👀</text>'
+    + '<path d="M138 102 L166 102" stroke="#C23A2B" stroke-width="2" fill="none" marker-end="url(#p16b)"/>'
+    + '<text x="105" y="160" font-size="8.5" font-weight="800" fill="#0E5C43" text-anchor="middle">빠름 · 대용량 데이터용(AES·ARIA·SEED)</text>'
+    + '<text x="14" y="184" font-size="12" font-weight="900" fill="#0E5C43">공개키 — 자물쇠를 나눠 주기</text>'
+    + '<rect x="14" y="196" width="160" height="44" rx="7" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="24" y="214" font-size="8.5" font-weight="900" fill="#0E5C43">🔓 공개키(자물쇠) = 마음껏 배포</text>'
+    + '<text x="24" y="230" font-size="8.5" font-weight="800" fill="#3E6A58">상대가 이 자물쇠로 잠궈 보내면</text>'
+    + '<rect x="186" y="196" width="160" height="44" rx="7" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="196" y="214" font-size="8.5" font-weight="900" fill="#1A4E82">🔑 개인키(유일한 열쇠) = 나만 보유</text>'
+    + '<text x="196" y="230" font-size="8.5" font-weight="800" fill="#3E5670">나만 열 수 있음 · 키 전달 문제 해결</text>'
+    + '<path d="M246 196 L246 196" stroke="none"/>'
+    + '<text x="296" y="100" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">RSA 등 · 느려서 데이터엔 부적합</text>'
+    + '<text x="296" y="114" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">실행 속도 대략 100~1000배 느림</text>'
+    + '</svg>',
+  body: '<p><b>대칭키</b>는 잠그고 여는 데 <b>같은 열쇠</b>를 쓰는 방식(AES, 국산 ARIA·SEED). <b>공개키(비대칭)</b>는 <b>자물쇠(공개키)는 마음껏 나눠 주고, 열쇠(개인키)는 나만</b> 쥐는 방식(RSA 등)입니다.</p>'
+    + '<ul>'
+    + '<li><b>대칭키의 고민</b> — 열쇠를 <b>어떻게 건네나</b>(키 분배 문제)가 최대 약점이에요. 중간에 훔쳐 보면 끝. 대신 매우 빨라 대용량 데이터에 씁니다.</li>'
+    + '<li><b>공개키의 재능</b> — 열쇠를 건넬 필요가 없어 키 분배 문제를 해결하고, 전자서명에도 쓰여요. 대신 느려서(수백 배) 큰 데이터엔 부적합.</li>'
+    + '<li><b>실전은 하이브리드</b> — TLS처럼 <b>공개키로 임시 대칭키(세션키)를 안전하게 교환</b>하고, 본 데이터는 대칭키로 암호화합니다. 빠르고 안전한 두 마리 토끼.</li>'
+    + '<li><b>키 개수</b> — n명이 서로 대칭키로 통신하면 n(n-1)/2개가 필요하지만, 공개키는 <b>한 사람당 1쌍</b>이면 돼요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>대칭키 = AES·SEED·ARIA·IDEA, 공개키 = RSA·ECC·타원곡선. 공개키는 대칭키보다 <b>연산 속도가 훨씬 느리다</b>가 단골 선택지예요.</div>'
+},
+{
+  id: 'hash', tab: 'crypto', k: '암호',
+  t: '해시(지문)와 솔트',
+  a: '단방향 — 원문을 되돌릴 수 없는 지문',
+  figcap: '같은 입력엔 같은 지문, 한 글자만 바뀌어도 완전히 달라져요',
+  svg: '<svg viewBox="0 0 360 240" role="img" aria-label="해시 함수와 솔트의 동작 그림">'
+    + '<rect x="0" y="0" width="360" height="240" fill="#FFFDF8"/>'
+    + arrowDef('p17a', '#5A4FA8')
+    + '<rect x="14" y="36" width="90" height="64" rx="8" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/>'
+    + '<text x="59" y="60" font-size="9" font-weight="900" fill="#433A85" text-anchor="middle">해시 기계</text>'
+    + '<text x="59" y="76" font-size="8" font-weight="800" fill="#5A4FA8" text-anchor="middle">SHA-256 등</text>'
+    + '<text x="59" y="90" font-size="8" font-weight="800" fill="#5A4FA8" text-anchor="middle">단방향 · 되돌림 불가</text>'
+    + '<path d="M30 118 L30 128 Q30 136 22 136 L18 136" stroke="#5A4FA8" stroke-width="0" fill="none"/>'
+    + '<path d="M60 102 L60 122" stroke="#5A4FA8" stroke-width="2" fill="none" marker-end="url(#p17a)"/>'
+    + '<text x="122" y="52" font-size="9" font-weight="900" fill="#16324B">"비밀번호123"</text>'
+    + '<path d="M96 48 L112 52" stroke="#7C93A8" stroke-width="2" fill="none" marker-end="url(#p17a)"/>'
+    + '<rect x="122" y="62" width="224" height="20" rx="4" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="1.5"/>'
+    + '<text x="130" y="76" font-size="8" font-weight="900" fill="#1A4E82" font-family="monospace">ef92b6…a4c3 (고정 길이 256비트)</text>'
+    + '<text x="122" y="104" font-size="9" font-weight="900" fill="#16324B">"비밀번호124" — 한 글자만 바꿈</text>'
+    + '<path d="M96 100 L112 104" stroke="#7C93A8" stroke-width="2" fill="none" marker-end="url(#p17a)"/>'
+    + '<rect x="122" y="114" width="224" height="20" rx="4" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.5"/>'
+    + '<text x="130" y="128" font-size="8" font-weight="900" fill="#8E2A20" font-family="monospace">b7f2e1…90d7 (완전히 달라짐 — 눈사태 효과)</text>'
+    + '<text x="14" y="160" font-size="12" font-weight="900" fill="#7A5200">그런데 같은 비번은 같은 지문 → 레인보우 테이블 위험</text>'
+    + '<rect x="14" y="172" width="90" height="30" rx="5" fill="#FFF6DC" stroke="#F0D792" stroke-width="1.8"/>'
+    + '<text x="59" y="186" font-size="8" font-weight="900" fill="#7A5200" text-anchor="middle">소금통 🧂</text>'
+    + '<text x="59" y="198" font-size="7.5" font-weight="800" fill="#8E6A2A" text-anchor="middle">계정마다 임의값</text>'
+    + '<path d="M108 186 L128 186" stroke="#B87400" stroke-width="2" fill="none" marker-end="url(#p17a)"/>'
+    + '<rect x="132" y="172" width="214" height="30" rx="5" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="1.8"/>'
+    + '<text x="239" y="186" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">비번+솔트를 해시 → 같은 비번도</text>'
+    + '<text x="239" y="198" font-size="8.5" font-weight="800" fill="#3E6A58" text-anchor="middle">계정마다 다른 지문(사전표 공격 무력화)</text>'
+    + '<text x="180" y="226" font-size="10" font-weight="800" fill="#5C6B64" text-anchor="middle">용도: 비밀번호 저장 · 파일 무결성(변조 확인) · 전자서명 재료</text>'
+    + '</svg>',
+  body: '<p><b>해시</b>는 어떤 길이의 입력이든 <b>고정 길이의 "지문"</b>으로 바꾸는 단방향 함수예요(SHA-256 등). 지문에서 원문을 되돌릴 수 없다는 게 핵심입니다.</p>'
+    + '<ul>'
+    + '<li><b>해시의 성질</b> — 같은 입력엔 같은 출력, 한 글자만 바뀌어도 <b>완전히 다른 지문</b>(눈사태 효과), 서로 다른 입력이 같은 지문이 되기 어려움(충돌 저항).</li>'
+    + '<li><b>비밀번호 저장</b> — 서버는 비번을 그대로 두지 않고 <b>해시만 저장</b>. DB가 털려도 원래 비번은 바로 알 수 없어요.</li>'
+    + '<li><b>솔트(salt)</b> — 같은 비번은 해시도 같아서, 미리 계산해 둔 지문 사전(<b>레인보우 테이블</b>)에 당하기 쉬워요. 계정마다 <b>임의값(소금)을 더해</b> 해시하면 같은 비번도 지문이 달라집니다.</li>'
+    + '<li><b>더 튼튼하게</b> — bcrypt·Argon2처럼 <b>의도적으로 느린</b> 비밀번호 전용 해시를 쓰면 대량 대입도 몹시 힘들어져요.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>솔트는 <b>같은 비밀번호라도 사용자마다 다른 해시값이 나오게</b> 하는 임의 문자열. 해시는 무결성 확인·비밀번호 저장·전자서명(문서의 해시에 서명)에 쓰여요.</div>'
+},
+{
+  id: 'pki', tab: 'crypto', k: '인증',
+  t: '전자서명과 PKI 인증서',
+  a: '개인키로 서명, 공개키로 검증',
+  figcap: '공증인(CA)이 "이 공개키 주인은 진짜"라고 도장을 찍어요',
+  svg: '<svg viewBox="0 0 360 246" role="img" aria-label="전자서명 절차와 CA 인증서 구조 그림">'
+    + '<rect x="0" y="0" width="360" height="246" fill="#FFFDF8"/>'
+    + arrowDef('p18a', '#5A4FA8') + arrowDef('p18b', '#0E5C43')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#433A85">서명하기 (보내는 사람)</text>'
+    + '<rect x="14" y="38" width="76" height="40" rx="6" fill="#fff" stroke="#C9B08A" stroke-width="2"/><text x="52" y="62" font-size="8.5" font-weight="900" fill="#5C6B64" text-anchor="middle">📄 계약서</text>'
+    + '<path d="M92 58 L112 58" stroke="#5A4FA8" stroke-width="2" fill="none" marker-end="url(#p18a)"/>'
+    + '<rect x="114" y="42" width="66" height="32" rx="6" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="1.8"/><text x="147" y="62" font-size="8.5" font-weight="900" fill="#433A85" text-anchor="middle">해시 만들기</text>'
+    + '<path d="M182 58 L202 58" stroke="#5A4FA8" stroke-width="2" fill="none" marker-end="url(#p18a)"/>'
+    + '<rect x="204" y="38" width="76" height="40" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/><text x="242" y="55" font-size="8.5" font-weight="900" fill="#1A4E82" text-anchor="middle">🔑 개인키로</text><text x="242" y="70" font-size="8.5" font-weight="900" fill="#1A4E82" text-anchor="middle">암호화 = 서명</text>'
+    + '<path d="M282 58 L300 58" stroke="#5A4FA8" stroke-width="2" fill="none" marker-end="url(#p18a)"/>'
+    + '<rect x="302" y="42" width="48" height="32" rx="6" fill="#FDECEA" stroke="#EFBCB5" stroke-width="1.8"/><text x="326" y="62" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">서명+문서</text>'
+    + '<text x="14" y="106" font-size="12" font-weight="900" fill="#0E5C43">검증하기 (받는 사람)</text>'
+    + '<rect x="14" y="118" width="150" height="34" rx="6" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="24" y="132" font-size="8.5" font-weight="900" fill="#0E5C43">받은 문서의 해시 =</text>'
+    + '<text x="24" y="146" font-size="8.5" font-weight="800" fill="#3E6A58">서명을 🔓 공개키로 풀어낸 해시</text>'
+    + '<rect x="178" y="118" width="80" height="34" rx="6" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/><text x="218" y="140" font-size="9.5" font-weight="900" fill="#0E5C43" text-anchor="middle">✓ 같으면 진본</text>'
+    + '<rect x="272" y="118" width="74" height="34" rx="6" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<text x="309" y="132" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">기밀+무결성</text>'
+    + '<text x="309" y="146" font-size="8.5" font-weight="800" fill="#8E6A2A" text-anchor="middle">+부인방지</text>'
+    + '<text x="14" y="178" font-size="12" font-weight="900" fill="#433A85">그런데 그 공개키, 누구 거예요? → 공증인 CA</text>'
+    + '<rect x="14" y="190" width="240" height="42" rx="7" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/>'
+    + '<text x="24" y="208" font-size="8.5" font-weight="900" fill="#433A85">인증서 = 공개키 + 신원정보 + CA의 전자서명</text>'
+    + '<text x="24" y="223" font-size="8.5" font-weight="800" fill="#5A4FA8">"이 공개키의 주인은 진짜 ○○입니다" 도장 · 폐기는 CRL/OCSP로 확인</text>'
+    + '<circle cx="312" cy="212" r="26" fill="#0F2A43"/><text x="312" y="208" font-size="8.5" font-weight="900" fill="#9FE8C5" text-anchor="middle">CA</text>'
+    + '<text x="312" y="221" font-size="7" font-weight="800" fill="#D2F5E4" text-anchor="middle">공증인</text>'
+    + '</svg>',
+  body: '<p><b>전자서명</b>은 문서에 <b>내 개인키로 도장</b>을 찍는 것이에요. 절차는 암호화와 반대입니다: 문서의 <b>해시</b>를 만들고 → <b>개인키로 서명</b> → 받는 사람이 <b>공개키로 검증</b>.</p>'
+    + '<ul>'
+    + '<li><b>검증이 의미하는 것</b> — 서명이 풀린 해시와 받은 문서의 해시가 같으면, <b>그 사람이 보냈고(인증·부인방지), 중간에 안 바뀌었다는(무결성)</b> 뜻이에요.</li>'
+    + '<li><b>PKI와 CA</b> — 그런데 배포된 공개키가 <b>진짜 그 사람의 것</b>인지 누가 보증할까요? 공증인 역할이 <b>인증기관(CA)</b>이고, <b>공개키+신원+CA 서명</b> 묶음이 <b>인증서</b>입니다. 이 전체 신뢰 체계가 PKI예요.</li>'
+    + '<li><b>폐기도 중요</b> — 개인키가 유출되면 인증서를 무효화해야 해요. 폐기 목록(CRL)이나 실시간 조회(OCSP)로 확인합니다.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>서명 = <b>개인키</b>, 검증 = <b>공개키</b>(전자서명에서 개인키로 암호화). 전자서명 효과: 인증·무결성·부인방지. 암호화는 반대로 <b>공개키로 잠그고 개인키로 엽니다</b>.</div>'
+},
+{
+  id: 'isms', tab: 'crypto', k: '관리',
+  t: 'ISMS-P · 위험관리 · BCP',
+  a: '기술 앞에서 돌아가는 관리 체계',
+  figcap: '위험 = 자산 × 위협 × 취약점 — 계속 돌려가며 줄여요',
+  svg: '<svg viewBox="0 0 360 246" role="img" aria-label="위험관리 주기와 ISMS-P BCP 구조 그림">'
+    + '<rect x="0" y="0" width="360" height="246" fill="#FFFDF8"/>'
+    + arrowDef('p19a', '#177A5B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">위험관리 사이클 — 계속 도는 톱니바퀴</text>'
+    + '<circle cx="110" cy="126" r="78" fill="none" stroke="#D5E0DA" stroke-width="3" stroke-dasharray="7 6"/>'
+    + '<circle cx="110" cy="60" r="26" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/><text x="110" y="56" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">자산 파악</text><text x="110" y="69" font-size="7.5" font-weight="800" fill="#3E6A58" text-anchor="middle">무엇을 지키나</text>'
+    + '<circle cx="184" cy="126" r="26" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/><text x="184" y="122" font-size="8.5" font-weight="900" fill="#1A4E82" text-anchor="middle">위험 분석</text><text x="184" y="135" font-size="7.5" font-weight="800" fill="#3E5670" text-anchor="middle">위협×취약점</text>'
+    + '<circle cx="110" cy="192" r="26" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/><text x="110" y="188" font-size="8.5" font-weight="900" fill="#7A5200" text-anchor="middle">통제 선택</text><text x="110" y="201" font-size="7.5" font-weight="800" fill="#8E6A2A" text-anchor="middle">감소·이전·회피·수용</text>'
+    + '<circle cx="36" cy="126" r="26" fill="#F1EEFC" stroke="#D3CBEF" stroke-width="2"/><text x="36" y="122" font-size="8.5" font-weight="900" fill="#433A85" text-anchor="middle">점검·개선</text><text x="36" y="135" font-size="7.5" font-weight="800" fill="#5A4FA8" text-anchor="middle">모니터링</text>'
+    + '<path d="M132 76 Q164 90 172 102" stroke="#177A5B" stroke-width="2" fill="none" marker-end="url(#p19a)"/>'
+    + '<path d="M172 150 Q160 164 136 176" stroke="#177A5B" stroke-width="2" fill="none" marker-end="url(#p19a)"/>'
+    + '<path d="M86 176 Q62 164 52 150" stroke="#177A5B" stroke-width="2" fill="none" marker-end="url(#p19a)"/>'
+    + '<path d="M50 102 Q58 88 86 74" stroke="#177A5B" stroke-width="2" fill="none" marker-end="url(#p19a)"/>'
+    + '<rect x="222" y="44" width="126" height="88" rx="8" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="285" y="66" font-size="9.5" font-weight="900" fill="#1A4E82" text-anchor="middle">ISMS-P 인증</text>'
+    + '<text x="285" y="82" font-size="8" font-weight="800" fill="#3E5670" text-anchor="middle">국가공인 정보보호·개인정보</text>'
+    + '<text x="285" y="94" font-size="8" font-weight="800" fill="#3E5670" text-anchor="middle">보호관리체계 (정통부·KISA)</text>'
+    + '<text x="285" y="112" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">서비스·앱 신뢰의 증표 —</text>'
+    + '<text x="285" y="124" font-size="8" font-weight="800" fill="#5C6B64" text-anchor="middle">조직은 100인 이상 의무, 그 외 자율</text>'
+    + '<rect x="222" y="144" width="126" height="86" rx="8" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<text x="285" y="166" font-size="9.5" font-weight="900" fill="#7A5200" text-anchor="middle">BCP — 업무 연속성</text>'
+    + '<text x="285" y="182" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">큰 재난이 와도 업무가 이어지도록</text>'
+    + '<text x="285" y="198" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">RTO: 얼마나 빨리 복구할까</text>'
+    + '<text x="285" y="214" font-size="8" font-weight="800" fill="#8E6A2A" text-anchor="middle">RPO: 어느 시점까지 데이터 보존</text>'
+    + '<text x="14" y="232" font-size="9.5" font-weight="800" fill="#5C6B64">재해 복구 계획(DRP)은 BCP의 IT 부분이에요.</text>'
+    + '</svg>',
+  body: '<p>기술(방화벽·암호)만으론 부족해요. <b>사람·절차·기술을 묶어 계속 돌려 가는 체계</b>가 필요하고, 이걸 다루는 게 관리·법규 파트입니다.</p>'
+    + '<ul>'
+    + '<li><b>위험관리 주기</b> — <b>자산 파악</b>(무엇을 지키나) → <b>위험 분석</b>(위협이 취약점을 만났을 때의 피해) → <b>통제 선택</b> → <b>점검·개선</b>의 순환.</li>'
+    + '<li><b>위험 처리 4가지</b> — <b>감소</b>(통제로 낮춤), <b>이전</b>(보험·외주), <b>회피</b>(아예 안 함), <b>수용</b>(감안하고 진행).</li>'
+    + '<li><b>ISMS-P</b> — 정부가 인증하는 <b>정보보호 및 개인정보보호 관리체계</b>. 일정 규모 이상 사업자는 의무, 인증을 받으면 서비스 신뢰와 입찰에 유리해요.</li>'
+    + '<li><b>BCP</b> — 업무 연속성 계획. IT 복구 부분이 <b>DRP</b>이고, 목표치로 <b>RTO</b>(복구까지 시간)와 <b>RPO</b>(데이터 손실 허용 시점)를 정합니다.</li>'
+    + '</ul>'
+    + '<div class="note exam"><span class="lbl">시험 포인트</span>위험 수용·이전·회피·감소의 구분, RTO/RPO의 뜻, ISMS-P의 의무 대상(전문경영인 등 보유 기업)이 자주 나와요.</div>'
+},
+{
+  id: 'privacy', tab: 'crypto', k: '법규',
+  t: '개인정보 보호법 — 최소 수집과 72시간',
+  a: '덜 모으고, 분명히 묻고, 새면 즉시 알리기',
+  figcap: "수집한 정보가 적을수록, 유출돼도 다치는 게 적어요",
+  svg: '<svg viewBox="0 0 360 236" role="img" aria-label="개인정보 최소 수집과 유출 시 통지 의무 그림">'
+    + '<rect x="0" y="0" width="360" height="236" fill="#FFFDF8"/>'
+    + arrowDef('p20a', '#177A5B')
+    + '<text x="14" y="24" font-size="12" font-weight="900" fill="#16324B">덜 모으기(최소 수집)</text>'
+    + '<path d="M28 44 L104 44 L84 76 L48 76 Z" fill="#E7F6EF" stroke="#B7E0CD" stroke-width="2"/>'
+    + '<text x="66" y="66" font-size="8.5" font-weight="900" fill="#0E5C43" text-anchor="middle">깔때기</text>'
+    + '<rect x="14" y="34" width="16" height="14" rx="3" fill="#FDECEA"/><text x="22" y="45" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">✕</text>'
+    + '<rect x="112" y="34" width="70" height="14" rx="3" fill="#E7F6EF"/><text x="147" y="45" font-size="7.5" font-weight="800" fill="#0E5C43" text-anchor="middle">성별·본관 ✕</text>'
+    + '<rect x="14" y="52" width="16" height="14" rx="3" fill="#FDECEA"/><text x="22" y="63" font-size="8" font-weight="900" fill="#8E2A20" text-anchor="middle">✕</text>'
+    + '<rect x="112" y="52" width="70" height="14" rx="3" fill="#FDECEA"/><text x="147" y="63" font-size="7.5" font-weight="800" fill="#8E2A20" text-anchor="middle">주민번호 원칙 ✕</text>'
+    + '<rect x="14" y="70" width="16" height="14" rx="3" fill="#E7F6EF"/><text x="22" y="81" font-size="8" font-weight="900" fill="#0E5C43" text-anchor="middle">○</text>'
+    + '<rect x="112" y="70" width="70" height="14" rx="3" fill="#EAF3FC"/><text x="147" y="81" font-size="7.5" font-weight="800" fill="#1A4E82" text-anchor="middle">이름·연락처 ○</text>'
+    + '<rect x="48" y="92" width="36" height="40" rx="6" fill="#EAF3FC" stroke="#C4DCF0" stroke-width="2"/>'
+    + '<text x="66" y="116" font-size="8" font-weight="900" fill="#1A4E82" text-anchor="middle">필요한</text>'
+    + '<text x="66" y="127" font-size="8" font-weight="900" fill="#1A4E82" text-anchor="middle">만큼만</text>'
+    + '<path d="M66 82 L66 90" stroke="#177A5B" stroke-width="2" fill="none" marker-end="url(#p20a)"/>'
+    + '<text x="122" y="112" font-size="8.5" font-weight="800" fill="#3E5670">목적을 분명히 밝히고</text>'
+    + '<text x="122" y="126" font-size="8.5" font-weight="800" fill="#3E5670">동의를 받아야 해요</text>'
+    + '<text x="246" y="24" font-size="12" font-weight="900" fill="#8E2A20">새겼다면 — 72시간 시계</text>'
+    + '<circle cx="246" cy="76" r="40" fill="#fff" stroke="#EFBCB5" stroke-width="3"/>'
+    + '<line x1="246" y1="76" x2="246" y2="50" stroke="#C23A2B" stroke-width="3" stroke-linecap="round"/>'
+    + '<line x1="246" y1="76" x2="266" y2="86" stroke="#C23A2B" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<text x="246" y="132" font-size="11" font-weight="900" fill="#8E2A20" text-anchor="middle">72시간</text>'
+    + '<rect x="296" y="44" width="54" height="66" rx="6" fill="#FFF6DC" stroke="#F0D792" stroke-width="2"/>'
+    + '<text x="323" y="64" font-size="8" font-weight="900" fill="#7A5200" text-anchor="middle">유출 편지</text>'
+    + '<text x="323" y="78" font-size="7" font-weight="800" fill="#8E6A2A" text-anchor="middle">유출 항목·조치</text>'
+    + '<text x="323" y="90" font-size="7" font-weight="800" fill="#8E6A2A" text-anchor="middle">방법·기간 안내</text>'
+    + '<text x="323" y="102" font-size="7" font-weight="800" fill="#8E6A2A" text-anchor="middle">당사자에게 통지</text>'
+    + '<text x="14" y="160" font-size="10.5" font-weight="900" fill="#16324B">사업자의 의무 한눈에</text>'
+    + '<text x="14" y="178" font-size="8.5" font-weight="800" fill="#3E5670">① 최소 수집 · 목적 명시 · 동의  ② 안전조치(암호화·접근통제)</text>'
+    + '<text x="14" y="194" font-size="8.5" font-weight="800" fill="#3E5670">③ 유출 시 72시간 내 신고(개보위·KISA)·통지  ④ 목적 달성 후 지체 없이 파기</text>'
+    + '<text x="14" y="214" font-size="8.5" font-weight="800" fill="#8E2A20">위반 시 과징금·형사처벌 — 2023 개정으로 제재가 강화됐어요</text>'
+    + '<text x="14" y="230" font-size="8" font-weight="700" fill="#7C8B83">※ 정확한 조문·기준은 개인정보보호위원회(pipc.go.kr) 공식 자료로 확인하세요.</text>'
+    + '</svg>',
+  body: '<p>개인정보보호법의 기본은 <b>"덜 모으고, 분명히 말하고, 지키고, 새면 빨리 알린다"</b>예요.</p>'
+    + '<ul>'
+    + '<li><b>최소 수집 원칙</b> — 목적에 필요한 최소한만, <b>목적을 알리고 동의</b>를 받아 수집해요. 목적 달성 후에는 <b>지체 없이 파기</b>.</li>'
+    + '<li><b>안전조치 의무</b> — 암호화, 접근 권한 관리, 접속 기록 보관 등. 관리하는 쪽이 책임집니다.</li>'
+    + '<li><b>유출 시 의무</b> — 유출을 알게 된 순간부터 <b>72시간 이내</b>에 신고(개인정보보호위원회·KISA)하고, <b>당사자에게 유출 항목·조치 방법을 통지</b>해야 해요. 가짜가 아닌 진짜 유출 통지 문자를 받을 때도 이 의무 때문이에요.</li>'
+    + '<li><b>개인도 권리가 있어요</b> — 내 정보 열람·정정·삭제·처리정지를 요구할 수 있고, 서비스 해지 시 정보를 요구할 수 있어요.</li>'
+    + '</ul>'
+    + '<div class="note tip"><span class="lbl">연결</span>유출 통지를 받았다면 → <b>내 방어 탭의 [유출 대응 체크리스트]</b> 카드를 여세요.</div>'
+}
+];
+
+/* ===== 퀴즈 · 포켓 카드 데이터 ===== */
+var QUIZ = [
+  { id: 'q1', cat: 'life', q: '문자로 이런 메시지가 왔어요. “[긴급] 주민센터 복지 대금이 지급 만료됐습니다. 오늘까지 아래 링크에서 신청하세요”. 가장 올바른 대응은?',
+    c: ['문자 속 링크를 눌러 내용을 확인한다', '문자 발신번호로 바로 전화해서 확인한다', '링크를 누르지 않고 공식 홈페이지·앱으로 직접 확인한다', '안내에 따라 첨부된 앱을 설치해 본다'], a: 2,
+    why: '스미싱의 정석이에요. 링크와 발신번호는 전부 위조 가능하니, 공식 앱이나 직접 입력한 주소로만 확인합니다.' },
+  { id: 'q2', cat: 'life', q: '인증 요소의 세 가지는 지식·소유·생체예요. 다음 중 “생체 기반 인증”이 아닌 것은?',
+    c: ['지문 인식', '홍채 인식', '생년월일 입력', '얼굴 인식'], a: 2,
+    why: '생년월일은 남도 알 수 있는 지식의 영역이고, 본질적으로 개인 고유 특성이 아니에요. 생체는 지문·얼굴·홍체·정맥 같은 고유 신체 특징을 씁니다.' },
+  { id: 'q3', cat: 'life', q: '카페 공용 와이파이에서 은행 업무가 위험한 이유는?',
+    c: ['와이파이가 느려서 결제가 두 번 될 수 있어서', '같은 망의 공격자가 가짜 관문이 되어 통신을 가로챌 수 있어서', '와이파이 요금이 예상보다 나올 수 있어서', '폰 배터리가 빨리 닳아서'], a: 1,
+    why: '공용망에서는 중간자(MITM) 공격—가짜 AP·ARP 스푸핑—으로 아이디·비밀번호·세션을 훔칠 수 있어요. 중요 작업은 셀룰러 회선이 안전합니다.' },
+  { id: 'q4', cat: 'life', q: '“크리덴셜 스터핑(credential stuffing)”에 대한 설명으로 옳은 것은?',
+    c: ['무작위 문자를 조합해 비밀번호를 전부 대입하는 공격이다', '다른 곳에서 유출된 아이디·비밀번호로 여러 사이트에 로그인을 시도하는 공격이다', '가짜 무선 AP를 만들어 트래픽을 가로채는 공격이다', '메모리의 버퍼 경계를 넘어 코드를 실행하는 공격이다'], a: 1,
+    why: '재사용된 비밀번호를 노리는 공격이에요. 무작위 대입은 무차별 공격(브루트 포스), 가짜 AP는 이블 트윈으로 구분합니다. 방어는 비밀번호 분리 사용 + 2단계 인증.' },
+  { id: 'q5', cat: 'net', q: '포트 번호 443에서 동작하는 서비스는?',
+    c: ['FTP', 'SSH', 'HTTP', 'HTTPS'], a: 3,
+    why: 'HTTPS가 TLS로 감싸진 HTTP예요. 함께 외우기: 22 SSH · 23 텔넷 · 25 SMTP · 53 DNS · 80 HTTP · 110 POP3.' },
+  { id: 'q6', cat: 'net', q: 'DDoS 공격이 주로 공격하는 정보보안의 3대 요소 중 하나는?',
+    c: ['기밀성', '무결성', '가용성', '인증성'], a: 2,
+    why: '서버를 마비시켜 정상 사용자가 서비스를 못 쓰게 하는 공격이니 가용성(Availability)에 대한 위협이에요.' },
+  { id: 'q7', cat: 'net', q: 'ARP 스푸핑에 대한 설명으로 옳은 것은?',
+    c: ['가짜 ARP 응답으로 MAC 주소를 사칭해 로컬망의 패킷을 가로채는 공격이다', '도메인 이름을 가짜 IP로 연결해 놓는 공격이다', '전자메일 발신자를 위조하는 공격이다', '전화 음성으로 개인정보를 탈취하는 공격이다'], a: 0,
+    why: 'ARP는 인증이 없어서 가짜 “나 게이트웨이야” 응답을 믿어 버려요. 대응은 HTTPS·VPN 암호화와 스위치의 동적 ARP 검사(DAI)입니다.' },
+  { id: 'q8', cat: 'net', q: 'IDS(침입 탐지 시스템)의 특징으로 옳은 것은?',
+    c: ['공격을 발견하면 직접 회선을 끊는다', '주로 패킷의 출발지·목적지 포트만으로 허용을 결정한다', '이상 행동을 탐지해 경보를 보내는 데 중점을 둔다', '웹 애플리케이션 공격 전문으로 막는 장비다'], a: 2,
+    why: 'IDS는 망원경 감시자—탐지와 경보가 핵심이고 직접 차단하지 않아요. 능동 차단은 IPS, 포트·IP 기반 접근 제어는 방화벽, 웹 공격 전문 차단은 WAF입니다.' },
+  { id: 'q9', cat: 'net', q: '주소줄의 자물쇠(HTTPS) 표시가 보증하는 것은?',
+    c: ['이 사이트는 합법적인 진짜 사이다', '이 사이트의 내용은 사실만 담고 있다', '브라우저와 서버 사이의 통신이 암호화되어 있다', '내 컴퓨터에 바이러스가 없다'], a: 2,
+    why: '자물쇠는 암호화·인증서의 존재만 뜻해요. 가짜 사이트도 인증서를 발급받을 수 있으니 주소를 직접 확인해야 합니다.' },
+  { id: 'q10', cat: 'web', q: 'SQL 인젝션 대응에 가장 효과적인 조치는?',
+    c: ['로그인 화면에 캡차를 넣는다', '준비된 문장(PreparedStatement)으로 입력값을 데이터로만 처리한다', 'DB 포트 번호를 바꾼다', '비밀번호를 90일마다 바꾼다'], a: 1,
+    why: '명령과 데이터를 분리하는 준비된 문장이 근본 대책이에요. 입력값 검증·에러 메시지 처리·최소 권한 DB 계정이 함께 어울립니다.' },
+  { id: 'q11', cat: 'web', q: 'XSS(사이트 간 스크립팅)에 대한 설명으로 옳은 것은?',
+    c: ['공격자가 다른 사용자의 브라우저에서 스크립트가 실행되게 만들어 쿠키 등을 탈취한다', '공격자가 서버의 파일을 직접 암호화해 몸값을 요구한다', '공격자가 ARP 테이블을 조작한다', '공격자가 SQL 쿼리를 조작해 인증을 우회한다'], a: 0,
+    why: '게시판 같은 곳에 심은 스크립트가 다른 방문자의 브라우저에서 돌아가는 공격이에요. 출력 이스케이프·HttpOnly 쿠키·CSP로 막습니다.' },
+  { id: 'q12', cat: 'web', q: 'CSRF(사이트 간 요청 위조) 방어 방법이 아닌 것은?',
+    c: ['한 번 쓰고 버리는 CSRF 토큰 사용', '쿠키에 SameSite 속성 설정', '중요 거래 시 비밀번호 재확인', '출력값에 HTML 이스케이프 처리'], a: 3,
+    why: '이스케이프 처리는 XSS 방어책이에요. CSRF는 토큰·SameSite 쿠키·Referer 검사로 막는 것이 원칙입니다.' },
+  { id: 'q13', cat: 'web', q: '랜섬웨어 감염을 대비하는 가장 중요한 사전 조치는?',
+    c: ['요구한 몸값을 준비해 둔다', '정기 백업(일부는 오프라인 보관)', '사내 회선 대역폭을 넓힌다', '이메일 계정 이름을 바꾼다'], a: 1,
+    why: '3-2-1 백업(사본 3개·매체 2가지·다른 장소 1곳)이 유일한 보험이에요. 몸값을 줘도 복구를 보장받지 못하고, 항상 연결된 백업은 같이 암호화될 수 있어요.' },
+  { id: 'q14', cat: 'web', q: '버퍼 오버플로 방어 기술이 아닌 것은?',
+    c: ['스택카나리(스택 가드)', 'ASLR(주소 공간 배치 난수화)', 'DEP/NX(데이터 영역 실행 금지)', 'SameSite 쿠키 설정'], a: 3,
+    why: 'SameSite는 CSRF 방어용 쿠키 속성이에요. 버퍼 오버플로는 경계 검사 + 스택카나리·ASLR·DEP 같은 메모리 보호로 막습니다.' },
+  { id: 'q15', cat: 'crypto', q: '다음 중 대칭키 암호 알고리즘은?',
+    c: ['RSA', 'ECC(타원곡선)', 'AES', '전자서명(DSA)'], a: 2,
+    why: 'AES가 대표적인 대칭키(같은 키로 잠그고 열기) 알고리즘이에요. 국산 알고리즘으로는 ARIA·SEED가 있습니다. RSA·ECC는 공개키.' },
+  { id: 'q16', cat: 'crypto', q: '공개키 암호 방식에 대한 설명으로 옳은 것은?',
+    c: ['암호화와 복호화에 같은 키를 사용한다', '대칭키 방식보다 연산 속도가 빠르다', '개인키는 본인만 보유하고 공개키는 자유롭게 배포해 키 분배 문제를 해결한다', 'n명이 통신하려면 n(n-1)/2개의 키가 필요하다'], a: 2,
+    why: '자물쇠(공개키)를 나눠 주고 열쇠(개인키)를 혼자 지키는 방식이에요. 느려서 대용량엔 부적합하고, n명은 키 쌍 n개면 충분합니다.' },
+  { id: 'q17', cat: 'crypto', q: '비밀번호 저장 시 “솔트(salt)”를 더하는 이유는?',
+    c: ['해시 계산 속도를 빠르게 하려고', '같은 비밀번호라도 사용자마다 다른 해시값이 나오게 하려고', '비밀번호 길이를 줄이려고', '해시값을 다시 원문으로 되돌리려고'], a: 1,
+    why: '같은 비번은 해시도 같아서 지문 사전(레인보우 테이블) 공격에 당하기 쉬워요. 계정마다 임의값(소금)을 더하면 같은 비번도 다른 지문이 됩니다.' },
+  { id: 'q18', cat: 'crypto', q: '전자서명에서 서명을 만들 때 쓰는 키는?',
+    c: ['받는 사람의 공개키', '보내는 사람의 개인키', '보내는 사람의 공개키', '양쪽이 공유한 대칭키'], a: 1,
+    why: '개인키로 서명하고, 공개된 공개키로 검증해요. 개인키는 본인만 있으니 “내가 보냈다”는 부인방지가 성립합니다. 암호화는 반대(공개키로 잠금).' },
+  { id: 'q19', cat: 'crypto', q: '전자서명이 보장하는 것이 아닌 것은?',
+    c: ['무결성(문서가 바뀌지 않았다)', '인증(보낸 사람이 진짜다)', '부인방지(보냈다고 부인 못 한다)', '기밀성(내용을 제3자가 못 본다)'], a: 3,
+    why: '기밀성은 내용을 암호화해야 확보돼요. 서명은 무결성·인증·부인방지를 담당하니, 비밀 문서는 서명 + 암호화를 함께 씁니다.' },
+  { id: 'q20', cat: 'crypto', q: '개인정보 유출을 인지한 사업자가 신고·통지해야 하는 기한은?',
+    c: ['즉시(대기 없이) 이내이며 늦어도 24시간', '3일(72시간) 이내', '7일 이내', '30일 이내'], a: 1,
+    why: '개인정보보호법상 72시간 이내에 신고(개보위·KISA)하고 당사자에게 통지해요. 조직·사업자의 의무지만, 유출 통지를 받은 개인은 대응 체크리스트를 떠올리면 됩니다.' }
+];
+var QUIZ_MAP = {};
+QUIZ.forEach(function(q){ QUIZ_MAP[q.id] = q; });
+
+var PORTS = [
+  ['20·21', 'FTP — 파일 전송', '평문이라 sFTP/FTPS 권장'],
+  ['22', 'SSH — 원격 보안 접속', '텔넷(23)의 암호화 대체'],
+  ['23', '텔넷 — 원격 접속', '평문! 사용 금지가 원칙'],
+  ['25', 'SMTP — 메일 발송', '수신은 110(POP3)·143(IMAP)'],
+  ['53', 'DNS — 이름→IP', '변조(DNS 스푸핑) 주의'],
+  ['80', 'HTTP — 웹(평문)', '443으로 넘어가는 중'],
+  ['110', 'POP3 — 메일 수신', ''],
+  ['443', 'HTTPS — 웹(암호화)', 'TLS · SSL VPN도 사용'],
+  ['1433', 'MS-SQL DB', '외부 노출 금지'],
+  ['1521', '오라클 DB', '외부 노출 금지'],
+  ['3306', 'MySQL DB', '내부망에서만'],
+  ['3389', 'RDP — 원격 데스크톱', '인터넷 직접 노출 위험']
+];
+var TERMS = [
+  ['스푸핑', '속이다는 뜻 — ARP 스푸핑(이름표), DNS 스푸핑(주소), 이메일 발신자 위조 등'],
+  ['스니핑', '지나가는 패킷을 몰래 훔쳐보기. 암호화(HTTPS·VPN)로 막는다'],
+  ['세션 하이재킹', '로그인 상태(세션 쿠키)를 훔쳐 내 계정을 빼앗아 쓰기'],
+  ['웹셸', '업로드해 놓고 브라우저로 서버 명령을 내리는 원격 명령창'],
+  ['제로데이', '패치가 아직 나오지 않은(알려지지 않은) 취약점 공격'],
+  ['백도어', '설계자나 공격자가 몰래 열어 둔 뒷문(비밀 통로)'],
+  ['사회공학', '기술이 아니라 사람의 심리(호기심·공포)를 파고드는 공격 — 피싱의 근간'],
+  ['최소 권한', '각 계정·프로그램에게 꼭 필요한 권한만 주기'],
+  ['화이트리스트', '목록에 있는 것만 허용(블랙리스트의 반대) — 더 안전한 방식'],
+  ['3-2-1 백업', '사본 3개 · 서로 다른 매체 2가지 · 다른 장소 1곳'],
+  ['MFA', '다중 인증 — 지식·소유·생체 중 2가지 이상 겹치기'],
+  ['ISC²/CIA 트라이어드', '기밀성·무결성·가용성 — 정보보안의 3대 목표']
+];
+
+/* ===== 작은 도우미 ===== */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2000);
+}
+function dateKey(d){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function shuffle(a){
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ===== 저장소 ===== */
+var LS = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+var S = {
+  read: LS.get('secapp.read', []),
+  wrong: LS.get('secapp.wrong', []),
+  stats: LS.get('secapp.stats', { answered: 0, correct: 0 }),
+  streak: LS.get('secapp.streak', { last: '', n: 0 }),
+  filter: LS.get('secapp.qfilter', 'all'),
+  big: LS.get('secapp.big', false)
+};
+if (!Array.isArray(S.read)) S.read = [];
+if (!Array.isArray(S.wrong)) S.wrong = [];
+
+var TABS = [
+  { key: 'life', no: '🛡️', name: '내 폰·계정 해킹 방어', short: '내 방어' },
+  { key: 'net', no: '🌐', name: '네트워크·서버 방어', short: '네트워크' },
+  { key: 'web', no: '💻', name: '웹·시스템 해킹과 방어', short: '웹·시스템' },
+  { key: 'crypto', no: '🔑', name: '암호·전자서명·법규', short: '암호·법규' }
+];
+var TAB_LABEL = {};
+TABS.forEach(function(t){ TAB_LABEL[t.key] = t.name; });
+
+var CONCEPTS_BY_TAB = {};
+TABS.forEach(function(t){ CONCEPTS_BY_TAB[t.key] = []; });
+CONCEPTS.forEach(function(c){ CONCEPTS_BY_TAB[c.tab].push(c); });
+var CARD_MAP = {};
+CONCEPTS.forEach(function(c){ CARD_MAP[c.id] = c; });
+var TOTAL_CARDS = CONCEPTS.length;
+
+/* ===== 렌더: 개념 탭 ===== */
+function cardHTML(c, idx){
+  return '<div class="card" data-card="' + c.id + '" data-tab="' + c.tab + '">' +
+    '<button class="chead" type="button" data-head="' + c.id + '" aria-expanded="false">' +
+      '<span class="num">' + idx + '</span>' +
+      '<span class="tx"><span class="ct">' + c.t + '</span><span class="ca">' + c.a + '</span></span>' +
+      '<span class="chev">▼</span>' +
+    '</button>' +
+    '<div class="cbody">' +
+      '<figure class="fig">' + c.svg + '<figcaption>' + c.figcap + '</figcaption></figure>' +
+      '<div class="body">' + c.body + '</div>' +
+      '<div class="keyline"><span class="tag"># ' + c.k + '</span><span class="tag"># 정보보안기사</span></div>' +
+    '</div>' +
+  '</div>';
+}
+function renderTabs(){
+  TABS.forEach(function(t){
+    var sec = $('#tab-' + t.key);
+    var cards = CONCEPTS_BY_TAB[t.key].map(function(c, i){ return cardHTML(c, i + 1); }).join('');
+    var html = '';
+    if (t.key === 'life'){
+      html += '<div class="hero">' +
+        '<h2>오늘은 뭘 지킬까요?</h2>' +
+        '<p>해킹은 남 이야기가 아니라 <b>내 문자·내 와이파이·내 비밀번호</b>에서 시작해요. 그림과 일상 비유로 방어법을 익혀요. 하루에 카드 2~3장이면 충분합니다.</p>' +
+        '<div class="quick">' +
+          '<button class="qbtn" type="button" data-go="#/net"><span class="em">🌐</span><span class="t">네트워크 방어</span><span class="s">포트·DDoS·방화벽</span></button>' +
+          '<button class="qbtn" type="button" data-go="#/web"><span class="em">💻</span><span class="t">웹·시스템</span><span class="s">SQL·XSS·랜섬웨어</span></button>' +
+          '<button class="qbtn" type="button" data-go="#/crypto"><span class="em">🔑</span><span class="t">암호·법규</span><span class="s">키·해시·개인정보법</span></button>' +
+          '<button class="qbtn" type="button" data-go="#/quiz"><span class="em">🧩</span><span class="t">퀴즈·포켓 카드</span><span class="s">20문항 · 포트 번호</span></button>' +
+        '</div>' +
+        '</div>' +
+        '<div class="mini2card">' +
+          '<div class="h4" style="margin-top:0">나의 방어 현황</div>' +
+          '<div class="statgrid">' +
+            '<div class="stat"><b id="stCards">0</b><span>본 카드</span></div>' +
+            '<div class="stat"><b id="stQ">0</b><span>푼 문제</span></div>' +
+            '<div class="stat"><b id="stRate">-</b><span>정답률</span></div>' +
+            '<div class="stat"><b id="stWrong">0</b><span>오답</span></div>' +
+          '</div>' +
+          '<div class="prog" style="margin-top:.55rem"><i id="progBar"></i></div>' +
+          '<p class="mini" id="progTxt" style="margin-top:.3rem">카드를 펼치면 진도가 쌓여요.</p>' +
+        '</div>' +
+        '<div class="mini2card" id="dailyCard"><div class="h4" style="margin-top:0">오늘의 한 문제</div><div id="dailyQuiz"></div></div>' +
+        '<h2 class="sec"><span class="em">🛡️</span>내 폰·계정 해킹 방어</h2>' +
+        '<p class="lead">가장 가까운 공격부터. 문자·와이파이·비밀번호·유출 대응의 실전 방어법이에요.</p>' + cards;
+    } else {
+      html += '<h2 class="sec"><span class="em">' + t.no + '</span>' + t.name + '</h2>' +
+        '<p class="lead">카드 제목을 누르면 그림과 설명이 펼쳐져요.</p>' + cards;
+    }
+    sec.innerHTML = html;
+  });
+}
+
+/* ===== 렌더: 퀴즈 탭 ===== */
+function renderQuizShell(){
+  var portRows = PORTS.map(function(p){
+    return '<tr><td class="c"><b>' + p[0] + '</b></td><td>' + p[1] + '</td><td class="mini">' + p[2] + '</td></tr>';
+  }).join('');
+  var termRows = TERMS.map(function(t){
+    return '<tr><td><b>' + t[0] + '</b></td><td>' + t[1] + '</td></tr>';
+  }).join('');
+  $('#tab-quiz').innerHTML =
+    '<h2 class="sec"><span class="em">🃏</span>포켓 카드</h2>' +
+    '<p class="lead">자주 쓰는 포트 번호와 용어를 한눈에. 퀴즈 풀기 전에 슬쩍 보세요.</p>' +
+    '<div class="mini2card"><div class="h4" style="margin-top:0">주요 포트 번호</div>' +
+      '<div class="tbwrap"><table class="tb mini2"><tr><th class="c">포트</th><th>서비스</th><th>기억</th></tr>' + portRows + '</table></div></div>' +
+    '<div class="mini2card"><div class="h4" style="margin-top:0">보안 용어 한눈에</div>' +
+      '<div class="tbwrap"><table class="tb mini2"><tr><th>용어</th><th>한 줄 뜻</th></tr>' + termRows + '</table></div></div>' +
+    '<h2 class="sec"><span class="em">🧩</span>방어 퀴즈</h2>' +
+    '<p class="lead">실생활 해킹 상황과 정보보안기사 핵심 ' + QUIZ.length + '문항. 틀리면 쉬운 해설과 함께 <b>오답 노트</b>에 쌓여요.</p>' +
+    '<div class="chips" id="quizChips">' +
+      '<button class="chip" type="button" data-qfilter="all" aria-pressed="true">전체</button>' +
+      '<button class="chip" type="button" data-qfilter="life" aria-pressed="false">내 방어</button>' +
+      '<button class="chip" type="button" data-qfilter="net" aria-pressed="false">네트워크</button>' +
+      '<button class="chip" type="button" data-qfilter="web" aria-pressed="false">웹·시스템</button>' +
+      '<button class="chip" type="button" data-qfilter="crypto" aria-pressed="false">암호·법규</button>' +
+    '</div>' +
+    '<div class="qbar" style="margin:.1rem 0 .6rem">' +
+      '<button class="btn pri" type="button" id="qStart">10문제 시작</button>' +
+      '<button class="btn ghost" type="button" id="qAll">전체 ' + QUIZ.length + '문항 풀기</button>' +
+      '<span class="grow"></span><span class="mini" id="qCount">' + QUIZ.length + '문제</span>' +
+    '</div>' +
+    '<div id="qArea"></div>' +
+    '<div class="mini2card" id="wrongBox"><div class="h4" style="margin-top:0">내 오답 노트 <span id="wrongCount">0</span></div><div id="wrongList"></div></div>';
+}
+
+var quiz = { started: false, done: false, i: 0, pick: -1, score: 0, list: [], filter: 'all', answered: false };
+function quizPool(filter){
+  if (!filter || filter === 'all') return QUIZ.slice();
+  return QUIZ.filter(function(q){ return q.cat === filter; });
+}
+function catLabel(cat){
+  return { life: '내 방어', net: '네트워크', web: '웹·시스템', crypto: '암호·법규' }[cat] || '보안';
+}
+function startQuiz(filter, count){
+  quiz.filter = filter;
+  quiz.list = shuffle(quizPool(filter)).slice(0, count);
+  quiz.i = 0; quiz.answered = false; quiz.pick = -1; quiz.score = 0; quiz.done = false; quiz.started = true;
+  renderQuizArea();
+}
+function renderQuizArea(){
+  var area = $('#qArea');
+  if (!area) return;
+  $$('#quizChips [data-qfilter]').forEach(function(b){
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-qfilter') === quiz.filter));
+  });
+
+  if (!quiz.started){
+    area.innerHTML = '<div class="empty">범주를 고르고 <b>10문제 시작</b>을 눌러 주세요.</div>';
+    renderWrong();
+    return;
+  }
+  if (quiz.done){
+    var rate = quiz.list.length ? Math.round(quiz.score / quiz.list.length * 100) : 0;
+    var msg = rate >= 80 ? '아주 좋아요! 이 감각으로 계속 가요 👏' : (rate >= 60 ? '합격선 감각이에요. 틀린 것만 다시 보면 충분해요.' : '괜찮아요. 틀린 문제를 오답 노트에서 한 번 더 보면 금방 올라가요.');
+    area.innerHTML = '<div class="qbox">' +
+      '<div class="qmeta"><span>결과</span><span>' + quiz.list.length + '문제</span></div>' +
+      '<div style="text-align:center;padding:.5rem 0 .3rem"><div style="font-size:2.1rem;font-weight:900;color:#0F2A43;line-height:1.2">' + quiz.score + ' <span style="font-size:1rem;color:#8A99A0">/ ' + quiz.list.length + '</span></div>' +
+      '<div class="mini" style="margin-top:.2rem">정답률 ' + rate + '%</div></div>' +
+      '<p class="body" style="text-align:center;font-size:.84rem">' + msg + '</p>' +
+      '<div class="qbar" style="justify-content:center;margin-top:.6rem"><button class="btn pri" type="button" id="qAgain">같은 범주 다시 풀기</button>' +
+      '<button class="btn ghost" type="button" data-go="#/life">방어 카드 복습</button></div>' +
+      '</div>';
+    renderWrong();
+    return;
+  }
+
+  var q = quiz.list[quiz.i];
+  if (!q){ quiz.done = true; renderQuizArea(); return; }
+  var choices = q.c.map(function(t, i){
+    var cls = 'choice';
+    var mark = ['①','②','③','④'][i];
+    if (quiz.answered){
+      if (i === q.a) cls += ' ok';
+      else if (i === quiz.pick) cls += ' no';
+    }
+    return '<button class="' + cls + '" type="button" data-choice="' + i + '"' + (quiz.answered ? ' disabled' : '') + '>' +
+      '<span class="mark">' + mark + '</span>' + t + '</button>';
+  }).join('');
+
+  var fb = '';
+  if (quiz.answered){
+    var good = quiz.pick === q.a;
+    fb = '<div class="note ' + (good ? 'ok' : 'warn') + '"><span class="lbl">' + (good ? '정답이에요' : '정답은 ' + ['①','②','③','④'][q.a] + '번') + '</span>' + q.why + '</div>' +
+      '<div class="qbar"><button class="btn pri" type="button" id="qNext">' + (quiz.i + 1 >= quiz.list.length ? '결과 보기' : '다음 문제 →') + '</button>' +
+      (good ? '' : '<span class="mini">오답 노트에 담았어요</span>') + '</div>';
+  } else {
+    fb = '<div class="qbar"><span class="mini">하나를 골라 주세요</span></div>';
+  }
+
+  area.innerHTML = '<div class="qbox">' +
+    '<div class="qmeta"><span>' + catLabel(q.cat) + '</span><span>' + (quiz.i + 1) + ' / ' + quiz.list.length + ' · 맞힘 ' + quiz.score + '</span></div>' +
+    '<div class="prog"><i style="width:' + ((quiz.i) / quiz.list.length * 100) + '%"></i></div>' +
+    '<p class="qtext">' + q.q + '</p>' +
+    choices + fb +
+    '</div>';
+  renderWrong();
+}
+function answerQuiz(i){
+  if (quiz.answered) return;
+  var q = quiz.list[quiz.i];
+  if (!q) return;
+  quiz.answered = true;
+  quiz.pick = i;
+  S.stats.answered = (S.stats.answered || 0) + 1;
+  if (i === q.a){
+    quiz.score++;
+    S.stats.correct = (S.stats.correct || 0) + 1;
+  } else {
+    var exists = S.wrong.some(function(w){ return w.id === q.id; });
+    if (!exists){
+      S.wrong.unshift({ id: q.id, pick: i, ts: Date.now() });
+      if (S.wrong.length > 80) S.wrong.length = 80;
+    }
+  }
+  LS.set('secapp.stats', S.stats);
+  LS.set('secapp.wrong', S.wrong);
+  renderQuizArea();
+  renderHomeStats();
+}
+function renderWrong(){
+  var box = $('#wrongList');
+  if (!box) return;
+  $('#wrongCount').textContent = S.wrong.length;
+  if (!S.wrong.length){
+    box.innerHTML = '<div class="empty" style="padding:.9rem .6rem">아직 오답이 없어요. 퀴즈를 풀면 틀린 문제가 여기에 쌓입니다.</div>';
+    return;
+  }
+  box.innerHTML = S.wrong.map(function(w){
+    var q = QUIZ_MAP[w.id];
+    if (!q) return '';
+    return '<div class="wrongitem">' +
+      '<div class="wq">' + q.q + '</div>' +
+      '<div class="wa">내가 고른 답: ' + ['①','②','③','④'][w.pick] + ' ' + esc(q.c[w.pick] || '') + '</div>' +
+      '<div class="wc">정답: ' + ['①','②','③','④'][q.a] + ' ' + esc(q.c[q.a]) + '</div>' +
+      '<div class="we">' + q.why + '</div>' +
+      '<div class="qbar" style="margin-top:.35rem"><button class="btn ghost" type="button" data-wrongdel="' + q.id + '" style="font-size:.7rem;padding:.28rem .5rem;min-height:2rem;color:#A55148">지우기</button></div>' +
+      '</div>';
+  }).join('');
+}
+
+/* ===== 홈(내 방어 탭 상단) 통계 · 오늘의 한 문제 ===== */
+function renderHomeStats(){
+  var readN = S.read.filter(function(v, i, a){ return a.indexOf(v) === i; }).length;
+  var el;
+  if ((el = $('#stCards'))) el.textContent = readN + '/' + TOTAL_CARDS;
+  if ((el = $('#stQ'))) el.textContent = S.stats.answered || 0;
+  if ((el = $('#stRate'))) el.textContent = (S.stats.answered ? Math.round((S.stats.correct || 0) / S.stats.answered * 100) + '%' : '-');
+  if ((el = $('#stWrong'))) el.textContent = S.wrong.length;
+  var pct = Math.min(100, Math.round(readN / TOTAL_CARDS * 100));
+  if ((el = $('#progBar'))) el.style.width = pct + '%';
+  if ((el = $('#progTxt'))) el.textContent = pct === 0 ? '카드를 펼치면 진도가 쌓여요.' : ('카드 ' + readN + '장 / ' + TOTAL_CARDS + '장 · ' + pct + '%');
+}
+var daily = { q: null, pick: -1 };
+function renderDaily(){
+  if (!$('#dailyQuiz')) return;
+  if (!daily.q){
+    var now = new Date();
+    var idx = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000) % QUIZ.length;
+    daily.q = QUIZ[idx];
+  }
+  var q = daily.q;
+  var html = '<p class="qtext" style="font-size:.9rem;margin:.1rem 0 .55rem">' + q.q + '</p>';
+  html += q.c.map(function(t, i){
+    var cls = 'choice';
+    if (daily.pick >= 0){
+      if (i === q.a) cls += ' ok';
+      else if (i === daily.pick) cls += ' no';
+    }
+    return '<button class="' + cls + '" type="button" data-daily="' + i + '"' + (daily.pick >= 0 ? ' disabled' : '') + '>' +
+      '<span class="mark">' + ['①','②','③','④'][i] + '</span>' + t + '</button>';
+  }).join('');
+  if (daily.pick >= 0){
+    html += '<div class="note ' + (daily.pick === q.a ? 'ok' : 'warn') + '"><span class="lbl">' + (daily.pick === q.a ? '정답!' : '정답은 ' + ['①','②','③','④'][q.a] + '번') + '</span>' + q.why + '</div>';
+  }
+  $('#dailyQuiz').innerHTML = html;
+}
+
+/* ===== 라우팅 ===== */
+function routeInfo(){
+  var raw = location.hash.replace(/^#\/?/, '');
+  var p = raw.split('/').filter(Boolean);
+  var tabs = ['life','net','web','crypto','quiz'];
+  var tab = tabs.indexOf(p[0]) >= 0 ? p[0] : 'life';
+  return { tab: tab, id: p[1] || null };
+}
+var currentTab = null;
+function applyRoute(initial){
+  var r = routeInfo();
+  document.body.classList.toggle('pwa-home', r.tab === 'life');
+  $$('section[data-tab]').forEach(function(sec){
+    sec.classList.toggle('active', sec.getAttribute('data-tab') === r.tab);
+  });
+  $$('.tabbar a').forEach(function(a){
+    if (a.getAttribute('data-tabbtn') === r.tab) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  if (r.tab !== currentTab){
+    if (!initial) window.scrollTo(0, 0);
+    currentTab = r.tab;
+  }
+  if (r.tab === 'life'){ renderHomeStats(); renderDaily(); }
+  openCardIn(r.tab, r.id);
+}
+function openCardIn(tab, id){
+  var sec = $('section[data-tab="' + tab + '"]');
+  if (!sec) return;
+  var cards = $$('.card', sec);
+  cards.forEach(function(card){
+    var match = id && card.getAttribute('data-card') === id;
+    card.classList.toggle('open', !!match);
+    var head = $('.chead', card);
+    if (head) head.setAttribute('aria-expanded', match ? 'true' : 'false');
+  });
+  if (id && CARD_MAP[id]){
+    if (S.read.indexOf(id) < 0){ S.read.push(id); LS.set('secapp.read', S.read); }
+    var target = $('[data-card="' + id + '"]', sec);
+    if (target) setTimeout(function(){ target.scrollIntoView({ block:'start', behavior: currentTab === tab ? 'smooth' : 'auto' }); }, 60);
+  }
+}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('click', function(e){
+  var t = e.target;
+
+  var go = t.closest('[data-go]');
+  if (go){ location.hash = go.getAttribute('data-go'); return; }
+
+  var head = t.closest('[data-head]');
+  if (head){
+    var card = head.closest('.card');
+    var id = card.getAttribute('data-card');
+    var tab = card.getAttribute('data-tab');
+    if (card.classList.contains('open')) location.hash = '#/' + tab;
+    else location.hash = '#/' + tab + '/' + id;
+    return;
+  }
+
+  var ch = t.closest('[data-choice]');
+  if (ch){ answerQuiz(parseInt(ch.getAttribute('data-choice'), 10)); return; }
+
+  var dq = t.closest('[data-daily]');
+  if (dq){
+    daily.pick = parseInt(dq.getAttribute('data-daily'), 10);
+    if (daily.pick === daily.q.a){ S.stats.answered = (S.stats.answered || 0) + 1; S.stats.correct = (S.stats.correct || 0) + 1; LS.set('secapp.stats', S.stats); }
+    renderDaily();
+    renderHomeStats();
+    return;
+  }
+
+  var nx = t.closest('#qNext');
+  if (nx){
+    quiz.i++;
+    quiz.answered = false;
+    quiz.pick = -1;
+    if (quiz.i >= quiz.list.length){ quiz.done = true; }
+    renderQuizArea();
+    return;
+  }
+
+  var qs = t.closest('#qStart');
+  if (qs){ startQuiz(quiz.filter, 10); return; }
+  var qa = t.closest('#qAll');
+  if (qa){ startQuiz(quiz.filter, 999); return; }
+  var again = t.closest('#qAgain');
+  if (again){ startQuiz(quiz.filter, 10); return; }
+
+  var qf = t.closest('[data-qfilter]');
+  if (qf){
+    quiz.filter = qf.getAttribute('data-qfilter');
+    LS.set('secapp.qfilter', quiz.filter);
+    startQuiz(quiz.filter, 10);
+    return;
+  }
+
+  var wd = t.closest('[data-wrongdel]');
+  if (wd){
+    var wid = wd.getAttribute('data-wrongdel');
+    S.wrong = S.wrong.filter(function(w){ return w.id !== wid; });
+    LS.set('secapp.wrong', S.wrong);
+    renderWrong();
+    renderHomeStats();
+    toast('오답 노트에서 지웠어요');
+    return;
+  }
+});
+
+$('#bigBtn').addEventListener('click', function(){
+  var on = !document.documentElement.classList.contains('big');
+  document.documentElement.classList.toggle('big', on);
+  this.setAttribute('aria-pressed', String(on));
+  S.big = on;
+  LS.set('secapp.big', on);
+});
+
+window.addEventListener('hashchange', function(){ applyRoute(false); });
+
+/* ===== 📲 폰 홈 화면 설치 (PWA) — 공부 내용·기록은 그대로 두고 설치만 돕니다 ===== */
+(function(){
+  var bar = document.getElementById('pwaInstBar');
+  var sheet = document.getElementById('pwaSheet');
+  var stepsEl = document.getElementById('pwaSheetSteps');
+  var tipEl = document.getElementById('pwaSheetTip');
+  var okBtn = document.getElementById('pwaSheetOk');
+  var toastEl = document.getElementById('pwaToast');
+  var deferred = null, installed = false, pushed = false, toastTimer = null;
+
+  if (!bar || !sheet) return;
+
+  function toast(msg){
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+  }
+
+  function standalone(){
+    try {
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    } catch(e){}
+    if (navigator.standalone === true) return true;
+    if (/^android-app:\/\//i.test(document.referrer || '')) return true;
+    return false;
+  }
+  function isIOS(){
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  }
+  function isAndroid(){ return /Android/i.test(navigator.userAgent || ''); }
+  function isSamsung(){ return /SamsungBrowser/i.test(navigator.userAgent || ''); }
+
+  function sync(){ bar.hidden = !!(installed || standalone()); }
+
+  function stepsHTML(){
+    var rows;
+    if (isIOS()){
+      rows = [['아래(또는 위)의 <b>공유 버튼 ⤴</b>을 눌러요', '⤴'],
+              ['목록을 내려 <b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['오른쪽 위 <b>추가</b>를 누르면 끝!', '✅']];
+    } else if (isSamsung()){
+      rows = [['화면 아래 가운데 <b>메뉴 ≡</b>를 눌러요', '≡'],
+              ['<b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['<b>추가</b>를 누르면 끝!', '✅']];
+    } else if (isAndroid()){
+      rows = [['오른쪽 위 <b>점 세 개 ⋮</b>를 눌러요', '⋮'],
+              ['<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['<b>설치</b>를 누르면 끝!', '✅']];
+    } else {
+      rows = [['주소창 오른쪽의 <b>설치 아이콘</b>을 눌러요', '⋮'],
+              ['<b>설치</b>를 누르면 앱 창에서 열려요', '➕'],
+              ['휴대폰에서 열면 <b>홈 화면</b>에 담을 수 있어요', '📱']];
+    }
+    return rows.map(function(r, i){
+      return '<li class="pwaSheet-step"><span class="pwaSheet-num">' + (i + 1) + '</span>' +
+        '<span class="pwaSheet-txt">' + r[0] + '</span>' +
+        '<span class="pwaSheet-ui" aria-hidden="true">' + r[1] + '</span></li>';
+    }).join('');
+  }
+  function tipHTML(){
+    if (isIOS()) return '사파리 기준이에요. 크롬으로 열었다면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 눌러 주세요.';
+    if (isSamsung()) return '삼성 인터넷 메뉴 ≡ 는 화면 <b>아래 가운데</b>에 있어요.';
+    if (isAndroid()) return '삼성 인터넷은 <b>≡</b> → 홈 화면에 추가, 아이폰은 <b>공유 ⤴</b> → 홈 화면에 추가예요.';
+    return '휴대폰 크롬은 <b>⋮ → 홈 화면에 추가</b>, 아이폰 사파리는 <b>공유 ⤴ → 홈 화면에 추가</b>예요.';
+  }
+
+  function openSheet(){
+    stepsEl.innerHTML = stepsHTML();
+    tipEl.innerHTML = tipHTML();
+    sheet.hidden = false;
+    try { history.pushState({ pwaSheet: 1 }, ''); pushed = true; } catch(e){ pushed = false; }
+    try { okBtn.focus({ preventScroll: true }); } catch(e){}
+  }
+  function closeSheet(){
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    if (pushed){ pushed = false; try { history.back(); } catch(e){} }
+  }
+  window.addEventListener('popstate', function(){
+    if (!sheet.hidden){ pushed = false; sheet.hidden = true; }
+  });
+
+  function installTap(){
+    if (standalone()){ toast('이미 홈 화면 앱으로 열리고 있어요.'); sync(); return; }
+    if (deferred){
+      var dp = deferred;
+      deferred = null;
+      try {
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then){
+          dp.userChoice.then(function(r){
+            if (r && r.outcome === 'accepted'){ installed = true; sync(); toast('홈 화면에 담았어요!'); }
+          }, function(){});
+        }
+        return;
+      } catch(e){}
+    }
+    openSheet();
+  }
+
+  bar.addEventListener('click', installTap);
+  okBtn.addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function(e){ if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+  window.addEventListener('appinstalled', function(){
+    installed = true; deferred = null; sync(); toast('홈 화면에 담았어요!');
+  });
+  window.addEventListener('beforeinstallprompt', function(e){
+    try { e.preventDefault(); } catch(err){}
+    deferred = e;
+    sync();
+  });
+  try {
+    var mq = window.matchMedia('(display-mode: standalone)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+  } catch(e){}
+
+  sync();
+
+  /* 홈 화면 설치를 위해 앱 껍데기만 캐시하는 가벼운 서비스 워커 (실패해도 화면은 그대로) */
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch(e){}
+    });
+  }
+})();
+
+/* ===== 시작 ===== */
+(function initDay(){
+  var now = new Date();
+  var days = ['일','월','화','수','목','금','토'];
+  $('#todayPill').textContent = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+  var today = dateKey(now);
+  if (S.streak.last !== today){
+    var y = new Date(now.getTime() - 86400000);
+    var n = (S.streak.last === dateKey(y)) ? (S.streak.n || 0) + 1 : 1;
+    S.streak = { last: today, n: n };
+    LS.set('secapp.streak', S.streak);
+  }
+  if (S.streak.n > 1){
+    var fp = $('#streakPill');
+    fp.hidden = false;
+    fp.textContent = '🔥 ' + S.streak.n + '일째 연속 학습';
+  }
+  if (S.big){
+    document.documentElement.classList.add('big');
+    $('#bigBtn').setAttribute('aria-pressed', 'true');
+  }
+})();
+
+renderTabs();
+renderQuizShell();
+renderWrong();
+renderDaily();
+renderHomeStats();
+if (!location.hash) { try { history.replaceState(null, '', '#/life'); } catch(e){ location.hash = '#/life'; } }
+applyRoute(true);
+})();
+
+</script>
+</body>
+</html>
+
