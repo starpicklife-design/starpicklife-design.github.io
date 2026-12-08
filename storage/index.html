@@ -4,7 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#1D3D4A" />
-<!-- build: 2026-11-28 와글링 잡동사니정리 (Wagling Tidy) v2 — 로컬 시제품 (아직 배포 안 함)
+<!-- build: 2026-12-09 와글링 잡동사니정리 (Wagling Tidy) v3 — 물건 카드를 한 줄 목록으로(그림 작게·글자 크게)
+     · 2026-12-09: 카드 = 왼쪽 작은 그림(4.5rem) + 오른쪽 큰 이름(1.22rem)·위치 배지·수량 → 2칸 격자에서 한 줄 목록으로
+     · 2026-12-09: 위치 버튼·결과 줄·안내 글씨 한 단계 키움, 아래 안내 문구가 ＋ 버튼에 가리지 않게 여백 확보
+     · 2026-11-28 v2 내용은 아래 그대로 -->
+<!-- build(v2): 2026-11-28 와글링 잡동사니정리 (Wagling Tidy) v2
      · 맨 위 오늘 날짜·요일·날씨(김해 기본, 📍 내 위치 1개로 현위치 갱신 — Open-Meteo) · 📲 설치 · 📤 공유 · 🔠 크게
      · ＋ 위치 설정: 우리 집 수납 자리(거실 TV장·다용도실 선반…)를 적으면 그 자리 버튼이 바로 생김 · 이름 바꾸기·지우기
      · 큰 검색창: 물건 이름·보관 칸·메모·위치 이름으로 바로 찾기(찾은 글자 노란 표시)
@@ -36,7 +40,7 @@ html{font-size:18px;-webkit-text-size-adjust:100%;overflow-x:clip}
 html.big{font-size:20.5px}
 body{margin:0;overflow-x:clip;background:var(--cream);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
-  line-height:1.45;padding-bottom:calc(5.2rem + env(safe-area-inset-bottom));word-break:keep-all;overflow-wrap:break-word}
+  line-height:1.45;padding-bottom:calc(6.4rem + env(safe-area-inset-bottom));word-break:keep-all;overflow-wrap:break-word}
 [hidden]{display:none !important}
 button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2A5566;outline-offset:2px}
@@ -101,14 +105,14 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 /* 위치 버튼 줄 */
 .placerow{display:flex;flex-wrap:wrap;gap:.34rem;padding:.14rem .1rem .4rem}
 .chip{display:inline-flex;align-items:center;gap:.22rem;flex:0 0 auto;min-height:2.42rem;max-width:100%;
-  padding:.26rem .52rem;border:1.5px solid var(--tealline);border-radius:999px;background:#FFFDF7;
-  color:var(--teal2);font-size:.78rem;font-weight:900;letter-spacing:-.02em;text-align:left;
+  padding:.26rem .54rem;border:1.5px solid var(--tealline);border-radius:999px;background:#FFFDF7;
+  color:var(--teal2);font-size:.86rem;font-weight:900;letter-spacing:-.02em;text-align:left;
   white-space:normal;line-height:1.25;word-break:keep-all}
-.chip .cnt{font-size:.66rem;font-weight:900;background:var(--tealbg);color:var(--teal2);
+.chip .cnt{font-size:.72rem;font-weight:900;background:var(--tealbg);color:var(--teal2);
   border-radius:999px;padding:.02rem .3rem;min-width:1.2rem;text-align:center}
 @media (max-width:359px){
-  .chip{font-size:.7rem;min-height:2.2rem;padding:.2rem .4rem;gap:.18rem}
-  .chip .cnt{font-size:.6rem;padding:.02rem .24rem;min-width:1rem}
+  .chip{font-size:.78rem;min-height:2.2rem;padding:.2rem .42rem;gap:.18rem}
+  .chip .cnt{font-size:.64rem;padding:.02rem .24rem;min-width:1rem}
 }
 .chip[aria-pressed="true"]{background:var(--teal2);border-color:var(--teal2);color:#FFFDF6}
 .chip[aria-pressed="true"] .cnt{background:rgba(255,255,255,.24);color:#FFFDF6}
@@ -119,35 +123,44 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .chip.out .cnt{background:#fff;color:var(--orange)}
 .chip.out[aria-pressed="true"] .cnt{background:rgba(255,255,255,.3);color:#fff}
 
-.resultline{display:flex;align-items:center;gap:.4rem;margin:.05rem 0 .5rem;font-size:.78rem;font-weight:800;color:var(--ink2)}
-.resultline b{font-size:.86rem;color:var(--ink);font-weight:900;letter-spacing:-.02em}
+.resultline{display:flex;align-items:center;gap:.4rem;margin:.05rem 0 .5rem;font-size:.84rem;font-weight:800;color:var(--ink2)}
+.resultline b{font-size:.95rem;color:var(--ink);font-weight:900;letter-spacing:-.02em}
 .resultline button{margin-left:auto;font-size:.72rem;font-weight:900;color:var(--teal2);
   background:var(--tealbg);border:1px solid var(--tealline);border-radius:.5rem;padding:.14rem .4rem;white-space:nowrap}
 
-/* 물건 카드 */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
-.item{display:flex;flex-direction:column;text-align:left;background:var(--card);
+/* 물건 카드 — 그림은 작게(왼쪽 작은 칸), 글자는 크게 (2026-12-09) */
+.grid{display:grid;grid-template-columns:1fr;gap:.5rem}
+.item{display:flex;flex-direction:row;align-items:stretch;text-align:left;background:var(--card);
   border:1.5px solid var(--line);border-radius:.9rem;overflow:hidden;box-shadow:var(--shadow);padding:0;
-  transition:transform .12s ease, box-shadow .12s ease}
-.item:active{transform:scale(.985)}
-.item .ph{position:relative;display:block;aspect-ratio:1/1;background:var(--tealbg);overflow:hidden}
+  min-height:5rem;transition:transform .12s ease, box-shadow .12s ease}
+.item:active{transform:scale(.988)}
+.item .ph{position:relative;display:block;width:4.5rem;flex:0 0 auto;align-self:center;
+  aspect-ratio:1/1;margin:.45rem 0 .45rem .5rem;border-radius:.6rem;background:var(--tealbg);overflow:hidden}
 .item .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.item .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;font-size:2.5rem;
+.item .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;font-size:1.95rem;
   background:linear-gradient(150deg,#E3EFF2,#D3E6EB);opacity:.95}
-.item .outbadge{position:absolute;left:.34rem;top:.34rem;background:var(--orange);color:#fff;
-  font-size:.66rem;font-weight:900;padding:.1rem .36rem;border-radius:.4rem;box-shadow:0 1px 4px rgba(0,0,0,.24)}
-.item .body{display:block;padding:.42rem .5rem .52rem}
-.item .nm{display:block;font-size:.94rem;font-weight:900;letter-spacing:-.03em;line-height:1.24;color:var(--ink)}
-.item .loc{display:block;margin-top:.2rem;font-size:.7rem;font-weight:800;color:var(--teal2);line-height:1.34}
-.item .loc b{display:block;width:max-content;max-width:100%;color:#FFFDF6;background:var(--teal2);border-radius:.34rem;
-  padding:.04rem .3rem;font-size:.66rem;margin:0 0 .14rem;white-space:normal;word-break:keep-all}
-.item .meta{display:block;margin-top:.16rem;font-size:.66rem;font-weight:700;color:var(--ink2);line-height:1.3}
+.item .outbadge{position:absolute;left:.18rem;top:.18rem;background:var(--orange);color:#fff;
+  font-size:.6rem;font-weight:900;padding:.02rem .24rem;border-radius:.4rem;box-shadow:0 1px 4px rgba(0,0,0,.24)}
+.item .body{display:block;padding:.5rem .55rem .55rem .6rem;flex:1 1 auto;min-width:0;align-self:center}
+.item .nm{display:block;font-size:1.22rem;font-weight:900;letter-spacing:-.03em;line-height:1.2;color:var(--ink)}
+.item .loc{display:block;margin-top:.24rem;font-size:.92rem;font-weight:800;color:var(--teal2);line-height:1.32}
+.item .loc b{display:inline-block;width:auto;max-width:100%;color:#FFFDF6;background:var(--teal2);border-radius:.4rem;
+  padding:.1rem .44rem;font-size:.82rem;font-weight:900;margin:0 .18rem 0 0;vertical-align:.06rem;white-space:normal;word-break:keep-all}
+.item .meta{display:block;margin-top:.22rem;font-size:.82rem;font-weight:800;color:var(--ink2);line-height:1.32}
 .item .meta.memo{color:#4E5B67}
-html.big .grid{grid-template-columns:1fr}
-html.big .item{flex-direction:row;align-items:stretch}
-html.big .item .ph{width:6.4rem;flex:0 0 auto;aspect-ratio:auto}
-html.big .item .body{padding:.5rem .6rem;flex:1 1 auto;min-width:0}
-html.big .item .nm{font-size:.98rem}
+@media (max-width:359px){
+  .item .ph{width:4rem;margin:.4rem 0 .4rem .42rem}
+  .item .nm{font-size:1.12rem}
+  .item .loc{font-size:.86rem}
+  .item .loc b{font-size:.76rem}
+  .item .meta{font-size:.78rem}
+}
+/* 🔠 크게 — 같은 줄 모양 그대로 글자만 한 단계 더 */
+html.big .item .ph{width:5rem}
+html.big .item .nm{font-size:1.34rem}
+html.big .item .loc{font-size:1rem}
+html.big .item .loc b{font-size:.9rem}
+html.big .item .meta{font-size:.9rem}
 
 /* 비었을 때 */
 .empty{text-align:center;background:#FFFDF7;border:1.5px dashed var(--line);border-radius:1rem;
@@ -166,7 +179,7 @@ html.big .item .nm{font-size:.98rem}
   border:1px solid var(--orangeline);border-radius:.5rem;padding:.24rem .42rem}
 #seedHide{border:0;background:none;font-size:.9rem;padding:.2rem .1rem .2rem .25rem}
 
-.foot{margin:.9rem 0 .2rem;text-align:center;font-size:.66rem;font-weight:700;color:#6D7A85;line-height:1.5}
+.foot{margin:.9rem 0 .3rem;text-align:center;font-size:.72rem;font-weight:700;color:#6D7A85;line-height:1.5}
 .foot .warn{color:var(--red);font-weight:900}
 
 /* ── 아래 고정 단추 ─────────────────────── */
