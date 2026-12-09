@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f0">
+<meta name="robots" content="noindex, nofollow">
+<!-- 📲 폰 홈 화면 설치(PWA) · 개인 학습용 앱 (주소는 공개하지 않고 혼자만 씀) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이혈 공부">
+<meta name="description" content="나만의 이혈 공부·실습 — 귀 지도, 오늘의 코스, 암기 퀴즈, 이론·주의. 기록은 이 기기(브라우저)에만 저장됩니다.">
+<title>나만의 이혈 공부 · 실습</title>
+<style>
+  :root{
+    --bg:#fbf6f0; --card:#ffffff; --ink:#2a211d; --ink2:#4d4038; --muted:#8a7869;
+    --line:#ecdfd2; --line2:#f5ece3; --accent:#c25b3a; --accent-soft:#f9e6dc;
+    --teal:#2f6f6a; --shadow:0 6px 20px rgba(120,90,70,.08); --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif;
+    font-size:17px; line-height:1.62; -webkit-text-size-adjust:100%; padding-bottom:94px;
+  }
+  .wrap{max-width:430px;margin:0 auto;padding:0 16px}
+  header{padding:13px 0 2px}
+  .brand{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.28}
+  .brand span{color:var(--accent)}
+  .subline{margin-top:4px;font-size:13.5px;color:var(--muted);letter-spacing:-.2px}
+  .panel{display:none;padding-bottom:8px}
+  .panel.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  /* 필터 */
+  .segtitle{display:flex;align-items:baseline;justify-content:space-between;margin:11px 2px 8px}
+  .segtitle b{font-size:15.5px;letter-spacing:-.3px;color:var(--ink2)}
+  .segtitle i{font-style:normal;font-size:12.3px;color:var(--muted);letter-spacing:-.2px}
+  .bodybtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bbtn{
+    display:flex;align-items:center;gap:7px;min-height:48px;padding:9px 11px;
+    background:var(--card);border:1.6px solid var(--line);border-radius:14px;
+    font-size:15px;font-weight:700;color:var(--ink2);letter-spacing:-.55px;
+    cursor:pointer;text-align:left;line-height:1.22;font-family:inherit;
+    transition:transform .12s ease,border-color .15s ease,background .15s ease;
+    box-shadow:0 2px 6px rgba(120,90,70,.04);
+  }
+  .bbtn:active{transform:scale(.975)}
+  .bbtn .em{font-size:17px;line-height:1}
+  .bbtn.sel{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(194,91,58,.26)}
+  .bbtn.star{color:#b3243a}
+  .bbtn.star.sel{background:#d92d3f;border-color:#d92d3f;color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .chip{
+    padding:8px 13px;border-radius:999px;border:1.4px dashed var(--line);background:#fffdfa;
+    color:var(--muted);font-size:13.4px;font-weight:700;letter-spacing:-.4px;cursor:pointer;font-family:inherit;
+  }
+  .chip.sel{background:#eaf2f1;border:1.4px solid var(--teal);color:var(--teal);border-style:solid}
+  /* 지도 */
+  .mapcard{margin-top:11px;background:var(--card);border:1.4px solid var(--line);border-radius:var(--r);padding:9px 8px 5px;box-shadow:var(--shadow)}
+  .maphead{display:flex;align-items:center;justify-content:space-between;padding:3px 7px 2px;gap:8px}
+  .maphead b{font-size:15.8px;letter-spacing:-.45px}
+  .maphead .r{display:flex;align-items:center;gap:8px}
+  .maphead em{font-style:normal;font-size:12.3px;color:var(--muted);font-weight:800;white-space:nowrap}
+  .ztoggle{
+    border:1.3px solid var(--line);background:#fffdfa;color:var(--muted);border-radius:999px;
+    font-size:11.6px;font-weight:800;padding:5px 9px;font-family:inherit;letter-spacing:-.2px;cursor:pointer;
+  }
+  .ztoggle.on{background:#eaf2f1;border-color:var(--teal);color:var(--teal)}
+  .mapsvg{width:100%;position:relative}
+  .mapsvg.prac svg{max-width:288px}
+  .mapsvg svg{display:block;width:100%;max-width:326px;height:auto;margin:0 auto;touch-action:manipulation}
+  .pin{cursor:pointer}
+  .pin .hit{fill:transparent}
+  .pin .dot{transition:opacity .15s}
+  .pin text{pointer-events:none;font-weight:800;font-size:8.4px;fill:#fff;text-anchor:middle;dominant-baseline:central;font-family:inherit}
+  .pin.dim{opacity:.2}
+  .badge-n{pointer-events:none}
+  .badge-n circle{stroke:#fff;stroke-width:1.2}
+  .badge-n text{font-size:7.1px;fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central;font-family:inherit}
+  .leader{stroke:#cbb6a4;stroke-width:.7;opacity:.8}
+  .nametag text{font-size:7.6px;fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central;font-family:inherit;letter-spacing:-.2px}
+  .zlabel{font-size:9.4px;fill:#8e7867;font-weight:800;letter-spacing:-.1px;font-family:inherit;paint-order:stroke;stroke:#fdf6ee;stroke-width:2.4px;stroke-linejoin:round}
+  .legend{display:flex;flex-wrap:wrap;gap:5px 12px;padding:7px 6px 5px;border-top:1px dashed var(--line2);margin-top:5px}
+  .lg{display:flex;align-items:center;gap:5px;font-size:11.4px;color:var(--muted);font-weight:700;letter-spacing:-.2px}
+  .lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .maptip{padding:4px 8px 7px;font-size:12.2px;color:var(--muted);letter-spacing:-.2px;line-height:1.5}
+  /* 목록 */
+  .listhead{display:flex;align-items:baseline;justify-content:space-between;margin:17px 2px 8px}
+  .listhead b{font-size:16px;letter-spacing:-.4px}
+  .listhead span{font-size:12.5px;color:var(--muted);font-weight:800}
+  .plist{display:flex;flex-direction:column;gap:9px}
+  .pitem{
+    display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1.4px solid var(--line);
+    border-radius:15px;padding:12px 13px;cursor:pointer;box-shadow:0 2px 8px rgba(120,90,70,.045);
+    transition:transform .12s ease;font-family:inherit;text-align:left;width:100%;
+  }
+  .pitem:active{transform:scale(.985)}
+  .num{flex:0 0 27px;height:27px;border-radius:50%;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .pbody{flex:1;min-width:0}
+  .pname{font-size:17.4px;font-weight:800;letter-spacing:-.55px;line-height:1.35;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pzone{font-size:12.2px;color:var(--muted);font-weight:700;margin-top:1px;letter-spacing:-.2px}
+  .psum{font-size:13.6px;color:var(--ink2);margin-top:5px;letter-spacing:-.3px;line-height:1.5;
+        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .badge{font-size:10.4px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fdeaea;color:#c22f43;letter-spacing:-.2px;white-space:nowrap}
+  /* 시트 */
+  .sheet{position:fixed;inset:0;display:none;z-index:60}
+  .sheet.on{display:block}
+  .sheet .dim{position:absolute;inset:0;background:rgba(40,28,22,.44)}
+  .sheet .box{
+    position:absolute;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:var(--card);
+    border-radius:24px 24px 0 0;padding:16px 18px 26px;max-height:88vh;overflow-y:auto;
+    animation:up .26s cubic-bezier(.2,.8,.3,1);box-shadow:0 -10px 40px rgba(60,40,30,.18);
+  }
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .grab{width:44px;height:4.5px;border-radius:99px;background:#e6d8cb;margin:0 auto 12px}
+  .xbtn{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:none;background:#f5ece3;color:#8a7869;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+  .sheet h2{margin:0;font-size:26px;letter-spacing:-.9px;line-height:1.25;padding-right:44px}
+  .sheet .zrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .pill{font-size:12.4px;font-weight:800;padding:4px 10px;border-radius:999px;background:#f6efe7;color:var(--muted);letter-spacing:-.2px}
+  .pill.hot{background:#fdeaea;color:#c22f43}
+  .sec{margin-top:16px}
+  .sec h3{margin:0 0 5px;font-size:13.5px;color:var(--accent);letter-spacing:-.2px;font-weight:800}
+  .sec p{margin:0;font-size:16.6px;line-height:1.66;letter-spacing:-.35px;color:var(--ink)}
+  .sheet .acts{display:flex;gap:9px;margin-top:20px}
+  .btn{flex:1;min-height:52px;border-radius:14px;border:none;font-size:16px;font-weight:800;letter-spacing:-.4px;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(194,91,58,.25)}
+  .btn.ghost{background:#f7f1ea;color:var(--ink2);flex:0 0 104px}
+  .btn:active{transform:scale(.98)}
+  .btn.mini{min-height:46px;font-size:15px}
+  /* 실습 */
+  .coursegrid{display:grid;gap:9px}
+  .course{
+    display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;background:var(--card);
+    border:1.6px solid var(--line);border-radius:16px;cursor:pointer;box-shadow:0 2px 8px rgba(120,90,70,.05);font-family:inherit;
+  }
+  .course.sel{border-color:var(--accent);background:#fffaf6;box-shadow:0 6px 18px rgba(194,91,58,.12)}
+  .course .cic{font-size:25px;line-height:1}
+  .course .ct{flex:1;min-width:0}
+  .course .ct b{display:block;font-size:16.4px;letter-spacing:-.55px}
+  .course .ct span{display:block;font-size:12.7px;color:var(--muted);margin-top:2px;letter-spacing:-.25px}
+  .course .ar{color:#c9b7a6;font-size:20px}
+  .checklist{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+  .ck{display:flex;align-items:center;gap:11px;background:var(--card);border:1.4px solid var(--line);border-radius:14px;padding:10px 13px;cursor:pointer}
+  .ck.done{border-color:#cfe3dd;background:#f6fbf9}
+  .ck .box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid #dfd1c4;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:800}
+  .ck.done .box{background:#2f8f7d;border-color:#2f8f7d}
+  .ck .cn{flex:1;font-size:15.6px;font-weight:700;letter-spacing:-.4px;line-height:1.35}
+  .ck .cz{font-size:11.4px;color:var(--muted);font-weight:700;letter-spacing:-.2px}
+  .bar{height:9px;border-radius:99px;background:#efe4d9;overflow:hidden;margin-top:9px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#2f8f7d,#67b7a3);border-radius:99px;transition:width .3s ease}
+  .progressline{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:13px;color:var(--muted);font-weight:800}
+  .progressline b{color:var(--teal);font-size:15.5px}
+  textarea{
+    width:100%;min-height:86px;margin-top:8px;padding:13px;border-radius:14px;border:1.4px solid var(--line);
+    font-family:inherit;font-size:15.5px;line-height:1.6;color:var(--ink);background:#fffdfa;resize:vertical;letter-spacing:-.3px;
+  }
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .savebar{display:flex;gap:9px;margin-top:9px}
+  .card{background:var(--card);border:1.4px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-top:12px}
+  .card h4{margin:0 0 8px;font-size:15.5px;letter-spacing:-.4px}
+  .hist{display:flex;flex-direction:column;gap:9px}
+  .hrow{border:1.2px dashed var(--line);border-radius:13px;padding:11px 13px;background:#fffdfa}
+  .hrow .hd{display:flex;justify-content:space-between;font-size:12.4px;color:var(--muted);font-weight:800;letter-spacing:-.2px}
+  .hrow .hc{font-size:14.4px;font-weight:700;margin-top:3px;letter-spacing:-.3px}
+  .hrow .hm{font-size:13px;color:var(--ink2);margin-top:4px;white-space:pre-wrap;letter-spacing:-.2px}
+  /* 퀴즈 */
+  .qbox{background:var(--card);border:1.4px solid var(--line);border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+  .qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:-.2px}
+  .qtop b{color:var(--accent);font-size:14.5px}
+  .qq{margin-top:11px;font-size:19px;font-weight:800;letter-spacing:-.6px;line-height:1.52}
+  .qq em{font-style:normal;color:var(--accent);font-weight:800}
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+  .opt{
+    text-align:left;padding:14px 15px;border-radius:14px;border:1.6px solid var(--line);background:#fffdfa;
+    font-size:16.4px;font-weight:700;letter-spacing:-.45px;color:var(--ink);cursor:pointer;font-family:inherit;
+    display:flex;gap:9px;align-items:flex-start;line-height:1.45;
+  }
+  .opt:active{transform:scale(.985)}
+  .opt .on{flex:0 0 22px;height:22px;border-radius:50%;border:1.6px solid #dccdbe;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-weight:800;margin-top:1px}
+  .opt.right{border-color:#2f8f7d;background:#f2faf7}
+  .opt.right .on{background:#2f8f7d;border-color:#2f8f7d;color:#fff}
+  .opt.wrong{border-color:#d94a5c;background:#fdf3f4}
+  .opt.wrong .on{background:#d94a5c;border-color:#d94a5c;color:#fff}
+  .fb{margin-top:13px;border-radius:14px;padding:13px 14px;font-size:15.2px;line-height:1.62;letter-spacing:-.3px}
+  .fb.ok{background:#f2faf7;border:1.4px solid #cfe3dd}
+  .fb.no{background:#fdf3f4;border:1.4px solid #f3d3d7}
+  .fb b{display:block;font-size:16px;margin-bottom:4px}
+  .qnav{display:flex;gap:9px;margin-top:13px}
+  .mini-map{margin-top:10px;background:#fdf8f3;border-radius:14px;padding:4px}
+  .mini-map svg{max-width:152px;margin:0 auto}
+  .scorecard{text-align:center;padding:24px 16px}
+  .scorecard .big{font-size:52px;font-weight:900;color:var(--accent);letter-spacing:-2px;line-height:1}
+  .scorecard p{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+  /* 이론 */
+  .tcard{background:var(--card);border:1.4px solid var(--line);border-radius:var(--r);padding:16px;margin-top:11px;box-shadow:var(--shadow)}
+  .tcard h3{margin:0 0 10px;font-size:17px;letter-spacing:-.5px;display:flex;gap:8px;align-items:center}
+  .tcard p{margin:0 0 8px;font-size:15.3px;line-height:1.68;letter-spacing:-.3px;color:var(--ink2)}
+  .tcard p:last-child{margin-bottom:0}
+  .zrow2{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line2)}
+  .zrow2:last-child{border-bottom:none}
+  .zrow2 .zk{flex:0 0 90px;font-weight:800;font-size:14.4px;letter-spacing:-.45px;color:var(--ink)}
+  .zrow2 .zv{flex:1;font-size:13.7px;color:var(--ink2);line-height:1.58;letter-spacing:-.3px}
+  .steps{counter-reset:s;display:flex;flex-direction:column;gap:11px}
+  .step{display:flex;gap:12px;align-items:flex-start}
+  .step .sn{counter-increment:s;flex:0 0 29px;height:29px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:14.5px;display:flex;align-items:center;justify-content:center}
+  .step .sn::before{content:counter(s)}
+  .step .st{flex:1;font-size:15.1px;line-height:1.62;letter-spacing:-.3px;color:var(--ink2)}
+  .step .st b{color:var(--ink)}
+  .warn{background:#fff7f3;border:1.5px solid #f3d5c8}
+  .warn h3{color:#b8442a}
+  .warn ul{margin:0;padding-left:19px}
+  .warn li{font-size:14.9px;line-height:1.66;letter-spacing:-.3px;color:var(--ink2);margin-bottom:7px}
+  .note{background:#f6f2ec;border:1.4px dashed var(--line);border-radius:16px;padding:14px;margin-top:11px;font-size:13.5px;line-height:1.66;color:var(--muted);letter-spacing:-.25px}
+  .foot{margin:16px 2px 6px;font-size:12.3px;color:var(--muted);line-height:1.6;letter-spacing:-.25px}
+  /* 탭바 */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1.4px solid var(--line);
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;gap:4px;max-width:430px;margin:0 auto;
+  }
+  .tbtn{
+    flex:1;border:none;background:transparent;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:#a08f80;font-size:11.4px;font-weight:800;letter-spacing:-.3px;
+  }
+  .tbtn .ic{font-size:20px;line-height:1}
+  .tbtn.on{color:var(--accent);background:#fdf2ec}
+  /* ── 📲 폰 홈 화면 설치 ─────────────────── */
+  .pwa-install{display:none;width:100%;text-align:left;margin:10px 0 2px;padding:0;
+    border:1.5px solid #ecc9b6;border-radius:16px;background:linear-gradient(150deg,#fdf1e8,#f8e2d3);
+    box-shadow:0 4px 14px rgba(160,90,60,.10);color:var(--ink);font-family:inherit}
+  body.pwa-ready .pwa-install{display:block}
+  .pwa-install[hidden]{display:none !important}
+  .pwa-install-in{display:flex;align-items:center;gap:11px;padding:11px 13px}
+  .pwa-install-em{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
+  .pwa-install-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .pwa-install-mn{font-size:15.5px;font-weight:800;color:#8f3f25;letter-spacing:-.45px;line-height:1.3}
+  .pwa-install-sb{font-size:12.3px;font-weight:700;color:#7d6154;letter-spacing:-.2px;line-height:1.35}
+  .pwa-install-go{flex:0 0 auto;font-size:22px;font-weight:900;color:#b5715a;line-height:1}
+  .pwa-install:active{transform:scale(.99)}
+  .pwa-sheet{position:fixed;inset:0;z-index:80;background:rgba(44,26,18,.5);display:flex;align-items:flex-end;justify-content:center}
+  .pwa-sheet[hidden]{display:none !important}
+  .pwa-sheet-card{width:100%;max-width:430px;background:#fff;border-radius:20px 20px 0 0;
+    padding:16px 15px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+  .pwa-sheet-h{font-size:17px;font-weight:900;color:var(--ink);margin:0 0 6px;letter-spacing:-.5px}
+  .pwa-sheet-lead{margin:0 0 12px;font-size:13.4px;font-weight:700;color:var(--muted);line-height:1.55;letter-spacing:-.2px}
+  .pwa-sheet-steps{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:7px}
+  .pwa-sheet-step{display:flex;align-items:center;gap:9px;background:#fbf3ec;border:1px solid #f0e0d3;
+    border-radius:12px;padding:9px 11px;font-size:13.8px;font-weight:700;color:var(--ink2);line-height:1.4;letter-spacing:-.3px}
+  .pwa-sheet-num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900}
+  .pwa-sheet-txt{flex:1 1 auto;min-width:0}
+  .pwa-sheet-ui{flex:0 0 auto;font-size:17px}
+  .pwa-sheet-tip{margin:0 0 13px;font-size:12.2px;font-weight:700;color:#857066;line-height:1.55;letter-spacing:-.2px}
+  .pwa-sheet-ok{width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;
+    font-size:16px;font-weight:900;letter-spacing:-.4px;font-family:inherit;box-shadow:0 6px 16px rgba(194,91,58,.25)}
+  .pwa-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    z-index:90;background:#3a2a22;color:#fdf6f0;font-size:13.4px;font-weight:800;padding:10px 16px;
+    border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;max-width:86vw;text-align:center;letter-spacing:-.2px}
+  .pwa-toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">👂 나만의 <span>이혈</span> 공부 · 실습</div>
+    <div class="subline">혼자 보는 개인 학습 노트 · 셀프 지압 참고용</div>
+  </header>
+
+  <!-- 📲 폰 홈 화면 설치 — 홈 화면 앱으로 열면 저절로 숨김 -->
+  <button type="button" class="pwa-install" id="pwaInstallBar" hidden
+    aria-label="폰 홈 화면에 나만의 이혈 공부 앱으로 담기">
+    <span class="pwa-install-in">
+      <span class="pwa-install-em" aria-hidden="true">📲</span>
+      <span class="pwa-install-tx">
+        <span class="pwa-install-mn">폰에 설치하기</span>
+        <span class="pwa-install-sb">홈 화면에 앱처럼 담아 두고 열어요</span>
+      </span>
+      <span class="pwa-install-go" aria-hidden="true">›</span>
+    </span>
+  </button>
+
+  <main>
+    <!-- ===== 지도 ===== -->
+    <section class="panel on" id="p-map">
+      <div class="segtitle"><b>부위별로 보기</b><i>버튼을 누르면 귀에 표시돼요</i></div>
+      <div class="bodybtns" id="bodyBtns"></div>
+      <div class="chips" id="themeChips"></div>
+
+      <div class="mapcard">
+        <div class="maphead">
+          <b id="mapTitle">전체 혈자리</b>
+          <div class="r">
+            <em id="mapCount"></em>
+            <button class="ztoggle" id="zToggle">🏷 구역 이름</button>
+          </div>
+        </div>
+        <div class="mapsvg" id="mapMain"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="maptip">💡 점을 누르면 자세한 설명이 열려요. 흐린 점은 이번 부위가 아니에요.</div>
+
+      <div class="listhead"><b id="listTitle">혈자리 목록</b><span id="listCount"></span></div>
+      <div class="plist" id="pointList"></div>
+      <div class="foot">이 앱은 개인 학습·셀프 지압 참고용입니다. 의료 진단이나 치료를 대신하지 않아요.</div>
+    </section>
+
+    <!-- ===== 조합·실습 ===== -->
+    <section class="panel" id="p-prac">
+      <div class="segtitle"><b>오늘의 코스</b><i>하나만 골라 보세요</i></div>
+      <div class="coursegrid" id="courseList"></div>
+
+      <div class="mapcard">
+        <div class="maphead"><b id="pracTitle">코스를 고르면 여기에 표시돼요</b><em id="pracCount"></em></div>
+        <div class="mapsvg prac" id="mapPrac"></div>
+        <div class="maptip">💡 귀의 점을 눌러도 체크돼요 (초록 테두리 = 오늘 한 자리)</div>
+      </div>
+
+      <div class="progressline"><span>오늘 실습</span><b id="pracProgress">0 / 0</b></div>
+      <div class="bar"><i id="pracBar" style="width:0%"></i></div>
+
+      <div class="checklist" id="pracChecks"></div>
+
+      <div class="card">
+        <h4>✏️ 오늘 메모</h4>
+        <textarea id="pracMemo" placeholder="예) 왼쪽 무릎이 덜 시리고, 쇄골 누를 때 아팠음. 패치 3일째"></textarea>
+        <div class="savebar">
+          <button class="btn primary mini" id="saveBtn">오늘 기록 저장</button>
+          <button class="btn ghost mini" id="resetBtn">체크 지우기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>📅 지난 기록</h4>
+        <div class="hist" id="history"></div>
+      </div>
+      <div class="foot">기록은 이 기기(브라우저)에만 저장돼요. 밖으로 나가지 않아요.</div>
+    </section>
+
+    <!-- ===== 퀴즈 ===== -->
+    <section class="panel" id="p-quiz"><div id="quizStage"></div></section>
+
+    <!-- ===== 이론 ===== -->
+    <section class="panel" id="p-theory">
+      <div class="tcard">
+        <h3>🗺️ 귀의 구역 이름</h3>
+        <div id="zoneList"></div>
+      </div>
+      <div class="tcard">
+        <h3>🖐️ 기본 순서 (시중 이혈테라피 방식)</h3>
+        <div class="steps">
+          <div class="step"><div class="sn"></div><div class="st"><b>손 씻고 소독</b> — 귀와 손을 깨끗이 하고, 패치할 자리는 알코올 솜으로 닦아 말려요.</div></div>
+          <div class="step"><div class="sn"></div><div class="st"><b>압봉·씨앗 패치 붙이기</b> — 왕겨압봉·자석·씨앗을 얇은 반창고에 붙여 혈자리에 올려요. 거울을 보거나 손끝으로 위치를 확인한 뒤 붙여요.</div></div>
+          <div class="step"><div class="sn"></div><div class="st"><b>3~5초 지그시 누르기</b> — 아프지 않을 만큼 눌러 3~5초 멈추고, 하루 2~3회 반복해요. 좌우 귀를 번갈아 하면 더 편해요.</div></div>
+          <div class="step"><div class="sn"></div><div class="st"><b>3~5일 뒤 떼고 하루 쉬기</b> — 같은 자리에 계속 붙이면 피부가 상해요. 떼고 나서 자국·발적이 있으면 며칠 쉬어요.</div></div>
+          <div class="step"><div class="sn"></div><div class="st"><b>기록해 두기</b> — 오늘 누른 자리와 느낌을 '조합·실습' 탭에 적어두면 다음에 비교하기 좋아요.</div></div>
+        </div>
+      </div>
+      <div class="tcard warn">
+        <h3>⚠️ 꼭 지켜 주세요</h3>
+        <ul>
+          <li>상처·습진·염증·피어싱 자리에는 붙이지 않아요.</li>
+          <li>임신 중에는 자궁·난소·복부·내분비 자리와 강한 자극을 피하세요.</li>
+          <li>어지럼·두근거림·식은땀이 나면 바로 멈추고 앉아서 쉬어요.</li>
+          <li>당뇨·혈액응고 질환·피부 질환이 있으면 전문가와 먼저 상의하세요.</li>
+          <li>귀 통증이 계속되거나 진물이 나면 이혈이 아니라 이비인후과 진료가 먼저예요.</li>
+          <li><b>이 앱은 의료 행위를 대신하지 않아요.</b> 진단·치료는 병원에서 받으세요.</li>
+        </ul>
+      </div>
+      <div class="tcard">
+        <h3>📚 이 지도의 기준</h3>
+        <p>보내주신 이혈도 3장(컬러 해부도 · 빨간 점 표시본 · '이혈도' 상세 도표)을 기준으로 삼았어요. 구역 상응은 시중에서 널리 쓰는 방식(귀 = 거꾸로 선 태아)을 따랐습니다.</p>
+        <p>· <b>주상와</b>(이륜과 대이륜 사이 홈) = 팔 &nbsp;· <b>대이륜상각</b> = 다리 &nbsp;· <b>대이륜하각</b> = 엉덩이 &nbsp;· <b>대이륜(세로 융기)</b> = 척추<br>· <b>삼각와</b> = 골반·내생식기 &nbsp;· <b>이갑개정</b>(위 오목) = 복강 내장 &nbsp;· <b>이갑개강</b>(아래 오목) = 흉부(심·폐)<br>· <b>이주</b> = 코·후두·부신 &nbsp;· <b>대이주</b> = 머리·뇌 &nbsp;· <b>이수</b>(귓불) = 얼굴(눈·볼·치아)</p>
+        <p>이혈도는 책마다 이름과 위치가 조금씩 달라요. 그래서 이 앱은 '구역 상응 규칙'을 기준으로 정리했고, 사진에 빨간 점으로 표시해 두신 자리는 ⭐로 따로 모아 두었습니다.</p>
+      </div>
+      <div class="note">
+        ⭐ 표시는 사진에 직접 붙여 두신 빨간 점을 옮겨 적은 것이에요. 그중 삼각와 쪽 X 표시(손글씨 '관절 무조건')는 인쇄 글자가 겹쳐 혈자리 이름을 확인하기 어려워 <b>'관절 표시점'</b>으로 표시해 두었습니다.
+      </div>
+      <div class="foot">참고: 시중 이혈테라피·이침의 구역 상응 규칙(주상와=상지, 대이륜=척추, 대이륜상각=하지 등). 개인 학습용 정리이며 진단·치료 지침이 아닙니다.</div>
+    </section>
+  </main>
+</div>
+
+<div class="tabbar">
+  <button class="tbtn on" data-tab="map"><span class="ic">🗺️</span>귀 지도</button>
+  <button class="tbtn" data-tab="prac"><span class="ic">🎯</span>조합·실습</button>
+  <button class="tbtn" data-tab="quiz"><span class="ic">🧠</span>암기 퀴즈</button>
+  <button class="tbtn" data-tab="theory"><span class="ic">📚</span>이론·주의</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="dim" data-close="1"></div>
+  <div class="box" id="sheetBox"></div>
+</div>
+
+<!-- 📲 홈 화면 설치 안내 판 (설치 창이 없을 때 단계 안내) -->
+<div class="pwa-sheet" id="pwaSheet" hidden>
+  <div class="pwa-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pwaSheetTitle">
+    <h3 class="pwa-sheet-h" id="pwaSheetTitle">📲 홈 화면에 앱으로 담기</h3>
+    <p class="pwa-sheet-lead">한 번 담아 두면 인터넷이 느리거나 끊겨도 내 이혈 앱이 바로 열려요.</p>
+    <ol class="pwa-sheet-steps" id="pwaSheetSteps"></ol>
+    <p class="pwa-sheet-tip" id="pwaSheetTip"></p>
+    <button type="button" class="pwa-sheet-ok" id="pwaSheetOk">알겠어요</button>
+  </div>
+</div>
+<div class="pwa-toast" id="pwaToast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ 1. 데이터 ============ */
+const C = { star:'#d92d3f', head:'#7c53c3', arm:'#e07a1f', spine:'#1d7f6f',
+            digest:'#c08a22', heart:'#c0405c', auto:'#2f6bb5', mute:'#a3937f' };
+const GROUPS = [
+  {key:'star',   label:'내 빨간 점', em:'⭐', color:C.star},
+  {key:'head',   label:'머리·눈·귀', em:'👀', color:C.head},
+  {key:'arm',    label:'목·어깨·팔', em:'💪', color:C.arm},
+  {key:'spine',  label:'척추·허리·다리', em:'🦴', color:C.spine},
+  {key:'digest', label:'소화·위장', em:'🍚', color:C.digest},
+  {key:'heart',  label:'호흡·심장', em:'🫁', color:C.heart},
+  {key:'auto',   label:'자율·내분비', em:'⚡', color:C.auto}
+];
+const THEMES = [
+  {key:'sleep', label:'🌙 수면·안정'},
+  {key:'eye',   label:'👀 눈·피로·면역'}
+];
+
+const POINTS = [
+  {id:'apex', name:'이첨', x:206, y:54, zone:'이륜', g:['head','eye'], star:false,
+   loc:'귀 맨 꼭대기, 이륜의 끝부분',
+   use:'시중 이혈에서 해열·편도·눈 충혈 같은 응급혈로 자주 쓰여요.',
+   how:'엄지·검지로 귀 끝을 3~5초 집듯 눌러요. 열이 오를 때 귀 전체를 살짝 당겨 주는 것도 좋아요.'},
+
+  {id:'finger', name:'손가락(손)', x:192, y:104, zone:'주상와', g:['arm'], star:true,
+   loc:'이륜 안쪽 첫 홈(주상와)의 맨 위쪽',
+   use:'주상와는 팔에 상응해요. 손가락 통증·손 저림·건초염 때 봐요.',
+   how:'손가락으로 홈을 따라 위아래로 문지르거나, 압봉을 붙여 3~5초씩 눌러요.'},
+  {id:'wrist', name:'손목', x:224, y:78, zone:'주상와', g:['arm'], star:true,
+   loc:'주상와 위쪽, 손가락 바로 아래',
+   use:'손목 통증·염좌, 컴퓨터·핸드폰으로 뻐근할 때.',
+   how:'홈을 따라 손목 자리에 압봉을 붙이고, 손목을 천천히 돌리며 3~5초 눌러요.'},
+  {id:'elbow', name:'팔꿈치', x:262, y:70, zone:'주상와', g:['arm'], star:true,
+   loc:'주상와 꼭대기 굽은 곳',
+   use:'테니스·골프 엘보, 팔꿈치 통증·저림.',
+   how:'귀를 살짝 접어 홈을 드러낸 뒤 3~5초 지그시 눌러요.'},
+  {id:'shoulder', name:'어깨', x:296, y:110, zone:'주상와', g:['arm'], star:true,
+   loc:'주상와 뒤쪽 위, 귀 바깥 테두리 안쪽',
+   use:'어깨 결림·견비통·낙침(담). 목·어깨가 굳을 때 자주 쓰여요.',
+   how:'귀를 뒤로 살짝 당겨 홈을 펴고, 어깨 쪽을 3~5초씩 좌우 번갈아 눌러요.'},
+  {id:'shoulderJ', name:'어깨관절', x:298, y:156, zone:'주상와', g:['arm'], star:true,
+   loc:'주상와 뒤쪽 중간, 어깨 바로 아래',
+   use:'오십견·어깨관절 주위염처럼 팔을 들기 힘들 때.',
+   how:'한 손으로 귀를 잡고 반대손 엄지로 3~5초 눌러요. 팔을 천천히 들어 올리며 같이 해요.'},
+  {id:'clavicle', name:'쇄골', x:298, y:200, zone:'주상와', g:['arm'], star:true,
+   loc:'주상와 뒤쪽 아래, 귀 중간 높이',
+   use:'어깨·쇄골 부위 결림, 목 앞이 당길 때.',
+   how:'목을 좌우로 천천히 돌리면서 3~5초씩 눌러요.'},
+
+  {id:'heel', name:'발뒤꿈치', x:290, y:92, zone:'대이륜상각', g:['spine'], star:true,
+   loc:'대이륜 위쪽 갈래(상각)의 끝, 귀 뒤쪽 위',
+   use:'대이륜상각은 다리에 상응해요. 발뒤꿈치·아킬레스 통증에 봐요.',
+   how:'융기를 따라 손톱으로 살짝 눌러 위치를 잡고 3~5초 지압해요.'},
+  {id:'toe', name:'발가락', x:282, y:104, zone:'대이륜상각', g:['spine'], star:true,
+   loc:'대이륜상각 끝에서 조금 내려온 곳',
+   use:'발가락·발등 통증, 발이 저릴 때.',
+   how:'융기를 안쪽에서 바깥으로 밀며 3~5초 눌러요.'},
+  {id:'ankle', name:'발목', x:274, y:117, zone:'대이륜상각', g:['spine'], star:true,
+   loc:'대이륜상각 중간 위쪽',
+   use:'발목 삐끗·부종·발목이 시릴 때.',
+   how:'압봉을 붙이고 발목을 돌리며 3~5초씩 눌러요.'},
+  {id:'knee', name:'무릎', x:266, y:130, zone:'대이륜상각', g:['spine'], star:true,
+   loc:'대이륜상각 중간',
+   use:'무릎 관절 통증·부종, 계단 오르내릴 때 시린 무릎.',
+   how:'무릎을 굽혔다 펴면서 3~5초씩 눌러요. 양쪽 귀를 번갈아 해요.'},
+  {id:'hip', name:'고관절(엉덩이관절)', x:256, y:144, zone:'대이륜상각', g:['spine'], star:true,
+   loc:'대이륜상각이 갈라지는 지점 바로 위',
+   use:'고관절 통증·허리디스크·좌골신경통과 함께 많이 봐요.',
+   how:'손끝으로 갈래 사이를 찾아 3~5초 지그시 눌러요.'},
+
+  {id:'buttock', name:'엉덩이', x:228, y:158, zone:'대이륜하각', g:['spine'], star:true,
+   loc:'대이륜 아래 갈래(하각) 안쪽',
+   use:'엉덩이 통증·골반 뻐근함.',
+   how:'앉은 자세에서 3~5초씩 눌러요.'},
+  {id:'sciatic', name:'좌골신경', x:210, y:152, zone:'대이륜하각', g:['spine'], star:true,
+   loc:'대이륜하각 중간, 엉덩이 옆',
+   use:'엉덩이에서 다리로 당기는 좌골신경통에 자주 쓰여요.',
+   how:'다리를 쭉 뻗으며 3~5초 눌러요. 저림이 심해지면 멈춰요.'},
+  {id:'sympath', name:'교감', x:196, y:146, zone:'대이륜하각', g:['auto','sleep'], star:true,
+   loc:'대이륜하각 끝, 이갑개와 만나는 언저리',
+   use:'자율신경 조절점. 긴장·두근거림·수면·혈관 확장에 폭넓게 쓰여요.',
+   how:'아주 살짝만 눌러도 충분해요. 3초 누르고 3초 쉬기를 5회.'},
+
+  {id:'shenmen', name:'신문', x:252, y:112, zone:'삼각와', g:['auto','sleep'], star:false,
+   loc:'삼각와의 뒤쪽 1/3 위쪽',
+   use:'정신 안정·불면·긴장·스트레스. 이혈 조합에 거의 빠지지 않는 자리예요.',
+   how:'손톱 끝으로 3초씩 5회, 자기 전에 하면 좋아요.'},
+  {id:'uterus', name:'자궁·골반', x:228, y:122, zone:'삼각와', g:['auto'], star:false,
+   loc:'삼각와 가운데 안쪽',
+   use:'삼각와는 골반·내생식기에 상응해요. 생리통·아랫배 냉감에 봐요. (임신 중엔 피해요)',
+   how:'자극은 약하게 3초씩만. 임신 중에는 누르지 않아요.'},
+  {id:'genital', name:'외생식기', x:256, y:166, zone:'삼각와', g:['auto'], star:true,
+   loc:'삼각와 바깥쪽, 대이륜과 만나는 언저리',
+   use:'비뇨·생식기 계통의 참고 자리. (임신 중엔 피해요)',
+   how:'약하게 3초씩. 불편하면 바로 멈춰요.'},
+  {id:'jointmark', name:'관절 표시점', x:242, y:134, zone:'삼각와', g:['spine'], star:true,
+   loc:'삼각와 아래쪽 — 이혈도에 X로 표시해 두신 자리',
+   use:'내 메모: “관절 무조건”. 관절·허리 통증 때 함께 눌러보려고 표시해 둔 자리예요.',
+   how:'표시해 두신 대로 무릎·허리 자리와 같이 3~5초씩 눌러 보세요. 인쇄 글자가 겹쳐 이름은 확인이 어려웠어요.'},
+
+  {id:'cervical', name:'경추(목뼈)', x:244, y:180, zone:'대이륜', g:['spine','arm'], star:true,
+   loc:'대이륜 세로 융기의 맨 위쪽(갈래 바로 아래)',
+   use:'목디스크·경추 통증·낙침·팔 저림.',
+   how:'귀를 살짝 뒤로 젖혀 융기를 드러내고, 위에서 아래로 3~5초씩 눌러요.'},
+  {id:'thoracic', name:'흉추(등뼈)', x:240, y:224, zone:'대이륜', g:['spine'], star:true,
+   loc:'대이륜 융기의 가운데',
+   use:'등·가슴 결림, 등뼈 통증, 어깨 사이가 굳을 때.',
+   how:'융기를 따라 엄지로 3~5초씩 눌러요.'},
+  {id:'lumbar', name:'요추(허리뼈)', x:236, y:266, zone:'대이륜', g:['spine'], star:true,
+   loc:'대이륜 융기의 아래쪽(3/4 지점)',
+   use:'허리디스크·요통·좌골신경통에 가장 많이 쓰는 자리 중 하나예요.',
+   how:'허리를 살짝 젖히며 3~5초씩. 양쪽 귀를 번갈아 해요.'},
+  {id:'sacrum', name:'미추·천골', x:230, y:308, zone:'대이륜', g:['spine'], star:true,
+   loc:'대이륜 융기의 맨 아래(대이주와 만나는 곳)',
+   use:'꼬리뼈·엉덩이 통증, 골반 뻐근함.',
+   how:'아주 부드럽게 3초씩 눌러요.'},
+
+  {id:'kidney', name:'신장', x:232, y:166, zone:'이갑개정', g:['digest','eye'], star:false,
+   loc:'갈래가 갈라지는 지점에서 곧장 아래, 위 오목의 맨 위쪽',
+   use:'기력·허리·이명·피로. 눈(간·신장) 조합에도 자주 들어가요.',
+   how:'오목한 곳을 손끝으로 3~5초 눌러요.'},
+  {id:'liver', name:'간', x:204, y:172, zone:'이갑개정', g:['digest','eye'], star:false,
+   loc:'이갑개정 안쪽 뒤편',
+   use:'눈 피로·두통·스트레스에 함께 쓰여요.',
+   how:'오목한 곳을 원을 그리며 3~5초 눌러요.'},
+  {id:'spleen', name:'비장', x:208, y:190, zone:'이갑개정', g:['digest'], star:false,
+   loc:'이갑개정 가운데 아래',
+   use:'소화·흡수·속이 더부룩할 때.',
+   how:'3~5초 지그시, 식후 30분 뒤가 편해요.'},
+  {id:'intestineL', name:'대장', x:230, y:190, zone:'이갑개정', g:['digest'], star:false,
+   loc:'이갑개정 바깥쪽, 대이륜 융기 바로 안쪽',
+   use:'변비·설사·배가 더부룩할 때.',
+   how:'배를 시계방향으로 문지르며 같이 3~5초 눌러요.'},
+  {id:'intestineS', name:'소장', x:218, y:204, zone:'이갑개정', g:['digest'], star:false,
+   loc:'이갑개정 아래 가운데',
+   use:'소화·흡수, 배꼽 주변 불편감.',
+   how:'3~5초씩 부드럽게.'},
+  {id:'bladder', name:'방광', x:194, y:204, zone:'이갑개정', g:['digest'], star:false,
+   loc:'이갑개정 앞쪽 아래',
+   use:'소변·아랫배 냉감 참고 자리.',
+   how:'약하게 3초씩.'},
+  {id:'stomach', name:'위', x:204, y:216, zone:'이갑개정', g:['digest'], star:false,
+   loc:'이륜각(가로 융기) 바로 아래 오목',
+   use:'소화불량·속쓰림·체함. 배가 부글부글할 때 가장 먼저 보는 자리예요.',
+   how:'손끝으로 3~5초 누르고 떼기를 5회. 식후 바로는 피해요.'},
+
+  {id:'heart', name:'심', x:228, y:256, zone:'이갑개강', g:['heart','sleep'], star:false,
+   loc:'아래 오목(이갑개강)의 한가운데',
+   use:'마음 안정·두근거림·잠들기 어려울 때.',
+   how:'아주 부드럽게 3초씩. 가슴이 답답하면 멈추고 쉬어요.'},
+  {id:'lung', name:'폐', x:248, y:238, zone:'이갑개강', g:['heart'], star:false,
+   loc:'이갑개강 바깥쪽(심 옆)',
+   use:'기침·가래·숨이 답답할 때, 환절기 호흡기 관리.',
+   how:'3~5초씩, 숨을 천천히 내쉬며 눌러요.'},
+  {id:'bronchi', name:'기관지', x:206, y:240, zone:'이갑개강', g:['heart'], star:false,
+   loc:'이갑개강 앞쪽, 이주와 가까운 곳',
+   use:'기침·목 간질거림·비염이 같이 올 때.',
+   how:'3~5초 지그시.'},
+  {id:'sancho', name:'삼초', x:236, y:286, zone:'이갑개강', g:['auto'], star:false,
+   loc:'이갑개강 맨 아래(이수 가까이)',
+   use:'수분·대사·붓기 관리, 자율신경 균형.',
+   how:'부드럽게 3초씩.'},
+  {id:'endocrine', name:'내분비', x:164, y:296, zone:'병간이음', g:['auto','sleep'], star:false,
+   loc:'이주와 대이주 사이의 오목한 이음매',
+   use:'호르몬·자율신경 균형. 갱년기·수면·피로 조합에 빠지지 않아요.',
+   how:'아주 약하게 3초씩 5회.'},
+
+  {id:'nose', name:'코', x:134, y:196, zone:'이주', g:['head','heart'], star:false,
+   loc:'이주(귓구멍 앞 병풍 모양 돌기) 가운데',
+   use:'비염·코막힘·재채기. 이주는 코·후두에 상응해요.',
+   how:'손톱으로 아주 살짝 3초씩.'},
+  {id:'throat', name:'후두(목)', x:136, y:166, zone:'이주', g:['head','heart'], star:false,
+   loc:'이주 위쪽',
+   use:'목 칼칼함·쉰 목소리·인후 불편감.',
+   how:'3초씩 부드럽게.'},
+  {id:'adrenal', name:'부신', x:142, y:236, zone:'이주', g:['auto','eye'], star:false,
+   loc:'이주 아래쪽',
+   use:'기력·염증·알레르기·피로에 참고하는 자리.',
+   how:'약하게 3초씩.'},
+
+  {id:'subcortex', name:'피질하', x:176, y:316, zone:'대이주', g:['head','sleep'], star:false,
+   loc:'대이주 안쪽면(귀 안쪽을 향한 면)',
+   use:'대뇌 조절점. 긴장·불면·두통에 널리 쓰여요.',
+   how:'귀를 살짝 뒤집어 안쪽 면을 찾아 3초씩 눌러요.'},
+  {id:'brainstem', name:'뇌간', x:204, y:330, zone:'대이주', g:['head','auto'], star:false,
+   loc:'대이주와 대이륜이 이어지는 안쪽 언저리',
+   use:'어지럼·두통·자율신경 불균형 참고 자리.',
+   how:'아주 부드럽게 3초씩.'},
+
+  {id:'occiput', name:'후두부', x:158, y:348, zone:'이수', g:['head','eye'], star:false,
+   loc:'귓불 위쪽 뒤편',
+   use:'뒷머리 무거움·두통·목 뻣뻣함.',
+   how:'손끝으로 3~5초씩.'},
+  {id:'temple', name:'태양', x:146, y:332, zone:'이수', g:['head','eye'], star:false,
+   loc:'귓불 위쪽 앞편',
+   use:'관자놀이 두통·눈 피로.',
+   how:'3초씩 가볍게.'},
+  {id:'innerEar', name:'내이', x:172, y:366, zone:'이수', g:['head','eye'], star:false,
+   loc:'귓불 위쪽 안쪽',
+   use:'어지럼·이명·멀미 참고 자리.',
+   how:'부드럽게 3초씩.'},
+  {id:'eye', name:'눈', x:196, y:380, zone:'이수', g:['head','eye'], star:false,
+   loc:'귓불 한가운데',
+   use:'눈 피로·침침함·눈이 뻑뻑할 때. 귓불은 얼굴(눈)에 상응해요.',
+   how:'눈을 감고 3~5초씩, 눈을 천천히 굴리며 눌러요.'},
+  {id:'cheek', name:'볼', x:216, y:366, zone:'이수', g:['head'], star:false,
+   loc:'귓불 바깥쪽 위',
+   use:'얼굴 뻐근함·턱관절 주변 불편감.',
+   how:'3초씩 부드럽게.'},
+  {id:'teeth', name:'치아·치통', x:208, y:400, zone:'이수', g:['head'], star:false,
+   loc:'귓불 아래 가운데',
+   use:'치통·잇몸 불편감 참고 자리.',
+   how:'아프지 않게 3초씩.'},
+  {id:'tonsil', name:'편도선', x:180, y:402, zone:'이수', g:['head','eye'], star:false,
+   loc:'귓불 아래 안쪽',
+   use:'목·편도가 붓는 느낌, 초기 감기 참고 자리.',
+   how:'3초씩 가볍게.'},
+  {id:'sleepP', name:'수면점', x:152, y:382, zone:'이수', g:['head','sleep'], star:false,
+   loc:'귓불 아래 앞쪽(귀 앞쪽 가장자리)',
+   use:'잠이 얕을 때 신문·심과 함께 써요.',
+   how:'자기 전 3초씩 5회, 아주 약하게.'}
+];
+
+const COURSES = [
+  {key:'joint', em:'🦴', name:'관절·척추 집중 코스', sub:'사진에 빨간 점으로 표시한 자리 중심',
+   ids:['cervical','thoracic','lumbar','sacrum','hip','knee','ankle','heel','toe','shoulder','shoulderJ','elbow','wrist','finger','clavicle','buttock','sciatic','sympath','jointmark'],
+   tip:'목·등·허리부터 무릎·발목까지, 표시해 두신 자리를 한 번에 봐요.'},
+  {key:'sleep', em:'🌙', name:'수면·마음 안정 코스', sub:'신문 · 수면점 · 심 · 내분비',
+   ids:['shenmen','sleepP','heart','endocrine','sympath','subcortex','kidney'],
+   tip:'잠들기 30분 전, 약하게 3초씩 5회.'},
+  {key:'digest', em:'🍵', name:'소화·속 편한 코스', sub:'위 · 비장 · 대장 · 교감',
+   ids:['stomach','spleen','intestineL','intestineS','sympath','liver','shenmen'],
+   tip:'식후 30분 뒤에, 배를 시계방향으로 문지르며.'},
+  {key:'eye', em:'👀', name:'눈·두통 피로 코스', sub:'눈 · 태양 · 후두부 · 간',
+   ids:['eye','temple','occiput','liver','kidney','shenmen','cervical','apex'],
+   tip:'화면 오래 본 날, 눈 감고 3~5초씩.'},
+  {key:'star', em:'⭐', name:'내 빨간 점 전체', sub:'사진에 표시한 자리 전부',
+   ids:['finger','wrist','elbow','shoulder','shoulderJ','clavicle','heel','toe','ankle','knee','hip','buttock','sciatic','sympath','genital','jointmark','cervical','thoracic','lumbar','sacrum'],
+   tip:'내가 표시한 자리만 모아 봐요.'}
+];
+
+const ZONES = [
+  ['이륜','귀 바깥 테두리. 해열·편도 같은 응급혈과 배설 기관에 상응'],
+  ['이첨','이륜 맨 꼭대기. 열·눈 충혈 때 쓰는 자리'],
+  ['주상와','이륜과 대이륜 사이 긴 홈. 팔(손·손목·팔꿈치·어깨·쇄골)'],
+  ['대이륜','귀 가운데 세로 융기. 척추(경추·흉추·요추·미추)'],
+  ['대이륜상각','대이륜 위 갈래. 다리(엉덩이관절·무릎·발목·발가락·발뒤꿈치)'],
+  ['대이륜하각','대이륜 아래 갈래. 엉덩이(교감·좌골신경·엉덩이)'],
+  ['삼각와','두 갈래 사이 삼각형 오목. 골반·내생식기·신문'],
+  ['이갑개정','위 오목. 복강 내장(간·위·대장·소장·신장·방광)'],
+  ['이갑개강','아래 오목. 흉부(심·폐·기관지·삼초)'],
+  ['이주','귓구멍 앞 병풍 돌기. 코·후두·부신'],
+  ['대이주','이주 맞은편 볼록. 머리·뇌(피질하·뇌간)'],
+  ['병간이음','이주와 대이주 사이 오목. 내분비'],
+  ['이수','귓불. 얼굴(눈·볼·치아·편도·수면점)']
+];
+
+/* ============ 2. 귀 SVG ============ */
+const EAR = {
+  body:"M150.0,140.0 C153.0,130.0 142.7,109.7 146.0,96.0 C149.3,82.3 160.0,67.0 170.0,58.0 C180.0,49.0 192.7,44.3 206.0,42.0 C219.3,39.7 235.7,39.0 250.0,44.0 C264.3,49.0 282.0,59.3 292.0,72.0 C302.0,84.7 305.8,103.7 310.0,120.0 C314.2,136.3 316.7,153.3 317.0,170.0 C317.3,186.7 314.8,203.7 312.0,220.0 C309.2,236.3 305.3,252.7 300.0,268.0 C294.7,283.3 287.3,298.3 280.0,312.0 C272.7,325.7 264.7,338.3 256.0,350.0 C247.3,361.7 237.3,373.0 228.0,382.0 C218.7,391.0 209.3,399.3 200.0,404.0 C190.7,408.7 180.7,411.0 172.0,410.0 C163.3,409.0 154.3,403.7 148.0,398.0 C141.7,392.3 137.0,384.0 134.0,376.0 C131.0,368.0 129.7,358.3 130.0,350.0 C130.3,341.7 133.3,332.7 136.0,326.0 C138.7,319.3 143.7,315.7 146.0,310.0 C148.3,304.3 150.0,297.3 150.0,292.0 C150.0,286.7 149.7,283.7 146.0,278.0 C142.3,272.3 132.7,265.7 128.0,258.0 C123.3,250.3 119.8,240.7 118.0,232.0 C116.2,223.3 116.7,214.7 117.0,206.0 C117.3,197.3 118.2,188.3 120.0,180.0 C121.8,171.7 123.0,162.7 128.0,156.0 C133.0,149.3 147.0,150.0 150.0,140.0 Z",
+  helixIn:"M163.0,148.0 C161.7,141.3 152.8,120.3 155.0,108.0 C157.2,95.7 166.5,82.3 176.0,74.0 C185.5,65.7 199.3,60.3 212.0,58.0 C224.7,55.7 239.3,55.3 252.0,60.0 C264.7,64.7 279.8,75.0 288.0,86.0 C296.2,97.0 298.0,111.7 301.0,126.0 C304.0,140.3 306.2,156.7 306.0,172.0 C305.8,187.3 303.0,203.0 300.0,218.0 C297.0,233.0 293.2,248.0 288.0,262.0 C282.8,276.0 275.8,289.3 269.0,302.0 C262.2,314.7 254.7,327.0 247.0,338.0 C239.3,349.0 229.8,360.0 223.0,368.0 C216.2,376.0 208.8,383.0 206.0,386.0",
+  trunk:"M220.0,342.0 C224.0,336.0 237.0,319.3 244.0,306.0 C251.0,292.7 257.7,277.3 262.0,262.0 C266.3,246.7 269.0,227.7 270.0,214.0 C271.0,200.3 270.0,189.0 268.0,180.0 C266.0,171.0 261.0,164.7 258.0,160.0 C255.0,155.3 251.3,153.3 250.0,152.0",
+  sup:"M250.0,152.0 C252.7,148.3 260.7,137.3 266.0,130.0 C271.3,122.7 277.0,114.7 282.0,108.0 C287.0,101.3 293.7,93.0 296.0,90.0",
+  inf:"M250.0,152.0 C247.0,151.3 238.0,149.0 232.0,148.0 C226.0,147.0 219.7,146.7 214.0,146.0 C208.3,145.3 200.7,144.3 198.0,144.0",
+  sca:"M176.0,150.0 C170.0,116.0 180.0,92.0 202.0,78.0 C226.0,64.0 254.0,68.0 274.0,88.0 C288.0,104.0 294.0,132.0 295.0,164.0 C296.0,196.0 290.0,228.0 280.0,256.0 C270.0,286.0 256.0,312.0 240.0,336.0 C232.0,348.0 226.0,356.0 222.0,360.0",
+  fossa:"M250.0,148.0 C258.0,138.0 268.0,128.0 278.0,116.0 C286.0,106.0 292.0,98.0 292.0,96.0 C284.0,94.0 272.0,98.0 262.0,104.0 C248.0,112.0 234.0,120.0 220.0,126.0 C210.0,130.0 202.0,134.0 204.0,140.0 C216.0,144.0 236.0,146.0 250.0,148.0 Z",
+  cymba:"M184.0,186.0 C184.3,181.7 185.0,174.0 188.0,170.0 C191.0,166.0 196.7,163.0 202.0,162.0 C207.3,161.0 215.0,162.0 220.0,164.0 C225.0,166.0 229.7,169.7 232.0,174.0 C234.3,178.3 235.0,185.3 234.0,190.0 C233.0,194.7 230.0,199.0 226.0,202.0 C222.0,205.0 215.3,207.7 210.0,208.0 C204.7,208.3 198.0,206.0 194.0,204.0 C190.0,202.0 187.7,199.0 186.0,196.0 C184.3,193.0 183.7,190.3 184.0,186.0 Z",
+  cavum:"M196.0,258.0 C196.7,252.3 198.3,243.0 202.0,238.0 C205.7,233.0 212.0,229.3 218.0,228.0 C224.0,226.7 232.3,227.3 238.0,230.0 C243.7,232.7 249.3,238.3 252.0,244.0 C254.7,249.7 255.3,257.7 254.0,264.0 C252.7,270.3 248.7,277.7 244.0,282.0 C239.3,286.3 232.0,289.7 226.0,290.0 C220.0,290.3 212.7,287.0 208.0,284.0 C203.3,281.0 200.0,276.3 198.0,272.0 C196.0,267.7 195.3,263.7 196.0,258.0 Z",
+  helixCrus:"M156.0,210.0 C160.0,209.0 171.0,205.7 180.0,204.0 C189.0,202.3 201.0,201.0 210.0,200.0 C219.0,199.0 230.0,198.3 234.0,198.0",
+  tragus:"M150.0,146.0 C143.7,146.7 133.7,150.0 128.0,156.0 C122.3,162.0 118.0,173.3 116.0,182.0 C114.0,190.7 116.0,199.0 116.0,208.0 C116.0,217.0 114.3,227.7 116.0,236.0 C117.7,244.3 121.7,253.0 126.0,258.0 C130.3,263.0 137.7,264.0 142.0,266.0 C146.3,268.0 149.3,270.7 152.0,270.0 C154.7,269.3 157.0,265.3 158.0,262.0 C159.0,258.7 158.0,256.3 158.0,250.0 C158.0,243.7 157.7,234.0 158.0,224.0 C158.3,214.0 159.0,199.7 160.0,190.0 C161.0,180.3 163.0,172.3 164.0,166.0 C165.0,159.7 168.3,155.3 166.0,152.0 C163.7,148.7 156.3,145.3 150.0,146.0 Z",
+  antitrag:"M176.0,300.0 C181.7,299.7 188.7,304.0 192.0,308.0 C195.3,312.0 197.0,319.3 196.0,324.0 C195.0,328.7 190.7,334.0 186.0,336.0 C181.3,338.0 173.0,337.7 168.0,336.0 C163.0,334.3 157.7,330.3 156.0,326.0 C154.3,321.7 154.7,314.3 158.0,310.0 C161.3,305.7 170.3,300.3 176.0,300.0 Z"
+};
+const ZLAB = [
+  ['이첨',206,34],['이륜',298,318],['주상와',302,236],['대이륜',272,258],
+  ['대이륜상각',268,64],['대이륜하각',196,158],['삼각와',252,124],['이갑개정',212,182],
+  ['이갑개강',228,262],['이주',134,140],['대이주',168,352],['이수',196,392]
+];
+
+function groupColor(p, filter){
+  if(p.star && filter.type==='star') return C.star;
+  if(filter.type==='group'){
+    if(p.g.includes(filter.key)) return C[filter.key]||C.mute;
+    return C.mute;
+  }
+  if(filter.type==='theme'){
+    if(p.g.includes(filter.key)) return filter.key==='sleep'?'#4338ca':'#0e7490';
+    return C.mute;
+  }
+  return p.star? C.star : C.mute;
+}
+
+function earSVG(opt){
+  opt = opt||{};
+  const filter = opt.filter || {type:'all'};
+  const activeIds = opt.activeIds ? new Set(opt.activeIds) : null;
+  const numbered = opt.numbered && activeIds;
+  const checks = opt.checkedIds ? new Set(opt.checkedIds) : null;
+  const sel = opt.selectedId||null;
+  const zoneMode = !!opt.zoneMode;
+  const vb = opt.viewBox || "100 26 244 400";
+
+  let s = `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="이혈 귀 지도">`;
+  s += `<defs>
+    <radialGradient id="sk" cx="38%" cy="30%" r="84%">
+      <stop offset="0%" stop-color="#fdf3ea"/><stop offset="55%" stop-color="#f7dfc9"/><stop offset="100%" stop-color="#eac9ae"/>
+    </radialGradient>
+    <linearGradient id="ridge" x1="0.1" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#fcecd9"/><stop offset="100%" stop-color="#e9c4a4"/>
+    </linearGradient>
+    <linearGradient id="trag" x1="0.1" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#fcecd9"/><stop offset="100%" stop-color="#ebc8a8"/>
+    </linearGradient>
+  </defs>`;
+
+  // 바탕
+  s += `<path d="${EAR.body}" fill="url(#sk)" stroke="#c79b77" stroke-width="1.8"/>`;
+
+  // ── 오목한 곳 (그림자 → 바닥 → 테두리) ──
+  const holes = [[EAR.sca,'groove'],[EAR.cymba,'fill'],[EAR.cavum,'fill'],[EAR.fossa,'fill']];
+  if(true){
+    s += `<path d="${EAR.sca}" fill="none" stroke="#c08e66" stroke-width="10" stroke-linecap="round" opacity=".22" transform="translate(1.6,2.4)"/>`;
+    s += `<path d="${EAR.cymba}" fill="#c08e66" opacity=".28" transform="translate(1.6,2.4)"/>`;
+    s += `<path d="${EAR.cavum}" fill="#c08e66" opacity=".28" transform="translate(1.6,2.4)"/>`;
+
+    s += `<path d="${EAR.sca}" fill="none" stroke="#e8c2a0" stroke-width="9.5" stroke-linecap="round" opacity=".75"/>`;
+    s += `<path d="${EAR.sca}" fill="none" stroke="#f8e3cb" stroke-width="3.5" stroke-linecap="round" opacity=".45" transform="translate(-1,-1.5)"/>`;
+    s += `<path d="${EAR.cymba}" fill="#e9c5a2" opacity=".45"/>`;
+    s += `<path d="${EAR.cavum}" fill="#e6bf9c" opacity=".45"/>`;
+    s += `<path d="${EAR.cymba}" fill="none" stroke="#cf9f78" stroke-width=".9" opacity=".5"/>`;
+    s += `<path d="${EAR.cavum}" fill="none" stroke="#cf9f78" stroke-width=".9" opacity=".5"/>`;
+  }
+
+  // ── 솟은 곳 (아래 그림자 → 밝은 융기) ──
+  s += `<path d="${EAR.helixIn}" fill="none" stroke="#b8895f" stroke-width="14" stroke-linecap="round" opacity=".22" transform="translate(1.4,3)"/>`;
+  s += `<path d="${EAR.trunk}" fill="none" stroke="#b8895f" stroke-width="18" stroke-linecap="round" opacity=".28" transform="translate(1.4,3)"/>`;
+  s += `<path d="${EAR.sup}" fill="none" stroke="#b8895f" stroke-width="15" stroke-linecap="round" opacity=".28" transform="translate(1.4,3)"/>`;
+  s += `<path d="${EAR.inf}" fill="none" stroke="#b8895f" stroke-width="14" stroke-linecap="round" opacity=".28" transform="translate(1.4,3)"/>`;
+
+  s += `<path d="${EAR.helixIn}" fill="none" stroke="#fbe7cf" stroke-width="12" stroke-linecap="round"/>`;
+  s += `<path d="${EAR.trunk}" fill="none" stroke="#fdf0e0" stroke-width="15" stroke-linecap="round"/>`;
+  s += `<path d="${EAR.sup}" fill="none" stroke="#fdf0e0" stroke-width="13" stroke-linecap="round"/>`;
+  s += `<path d="${EAR.inf}" fill="none" stroke="#fdf0e0" stroke-width="12" stroke-linecap="round"/>`;
+  s += `<path d="${EAR.helixCrus}" fill="none" stroke="#fbe7cf" stroke-width="8" stroke-linecap="round"/>`;
+  s += `<path d="${EAR.helixCrus}" fill="none" stroke="#c99b74" stroke-width="1" opacity=".35" transform="translate(0,4)"/>`;
+
+  // 이주 / 대이주
+  s += `<path d="${EAR.tragus}" fill="#f6dfc6" opacity=".75"/>`;
+  s += `<path d="${EAR.tragus}" fill="none" stroke="#cd9e78" stroke-width=".9" opacity=".35"/>`;
+  s += `<path d="${EAR.antitrag}" fill="#f8e5d1" opacity=".8"/>`;
+  s += ``;
+  s += `<ellipse cx="147" cy="243" rx="6.5" ry="12" fill="#6f4f3c" opacity=".5" transform="rotate(-6 147 243)"/>`;
+  s += `<path d="M140,168 C134,196 135,226 143,250" fill="none" stroke="#c99b74" stroke-width="1.1" opacity=".4"/>`;
+
+  if(zoneMode){
+    ZLAB.forEach(z=>{
+      s += `<text class="zlabel" x="${z[1]}" y="${z[2]}" text-anchor="middle">${z[0]}</text>`;
+    });
+  }
+
+  // 핀 + 번호 배지
+  const placed = [];
+  const badges = [];
+  POINTS.forEach(p=>{
+    const on = activeIds ? activeIds.has(p.id) : true;
+    if(zoneMode){ return; }
+    const practice = !!opt.practice;
+    const col = practice ? (checks && checks.has(p.id) ? '#1f8a76' : '#ffffff')
+                         : (on ? groupColor(p, filter) : C.mute);
+    const checked = checks && checks.has(p.id);
+    const cls = ['pin'];
+    if(!on) cls.push('dim');
+    let extra='';
+    if(sel===p.id) extra += `<circle class="pulse" cx="${p.x}" cy="${p.y}" r="8" fill="${col}" opacity=".45"/>`;
+    const strokeCol = practice ? (checked?'#ffffff':'#1f8a76') : '#fff';
+    s += `<g class="${cls.join(' ')}" data-id="${p.id}">
+        <circle class="hit" cx="${p.x}" cy="${p.y}" r="14"/>
+        ${extra}
+        <circle class="dot" cx="${p.x}" cy="${p.y}" r="${practice?4.9:(on&&activeIds?5.4:4.6)}" fill="${col}" stroke="${strokeCol}" stroke-width="${practice?2:1.6}"/>
+      </g>`;
+    placed.push({x:p.x,y:p.y,id:p.id});
+    if(numbered && on) badges.push({p, num: opt.numberMap?opt.numberMap[p.id]:'', col: practice ? (checked?'#1f8a76':'#5aa596') : (checked?'#2f8f7d':col)});
+  });
+
+  if(numbered){
+    const useNames = badges.length <= 8;
+    const used=[];
+    let out='';
+    const cands=[];
+    for(const r of [12,17,23,29,36]){
+      for(let a=0;a<360;a+=18){
+        const rad=a*Math.PI/180;
+        cands.push([Math.cos(rad)*r, Math.sin(rad)*r - 2]);
+      }
+    }
+    badges.forEach(b=>{
+      const nm = (b.p.name||'');
+      const w = useNames ? (nm.length*5.0 + 9) : 12;
+      const h = useNames ? 12.6 : 12;
+      const rad0 = Math.max(w,h)/2;
+      let best=null, bestScore=-1e9;
+      for(const c of cands){
+        const x=b.p.x+c[0], y=b.p.y+c[1];
+        if(x-w/2<104||x+w/2>340||y-h/2<30||y+h/2>422) continue;
+        let dB=1e9, dP=1e9;
+        used.forEach(u=>{ dB=Math.min(dB, Math.hypot(u.x-x,u.y-y) - (u.r+rad0)*0.5); });
+        placed.forEach(q=>{ if(q.id!==b.p.id) dP=Math.min(dP, Math.hypot(q.x-x,q.y-y)); });
+        let score = Math.min(dB, dP*0.8, 22);
+        if(dB<3) score-=40;
+        if(dP<9) score-=30;
+        score -= Math.hypot(c[0],c[1])*0.05;
+        if(score>bestScore){ bestScore=score; best={x,y}; }
+      }
+      if(!best) best={x:b.p.x+14,y:b.p.y-13};
+      used.push({x:best.x,y:best.y,r:rad0});
+      const d=Math.hypot(best.x-b.p.x,best.y-b.p.y);
+      if(d>9) out += `<line class="leader" x1="${b.p.x}" y1="${b.p.y}" x2="${best.x}" y2="${best.y}"/>`;
+      if(useNames){
+        out += `<g class="nametag"><rect x="${best.x-w/2}" y="${best.y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${b.col}"/><text x="${best.x}" y="${best.y}">${nm}</text></g>`;
+      } else {
+        out += `<g class="badge-n"><circle cx="${best.x}" cy="${best.y}" r="5.9" fill="${b.col}"/><text x="${best.x}" y="${best.y}">${b.num}</text></g>`;
+      }
+    });
+    s += out;
+  }
+  s += `</svg>`;
+  return s;
+}
+
+/* ============ 3. 상태 ============ */
+const $ = s=>document.querySelector(s);
+const state = { filter:{type:'all'}, zoneMode:false, selected:null, list:[],
+                pracCourse:null, checked:new Set() };
+const LS = 'ihyeol.practice.v1';
+
+function pointsFor(f){
+  if(f.type==='star') return POINTS.filter(p=>p.star);
+  if(f.type==='group') return POINTS.filter(p=>p.g.includes(f.key));
+  if(f.type==='theme') return POINTS.filter(p=>p.g.includes(f.key));
+  return POINTS.slice();
+}
+function filterTitle(f){
+  if(f.type==='star') return '⭐ 내 빨간 점';
+  if(f.type==='group'){ const g=GROUPS.find(x=>x.key===f.key); return g? g.em+' '+g.label : ''; }
+  if(f.type==='theme'){ const t=THEMES.find(x=>x.key===f.key); return t? t.label : ''; }
+  return '전체 혈자리';
+}
+
+/* ============ 4. 지도 탭 ============ */
+function buildFilters(){
+  const wrap = $('#bodyBtns'); wrap.innerHTML='';
+  const mk = (type,key,label,em,cls)=>{
+    const b = document.createElement('button');
+    b.className='bbtn'+(cls?' '+cls:'');
+    b.dataset.type=type; b.dataset.key=key;
+    b.innerHTML = `<span class="em">${em}</span><span>${label}</span>`;
+    b.onclick = ()=>setFilter(type==='all'?{type:'all'}:{type,key});
+    wrap.appendChild(b);
+  };
+  mk('all','all','전체 보기','👂','');
+  mk('star','star','내 빨간 점','⭐','star');
+  GROUPS.filter(g=>g.key!=='star').forEach(g=>mk('group',g.key,g.label,g.em,''));
+  const chips = $('#themeChips'); chips.innerHTML='';
+  THEMES.forEach(t=>{
+    const c=document.createElement('button');
+    c.className='chip'; c.dataset.theme=t.key; c.textContent=t.label;
+    c.onclick=()=>setFilter({type:'theme',key:t.key});
+    chips.appendChild(c);
+  });
+}
+function setFilter(f, doScroll){
+  state.filter=f; state.selected=null;
+  document.querySelectorAll('#bodyBtns .bbtn').forEach(b=>{
+    const on = (f.type==='all' && b.dataset.type==='all') ||
+               (f.type==='star' && b.dataset.type==='star') ||
+               (f.type==='group' && b.dataset.key===f.key);
+    b.classList.toggle('sel', !!on);
+  });
+  document.querySelectorAll('#themeChips .chip').forEach(c=>{
+    c.classList.toggle('sel', f.type==='theme' && c.dataset.theme===f.key);
+  });
+  renderMap();
+  // 지도가 화면 밖으로 잘리지 않게 최소한만 스크롤
+  const card = document.querySelector('#p-map .mapcard');
+  if(doScroll!==false && card && document.querySelector('#p-map').classList.contains('on')){
+    const r = card.getBoundingClientRect();
+    const limit = window.innerHeight - 84;
+    if(r.bottom > limit){
+      window.scrollBy({top: Math.min(r.bottom - limit, r.top - 6), behavior:'smooth'});
+    }
+  }
+}
+function renderMap(){
+  const f=state.filter, list=pointsFor(f);
+  state.list=list;
+  const isAll = f.type==='all';
+  const activeIds = isAll? null : list.map(p=>p.id);
+  const numberMap={}; if(!isAll) list.forEach((p,i)=>numberMap[p.id]=i+1);
+
+  $('#mapTitle').textContent = state.zoneMode? '귀 구역 이름' : filterTitle(f);
+  $('#mapCount').textContent = state.zoneMode? '12구역' : list.length+'곳';
+  $('#mapMain').innerHTML = earSVG({
+    filter:f, activeIds, numberMap, numbered:!isAll, selectedId:state.selected,
+    checkedIds:[...state.checked], zoneMode:state.zoneMode
+  });
+  bindPins('#mapMain');
+
+  $('#listTitle').textContent = isAll? '혈자리 목록' : filterTitle(f)+' 목록';
+  $('#listCount').textContent = list.length+'곳';
+  const pl=$('#pointList'); pl.innerHTML='';
+  list.forEach((p,i)=>{
+    const el=document.createElement('button');
+    el.className='pitem'; el.dataset.id=p.id;
+    const col = p.star&&(isAll||f.type==='star')? C.star : groupColor(p,f);
+    el.innerHTML = `<div class="num" style="background:${col}">${i+1}</div>
+      <div class="pbody">
+        <div class="pname">${p.name}${p.star?'<span class="badge">⭐ 내 표시</span>':''}</div>
+        <div class="pzone">${p.zone}</div>
+        <div class="psum">${p.use}</div>
+      </div>`;
+    el.onclick=()=>openSheet(p.id);
+    pl.appendChild(el);
+  });
+  renderLegend();
+}
+function renderLegend(){
+  const f=state.filter, box=$('#legend');
+  if(state.zoneMode){
+    box.innerHTML = `<div class="lg">🏷 구역 이름을 보여줘요 (점은 잠시 숨김)</div>`;
+    return;
+  }
+  if(f.type==='all'){
+    box.innerHTML = `<div class="lg"><i style="background:${C.star}"></i>내가 표시한 자리 (⭐ ${POINTS.filter(p=>p.star).length}곳)</div>
+      <div class="lg"><i style="background:${C.mute}"></i>그 밖의 혈자리</div>`;
+    return;
+  }
+  if(f.type==='theme'){
+    const col=f.key==='sleep'?'#4338ca':'#0e7490';
+    box.innerHTML = `<div class="lg"><i style="background:${col}"></i>${filterTitle(f)} ${state.list.length}곳</div>
+      <div class="lg"><i style="background:#e6d5c6"></i>이번 주제 아님</div>`;
+    return;
+  }
+  if(f.type==='star'){
+    box.innerHTML = `<div class="lg"><i style="background:${C.star}"></i>사진에 표시한 자리 ${state.list.length}곳</div>
+      <div class="lg">${state.list.length<=8?'이름표 = 혈자리 이름':'번호 = 아래 목록 번호'}</div>`;
+    return;
+  }
+  const g=GROUPS.find(x=>x.key===f.key);
+  box.innerHTML = `<div class="lg"><i style="background:${g?g.color:C.mute}"></i>${filterTitle(f)} ${state.list.length}곳</div>
+    <div class="lg"><i style="background:#e6d5c6"></i>이번 부위 아님</div>
+    <div class="lg">${state.list.length<=8?'이름표 = 혈자리 이름':'번호 = 아래 목록 번호'}</div>`;
+}
+function bindPins(sel){
+  document.querySelectorAll(sel+' .pin').forEach(g=>{
+    g.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      if(sel==='#mapPrac'){ toggleCheck(g.dataset.id); return; }
+      openSheet(g.dataset.id);
+    });
+  });
+  // 점 사이 빈 곳을 눌러도 가장 가까운 점이 열리도록 (손가락 탭 배려)
+  const svg = document.querySelector(sel+' svg');
+  if(svg){
+    svg.addEventListener('click', ev=>{
+      if(ev.target.closest && ev.target.closest('.pin')) return;
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+      let best=null, bd=1e9;
+      POINTS.forEach(p=>{ const d=Math.hypot(p.x-loc.x, p.y-loc.y); if(d<bd){bd=d; best=p;} });
+      if(best && bd < 26){
+        if(sel==='#mapPrac') toggleCheck(best.id); else openSheet(best.id);
+      }
+    });
+  }
+}
+
+/* ============ 5. 상세 시트 ============ */
+function openSheet(id){
+  const p=POINTS.find(x=>x.id===id); if(!p) return;
+  state.selected=id; renderMap();
+  const gi=GROUPS.find(g=>g.key===p.g[0]);
+  $('#sheetBox').innerHTML = `
+    <div class="grab"></div>
+    <button class="xbtn" data-close="1">✕</button>
+    <h2>${p.name}</h2>
+    <div class="zrow">
+      <span class="pill">📍 ${p.zone}</span>
+      ${p.star?'<span class="pill hot">⭐ 내가 표시한 자리</span>':''}
+      ${gi?`<span class="pill">${gi.em} ${gi.label}</span>`:''}
+    </div>
+    <div class="sec"><h3>귀의 어느 부분인가요</h3><p>${p.loc}</p></div>
+    <div class="sec"><h3>이혈요법에서의 활용</h3><p>${p.use}</p></div>
+    <div class="sec"><h3>셀프 지압 · 패치 요령</h3><p>${p.how}</p></div>
+    <div class="note" style="margin-top:15px">개인 학습·셀프 지압 참고용이에요. 통증이 심하거나 오래가면 병원 진료가 먼저입니다.</div>
+    <div class="acts">
+      <button class="btn primary" id="speakBtn">🔊 음성으로 듣기</button>
+      <button class="btn ghost" data-close="1">닫기</button>
+    </div>`;
+  $('#sheet').classList.add('on');
+  $('#speakBtn').onclick = ()=>speak(p);
+  $('#sheetBox').querySelectorAll('[data-close]').forEach(el=>el.onclick=closeSheet);
+}
+function closeSheet(){
+  $('#sheet').classList.remove('on');
+  state.selected=null; renderMap();
+}
+$('#sheet .dim').addEventListener('click', closeSheet);
+
+function speak(p){
+  if(!('speechSynthesis' in window)){ alert('이 브라우저에서는 음성 읽기를 지원하지 않아요.'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${p.name}. 위치는 ${p.loc}. 활용은 ${p.use}. 요령은 ${p.how}`);
+  u.lang='ko-KR'; u.rate=.95; u.pitch=1.02;
+  const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.indexOf('ko')===0);
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* ============ 6. 조합·실습 ============ */
+function loadStore(){ try{ return JSON.parse(localStorage.getItem(LS))||{byDate:{}}; }catch(e){ return {byDate:{}}; } }
+function saveStore(s){ try{ localStorage.setItem(LS, JSON.stringify(s)); }catch(e){} }
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function buildCourses(){
+  const box=$('#courseList'); box.innerHTML='';
+  COURSES.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='course'; b.dataset.key=c.key;
+    b.innerHTML=`<span class="cic">${c.em}</span>
+      <span class="ct"><b>${c.name}</b><span>${c.sub}</span></span><span class="ar">›</span>`;
+    b.onclick=()=>{
+      state.pracCourse=c.key;
+      const t=loadStore().byDate[todayKey()]||{};
+      state.checked=new Set(t.course===c.key?(t.checked||[]):[]);
+      $('#pracMemo').value = t.course===c.key?(t.memo||''):'';
+      renderPractice();
+    };
+    box.appendChild(b);
+  });
+}
+function currentCourse(){ return COURSES.find(c=>c.key===state.pracCourse)||null; }
+function renderPractice(){
+  document.querySelectorAll('#courseList .course').forEach(b=>b.classList.toggle('sel', b.dataset.key===state.pracCourse));
+  const c=currentCourse(), mapEl=$('#mapPrac');
+  if(!c){
+    mapEl.innerHTML = `<div style="text-align:center;padding:26px 10px;color:#a08f80;font-size:14px;line-height:1.7">👆 위에서 오늘의 코스를 하나 골라 주세요</div>`;
+    $('#pracTitle').textContent='코스를 고르면 여기에 표시돼요';
+    $('#pracCount').textContent=''; $('#pracChecks').innerHTML='';
+    $('#pracProgress').textContent='0 / 0'; $('#pracBar').style.width='0%';
+    renderHistory(); return;
+  }
+  const ids=c.ids.filter(id=>POINTS.some(p=>p.id===id));
+  const numberMap={}; ids.forEach((id,i)=>numberMap[id]=i+1);
+  $('#pracTitle').textContent=c.em+' '+c.name;
+  $('#pracCount').textContent=ids.length+'곳';
+  mapEl.innerHTML = earSVG({filter:{type:'all'}, activeIds:ids, numberMap, numbered:true, practice:true,
+    checkedIds:[...state.checked], viewBox:"100 26 244 400"});
+  bindPins('#mapPrac');
+
+  const box=$('#pracChecks'); box.innerHTML='';
+  ids.forEach((id,i)=>{
+    const p=POINTS.find(x=>x.id===id), done=state.checked.has(id);
+    const el=document.createElement('div');
+    el.className='ck'+(done?' done':''); el.dataset.id=id;
+    el.innerHTML=`<div class="box">${done?'✓':''}</div>
+      <div class="cn">${i+1}. ${p.name}<div class="cz">${p.zone}</div></div>`;
+    el.onclick=()=>toggleCheck(id);
+    box.appendChild(el);
+  });
+  const done=ids.filter(id=>state.checked.has(id)).length;
+  $('#pracProgress').textContent=done+' / '+ids.length;
+  $('#pracBar').style.width=(ids.length?Math.round(done/ids.length*100):0)+'%';
+  renderHistory();
+}
+function toggleCheck(id){
+  if(!state.pracCourse) return;
+  if(state.checked.has(id)) state.checked.delete(id); else state.checked.add(id);
+  persistToday(); renderPractice();
+}
+function persistToday(){
+  const st=loadStore(), t=todayKey();
+  st.byDate[t]={course:state.pracCourse, checked:[...state.checked],
+    memo:$('#pracMemo')?$('#pracMemo').value:'', ts:Date.now()};
+  saveStore(st);
+}
+function renderHistory(){
+  const st=loadStore();
+  const keys=Object.keys(st.byDate).sort().reverse();
+  const box=$('#history'); box.innerHTML='';
+  if(!keys.length){
+    box.innerHTML=`<div style="font-size:13.6px;color:#8a7869;line-height:1.6">아직 기록이 없어요. 오늘 코스를 골라 체크하고 저장해 보세요.</div>`;
+    return;
+  }
+  keys.slice(0,20).forEach(k=>{
+    const r=st.byDate[k], c=COURSES.find(x=>x.key===r.course);
+    const el=document.createElement('div');
+    el.className='hrow';
+    el.innerHTML=`<div class="hd"><span>${k}</span><span>${(r.checked||[]).length}곳 체크</span></div>
+      <div class="hc">${c?c.em+' '+c.name:'기록'}</div>
+      ${r.memo?`<div class="hm">${escapeHTML(r.memo)}</div>`:''}`;
+    box.appendChild(el);
+  });
+}
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ============ 7. 퀴즈 ============ */
+const quiz={order:[],idx:0,score:0,wrong:[],answered:false,round:1};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function makeQuestions(n){
+  const pool=shuffle(POINTS.slice()), qs=[];
+  for(const p of pool){
+    if(qs.length>=n) break;
+    const r=Math.random();
+    const type = r<.5?'loc' : (r<.8?'use':'zone');
+    let q,ans,opts,exp;
+    if(type==='loc'){
+      q=`이 위치에 있는 혈자리는?<br><em>“${p.loc}”</em>`;
+      ans=p.name;
+      opts=[p.name,...shuffle(POINTS.filter(x=>x.id!==p.id).map(x=>x.name)).slice(0,3)];
+      exp=`${p.name} — ${p.zone}에 있어요. ${p.use}`;
+    } else if(type==='use'){
+      q=`이런 때 쓰는 혈자리는?<br><em>“${p.use}”</em>`;
+      ans=p.name;
+      opts=[p.name,...shuffle(POINTS.filter(x=>x.id!==p.id).map(x=>x.name)).slice(0,3)];
+      exp=`${p.name} — ${p.loc}`;
+    } else {
+      q=`<em>${p.name}</em>은(는) 귀의 어디에 있을까요?`;
+      ans=p.loc;
+      opts=[p.loc,...shuffle(POINTS.filter(x=>x.id!==p.id).map(x=>x.loc)).slice(0,3)];
+      exp=`${p.name} — ${p.zone}. ${p.use}`;
+    }
+    qs.push({q,ans,opts:shuffle(opts.slice()),exp,id:p.id,name:p.name});
+  }
+  return qs;
+}
+function startQuiz(qs){ quiz.order=qs; quiz.idx=0; quiz.score=0; quiz.wrong=[]; quiz.answered=false; renderQuiz(); }
+function renderQuiz(){
+  const host=$('#quizStage');
+  if(!quiz.order.length){
+    host.innerHTML=`<div class="qbox scorecard">
+      <div style="font-size:40px">🧠</div>
+      <h3 style="margin:10px 0 6px;font-size:20px;letter-spacing:-.6px">암기 퀴즈 18문항</h3>
+      <p style="margin:0;line-height:1.7">위치·활용·구역을 보고 혈자리 이름을 맞혀 보세요.<br>틀린 문제는 다시 풀 수 있어요.</p>
+      <div class="qnav" style="margin-top:20px"><button class="btn primary" id="qStart">시작하기</button></div>
+    </div>`;
+    $('#qStart').onclick=()=>startQuiz(makeQuestions(18));
+    return;
+  }
+  if(quiz.idx>=quiz.order.length){ renderResult(); return; }
+  const q=quiz.order[quiz.idx];
+  host.innerHTML=`<div class="qbox">
+    <div class="qtop"><span>문제 <b>${quiz.idx+1}</b> / ${quiz.order.length}</span><span>점수 ${quiz.score}</span></div>
+    <div class="bar" style="margin-top:9px"><i style="width:${Math.round(quiz.idx/quiz.order.length*100)}%"></i></div>
+    <div class="qq">${q.q}</div>
+    <div class="opts" id="opts"></div>
+    <div id="fbArea"></div>
+  </div>`;
+  const opts=$('#opts');
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.dataset.v=o;
+    b.innerHTML=`<span class="on">${i+1}</span><span>${o}</span>`;
+    b.onclick=()=>answer(b,o,q);
+    opts.appendChild(b);
+  });
+  quiz.answered=false;
+}
+function answer(btn,val,q){
+  if(quiz.answered) return;
+  quiz.answered=true;
+  const ok = val===q.ans;
+  if(ok) quiz.score++; else quiz.wrong.push(q);
+  document.querySelectorAll('#opts .opt').forEach(b=>{
+    if(b.dataset.v===q.ans) b.classList.add('right');
+    else if(b===btn) b.classList.add('wrong');
+  });
+  const mini = ok? '' : `<div class="mini-map">${earSVG({filter:{type:'all'}, activeIds:[q.id], numberMap:{[q.id]:1}, numbered:true, viewBox:"110 18 216 404"})}</div>`;
+  $('#fbArea').innerHTML=`<div class="fb ${ok?'ok':'no'}">
+      <b>${ok?'⭕ 정답이에요!':'❌ 아쉬워요'}</b><div>${q.exp}</div>${mini}
+    </div>
+    <div class="qnav"><button class="btn primary" id="qNext">${quiz.idx+1>=quiz.order.length?'결과 보기':'다음 문제'}</button></div>`;
+  $('#qNext').onclick=()=>{
+    quiz.idx++;
+    if(quiz.idx>=quiz.order.length) renderResult(); else renderQuiz();
+  };
+}
+function renderResult(){
+  const total=quiz.order.length, pct=Math.round(quiz.score/total*100);
+  const msg = pct>=90?'거의 다 외웠어요!':pct>=70?'좋아요. 틀린 자리만 한 번 더 봐요.':pct>=50?'구역 규칙을 다시 보면 금방 올라요.':'이론 탭의 구역 표를 먼저 훑어보면 좋아요.';
+  $('#quizStage').innerHTML=`<div class="qbox scorecard">
+    <div style="font-size:14.5px;color:#8a7869;font-weight:800">${quiz.round}회차 결과</div>
+    <div class="big">${quiz.score}<span style="font-size:22px;color:#b9a596"> / ${total}</span></div>
+    <p>${msg}</p>
+    <div class="qnav" style="flex-direction:column;margin-top:20px">
+      ${quiz.wrong.length?`<button class="btn primary" id="qRetry">틀린 ${quiz.wrong.length}문제 다시 풀기</button>`:''}
+      <button class="btn ghost" id="qAgain" style="flex:1">새로 18문항</button>
+    </div>
+    ${quiz.wrong.length?`<div style="text-align:left;margin-top:18px">
+      <div style="font-size:13px;font-weight:800;color:#c25b3a;margin-bottom:4px">틀린 자리</div>
+      ${quiz.wrong.map(q=>`<div style="font-size:14.5px;padding:8px 0;border-bottom:1px dashed #f0e3d6"><b>${q.name}</b> <span style="color:#8a7869;font-size:12.5px;display:block;margin-top:2px">${q.exp.replace(q.name+' — ','')}</span></div>`).join('')}
+    </div>`:''}
+  </div>`;
+  if($('#qRetry')) $('#qRetry').onclick=()=>{ quiz.round++; startQuiz(shuffle(quiz.wrong.slice())); };
+  $('#qAgain').onclick=()=>{ quiz.round++; startQuiz(makeQuestions(18)); };
+}
+
+/* ============ 8. 이론 ============ */
+function buildZones(){
+  $('#zoneList').innerHTML = ZONES.map(z=>
+    `<div class="zrow2"><div class="zk">${z[0]}</div><div class="zv">${z[1]}</div></div>`).join('');
+}
+
+/* ============ 9. 탭 ============ */
+document.querySelectorAll('.tbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    $('#p-'+b.dataset.tab).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(b.dataset.tab==='prac') renderPractice();
+    if(b.dataset.tab==='quiz' && !quiz.order.length) renderQuiz();
+  };
+});
+
+buildFilters();
+buildCourses();
+buildZones();
+setFilter({type:'all'}, false);
+
+$('#zToggle').onclick=()=>{
+  state.zoneMode=!state.zoneMode;
+  $('#zToggle').classList.toggle('on', state.zoneMode);
+  renderMap();
+};
+
+(function initPractice(){
+  const t=loadStore().byDate[todayKey()];
+  if(t && t.course){ state.pracCourse=t.course; state.checked=new Set(t.checked||[]); $('#pracMemo').value=t.memo||''; }
+  renderPractice();
+})();
+
+$('#saveBtn').onclick=()=>{
+  if(!state.pracCourse){ alert('먼저 오늘의 코스를 하나 골라 주세요.'); return; }
+  persistToday();
+  const b=$('#saveBtn'), old=b.textContent;
+  b.textContent='저장했어요 ✓';
+  setTimeout(()=>b.textContent=old,1400);
+  renderHistory();
+};
+$('#resetBtn').onclick=()=>{
+  if(!state.pracCourse) return;
+  state.checked=new Set(); persistToday(); renderPractice();
+};
+$('#pracMemo').addEventListener('input',()=>{ if(state.pracCourse) persistToday(); });
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); }
+</script>
+<script>
+/* ===== 📲 폰 홈 화면 설치 (PWA) — 공부 내용·기록은 그대로 두고 설치만 돕습니다 ===== */
+(function(){
+  'use strict';
+  var bar = document.getElementById('pwaInstallBar');
+  var sheet = document.getElementById('pwaSheet');
+  var stepsEl = document.getElementById('pwaSheetSteps');
+  var tipEl = document.getElementById('pwaSheetTip');
+  var okBtn = document.getElementById('pwaSheetOk');
+  var toastEl = document.getElementById('pwaToast');
+  var deferred = null, installed = false, pushed = false, toastTimer = null;
+
+  if (!bar || !sheet) return;
+  document.body.classList.add('pwa-ready');
+
+  function toast(msg){
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+  }
+  function standalone(){
+    try {
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    } catch(e){}
+    if (navigator.standalone === true) return true;
+    if (/^android-app:\/\//i.test(document.referrer || '')) return true;
+    return false;
+  }
+  function isIOS(){
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  }
+  function isAndroid(){ return /Android/i.test(navigator.userAgent || ''); }
+  function isSamsung(){ return /SamsungBrowser/i.test(navigator.userAgent || ''); }
+
+  function sync(){ bar.hidden = !!(installed || standalone()); }
+
+  function stepsHTML(){
+    var rows;
+    if (isIOS()){
+      rows = [['아래(또는 위)의 <b>공유 버튼 ⤴</b>을 눌러요', '⤴'],
+              ['목록을 내려 <b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['오른쪽 위 <b>추가</b>를 누르면 끝!', '✅']];
+    } else if (isSamsung()){
+      rows = [['화면 아래 가운데 <b>메뉴 ≡</b>를 눌러요', '≡'],
+              ['<b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['<b>추가</b>를 누르면 끝!', '✅']];
+    } else if (isAndroid()){
+      rows = [['오른쪽 위 <b>점 세 개 ⋮</b>를 눌러요', '⋮'],
+              ['<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요', '➕'],
+              ['<b>설치</b>를 누르면 끝!', '✅']];
+    } else {
+      rows = [['주소창 오른쪽의 <b>설치 아이콘</b>을 눌러요', '⋮'],
+              ['<b>설치</b>를 누르면 앱 창에서 열려요', '➕'],
+              ['휴대폰에서 열면 <b>홈 화면</b>에 담을 수 있어요', '📱']];
+    }
+    return rows.map(function(r, i){
+      return '<li class="pwa-sheet-step"><span class="pwa-sheet-num">' + (i + 1) + '</span>' +
+        '<span class="pwa-sheet-txt">' + r[0] + '</span>' +
+        '<span class="pwa-sheet-ui" aria-hidden="true">' + r[1] + '</span></li>';
+    }).join('');
+  }
+  function tipHTML(){
+    if (isIOS()) return '사파리 기준이에요. 크롬으로 열었다면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 눌러 주세요.';
+    if (isSamsung()) return '삼성 인터넷 메뉴 ≡ 는 화면 <b>아래 가운데</b>에 있어요.';
+    if (isAndroid()) return '삼성 인터넷은 <b>≡</b> → 홈 화면에 추가, 아이폰은 <b>공유 ⤴</b> → 홈 화면에 추가예요.';
+    return '휴대폰 크롬은 <b>⋮ → 홈 화면에 추가</b>, 아이폰 사파리는 <b>공유 ⤴ → 홈 화면에 추가</b>예요.';
+  }
+
+  function openSheet(){
+    stepsEl.innerHTML = stepsHTML();
+    tipEl.innerHTML = tipHTML();
+    sheet.hidden = false;
+    try { history.pushState({ pwaSheet: 1 }, ''); pushed = true; } catch(e){ pushed = false; }
+    try { okBtn.focus({ preventScroll: true }); } catch(e){}
+  }
+  function closeSheet(){
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    if (pushed){ pushed = false; try { history.back(); } catch(e){} }
+  }
+  window.addEventListener('popstate', function(){
+    if (!sheet.hidden){ pushed = false; sheet.hidden = true; }
+  });
+
+  function installTap(){
+    if (standalone()){ toast('이미 홈 화면 앱으로 열리고 있어요.'); sync(); return; }
+    if (deferred){
+      var dp = deferred;
+      deferred = null;
+      try {
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then){
+          dp.userChoice.then(function(r){
+            if (r && r.outcome === 'accepted'){ installed = true; sync(); toast('홈 화면에 담았어요!'); }
+          }, function(){});
+        }
+        return;
+      } catch(e){}
+    }
+    openSheet();
+  }
+
+  bar.addEventListener('click', installTap);
+  okBtn.addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function(e){ if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+  window.addEventListener('appinstalled', function(){
+    installed = true; deferred = null; sync(); toast('홈 화면에 담았어요!');
+  });
+  window.addEventListener('beforeinstallprompt', function(e){
+    try { e.preventDefault(); } catch(err){}
+    deferred = e;
+    sync();
+  });
+  try {
+    var mq = window.matchMedia('(display-mode: standalone)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+  } catch(e){}
+
+  sync();
+
+  /* 홈 화면 설치를 위해 앱 껍데기만 캐시하는 가벼운 서비스 워커 (실패해도 화면은 그대로) */
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
