@@ -148,14 +148,16 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .qgroup{margin:.2rem 0 .4rem;font-size:.86rem;font-weight:900;color:#6B5745}
 .qgroup:not(:first-of-type){margin-top:.8rem}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.qbtn{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:4.3rem;padding:.35rem .45rem;
-  border-radius:.9rem;background:#fff;border:2.5px solid #E2C89F;box-shadow:0 2px 0 #E6D2AC;
-  font-size:1.1rem;font-weight:900;line-height:1.2;color:#2B1D12;text-align:center;word-break:keep-all;
+.qgrid.q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.qbtn{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.9rem;padding:.25rem .35rem;
+  border-radius:.65rem;background:#fff;border:2px solid #E2C89F;box-shadow:0 2px 0 #E6D2AC;
+  font-size:.95rem;font-weight:900;line-height:1.2;color:#2B1D12;text-align:center;word-break:keep-all;
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.qbtn .qi{font-size:1.45rem;line-height:1;flex:none}
+.qbtn .qi{font-size:1.1rem;line-height:1;flex:none}
+.qgrid.q3 .qi{font-size:.95rem}
 .qbtn .qt{min-width:0;overflow-wrap:anywhere}
 .qbtn:active{transform:translateY(1px);box-shadow:none;background:#FFF6DF}
-.qbtn.genre{background:#FFF3E6;border-color:#E9B98C;color:#8A4318;font-size:1.02rem}
+.qbtn.genre{background:#FFF3E6;border-color:#E9B98C;color:#8A4318;font-size:.92rem}
 .qbtn.singer{background:#FFF1F0;border-color:#E7A79F;color:#8F2517}
 .qbtn.mine{background:#F1FBF4;border-color:#93D3A8;color:#0D6634;flex:1;min-width:0}
 .mywrap{margin-top:.85rem;border-top:1.5px dashed #E3C48D;padding-top:.7rem}
@@ -215,7 +217,7 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .sact.open{background:#B4451C;border-color:#B4451C;color:#FFF6E4;box-shadow:0 2px 0 #7E2E10}
 .sact.del{flex:none;min-width:3rem;color:#9B2A1C;border-color:#E3A096;background:#FFF4F2}
 .saveempty{margin:.6rem 0 0;font-size:.88rem;font-weight:800;line-height:1.45;color:#8A7561}
-@media (max-width:22rem){.qbtn{font-size:1rem}.qbtn.genre{font-size:.94rem}}
+@media (max-width:22rem){.qbtn{font-size:.95rem}.qbtn.genre{font-size:.9rem}.qgrid.q3{gap:.3rem}.qgrid.q3 .qi{display:none}}
 
 /* ── 편집 화면 ────────────────────────── */
 #scr-edit{max-width:46rem;margin:0 auto;padding:.85rem .9rem 7.6rem}
@@ -545,7 +547,9 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       <h3 class="quicktitle" id="quickTitle">⚡ <span data-i18n="quickTitle">한 번만 누르면 바로 노래 나와요</span></h3>
       <p class="quicklead" data-i18n="quickLead">단어를 한 번만 누르면 유튜브에서 바로 찾아 드려요.</p>
       <p class="qgroup" data-i18n="quickGroupSinger">🎙️ 인기 가수로 바로 찾기</p>
-      <div class="qgrid" id="singerGrid"></div>
+      <div class="qgrid q3" id="singerGrid"></div>
+      <p class="qgroup" data-i18n="quickGroupTrot">🌟 요즘 미스트롯 · 트롯 가수</p>
+      <div class="qgrid q3" id="trotGrid"></div>
       <p class="qgroup" data-i18n="quickGroupWord">❤️ 마음에 떠오른 단어</p>
       <div class="qgrid" id="quickGrid"></div>
       <p class="qgroup" data-i18n="quickGroupGenre">🎵 어르신 인기 장르</p>
@@ -947,6 +951,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: '한 번만 누르면 바로 노래 나와요',
       quickLead: '단어나 가수 이름을 한 번만 누르면 유튜브에서 바로 찾아 드려요.',
       quickGroupSinger: '🎙️ 인기 가수로 바로 찾기',
+      quickGroupTrot: '🌟 요즘 미스트롯 · 트롯 가수',
       quickGroupWord: '❤️ 마음에 떠오른 단어',
       quickGroupGenre: '🎵 어르신 인기 장르',
       myWordTitle: '➕ 내 가수·단어 버튼 추가',
@@ -1102,6 +1107,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: 'One tap and the songs come up',
       quickLead: 'Tap a word or a singer once and YouTube opens the songs for you.',
       quickGroupSinger: '🎙️ Popular singers — one tap',
+      quickGroupTrot: '🌟 Trending Trot Singers',
       quickGroupWord: '❤️ A word on your mind',
       quickGroupGenre: '🎵 Favourite genres (Korean)',
       myWordTitle: '➕ Add my own singer or word button',
@@ -3153,7 +3159,16 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     { q: '나훈아', ic: '🎙️', singer: true }, { q: '이미자', ic: '🎙️', singer: true },
     { q: '남진', ic: '🎙️', singer: true }, { q: '조용필', ic: '🎙️', singer: true },
     { q: '주현미', ic: '🎙️', singer: true }, { q: '임영웅', ic: '🎙️', singer: true },
-    { q: '송가인', ic: '🎙️', singer: true }, { q: '장윤정', ic: '🎙️', singer: true }
+    { q: '송가인', ic: '🎙️', singer: true }, { q: '장윤정', ic: '🎙️', singer: true },
+    { q: '김연자', ic: '🎙️', singer: true }
+  ];
+  /* 요즘 미스트롯·트롯 가수 (미스트롯4 TOP7 · 윤윤서 · 신승태 · 손빈아 · 빈예서) */
+  var QUICK_TROT = [
+    { q: '이소나', ic: '🌟', singer: true }, { q: '빈예서', ic: '🌟', singer: true },
+    { q: '신승태', ic: '🌟', singer: true }, { q: '허찬미', ic: '🌟', singer: true },
+    { q: '홍성윤', ic: '🌟', singer: true }, { q: '길려원', ic: '🌟', singer: true },
+    { q: '윤태화', ic: '🌟', singer: true }, { q: '손빈아', ic: '🌟', singer: true },
+    { q: '윤윤서', ic: '🌟', singer: true }
   ];
   var QUICK_WORDS = [
     { q: '사랑', ic: '❤️' }, { q: '행복', ic: '😊' }, { q: '그리움', ic: '🌙' }, { q: '고향', ic: '🏡' },
@@ -3233,8 +3248,9 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   }
 
   function renderQuick() {
-    var grid = $('#quickGrid'), genres = $('#genreGrid'), singers = $('#singerGrid');
+    var grid = $('#quickGrid'), genres = $('#genreGrid'), singers = $('#singerGrid'), trot = $('#trotGrid');
     if (singers) singers.innerHTML = QUICK_SINGERS.map(function (x) { return quickBtnHTML(x); }).join('');
+    if (trot) trot.innerHTML = QUICK_TROT.map(function (x) { return quickBtnHTML(x); }).join('');
     if (grid) grid.innerHTML = QUICK_WORDS.map(function (x) { return quickBtnHTML(x); }).join('');
     if (genres) genres.innerHTML = QUICK_GENRES.map(function (x) { return quickBtnHTML(x); }).join('');
     renderMyWords();
@@ -3245,7 +3261,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     var v = String((el && el.value) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
     if (!v) { toast(t('myWordNeed')); try { el.focus(); } catch (e) {} return; }
     var dup = quick.mine.some(function (x) { return x === v; }) ||
-      QUICK_WORDS.concat(QUICK_GENRES).concat(QUICK_SINGERS).some(function (x) { return x.q === v; });
+      QUICK_WORDS.concat(QUICK_GENRES).concat(QUICK_SINGERS).concat(QUICK_TROT).some(function (x) { return x.q === v; });
     if (dup) { toast(t('myWordDup')); return; }
     if (quick.mine.length >= QUICK_MAX) { toast(t('myWordFull', { n: QUICK_MAX })); return; }
     quick.mine.push(v);
