@@ -1,10 +1,10 @@
-/* 와글링 잡동사니정리 · 가벼운 Service Worker (v3 · 2026-12-10 넣어 둔 날 실제 날짜 표시)
+/* 와글링 잡동사니정리 · 가벼운 Service Worker (v4 · 2026-12-10 넣어 둔 날 ‘2026/12/9’ 형식)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 인터넷이 끊겨도 마지막으로 열었던 화면이 뜨도록 껍데기만 캐시
    - 물건 기록·사진은 브라우저(localStorage)에만 있고, 어떤 요청도 다른 곳으로 보내지 않음 */
 
-const CACHE = 'wagle-storage-v3';
+const CACHE = 'wagle-storage-v4';
 const SHELL = [
   './',
   './index.html',
