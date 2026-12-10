@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#5B3FA8" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-11-27 와글링 영어블랙홀 (Wagling English Black Hole) v1 · 로컬 시제품 -->
+<!-- build: 2026-12-10 와글링 영어블랙홀 (Wagling English Black Hole) v3 · 사진 글자읽기·복사 붙여넣기·여러 문장 일괄 담기 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -192,12 +192,40 @@ body[data-lang="en"] .cat{font-size:.68rem}
 .inp::placeholder{color:#A99FBC;font-weight:600}
 .inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,63,168,.14)}
 .addwrap{margin:0 .7rem}
-.catpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:.5rem 0 .1rem}
+.catpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:.75rem 0 .1rem}
 .catpick .cat{font-size:.74rem}
 .bigbtn{display:flex;align-items:center;justify-content:center;gap:.35rem;width:100%;background:linear-gradient(180deg,#6A4CBC,#4E339B);
   color:#fff;border-radius:.9rem;padding:.72rem;font-size:1.02rem;font-weight:900;min-height:3.4rem;margin-top:1rem;
   box-shadow:0 4px 12px rgba(91,63,168,.26)}
 .fine{font-size:.78rem;color:#6A5C86;line-height:1.5;margin:.5rem 0 .6rem;word-break:keep-all}
+
+/* ── 사진 · 복사한 글 ── */
+.srcbox{background:#fff;border:2px solid #E4D9F6;border-radius:1rem;padding:.62rem .62rem .58rem;margin:.7rem 0 0}
+.srcbox h3{display:flex;align-items:center;gap:.25rem;font-size:.94rem;font-weight:900;color:#2C2150}
+.srcbox p{font-size:.78rem;color:#6A5C86;line-height:1.45;margin:.18rem 0 0;word-break:keep-all}
+.srcrow{display:grid;grid-template-columns:1fr 1fr;gap:.36rem;margin-top:.5rem}
+.srcbtn{display:flex;align-items:center;justify-content:center;gap:.28rem;min-height:3.1rem;border:2px solid #CDBAEC;
+  border-radius:.8rem;background:#F7F2FF;color:#3B2E5A;font-size:.95rem;font-weight:900;padding:.2rem}
+.srcbtn:active{transform:translateY(1px)}
+.srcbtn[disabled]{opacity:.5}
+.ocrrow{display:flex;align-items:flex-start;gap:.45rem;margin-top:.5rem}
+.ocrthumb{width:3.1rem;height:3.1rem;flex:0 0 auto;object-fit:cover;border-radius:.6rem;border:2px solid #E4D9F6;background:#F3ECFF}
+.ocrtext{flex:1 1 auto;min-width:0;font-size:.8rem;font-weight:800;color:#3B2E5A;line-height:1.45;word-break:keep-all}
+.ocrbar{display:block;height:.42rem;margin-top:.35rem;border-radius:1rem;background:#E7DCFA;overflow:hidden}
+.ocrbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#74D3B8,#5B3FA8);border-radius:1rem;transition:width .2s}
+.pastebox{display:flex;align-items:center;gap:.5rem;width:100%;margin-top:.5rem;padding:.58rem .62rem;text-align:left;
+  background:#E9FBF4;border:2px solid #B9E6D9;border-radius:1rem;color:#0B6B58;min-height:3.4rem}
+.pastebox:active{transform:translateY(1px)}
+.pastebox .pico{font-size:1.3rem;flex:0 0 auto;line-height:1}
+.pastebox .ptx{display:flex;flex-direction:column;gap:.08rem;min-width:0}
+.pastebox b{font-size:.95rem;font-weight:900}
+.pastebox small{font-size:.76rem;font-weight:700;color:#2F7C6B;line-height:1.35;word-break:keep-all}
+.hintbox{margin:.38rem 0 0;padding:.45rem .55rem;border-radius:.7rem;background:#FFF3D6;border:1px solid #E9B33F;
+  font-size:.8rem;font-weight:700;line-height:1.45;color:#5A3E12;word-break:keep-all}
+.inp.multi{min-height:6.2rem;resize:vertical;font-family:inherit;line-height:1.5;font-size:1rem;font-weight:700}
+.cntline{margin:.3rem 0 0;font-size:.8rem;font-weight:800;color:#4B3C74;line-height:1.4}
+.multinote{margin:.38rem 0 0;padding:.4rem .52rem;border-radius:.7rem;background:#FFF3D6;border:1px solid #E9B33F;
+  font-size:.78rem;font-weight:700;line-height:1.45;color:#8A5A12;word-break:keep-all}
 
 /* ── 하단 탭 ── */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:#FFFDFA;
@@ -326,18 +354,45 @@ body.study-open .toast.on{transform:translateX(-50%) translateY(0)}
     <div class="wrap">
       <div class="addhead">
         <h2 data-k="➕ 내 문장 추가" data-e="➕ Add my own sentence">➕ 내 문장 추가</h2>
-        <p data-k="외우고 싶은 영어 문장을 직접 넣으면 똑같이 3·7·14·30일 블랙홀 복습에 들어가요." data-e="Add any sentence you want to memorise — it joins the same 3·7·14·30-day black hole.">외우고 싶은 영어 문장을 직접 넣으면 똑같이 3·7·14·30일 블랙홀 복습에 들어가요.</p>
+        <p data-k="사진을 찍거나 복사한 글을 그대로 넣어도 돼요. 담은 문장은 똑같이 3·7·14·30일 블랙홀 복습에 들어가요." data-e="Snap a photo or paste text you copied — it joins the same 3·7·14·30-day black hole.">사진을 찍거나 복사한 글을 그대로 넣어도 돼요. 담은 문장은 똑같이 3·7·14·30일 블랙홀 복습에 들어가요.</p>
       </div>
       <div class="addwrap">
+        <div class="srcbox">
+          <h3><span aria-hidden="true">📷</span> <span data-k="사진 속 영어 읽기" data-e="Read English from a photo">사진 속 영어 읽기</span></h3>
+          <p data-k="사진을 찍으면 글자를 읽어 아래 칸에 채워 드려요. 사진은 폰 밖으로 나가지 않아요." data-e="It reads the words into the box below. The photo never leaves your phone.">사진을 찍으면 글자를 읽어 아래 칸에 채워 드려요. 사진은 폰 밖으로 나가지 않아요.</p>
+          <div class="srcrow">
+            <button class="srcbtn" id="fShot" type="button"><span aria-hidden="true">📷</span><span data-k="사진 찍기" data-e="Take a photo">사진 찍기</span></button>
+            <button class="srcbtn" id="fPick" type="button"><span aria-hidden="true">🖼️</span><span data-k="앨범에서" data-e="From album">앨범에서</span></button>
+          </div>
+          <div class="ocrrow" id="ocrStat" hidden>
+            <img class="ocrthumb" id="ocrThumb" alt="" hidden />
+            <div class="ocrtext"><span id="ocrMsg"></span><span class="ocrbar" id="ocrBarBox" hidden><i id="ocrBar"></i></span></div>
+          </div>
+        </div>
+
+        <button class="pastebox" id="fPaste" type="button">
+          <span class="pico" aria-hidden="true">📋</span>
+          <span class="ptx">
+            <b data-k="복사한 글 붙여넣기" data-e="Paste copied text">복사한 글 붙여넣기</b>
+            <small data-k="카톡·메모에서 복사해 둔 영어를 그대로" data-e="English you copied from chat or notes">카톡·메모에서 복사해 둔 영어를 그대로</small>
+          </span>
+        </button>
+        <p class="hintbox" id="pasteHint" hidden data-k="붙여넣기가 막혀 있으면 아래 칸을 길게 눌러 [붙여넣기]를 골라 주세요." data-e="If paste is blocked, long-press the box below and choose Paste.">붙여넣기가 막혀 있으면 아래 칸을 길게 눌러 [붙여넣기]를 골라 주세요.</p>
+
+        <input id="fCam" type="file" accept="image/*" capture="environment" hidden />
+        <input id="fFile" type="file" accept="image/*" hidden />
+
         <div class="catpick" id="catPick"></div>
         <label class="fl" for="fEn"><span data-k="영어 문장" data-e="English sentence">영어 문장</span> <span class="req">*</span></label>
-        <input id="fEn" class="inp" type="text" placeholder="Where is the restroom?" autocomplete="off" autocapitalize="sentences" />
-        <label class="fl" for="fKo" data-k="한국어 뜻" data-e="Meaning in Korean">한국어 뜻</label>
+        <textarea id="fEn" class="inp multi" rows="3" placeholder="Where is the restroom?&#10;Could you help me, please?" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+        <p class="cntline" id="fCount" hidden></p>
+        <label class="fl" for="fKo" data-k="한국어 뜻 (비워도 돼요)" data-e="Meaning in Korean (optional)">한국어 뜻 (비워도 돼요)</label>
         <input id="fKo" class="inp" type="text" placeholder="화장실이 어디예요?" autocomplete="off" />
         <label class="fl" for="fRom" data-k="한글 발음 (선택)" data-e="Korean sound (optional)">한글 발음 (선택)</label>
         <input id="fRom" class="inp" type="text" placeholder="웨어 이즈 더 레스트룸?" autocomplete="off" />
-        <button class="bigbtn" id="fSave" type="button"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="6.2" fill="none" stroke="#F0BC46" stroke-width="3" transform="rotate(-20 20 20)"/><ellipse cx="20" cy="20" rx="15.6" ry="4.8" fill="none" stroke="#74D3B8" stroke-width="1.9" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="10.4" fill="#2E2352"/><circle cx="20" cy="20" r="11.4" fill="none" stroke="#FFF6E2" stroke-width="1.7"/><circle cx="16.4" cy="16.4" r="2.2" fill="#F6F1FF" opacity=".9"/><circle cx="25.2" cy="24.2" r="1.4" fill="#74D3B8"/></svg></span> <span data-k="블랙홀에 담고 오늘 배우기" data-e="Add to the black hole and learn today">블랙홀에 담고 오늘 배우기</span></button>
-        <p class="fine" data-k="내가 넣은 문장은 이 폰에만 저장돼요. 개인정보·서버 없음." data-e="Your sentences stay only on this phone. No personal data, no server.">내가 넣은 문장은 이 폰에만 저장돼요. 개인정보·서버 없음.</p>
+        <p class="multinote" id="multiNote" hidden data-k="여러 문장일 때는 뜻·발음은 비워 두고 담아요." data-e="With several sentences, meaning and sound stay empty.">여러 문장일 때는 뜻·발음은 비워 두고 담아요.</p>
+        <button class="bigbtn" id="fSave" type="button"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="6.2" fill="none" stroke="#F0BC46" stroke-width="3" transform="rotate(-20 20 20)"/><ellipse cx="20" cy="20" rx="15.6" ry="4.8" fill="none" stroke="#74D3B8" stroke-width="1.9" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="10.4" fill="#2E2352"/><circle cx="20" cy="20" r="11.4" fill="none" stroke="#FFF6E2" stroke-width="1.7"/><circle cx="16.4" cy="16.4" r="2.2" fill="#F6F1FF" opacity=".9"/><circle cx="25.2" cy="24.2" r="1.4" fill="#74D3B8"/></svg></span> <span id="fSaveTxt" data-k="블랙홀에 담고 오늘 배우기" data-e="Add to the black hole and learn today">블랙홀에 담고 오늘 배우기</span></button>
+        <p class="fine" data-k="내가 넣은 문장은 이 폰에만 저장돼요. 사진도 폰 밖으로 보내지 않아요." data-e="Your sentences stay only on this phone. Photos are never sent out.">내가 넣은 문장은 이 폰에만 저장돼요. 사진도 폰 밖으로 보내지 않아요.</p>
       </div>
     </div>
   </section>
@@ -1067,6 +1122,212 @@ function advance(){
 }
 
 /* ══════════ 추가 ══════════ */
+/* ── 📷 사진 글자읽기 · 📋 복사한 글 · 여러 문장 한꺼번에 ── */
+var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+var tessPromise = null, ocrBusy = false, ocrPreviewURL = '';
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(tessPromise) return tessPromise;
+  tessPromise = new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = TESS_URL; s.async = true;
+    s.onload = function(){ if(window.Tesseract) resolve(window.Tesseract); else reject(new Error('no Tesseract')); };
+    s.onerror = function(){ reject(new Error('load failed')); };
+    document.head.appendChild(s);
+  });
+  tessPromise.catch(function(){ tessPromise = null; });
+  return tessPromise;
+}
+function clearOcrPreview(){
+  var img = $('#ocrThumb');
+  if(img){ img.hidden = true; img.removeAttribute('src'); }
+  if(ocrPreviewURL){ try{ URL.revokeObjectURL(ocrPreviewURL); }catch(e){} ocrPreviewURL = ''; }
+}
+function showOcrPreview(file){
+  clearOcrPreview();
+  var img = $('#ocrThumb');
+  if(!img) return;
+  try{ ocrPreviewURL = URL.createObjectURL(file); img.src = ocrPreviewURL; img.hidden = false; }catch(e){}
+}
+function ocrSet(state, msg, pct){
+  var box = $('#ocrStat'), msgEl = $('#ocrMsg'), barBox = $('#ocrBarBox'), bar = $('#ocrBar');
+  if(!box) return;
+  $$('.srcbtn').forEach(function(b){ b.disabled = (state === 'busy'); });
+  if(!state || state === 'idle'){
+    box.hidden = true;
+    if(barBox) barBox.hidden = true;
+    if(bar) bar.style.width = '0';
+    clearOcrPreview();
+    return;
+  }
+  box.hidden = false;
+  if(msgEl) msgEl.textContent = msg || '';
+  if(barBox) barBox.hidden = (state !== 'busy');
+  if(bar){
+    var p = (typeof pct === 'number') ? Math.max(2, Math.min(100, pct)) : 0;
+    bar.style.width = (state === 'busy' ? p : 0) + '%';
+  }
+}
+
+/* 문장 나누기 — 줄바꿈과 ". " 둘 다 */
+var ABBR = { 'mr':1,'mrs':1,'ms':1,'dr':1,'st':1,'jr':1,'sr':1,'vs':1,'etc':1 };
+function tidySentence(s){
+  var x = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  x = x.replace(/^[\s\u2022\u00b7\-\u2013\u2014*>]+/, '');
+  x = x.replace(/^\d{1,2}[.)]\s+/, '');
+  return x.trim();
+}
+function normEn(s){
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function splitSentences(raw){
+  var chunks = [];
+  String(raw == null ? '' : raw).replace(/\r\n?/g, '\n').split('\n').forEach(function(line){
+    line = line.replace(/[\t\u00a0]/g, ' ').replace(/ {2,}/g, ' ').trim();
+    if(!line) return;
+    var cur = '';
+    for(var i=0;i<line.length;i++){
+      var ch = line.charAt(i);
+      cur += ch;
+      if(ch !== '.' && ch !== '!' && ch !== '?') continue;
+      var j = i + 1;
+      while(j < line.length && /[.!?'"\u2019\u201d)\]]/.test(line.charAt(j))){ cur += line.charAt(j); j++; }
+      if(j >= line.length){ i = j - 1; continue; }
+      if(line.charAt(j) !== ' ') continue;
+      var k = j;
+      while(k < line.length && line.charAt(k) === ' ') k++;
+      if(k >= line.length) continue;
+      var body = cur.trim();
+      var lastWord = (body.replace(/[.!?'"\u2019\u201d)\]]+$/, '').match(/([A-Za-z]+)$/) || ['',''])[1];
+      if(lastWord.length < 2 || ABBR[lastWord.toLowerCase()]) continue;
+      chunks.push(body);
+      cur = '';
+      i = k - 1;
+    }
+    if(cur.trim()) chunks.push(cur.trim());
+  });
+  var out = [];
+  chunks.forEach(function(s){
+    s = tidySentence(s);
+    if(!s || !/[A-Za-z]/.test(s)) return;
+    out.push(s);
+  });
+  return out;
+}
+
+/* 사진 → 영어 문장 */
+function runOcr(file){
+  if(!file) return;
+  if(navigator.onLine === false){
+    ocrSet('fail', t('📷 사진 읽기는 인터넷이 필요해요. 연결을 확인해 주세요.','📷 Reading photos needs internet. Please check your connection.'));
+    toast(t('사진 읽기는 인터넷이 필요해요','Reading photos needs internet'), 3200);
+    return;
+  }
+  showOcrPreview(file);
+  ocrBusy = true;
+  ocrSet('busy', t('📷 사진 준비하고 있어요...','📷 Getting the photo ready...'), 3);
+  loadTesseract().then(function(T){
+    return T.recognize(file, 'eng', {
+      logger: function(m){
+        if(!ocrBusy) return;
+        var st = (m && m.status) || '';
+        var p = (m && typeof m.progress === 'number') ? m.progress : 0;
+        if(st === 'recognizing text'){
+          ocrSet('busy', t('📷 글자 읽는 중... ','📷 Reading the words... ') + Math.max(1, Math.round(p * 100)) + '%', 30 + Math.round(p * 68));
+        }else if(/loading|initializ|downloading/i.test(st)){
+          ocrSet('busy', t('📷 글자 읽기 준비 중이에요... ','📷 Preparing the reader... ') + (p ? Math.round(p * 100) + '%' : ''), Math.round(p * 26));
+        }
+      }
+    });
+  }).then(function(res){
+    ocrBusy = false;
+    var text = ((res && res.data && res.data.text) || '').replace(/\r\n?/g, '\n');
+    var list = splitSentences(text);
+    if(!list.length){
+      ocrSet('fail', t('사진에서 영어 글자를 못 찾았어요. 글자가 크게 보이게 다시 찍어 주세요.','No English words found. Try again with bigger text.'));
+      toast(t('글자를 못 찾았어요. 복사한 글을 붙여넣어도 돼요.','Could not find words. You can paste the text instead.'), 3800);
+      return;
+    }
+    ocrSet('done', '✅ ' + t(list.length + '문장을 읽었어요 · 아래 칸에서 고쳐 담아요', 'Read ' + list.length + ' sentence(s) · fix the words below and save'));
+    var box = $('#fEn');
+    var prev = (box.value || '').trim();
+    box.value = (prev ? prev + '\n' : '') + list.join('\n');
+    refreshAddForm();
+    try{ box.scrollIntoView({ block:'center' }); }catch(e){}
+    setTimeout(function(){ try{ box.focus(); }catch(e){} }, 80);
+    toast(t('사진에서 영어를 읽었어요! 확인하고 담아 주세요','Read from your photo! Check it and save'), 3000);
+  }).catch(function(){
+    ocrBusy = false;
+    ocrSet('fail', t('사진 읽기를 못 했어요. 📋 복사한 글을 붙여넣어 주세요.','Could not read the photo. Paste the text instead.'));
+    toast(t('사진 읽기를 못 했어요. 인터넷 연결을 확인해 주세요','Could not read the photo. Check your internet'), 3600);
+  });
+}
+
+/* 복사한 글 붙여넣기 */
+function pasteFromClipboard(){
+  var box = $('#fEn'), hint = $('#pasteHint');
+  if(!box) return;
+  var fill = function(txt){
+    txt = String(txt == null ? '' : txt).replace(/\r\n?/g, '\n').trim();
+    var list = splitSentences(txt);
+    if(!txt || !list.length){
+      if(hint) hint.hidden = false;
+      toast(t('복사해 둔 영어가 없어요. 아래 칸을 길게 눌러 붙여넣어 주세요','Nothing English to paste. Long-press the box below and paste'), 3800);
+      try{ box.scrollIntoView({ block:'center' }); box.focus(); }catch(e){}
+      return;
+    }
+    var prev = (box.value || '').trim();
+    box.value = (prev ? prev + '\n' : '') + list.join('\n');
+    if(hint) hint.hidden = true;
+    refreshAddForm();
+    try{ box.scrollIntoView({ block:'center' }); }catch(e){}
+    toast(list.length + t('문장을 채웠어요 · 확인하고 담아 주세요',' sentence(s) filled · check and save'), 3000);
+  };
+  var fail = function(){
+    if(hint) hint.hidden = false;
+    toast(t('붙여넣기가 막혀 있어요. 아래 칸을 길게 눌러 [붙여넣기]를 골라 주세요','Paste is blocked. Long-press the box below and choose Paste'), 4200);
+    try{ box.scrollIntoView({ block:'center' }); box.focus(); }catch(e){}
+  };
+  if(navigator.clipboard && navigator.clipboard.readText){
+    try{ navigator.clipboard.readText().then(fill, fail); return; }catch(e){}
+  }
+  fail();
+}
+
+/* 입력칸 상태(문장 수·버튼 이름) */
+function refreshAddForm(){
+  var box = $('#fEn');
+  if(!box) return;
+  var n = splitSentences(box.value).length;
+  var multi = n > 1;
+  var sp = $('#fSaveTxt');
+  if(sp){
+    var koTxt = multi ? (n + '문장 한꺼번에 담기') : '블랙홀에 담고 오늘 배우기';
+    var enTxt = multi ? ('Save all ' + n + ' sentences') : 'Add to the black hole and learn today';
+    sp.setAttribute('data-k', koTxt); sp.setAttribute('data-e', enTxt);
+    sp.textContent = (lang === 'en') ? enTxt : koTxt;
+  }
+  var cnt = $('#fCount');
+  if(cnt){
+    if(n === 0){ cnt.hidden = true; cnt.textContent = ''; }
+    else{
+      cnt.hidden = false;
+      cnt.textContent = '✍️ ' + n + t('문장을 담을 수 있어요',' sentence(s) ready') + (multi ? t(' · 한 번에 담겨요',' · saved together') : '');
+    }
+  }
+  [ $('#fKo'), $('#fRom') ].forEach(function(el){
+    if(!el) return;
+    el.disabled = multi;
+    el.style.opacity = multi ? '.55' : '';
+  });
+  var note = $('#multiNote');
+  if(note) note.hidden = !multi;
+  if(n > 0){ var hint = $('#pasteHint'); if(hint) hint.hidden = true; }
+}
+function newCardId(){
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
 function renderCatPick(){
   var pick = '';
   for(var i=2; i<CATS.length; i++){
@@ -1079,20 +1340,56 @@ function renderCatPick(){
   $$('#catPick [data-newcat]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-newcat') === sel); });
 }
 function saveNewSentence(){
-  var en = ($('#fEn').value || '').trim();
+  var raw = ($('#fEn').value || '');
   var ko = ($('#fKo').value || '').trim();
   var rom = ($('#fRom').value || '').trim();
   var cat = $('#catPick').getAttribute('data-sel') || 'apt';
-  if(!en){ toast(t('영어 문장을 먼저 적어 주세요','Please type the English sentence first')); $('#fEn').focus(); return; }
-  var id = 'c' + Date.now().toString(36);
-  DB.cards[id] = { id:id, cat:cat, en:en, ko:ko, rom:rom, custom:true, stage:0, next:todayISO(), added:todayISO(), reviews:0, passes:0 };
-  DB.made = (Number(DB.made)||0) + 1;
+  var list = splitSentences(raw);
+  if(!list.length){
+    toast(t('영어 문장을 먼저 적어 주세요','Please type the English sentence first'));
+    try{ $('#fEn').focus(); }catch(e){}
+    return;
+  }
+  var one = (list.length === 1);
+  var have = {};
+  Object.keys(DB.cards).forEach(function(id){
+    var r = DB.cards[id];
+    if(r && r.custom) have[normEn(r.en)] = 1;
+  });
+  var added = [], dup = 0;
+  list.forEach(function(en){
+    var key = normEn(en);
+    if(!key || have[key]){ dup++; return; }
+    have[key] = 1;
+    var id = newCardId();
+    DB.cards[id] = { id:id, cat:cat, en:en, ko:(one ? ko : ''), rom:(one ? rom : ''),
+      custom:true, stage:0, next:todayISO(), added:todayISO(), reviews:0, passes:0 };
+    added.push(id);
+  });
+  if(!added.length){
+    toast(t('이미 담아 둔 문장이에요','These sentences are already saved'));
+    return;
+  }
+  DB.made = (Number(DB.made)||0) + added.length;
   saveDB();
   $('#fEn').value = ''; $('#fKo').value = ''; $('#fRom').value = '';
-  toast(t('블랙홀에 담았어요! 오늘 학습 완료를 눌러 주세요','Saved! Tap "Learned today" below'));
-  st.tab = 'add';
-  renderAll();
-  openStudy(id);
+  var hint = $('#pasteHint'); if(hint) hint.hidden = true;
+  try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+  if(one){
+    ocrSet('idle');
+    refreshAddForm();
+    toast(t('블랙홀에 담았어요! 오늘 학습 완료를 눌러 주세요','Saved! Tap "Learned today" below'));
+    st.tab = 'add';
+    renderAll();
+    openStudy(added[0]);
+    return;
+  }
+  ocrSet('idle');
+  nav({ tab:'list', cat:'mine', stage:'all' });
+  var msg = added.length + t('문장을 담았어요',' sentences saved');
+  if(dup) msg += t(' · ' + dup + '개는 이미 있어 건너뛰었어요', ' · ' + dup + ' already saved');
+  msg += t(' · 🔊 눌러 바로 들을 수 있어요',' · tap 🔊 to listen');
+  toast(msg);
 }
 
 /* ══════════ 렌더 ══════════ */
@@ -1105,7 +1402,7 @@ function renderAll(){
 
   if(st.tab === 'home') renderHome();
   if(st.tab === 'list') renderList();
-  if(st.tab === 'add') renderCatPick();
+  if(st.tab === 'add'){ renderCatPick(); refreshAddForm(); }
 
   if(st.studyId){
     setStudyOpen(true);
@@ -1242,7 +1539,7 @@ document.addEventListener('keydown', function(ev){
     if(!$('#study').hidden){ closeStudy(); }
     else if(!$('#installModal').hidden){ closeInstall(); }
   }
-  if(ev.key === 'Enter' && ev.target && ev.target.id === 'fEn'){ $('#fKo').focus(); }
+  if(ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target && ev.target.id === 'fEn'){ ev.preventDefault(); saveNewSentence(); }
 });
 
 /* ══════════ 언어 · 설치 · 공유 ══════════ */
@@ -1320,7 +1617,26 @@ function copyShare(p){
 }
 $('#shareBtn').addEventListener('click', shareApp);
 $('#fSave').addEventListener('click', saveNewSentence);
-$('#fEn').addEventListener('keydown', function(e){ if(e.key === 'Enter') saveNewSentence(); });
+$('#fEn').addEventListener('input', refreshAddForm);
+$('#fShot').addEventListener('click', function(){
+  if(ocrBusy) return;
+  try{ $('#fCam').value = ''; }catch(e){}
+  $('#fCam').click();
+});
+$('#fPick').addEventListener('click', function(){
+  if(ocrBusy) return;
+  try{ $('#fFile').value = ''; }catch(e){}
+  $('#fFile').click();
+});
+$('#fCam').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if(f) runOcr(f);
+});
+$('#fFile').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if(f) runOcr(f);
+});
+$('#fPaste').addEventListener('click', pasteFromClipboard);
 
 /* ══════════ 뒤로가기 ══════════ */
 window.addEventListener('popstate', function(ev){
