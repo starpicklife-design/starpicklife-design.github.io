@@ -5,7 +5,7 @@
    - 외부(유튜브 등 다른 사이트) 요청은 절대 건드리지 않음 · 개인정보 0%
    - 가사·곡은 localStorage에만 있고 서버로 보내지 않음 */
 
-const CACHE = 'wagle-lyrics-v6';
+const CACHE = 'wagle-lyrics-v7';
 const SHELL = [
   './',
   './index.html',
