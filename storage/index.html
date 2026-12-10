@@ -267,6 +267,20 @@ html.big .qkgrid{grid-template-columns:repeat(2,1fr)}
 .inp:focus{border-color:var(--teal2);outline:none;box-shadow:0 0 0 3px rgba(30,72,89,.14)}
 textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
 .fld .hint{margin:.22rem 0 0;font-size:.68rem;font-weight:700;color:var(--ink2)}
+.fld .opt{font-size:.66rem;font-weight:800;color:var(--ink2);background:var(--tealbg);
+  border-radius:.4rem;padding:.04rem .3rem;margin-left:.16rem;letter-spacing:-.01em}
+
+/* 그림 고르기 — 기본은 이름에 맞게 자동, 원하면 직접 */
+.iconchips{display:flex;flex-wrap:wrap;gap:.3rem}
+.iconchips button{width:2.5rem;height:2.5rem;flex:0 0 auto;display:grid;place-items:center;
+  border:1.5px solid var(--tealline);border-radius:.6rem;background:#FFFDF7;
+  font-size:1.28rem;line-height:1;padding:0}
+.iconchips button.auto{width:auto;gap:.18rem;padding:0 .5rem;font-size:.76rem;font-weight:900;color:var(--teal2)}
+.iconchips button.auto b{font-size:1.06rem;line-height:1}
+.iconchips button[aria-pressed="true"]{border-color:var(--teal2);background:#D8EAEF;
+  box-shadow:0 0 0 2px rgba(30,72,89,.32)}
+.iconchips button.auto[aria-pressed="true"]{background:var(--teal2);border-color:var(--teal2);
+  color:#FFFDF6;box-shadow:none}
 .dupehint{display:flex;align-items:center;gap:.45rem;background:var(--tealbg);border:1.5px solid var(--tealline);
   border-radius:.7rem;padding:.4rem .5rem;margin:.3rem 0 0}
 .dupehint p{margin:0;flex:1 1 auto;font-size:.72rem;font-weight:800;color:var(--teal2);line-height:1.35}
@@ -500,6 +514,12 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     </div>
 
     <div class="fld">
+      <span class="flabel">그림 <span class="opt">안 골라도 이름에 맞게 자동</span></span>
+      <div class="iconchips" id="edIcons" role="group" aria-label="그림 고르기"></div>
+      <p class="hint" id="edIconHint">이름을 적으면 알맞은 그림을 붙여 드려요.</p>
+    </div>
+
+    <div class="fld">
       <span class="flabel">어느 위치에 두나요</span>
       <div class="roomchips" id="edRooms" role="group" aria-label="위치 고르기"></div>
       <p class="hint">우리 집 구조대로 버튼을 만들 수 있어요.</p>
@@ -649,10 +669,13 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
 
   var PLACE_EMOJI = ['🛋️','🍳','🛏️','🚪','📦','🧺','🧰','🪑','🧸','🪣','🖼️','🚗'];
 
+  /* 그림 직접 고르기 — 안 고르면 이름에 맞게 자동으로 붙어요 */
+  var ICON_PICK = ['🧳','🧻','🍲','🍳','🧴','🧽','🔋','🔌','✂️','🔧','💊','🧥','🛏️','☂️'];
+
   /* 잡동사니 빠른 버튼 24개 */
   var QUICK = [
     { e: '🔋', n: '건전지' },      { e: '✂️', n: '가위' },        { e: '🩹', n: '밴드·상비약' },
-    { e: '🔌', n: '충전기·선' },    { e: '📦', n: '테이프' },      { e: '🔑', n: '여분 열쇠' },
+    { e: '🔌', n: '충전기·선' },    { e: '📎', n: '테이프' },      { e: '🔑', n: '여분 열쇠' },
     { e: '💅', n: '손톱깎이' },     { e: '🪛', n: '드라이버·공구' }, { e: '🖊️', n: '펜·문구' },
     { e: '📄', n: '중요 서류' },    { e: '🛂', n: '여권·통장' },    { e: '☂️', n: '우산' },
     { e: '🧵', n: '바느질' },       { e: '🕯️', n: '양초·라이터' },  { e: '🧴', n: '청소·세제' },
@@ -661,24 +684,163 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     { e: '🏷️', n: '보증서·설명서' }, { e: '🎧', n: '이어폰' },      { e: '🔨', n: '못·나사' }
   ];
 
-  /* 물건 이름에 어울리는 그림 — 빠른 버튼 이름과 비슷한 말 */
-  var EMOJI_WORDS = [
-    ['건전지','🔋'], ['배터리','🔋'], ['손톱깎','💅'], ['우산','☂️'],
-    ['상비약','🩹'], ['구급','🩹'], ['밴드','🩹'], ['영양제','💊'], ['약','💊'],
-    ['충전','🔌'], ['케이블','🔌'], ['가위','✂️'], ['테이프','📦'], ['열쇠','🔑'],
-    ['드라이버','🪛'], ['공구','🪛'], ['나사','🔨'], ['펜','🖊️'], ['문구','🖊️'],
-    ['서류','📄'], ['여권','🛂'], ['통장','🛂'], ['바느질','🧵'],
-    ['양초','🕯️'], ['라이터','🕯️'], ['청소','🧴'], ['세제','🧴'], ['쇼핑백','🛍️'],
-    ['소품','🧣'], ['목도리','🧣'], ['선물','🎁'], ['봉투','🎁'],
-    ['안경','👓'], ['손전등','🔦'], ['보증서','🏷️'], ['설명서','🏷️'],
-    ['이어폰','🎧'], ['헤드폰','🎧'], ['건강','💊'], ['비타민','💊']
+  /* 물건 이름에 어울리는 그림 — 이름만 적으면 알맞은 그림이 자동으로 붙어요 (2026-12-10)
+     [그림, ...그 그림에 어울리는 말들] · 이름에 든 말 가운데 '가장 긴 말' 하나를 골라요
+     (예: '주방세제'는 '세제'가 이겨서 🧴, '전자레인지'는 '전자레인지'가 이겨서 🍳) */
+  var EMOJI_GROUPS = [
+    /* 여행 · 가방 */
+    ['🧳', '캐리어', '트렁크', '여행가방', '기내가방', '기내용', '보스턴백', '캐리어백'],
+    ['🎒', '백팩', '배낭', '등산가방', '책가방', '학원가방'],
+    ['👜', '핸드백', '에코백', '토트백', '숄더백', '가방'],
+    ['👛', '동전지갑', '카드지갑', '지갑'],
+    ['💼', '서류가방', '브리프케이스'],
+    ['🛍️', '쇼핑백', '비닐봉투', '장바구니', '종량제'],
+    ['🛂', '여권', '통장', '신분증', '등본'],
+    ['💳', '신용카드', '체크카드', '교통카드', '카드'],
+    ['🔖', '인감', '도장', '스탬프'],
+    ['🧾', '영수증', '고지서', '청구서', '납부서'],
+
+    /* 주방 · 욕실 소모품 */
+    ['🧻', '키친타월', '키친타올', '두루마리', '화장지', '물티슈', '곽티슈', '냅킨', '휴지', '티슈'],
+    ['🧴', '섬유유연제', '구강청결', '바디워시', '핸드크림', '세정제', '클렌저', '클렌징', '컨디셔너',
+      '알코올', '선크림', '에센스', '샴푸', '린스', '로션', '치약', '가글', '소독', '세제'],
+    ['🧼', '때비누', '세수비누', '비누'],
+    ['🧽', '샤워타월', '때수건', '스펀지', '수세미', '행주'],
+    ['🛁', '목욕가운', '수건', '타월'],
+    ['🪥', '전동칫솔', '칫솔'],
+    ['🧹', '빗자루', '청소기', '먼지떨이', '걸레', '밀대'],
+    ['🧺', '빨래바구니', '빨랫감', '바구니', '빨래', '세탁'],
+    ['🪣', '양동이', '바가지', '빨래통', '대야'],
+    ['🗑️', '쓰레기봉투', '쓰레기통', '휴지통'],
+    ['🪠', '뚫어뻥', '변기', '배관'],
+    ['🚿', '샤워기', '수전', '호스', '수도'],
+
+    /* 주방 · 조리도구 */
+    ['🍲', '압력솥', '밥솥', '뚝배기', '전골', '찌개', '냄비', '솥'],
+    ['🍳', '에어프라이어', '전자레인지', '프라이팬', '후라이팬', '토스터', '오븐', '레인지', '계란', '달걀'],
+    ['🍽️', '밀폐용기', '반찬통', '숟가락', '젓가락', '스푼', '포크', '쟁반', '보울', '식기', '그릇', '접시', '수저', '도마', '용기'],
+    ['☕', '머그', '찻잔', '티백', '녹차', '홍차', '보리차', '커피', '원두', '컵', '잔'],
+    ['🥤', '텀블러', '보온병', '물병', '물통', '스트로우', '빨대'],
+    ['🫖', '찻주전자', '주전자', '티포트'],
+    ['🔪', '주방칼', '커터칼', '식칼', '과도'],
+    ['✂️', '전지가위', '가위', '칼'],
+
+    /* 전기 · 전자 */
+    ['🔋', '건전지', '배터리'],
+    ['🔌', '보조배터리', '충전기', '케이블', '멀티탭', '어댑터', '콘센트', '전선', '충전'],
+    ['📺', '리모컨'],
+    ['💨', '공기청정기', '서큘레이터', '드라이기', '드라이어', '선풍기', '환풍기', '가습기', '제습기'],
+    ['💡', '형광등', '스탠드', '전구', '램프', '조명'],
+    ['🔦', '손전등', '후레쉬', '후래쉬', '랜턴'],
+    ['🎧', '이어폰', '헤드폰', '헤드셋', '에어팟'],
+    ['📱', '핸드폰', '휴대폰', '폰케이스', '태블릿'],
+    ['⌚', '손목시계', '시계'],
+    ['📷', '카메라', '삼각대'],
+    ['🖨️', '프린터', '복합기', '잉크', '토너'],
+    ['💻', '노트북', '컴퓨터', '키보드', '마우스', '모니터'],
+    ['🔊', '스피커', '블루투스'],
+    ['🧯', '소화기'],
+    ['🌡️', '체온계'],
+
+    /* 문구 · 공구 · 생활 */
+    ['✏️', '크레파스', '색연필', '포스트잇', '지우개', '필통', '메모지', '연필', '샤프', '문구'],
+    ['🖊️', '볼펜', '만년필', '형광펜', '사인펜', '펜'],
+    ['📓', '다이어리', '일기장', '공책', '수첩', '노트'],
+    ['📎', '스테이플러', '접착제', '테이프', '클립', '본드', '압정', '풀'],
+    ['📏', '각도기', '줄자', '제도자'],
+    ['📄', '계약서', '증명서', '이력서', '서류', '문서', '종이'],
+    ['🏷️', '보증서', '설명서', '스티커', '라벨', '명찰'],
+    ['🗂️', '파일철', '서류철', '바인더', '파일'],
+    ['📚', '도서', '만화', '사전', '동화', '앨범', '책'],
+    ['📅', '카렌더', '달력'],
+    ['💿', 'CD', 'DVD', '디스크'],
+    ['🪛', '정밀드라이버', '드라이버', '드라이버세트'],
+    ['🔧', '스패너', '플라이어', '렌치', '펜치', '니퍼', '공구', '툴'],
+    ['🔨', '앙카', '볼트', '너트', '나사', '피스', '망치', '못', '톱'],
+    ['🧰', '공구함', '공구통'],
+    ['🔑', '여분열쇠', '키홀더', '키링', '열쇠'],
+    ['🔒', '자물쇠', '잠금'],
+    ['🧷', '안전핀', '핀'],
+    ['🗜️', '빨래집게', '클램프', '집게'],
+    ['🪝', '옷걸이', '고리', '걸이'],
+
+    /* 의약 · 건강 */
+    ['💊', '상비약', '영양제', '비타민', '유산균', '알약', '약통', '약병', '건강', '약'],
+    ['🩹', '반창고', '아이스팩', '핫팩', '찜질', '붕대', '파스', '밴드'],
+    ['😷', '마스크'],
+    ['🩺', '혈압계', '청진기', '체중계'],
+    ['🪒', '면도날', '면도기', '면도'],
+    ['💅', '손톱깎이', '매니큐어', '족집게', '손톱', '네일'],
+    ['💉', '주사기', '인슐린'],
+
+    /* 의류 · 침구 · 계절 */
+    ['🧥', '패딩', '가디건', '점퍼', '자켓', '재킷', '외투', '코트', '옷'],
+    ['👕', '티셔츠', '셔츠', '반팔', '긴팔', '내복'],
+    ['👖', '청바지', '슬랙스', '바지'],
+    ['👗', '원피스', '스커트', '치마'],
+    ['🧦', '스타킹', '양말'],
+    ['🧤', '벙어리장갑', '장갑'],
+    ['🧣', '머플러', '목도리', '스카프'],
+    ['🧢', '캡모자', '볼캡', '모자'],
+    ['👟', '운동화', '슬리퍼', '샌들', '부츠', '구두', '신발'],
+    ['👓', '안경닦이', '돋보기', '안경'],
+    ['🕶️', '선글라스'],
+    ['🛏️', '이불', '베개', '담요', '매트', '침대', '시트', '패드', '방석'],
+    ['☂️', '장우산', '우산', '양산', '우비'],
+    ['🪟', '블라인드', '버티컬', '커튼'],
+
+    /* 취미 · 생활 · 기타 */
+    ['🪴', '화분', '분갈이', '식물', '원예', '화초', '다육'],
+    ['🌱', '씨앗', '모종', '비료', '상토', '흙'],
+    ['🐾', '반려동물', '배변패드', '강아지', '고양이', '목줄', '사료', '펫'],
+    ['🐟', '수족관', '어항', '물고기'],
+    ['🧸', '장난감', '피규어', '봉제', '인형'],
+    ['🎲', '보드게임', '카드게임', '퍼즐'],
+    ['🎨', '물감', '미술', '화구', '붓'],
+    ['🧶', '뜨개', '털실', '실'],
+    ['🧵', '바느질', '실패', '바늘'],
+    ['🎸', '우쿨렐레', '악기', '기타'],
+    ['🎹', '피아노', '건반'],
+    ['⚽', '축구공', '농구공', '배구공', '야구공', '배드민턴', '라켓', '운동기구', '요가'],
+    ['🚲', '자전거', '헬멧'],
+    ['🪑', '스툴', '의자'],
+    ['🛋️', '쿠션', '소파'],
+    ['🖼️', '액자', '포스터', '그림'],
+    ['🕯️', '라이터', '성냥', '양초', '초'],
+    ['🎁', '선물', '리본', '포장', '봉투'],
+    ['🍜', '컵라면', '즉석', '국수', '라면'],
+    ['🍚', '쌀통', '잡곡', '현미', '쌀'],
+    ['🥫', '통조림', '참치', '캔'],
+    ['🍫', '초콜릿', '과자', '사탕', '젤리', '간식', '쿠키'],
+    ['🧂', '조미료', '설탕', '후추', '소금'],
+    ['🍯', '잼', '꿀'],
+    ['🥛', '우유', '분유', '두유'],
+    ['🍺', '맥주', '소주', '와인', '술'],
+    ['🧊', '아이스박스', '얼음'],
+    ['📦', '포장박스', '상자', '박스', '택배']
   ];
+  var EMOJI_WORDS = [];
+  EMOJI_GROUPS.forEach(function(g){
+    for (var i = 1; i < g.length; i++) if (g[i]) EMOJI_WORDS.push([g[i], g[0]]);
+  });
+
+  /* 이름 → 그림. 이름에 든 말 중 가장 긴 것 하나 (같으면 위에 있는 것) */
   function itemEmoji(name){
     var k = norm(name);
     if (!k) return '';
     for (var i = 0; i < QUICK.length; i++) if (norm(QUICK[i].n) === k) return QUICK[i].e;
-    for (var j = 0; j < EMOJI_WORDS.length; j++) if (k.indexOf(norm(EMOJI_WORDS[j][0])) >= 0) return EMOJI_WORDS[j][1];
-    return '';
+    var best = '', bestLen = 0;
+    for (var j = 0; j < EMOJI_WORDS.length; j++) {
+      var w = norm(EMOJI_WORDS[j][0]);
+      if (w && w.length > bestLen && k.indexOf(w) >= 0) { best = EMOJI_WORDS[j][1]; bestLen = w.length; }
+    }
+    return best;
+  }
+
+  /* 물건에 보여 줄 그림 — 내가 고른 그림 → 이름에 맞는 그림 → 기본 상자 */
+  function itemIcon(it){
+    if (!it) return '📦';
+    return it.emoji || itemEmoji(it.name) || '📦';
   }
 
   /* ── 저장 ─────────────────────────────── */
@@ -686,7 +848,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
   var curPlace = 'all', q = '';
   var editingId = null, detailId = null, moveId = null;
   var formPlace = '', movePlace = '', placeEditId = null, placeAfterSave = null;
-  var pendingPhoto = null, formHadPhoto = false;
+  var pendingPhoto = null, formHadPhoto = false, formIcon = '';
   var bigMode = false, keepGoing = false, fromQuick = false;
   var pendingAddName = '';
   var dupeId = '';
@@ -731,6 +893,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
       memo: String(it.memo || ''),
       qty: Math.max(1, Math.min(9999, Math.round(Number(it.qty) || 1))),
       photo: typeof it.photo === 'string' ? it.photo : '',
+      emoji: String(it.emoji || '').slice(0, 8),
       out: !!it.out,
       created: Number(it.created) || Date.now(),
       updated: Number(it.updated) || Number(it.created) || Date.now(),
@@ -865,7 +1028,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
   function itemCard(it){
     var ph = it.photo
       ? '<img src="' + esc(photoSrc(it.photo)) + '" alt="" loading="lazy" />'
-      : '<span class="noimg" aria-hidden="true">📦</span>';
+      : '<span class="noimg" aria-hidden="true">' + esc(itemIcon(it)) + '</span>';
     var outTag = it.out ? '<span class="outbadge">꺼냄</span>' : '';
     var memo = it.memo ? '<span class="meta memo">' + hl(it.memo, q) + '</span>' : '';
     return '<button type="button" class="item" data-id="' + esc(it.id) + '" ' +
@@ -1067,7 +1230,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     S.items.forEach(function(it){
       var k = norm(it.name);
       if (!k || seen[k] || mine.length >= 4) return;
-      seen[k] = 1; mine.push({ e: itemEmoji(it.name) || '📦', n: it.name, mine: true });
+      seen[k] = 1; mine.push({ e: itemIcon(it), n: it.name, mine: true });
     });
     var fixed = QUICK.filter(function(qk){ return !seen[norm(qk.n)]; });
     function btn(qk){
@@ -1097,6 +1260,25 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     $('#edPhotoDel').hidden = !pendingPhoto;
   }
 
+  /* 그림 칸 — ✨ 자동(이름에 맞게) 또는 직접 고른 그림 */
+  function paintIcons(){
+    var box = $('#edIcons');
+    if (!box) return;
+    var typed = $('#edName').value;
+    var autoIcon = itemEmoji(typed) || '📦';
+    var auto = formIcon === '';
+    var h = '<button type="button" class="auto" data-icon="" aria-pressed="' + (auto ? 'true' : 'false') + '">' +
+      '<span>✨ 자동</span>' + (auto ? '<b>' + esc(autoIcon) + '</b>' : '') + '</button>';
+    h += ICON_PICK.map(function(e){
+      return '<button type="button" data-icon="' + e + '" aria-pressed="' + (formIcon === e ? 'true' : 'false') +
+        '" aria-label="그림 ' + e + '로 바꾸기">' + e + '</button>';
+    }).join('');
+    box.innerHTML = h;
+    $('#edIconHint').textContent = auto
+      ? (itemEmoji(typed) ? '이름에 맞춰 ' + autoIcon + ' 로 보여요.' : '이름을 적으면 알맞은 그림을 붙여 드려요.')
+      : '고른 그림으로 보여요. ✨ 자동을 누르면 이름에 맞게 돌아가요.';
+  }
+
   function lastLike(name){
     var k = norm(name), found = null;
     S.items.forEach(function(it){ if (norm(it.name) === k) found = it; });
@@ -1122,7 +1304,9 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     $('#edMore').setAttribute('aria-pressed', keepGoing ? 'true' : 'false');
 
     if (it && it.photo) { pendingPhoto = it.photo; formHadPhoto = true; }
+    formIcon = it && it.emoji ? it.emoji : '';
     paintPhoto();
+    paintIcons();
 
     var preset = it ? null : lastLike($('#edName').value);
 
@@ -1211,10 +1395,10 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     var isNew = !target;
     if (target) {
       target.name = name; target.place = place; target.spot = spot; target.qty = qty;
-      target.memo = memo; target.photo = photo; target.updated = Date.now();
+      target.memo = memo; target.photo = photo; target.emoji = formIcon; target.updated = Date.now();
     } else {
       target = { id: uid(), name: name, place: place, spot: spot, qty: qty, memo: memo,
-                 photo: photo, out: false, created: Date.now(), updated: Date.now(), sample: false };
+                 photo: photo, emoji: formIcon, out: false, created: Date.now(), updated: Date.now(), sample: false };
       S.items.unshift(target);
     }
 
@@ -1248,6 +1432,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
       /* 이어서 넣기: 이름·칸·사진만 비우고 위치는 그대로 */
       editingId = null;
       pendingPhoto = null;
+      formIcon = '';
       $('#edName').value = '';
       $('#edSpot').value = '';
       $('#edMemo').value = '';
@@ -1255,6 +1440,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
       $('#edTitle').textContent = '다음 물건 넣기';
       $('#edSave').textContent = '여기에 넣어 두기';
       paintPhoto();
+      paintIcons();
       paintSpotChips($('#edSpots'), formPlace, $('#edSpot'), null);
       try { $('#edName').focus({ preventScroll: true }); } catch (e) {}
       return;
@@ -1279,7 +1465,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     $('#isName').textContent = it.name;
     var pb = $('#isPhotoBox');
     if (it.photo) pb.innerHTML = '<img src="' + esc(photoSrc(it.photo)) + '" alt="" />';
-    else pb.innerHTML = '<span class="noimg" aria-hidden="true">📦</span>';
+    else pb.innerHTML = '<span class="noimg" aria-hidden="true">' + esc(itemIcon(it)) + '</span>';
     $('#isRoom').textContent = placeName(it.place);
     var sp = $('#isSpot');
     if (it.spot) { sp.textContent = it.spot; sp.classList.remove('nonetxt'); }
@@ -1676,7 +1862,9 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     $('#grid').addEventListener('error', function(e){
       var img = e.target;
       if (img && img.tagName === 'IMG' && img.parentNode) {
-        img.parentNode.innerHTML = '<span class="noimg" aria-hidden="true">📦</span>';
+        var card = img.closest('.item');
+        var owner = card ? S.items.filter(function(x){ return x.id === card.getAttribute('data-id'); })[0] : null;
+        img.parentNode.innerHTML = '<span class="noimg" aria-hidden="true">' + esc(itemIcon(owner)) + '</span>';
       }
     }, true);
 
@@ -1720,7 +1908,7 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
       var v = Math.max(1, Math.min(9999, Math.round(Number($('#edQty').value) || 1)));
       $('#edQty').value = String(v);
     });
-    $('#edName').addEventListener('input', function(){ $('#edErr').hidden = true; updateDupe(); });
+    $('#edName').addEventListener('input', function(){ $('#edErr').hidden = true; updateDupe(); paintIcons(); });
     $('#edDupeAdd').addEventListener('click', addToExisting);
     $('#edMore').addEventListener('click', function(){
       keepGoing = !keepGoing;
@@ -1746,6 +1934,12 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
     $('#edCamInput').addEventListener('change', onPick);
     $('#edGalInput').addEventListener('change', onPick);
     $('#edPhotoDel').addEventListener('click', function(){ pendingPhoto = null; paintPhoto(); });
+    $('#edIcons').addEventListener('click', function(e){
+      var b = e.target.closest('[data-icon]');
+      if (!b) return;
+      formIcon = b.getAttribute('data-icon') || '';
+      paintIcons();
+    });
 
     $('#edRooms').addEventListener('click', function(e){
       var b = e.target.closest('[data-place-id]');
