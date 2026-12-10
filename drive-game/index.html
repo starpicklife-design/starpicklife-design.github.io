@@ -6,15 +6,17 @@
 <meta name="theme-color" content="#131A24" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131A24'/%3E%3Cpath d='M6 22h52v10H6z' fill='%2357E3C4' opacity='.55'/%3E%3Ccircle cx='32' cy='36' r='16' fill='none' stroke='%23FFC24A' stroke-width='6'/%3E%3Cpath d='M32 36 L21 45 M32 36 L43 45 M32 36 L32 51' stroke='%23FFC24A' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='5.4' fill='%23FFC24A'/%3E%3C/svg%3E" />
 <title>🚗 와글링 운전연습</title>
-<meta name="description" content="폰을 좌우로 기울이면 핸들이 돌아가는 운전 감각 연습 앱 — 화면 위쪽엔 도로(신호등·횡단보도·앞차)와 지나가며 배우는 실제 교통표지판, 아래쪽엔 기어 P·R·N·D, 속도계, 깜빡이, 맨 아래 큰 브레이크·액셀 페달. 📘 면허 이론 버튼에 교통표지판 도감과 운전면허 필기 핵심 15문항 퀴즈. 놀이로 익히는 기초 감각, 무료, 광고 없음, 기록은 이 기기에만." />
-<!-- build: 2026-12-10 와글링 운전연습 v2.2 (깜빡이 불빛·버튼 강화)
-     · 위 절반 = 1인칭 도로(커브·가로수·신호등 빨강/초록·횡단보도·앞차) / 아래 절반 = 운전석 계기판
+<meta name="description" content="폰을 좌우로 기울이면 핸들이 돌아가는 운전 감각 연습 앱 — 화면 위쪽엔 도로(신호등·횡단보도·반대편 마주 오는 차)와 지나가며 배우는 실제 교통표지판, 아래쪽엔 왼쪽 깜빡이, 가운데 기어 P·R·N·D, 오른쪽 속도계, 맨 아래 큰 브레이크·액셀 페달. 내 차선은 늘 비어 있어요. 📘 면허 이론 버튼에 교통표지판 도감과 운전면허 필기 핵심 15문항 퀴즈. 놀이로 익히는 기초 감각, 무료, 광고 없음, 기록은 이 기기에만." />
+<!-- build: 2026-12-11 와글링 운전연습 v2.3 (내 차선 비우기 + 계기판 좌우 교체)
+     · 위 절반 = 1인칭 도로(커브·가로수·신호등 빨강/초록·횡단보도·반대편 마주 오는 차) / 아래 절반 = 운전석 계기판
      · 핸들: 폰 기울기(DeviceOrientationEvent gamma) + 손가락 드래그 + ◀ ▶ 버튼 (셋 다 동시에)
      · 기어 P·R·N·D 실제 동작 · 속도계·주행거리·깜빡이 · 맨 아래 브레이크(왼쪽)·액셀(오른쪽) 페달
      · 지나가다 배우는 교통표지판 10종(어린이 보호구역·일시정지·유턴 금지·일방통행·횡단보도·미끄러운 도로·공사 중·주정차 금지·추월 금지·속도제한 50) + 1줄 교육 배너
      · 어린이 보호구역 30·일시정지 지키면 칭찬 배너 + ⭐ · 📘 면허 이론(표지판 도감 3분류 + 필기 핵심 15문항 퀴즈·해설·기록)
      · 🔄 초기화: 도로 위 점수 옆 버튼(점수 100·주행 0m·기어 P·위치 처음) + 퀴즈 '처음부터 다시 풀기'
      · 깜빡이 강화: 계기판 버튼을 크게(호박 테두리 + 좌회전/우회전 글자) + 도로 화면 좌우에 초록/호박 큰 화살표 불빛이 실제로 점멸
+     · 내 차선 비우기: 내 쪽 주행 차선(오른쪽 두 차선)에는 다른 차가 나오지 않고 반대편 차선에만 마주 오는 차가 지나감
+     · 계기판 좌우 교체(실제 운전석처럼): 왼쪽 깜빡이(좌회전·우회전) | 가운데 기어 | 오른쪽 속도계 0 km/h
      · 외부 라이브러리 0개 · 광고 없음 · 기록은 이 기기에만 · 놀이·기초 감각 연습용 -->
 <style>
 :root{
@@ -365,7 +367,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   <!-- 위 절반: 1인칭 도로 -->
   <div class="stage" id="stage">
     <canvas id="cv" width="390" height="380" role="img"
-      aria-label="앞이 보이는 도로 — 신호등과 횡단보도, 앞차가 있는 1인칭 도로 화면"></canvas>
+      aria-label="앞이 보이는 도로 — 신호등과 횡단보도, 반대편 차선의 마주 오는 차가 보이는 1인칭 도로 화면"></canvas>
     <div class="hud">
       <div class="hudL">
         <span class="chip" id="scoreChip">🛡️ <b id="scoreNum">100</b><span class="starc" id="starChip" hidden>⭐<b id="starNum">0</b></span></span>
@@ -390,6 +392,22 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   <!-- 아래 절반: 운전석 -->
   <section class="cockpit" aria-label="운전석 계기판">
     <div class="status">
+      <div class="sigBox">
+        <span class="glabel" data-i18n="blink">깜빡이</span>
+        <div class="sigs" role="group" aria-label="깜빡이">
+          <button type="button" class="sig" id="blinkL" aria-pressed="false" data-i18n-aria="blinkLAria"><span aria-hidden="true">◀</span><span class="sl" data-i18n="sigLshort">좌회전</span></button>
+          <button type="button" class="sig" id="blinkR" aria-pressed="false" data-i18n-aria="blinkRAria"><span aria-hidden="true">▶</span><span class="sl" data-i18n="sigRshort">우회전</span></button>
+        </div>
+      </div>
+      <div class="gearBox">
+        <span class="glabel" data-i18n="gear">기어</span>
+        <div class="gears" role="group" aria-label="기어">
+          <button type="button" class="gbtn on" data-gear="P" aria-pressed="true">P</button>
+          <button type="button" class="gbtn" data-gear="R" aria-pressed="false">R</button>
+          <button type="button" class="gbtn" data-gear="N" aria-pressed="false">N</button>
+          <button type="button" class="gbtn" data-gear="D" aria-pressed="false">D</button>
+        </div>
+      </div>
       <div class="gauge">
         <svg class="dial" viewBox="0 0 120 104" aria-hidden="true">
           <defs>
@@ -408,22 +426,6 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
           <text class="unit" x="60" y="77" text-anchor="middle">km/h</text>
           <text class="distl" id="distTxt" x="60" y="95" text-anchor="middle">주행 0 m</text>
         </svg>
-      </div>
-      <div class="gearBox">
-        <span class="glabel" data-i18n="gear">기어</span>
-        <div class="gears" role="group" aria-label="기어">
-          <button type="button" class="gbtn on" data-gear="P" aria-pressed="true">P</button>
-          <button type="button" class="gbtn" data-gear="R" aria-pressed="false">R</button>
-          <button type="button" class="gbtn" data-gear="N" aria-pressed="false">N</button>
-          <button type="button" class="gbtn" data-gear="D" aria-pressed="false">D</button>
-        </div>
-      </div>
-      <div class="sigBox">
-        <span class="glabel" data-i18n="blink">깜빡이</span>
-        <div class="sigs" role="group" aria-label="깜빡이">
-          <button type="button" class="sig" id="blinkL" aria-pressed="false" data-i18n-aria="blinkLAria"><span aria-hidden="true">◀</span><span class="sl" data-i18n="sigLshort">좌회전</span></button>
-          <button type="button" class="sig" id="blinkR" aria-pressed="false" data-i18n-aria="blinkRAria"><span aria-hidden="true">▶</span><span class="sl" data-i18n="sigRshort">우회전</span></button>
-        </div>
       </div>
     </div>
 
@@ -1414,16 +1416,13 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     }
   }
 
-  /* 앞차·마주 오는 차 */
+  /* 마주 오는 차만 — 내 쪽(오른쪽) 주행 차선 두 곳(u>0)에는 차를 두지 않아
+     연습하는 차의 앞길이 늘 비어 있다. 반대편 차선(u<0)만 차가 지나간다. */
   var CARCOLS = [[214, 84, 72], [58, 122, 196], [230, 232, 236], [92, 104, 120], [232, 176, 62], [76, 168, 140]];
   var cars = [];
   function resetCars() {
     cars = [];
     var i;
-    for (i = 0; i < 3; i++) {
-      cars.push({ u: i === 1 ? 0.75 : 0.25, z: app.pos + 11000 + i * 13000, v: 620 + Math.random() * 280,
-        rear: true, col: CARCOLS[(i * 2 + 1) % 6] });
-    }
     for (i = 0; i < 4; i++) {
       cars.push({ u: i % 2 === 0 ? -0.25 : -0.75, z: app.pos + 14000 + i * 11000, v: -1650 - Math.random() * 550,
         rear: false, col: CARCOLS[(i * 3 + 2) % 6] });
@@ -1938,25 +1937,13 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     /* 표지판 교육·보호구역·일시정지 */
     checkSigns();
 
-    /* 차량 */
-    var closest = null;
+    /* 차량 — 반대편 차선의 마주 오는 차만. 떠나면 다시 반대편 차선에 세운다 */
     for (i = 0; i < cars.length; i++) {
       var c = cars[i];
       c.z += c.v * dt;
-      if (c.v < 0 && c.z < app.pos - 2600) { c.z = app.pos + 24000 + Math.random() * 14000; c.u = Math.random() < 0.5 ? -0.25 : -0.75; }
-      if (c.v > 0 && c.z - app.pos < -1500) { c.z = app.pos + 18000 + Math.random() * 16000; c.u = Math.random() < 0.45 ? 0.25 : 0.75; }
-      if (c.v > 0) {
-        var gap = c.z - app.pos;
-        if (gap > 0 && gap < 2600) {
-          var sameLane = Math.abs(c.u - app.playerX) < 0.28;
-          if (sameLane && (!closest || gap < closest.gap)) closest = { gap: gap, c: c };
-        }
-      }
-    }
-    if (closest) {
-      if (closest.gap < 1500 && s > 8) {
-        warn('car', t('wCar'), 2);
-        app.speed = Math.min(app.speed, Math.max(0, closest.c.v / 24 - 2));
+      if (c.z < app.pos - 2600) {
+        c.z = app.pos + 24000 + Math.random() * 14000;
+        c.u = Math.random() < 0.5 ? -0.25 : -0.75;
       }
     }
   }
@@ -2314,6 +2301,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     state: function () {
       return { gear: app.gear, speed: app.speed, playerX: app.playerX, steer: app.steer,
         dist: app.dist, score: app.score, tilt: app.tilt, blink: app.blink, pos: app.pos };
+    },
+    cars: function () {
+      return cars.map(function (c) { return { u: c.u, z: c.z - app.pos, v: c.v, rear: c.rear }; });
     },
     attachTilt: attachTilt,
     lights: lights,
