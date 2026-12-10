@@ -475,20 +475,15 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 /* 금빛노래 가사 화면 */
 #scr-gsong,#scr-saved{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;height:100vh;height:100dvh;
   background:var(--hanji);color:var(--ink);--gs:27px}
-#scr-saved{--gs:30px}
-#scr-saved .svvid{margin-top:.5rem}
-.svplayer{flex:none;padding:.5rem .55rem .45rem;background:linear-gradient(180deg,#FFF9EC,#FFF3D6);
-  border-bottom:1.5px solid #E7D2A4}
-.svcard{display:flex;flex-direction:column;gap:.4rem}
-.svopen{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:4.2rem;border-radius:1rem;
-  background:#B4451C;color:#FFF6E4;font-weight:900;font-size:1.14rem;text-decoration:none;
-  box-shadow:0 3px 0 #7E2E10;padding:.5rem .8rem;text-align:center;line-height:1.25}
-.svopen:active{transform:translateY(2px);box-shadow:0 1px 0 #7E2E10}
-.svhost{margin:.1rem 0 0;font-size:.82rem;font-weight:900;color:#6B4A0C;text-align:center;
-  overflow-wrap:anywhere;line-height:1.4}
-.svhint{margin:0;font-size:.8rem;font-weight:800;color:#7A5A22;text-align:center;line-height:1.45}
+#scr-saved{--gs:27px}
+.svtools{flex:none;display:flex;justify-content:flex-end;gap:.45rem;padding:.5rem .55rem .1rem;
+  background:#FFF3D6;border-top:1.5px solid #E7D2A4}
+.svtool{min-height:2.4rem;padding:0 .8rem;border-radius:.7rem;background:#FFF9EC;border:1px solid #E0C89A;
+  font-weight:900;font-size:.82rem;color:#6B4A0C;touch-action:manipulation}
+.svtool.del{color:#9A2A16;border-color:#E3A894;background:#FFF3EE}
+.svtool:active{transform:translateY(1px);background:#FFEEC9}
+#scr-saved .gsnbar{border-top:0}
 .gslyrics p.svblank{height:.5em;margin:0}
-.gslyrics p.svcur{color:#8F2517;background:#FFF0CE;border-radius:.5rem;box-shadow:0 0 0 .4rem #FFF0CE}
 .gstop{flex:none;display:flex;align-items:center;gap:.45rem;
   padding:calc(.5rem + env(safe-area-inset-top)) .55rem .5rem;background:#FFF3D6;border-bottom:1.5px solid #E7D2A4}
 .gsback{flex:none;min-height:2.7rem;padding:0 .7rem;border-radius:.75rem;background:#fff;border:1px solid #E0C89A;
@@ -928,7 +923,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   </div>
 </section>
 
-<!-- ⭐ 저장한 노래·채널 가사 크게 보기 -->
+<!-- ⭐ 저장한 노래·채널 가사 크게 보기 (금빛노래 따라부르기와 같은 화면) -->
 <section id="scr-saved" hidden aria-label="저장한 노래 가사">
   <div class="gstop">
     <button type="button" class="gsback" id="svBack" data-i18n="svBack">← 목록</button>
@@ -938,21 +933,21 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     </div>
     <button type="button" class="gssize" id="svSize" aria-label="가사 글씨 크게">가＋</button>
   </div>
-  <div class="player svplayer" id="svPlayer">
-    <div class="svcard" id="svCard" hidden>
-      <a class="svopen" id="svOpen" href="#" target="_blank" rel="noopener noreferrer">
-        <span id="svOpenTx">🔴 저장한 채널·노래 열기</span>
-      </a>
-      <p class="svhost" id="svHost"></p>
-      <p class="svhint" id="svHint"></p>
-    </div>
-    <div class="ytWrap svvid" id="svVideo" hidden><div id="svFrame"></div></div>
+  <div class="gsplaybar">
+    <a class="gsplay" id="svPlay" href="#" target="_blank" rel="noopener noreferrer">
+      <span aria-hidden="true">▶️</span>
+      <span><span data-i18n="svPlay">노래 틀고 따라부르기</span><small id="svPlaySub">유튜브에서 바로 재생</small></span>
+    </a>
     <p class="gsnote" id="svNote"></p>
   </div>
   <div class="gslyrics" id="svLyrics"></div>
+  <div class="svtools">
+    <button type="button" class="svtool" id="svEdit">✏️ <span data-i18n="svEditBtn">수정</span></button>
+    <button type="button" class="svtool del" id="svDel">🗑 <span data-i18n="svDelBtn">삭제</span></button>
+  </div>
   <div class="gsnbar">
-    <button type="button" id="svPrev" data-i18n="svPrev">◀ 이전 줄</button>
-    <button type="button" id="svNext" data-i18n="svNext">다음 줄 ▶</button>
+    <button type="button" id="svPrev" data-i18n="svPrev">◀ 이전 곡</button>
+    <button type="button" id="svNext" data-i18n="svNext">다음 곡 ▶</button>
   </div>
 </section>
 
@@ -1135,16 +1130,24 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       saveEditStart: '아래에 고쳐서 ‘수정 저장’을 눌러 주세요.',
       saveEdited: '고쳐서 저장했어요.',
       saveEditCancel: '고치기를 그만뒀어요.',
-      svBack: '← 노래방',
-      svOpen: '🔴 저장한 채널·노래 열기',
-      svFindTitle: '🔴 유튜브에서 이 제목 찾아 열기',
+      svBack: '← 목록',
       svOnlyLyrics: '가사만 저장한 노래',
-      svSearchByTitle: '유튜브에서 ‘{q}’ 찾기',
-      svHintUrl: '유튜브에서 노래를 켠 뒤 이 화면으로 돌아오면 아래 큰 가사를 보며 부를 수 있어요.',
-      svHintTitle: '유튜브에서 노래를 켜고 이 화면으로 돌아오면 아래 큰 가사를 보며 부를 수 있어요.',
-      svNoteYt: '위 영상을 틀고 아래 큰 가사를 보며 따라 불러요.',
-      svPrev: '◀ 이전 줄',
-      svNext: '다음 줄 ▶',
+      svSrcVideo: '유튜브 영상',
+      svSrcChannel: '유튜브 채널',
+      svSrcList: '유튜브 재생목록',
+      svSrcFind: '유튜브에서 찾는 노래',
+      svPlay: '노래 틀고 따라부르기',
+      svPlaySubVid: '유튜브에서 바로 재생',
+      svPlaySubCh: '유튜브 채널 열기',
+      svPlaySubList: '유튜브 재생목록 열기',
+      svPlaySubFind: '유튜브에서 이 노래 찾기',
+      svPlaySubLink: '저장한 주소 열기',
+      svPlayNote: '▶️를 누르면 유튜브가 열려요. 작은 화면(PIP)으로 두고 아래 가사를 보며 따라 불러 보세요.',
+      svEditBtn: '수정',
+      svDelBtn: '삭제',
+      svNoOther: '가사가 있는 다른 곡이 없어요',
+      svPrev: '◀ 이전 곡',
+      svNext: '다음 곡 ▶',
       gbTitle: '금빛노래 따라부르기',
       mtTitle: '나의 애창곡',
       mtSubEmpty: '저장한 노래·가사로 따라 불러요',
@@ -1317,16 +1320,24 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       saveEditStart: 'Change it below, then tap “Save changes”.',
       saveEdited: 'Changes saved.',
       saveEditCancel: 'Stopped editing.',
-      svBack: '← Karaoke',
-      svOpen: '🔴 Open the saved channel or song',
-      svFindTitle: '🔴 Find this title and open it on YouTube',
+      svBack: '← List',
       svOnlyLyrics: 'Lyrics saved without a link',
-      svSearchByTitle: 'Find “{q}” on YouTube',
-      svHintUrl: 'Start the song on YouTube, then come back to this screen to sing along with the big lyrics below.',
-      svHintTitle: 'Start the song on YouTube, then come back to this screen to sing along with the big lyrics below.',
-      svNoteYt: 'Play the video above and sing along with the big lyrics below.',
-      svPrev: '◀ Prev line',
-      svNext: 'Next line ▶',
+      svSrcVideo: 'YouTube video',
+      svSrcChannel: 'YouTube channel',
+      svSrcList: 'YouTube playlist',
+      svSrcFind: 'Found on YouTube',
+      svPlay: 'Play the song and sing along',
+      svPlaySubVid: 'Plays right away on YouTube',
+      svPlaySubCh: 'Open the YouTube channel',
+      svPlaySubList: 'Open the YouTube playlist',
+      svPlaySubFind: 'Find this song on YouTube',
+      svPlaySubLink: 'Open the saved link',
+      svPlayNote: 'Tap ▶️ and YouTube opens. Keep it in the small window (PiP) and sing along with the lyrics below.',
+      svEditBtn: 'Edit',
+      svDelBtn: 'Delete',
+      svNoOther: 'No other saved song has lyrics yet',
+      svPrev: '◀ Prev song',
+      svNext: 'Next song ▶',
       gbTitle: 'Sing along with Geumbit Norae',
       mtTitle: 'My Favourite Songs',
       mtSubEmpty: 'Sing along with the songs you saved',
@@ -2124,7 +2135,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     $('#scr-saved').hidden = name !== 'saved';
     var mtBack = $('#mtBackTop');
     if (mtBack) mtBack.hidden = name !== 'mytrot';
-    document.body.classList.toggle('locked', name === 'play' || name === 'gsong');
+    document.body.classList.toggle('locked', name === 'play' || name === 'gsong' || name === 'saved');
     if (name !== 'play') { stopMedia(); }
     if (name === 'lib') { renderLib(); window.scrollTo(0, 0); }
     if (name === 'edit') { window.scrollTo(0, 0); }
@@ -3878,8 +3889,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   }
 
   /* ── 저장한 노래 가사 크게 보기 ── */
-  var SV_SIZES = ['26px', '31px', '38px'];
-  var sv = { idx: -1, size: 0, line: 0 };
+  var SV_SIZES = ['23px', '27px', '33px'];
+  var sv = { idx: -1, size: 1 };
 
   function ytListOf(u) {
     try {
@@ -3894,69 +3905,74 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   function renderSavedScreen(item) {
     if (!item) return;
     $('#svTitle').textContent = item.t;
-    var host = hostOf(item.u);
-    var vid = item.u ? ytIdOf(item.u) : '';
-    var list = (!vid && item.u) ? ytListOf(item.u) : '';
-    var searchUrl = ytSearchUrl(item.t);
-    $('#svSub').textContent = host || t('svOnlyLyrics');
+    $('#svSub').textContent = t('mtTitle') + ' · ' + svSourceLabel(item);
 
-    var card = $('#svCard'), open = $('#svOpen'), hostEl = $('#svHost'), hint = $('#svHint');
-    var video = $('#svVideo'), frame = $('#svFrame'), note = $('#svNote');
-
-    if (vid || list) {
-      /* 유튜브 단일 영상·재생목록: 위에서 바로 재생 */
-      card.hidden = true;
-      video.hidden = false;
-      frame.innerHTML = vid
-        ? '<iframe src="https://www.youtube.com/embed/' + esc(vid) + '?rel=0"' +
-          ' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"' +
-          ' allowfullscreen loading="lazy"></iframe>'
-        : '<iframe src="https://www.youtube.com/embed/videoseries?list=' + encodeURIComponent(list) + '"' +
-          ' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"' +
-          ' allowfullscreen loading="lazy"></iframe>';
-      note.hidden = false;
-      note.textContent = t('svNoteYt');
-      return finishSavedScreen(item);
+    var play = $('#svPlay');
+    if (play) {
+      var info = svPlayInfo(item);
+      play.href = info.href;
+      $('#svPlaySub').textContent = info.sub;
     }
+    $('#svNote').textContent = t('svPlayNote');
 
-    /* 채널·일반 주소 또는 제목만: 카드 + 큰 열기 버튼 */
-    video.hidden = true;
-    frame.innerHTML = '';
-    card.hidden = false;
-    open.href = item.u || searchUrl;
-    $('#svOpenTx').textContent = item.u ? t('svOpen') : t('svFindTitle');
-    hostEl.textContent = item.u ? item.u : t('svSearchByTitle', { q: item.t });
-    hint.textContent = item.u ? t('svHintUrl') : t('svHintTitle');
-    note.hidden = true;
-    note.textContent = '';
-    finishSavedScreen(item);
-  }
-
-  function finishSavedScreen(item) {
     $('#svLyrics').innerHTML = String(item.l || '').split('\n').map(function (ln) {
       var s = ln.replace(/\s+$/, '');
       if (!s.trim()) return '<p class="svblank" aria-hidden="true"></p>';
       return '<p>' + esc(s) + '</p>';
     }).join('');
-    sv.line = 0;
-    var first = $$('#svLyrics p').filter(function (p) { return p.textContent.trim(); })[0];
-    if (first) first.classList.add('svcur');
     $('#svLyrics').scrollTop = 0;
     $('#scr-saved').style.setProperty('--gs', SV_SIZES[sv.size]);
     $('#svSize').textContent = sv.size === SV_SIZES.length - 1 ? '가－' : '가＋';
+    $('#svSize').setAttribute('aria-label', sv.size === SV_SIZES.length - 1 ? '가사 글씨 보통으로' : '가사 글씨 크게');
     $('#svPrev').textContent = t('svPrev');
     $('#svNext').textContent = t('svNext');
   }
 
+  /* 유튜브 주소의 종류 — 영상 / 채널 / 재생목록 / 검색 */
+  function ytChannelKey(u) {
+    try {
+      var url = new URL(u);
+      var h = url.hostname.replace(/^www\./i, '').toLowerCase();
+      if (!(h === 'youtube.com' || h === 'm.youtube.com' || h === 'music.youtube.com')) return '';
+      var m = url.pathname.match(/^\/@([\w.\-]{2,})/);
+      if (m) return '@' + m[1];
+      if (/^\/(channel|c|user)\//.test(url.pathname)) return ':channel';
+      return '';
+    } catch (e) { return ''; }
+  }
+
+  function svSourceLabel(item) {
+    var u = item.u || '';
+    if (!u) return t('svOnlyLyrics');
+    if (isYtSearch(u)) return t('svSrcFind');
+    if (ytIdOf(u)) return t('svSrcVideo');
+    var ch = ytChannelKey(u);
+    if (ch === ':channel') return t('svSrcChannel');
+    if (ch) return ch;
+    if (ytListOf(u)) return t('svSrcList');
+    return hostOf(u) || u.slice(0, 40);
+  }
+
+  function svPlayInfo(item) {
+    var u = item.u || '';
+    if (!u) return { href: ytSearchUrl(item.t), sub: t('svPlaySubFind') };
+    if (isYtSearch(u)) return { href: u, sub: t('svPlaySubFind') };
+    if (ytIdOf(u)) return { href: u, sub: t('svPlaySubVid') };
+    if (ytChannelKey(u)) return { href: u, sub: t('svPlaySubCh') };
+    if (ytListOf(u)) return { href: u, sub: t('svPlaySubList') };
+    return { href: u, sub: t('svPlaySubLink') };
+  }
+
+  /* 이전 곡 / 다음 곡 — 가사가 있는 저장곡 사이로 (끝에서 처음으로 돌아옴) */
   function svStep(dir) {
-    var ps = $$('#svLyrics p').filter(function (p) { return p.textContent.trim(); });
-    if (!ps.length) return;
-    sv.line = Math.max(0, Math.min(ps.length - 1, sv.line + dir));
-    ps.forEach(function (p, i) { p.classList.toggle('svcur', i === sv.line); });
-    var cur = ps[sv.line];
-    if (cur) {
-      try { cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { cur.scrollIntoView(); } catch (er) {} }
-    }
+    var idxs = [];
+    saved.list.forEach(function (x, i) { if (x && x.l) idxs.push(i); });
+    var at = idxs.indexOf(sv.idx);
+    if (at < 0) return;
+    if (idxs.length < 2) { toast(t('svNoOther')); return; }
+    var nxt = idxs[(at + dir + idxs.length) % idxs.length];
+    try { history.replaceState({ scr: 'saved', idx: nxt }, ''); } catch (e) {}
+    openSaved(nxt, false);
   }
 
   function openSaved(i, push) {
@@ -4209,14 +4225,46 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   var svSizeEl = $('#svSize');
   if (svSizeEl) {
     svSizeEl.addEventListener('click', function () {
-      sv.size = (sv.size + 1) % SV_SIZES.length;
+      sv.size = sv.size === 2 ? 1 : 2;
       $('#scr-saved').style.setProperty('--gs', SV_SIZES[sv.size]);
       svSizeEl.textContent = sv.size === SV_SIZES.length - 1 ? '가－' : '가＋';
+      svSizeEl.setAttribute('aria-label', sv.size === SV_SIZES.length - 1 ? '가사 글씨 보통으로' : '가사 글씨 크게');
     });
   }
   var svPrevEl = $('#svPrev'), svNextEl = $('#svNext');
   if (svPrevEl) svPrevEl.addEventListener('click', function () { svStep(-1); });
   if (svNextEl) svNextEl.addEventListener('click', function () { svStep(1); });
+
+  /* ✏️ 수정 — 저장한 노래·가사 고치기 (첫 화면 저장 칸으로) */
+  var svEditEl = $('#svEdit');
+  if (svEditEl) {
+    svEditEl.addEventListener('click', function () {
+      var i = sv.idx;
+      if (i < 0 || !saved.list[i]) return;
+      try { history.go(-2); } catch (e) {}
+      setTimeout(function () {
+        if (route.scr !== 'lib') showLib(false);
+        startSaveEdit(i);
+        var sec = $('#saveSec');
+        if (sec) { try { sec.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { sec.scrollIntoView(); } catch (e2) {} } }
+        setTimeout(function () {
+          try { $('#saveTitleInput').focus({ preventScroll: true }); } catch (e) { try { $('#saveTitleInput').focus(); } catch (e2) {} }
+        }, 420);
+      }, 320);
+    });
+  }
+  /* 🗑 삭제 — 지우고 나의 애창곡 목록으로 (되돌리기 버튼 함께) */
+  var svDelEl = $('#svDel');
+  if (svDelEl) {
+    svDelEl.addEventListener('click', function () {
+      var i = sv.idx;
+      if (i < 0 || !saved.list[i]) return;
+      sv.idx = -1;
+      removeSaved(i);
+      try { history.back(); } catch (e) { openMyTrot(false); }
+      setTimeout(function () { if (route.scr === 'saved') openMyTrot(false); }, 300);
+    });
+  }
 
   /* ── 말로 찾기 (브라우저 음성인식) ── */
   function SR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
