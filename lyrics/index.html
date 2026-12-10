@@ -632,6 +632,10 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         <button type="button" class="qf" data-qf="kings" aria-pressed="false" data-i18n="qfKings">현역가왕</button>
         <button type="button" class="qf" data-qf="word" aria-pressed="false" data-i18n="qfWord">단어·장르</button>
       </div>
+      <div class="qsec" data-qsec="allalpha">
+        <p class="qgroup" data-i18n="quickGroupAllAlpha">🎤 전체 가수 (가나다순)</p>
+        <div class="qgrid q3" id="allAlphaGrid"></div>
+      </div>
       <div class="qsec" data-qsec="singer">
         <p class="qgroup" data-i18n="quickGroupSinger">🎙️ 인기 가수로 바로 찾기</p>
         <div class="qgrid q3" id="singerGrid"></div>
@@ -1074,6 +1078,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickGroupMiss2: '👑 미스트롯 2',
       quickGroupMiss3: '👑 미스트롯 3',
       quickGroupKings: '🎤 현역가왕',
+      quickGroupAllAlpha: '🎤 전체 가수 (가나다순)',
       quickGroupWord: '❤️ 마음에 떠오른 단어',
       findSaveBtn: '검색한 제목 나의 애창곡에 바로 저장',
       findSaveNote: '⭐ 저장하면 맨 위 ‘나의 애창곡’에도 바로 담겨요.',
@@ -1254,6 +1259,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickGroupMiss2: '👑 Miss Trot 2',
       quickGroupMiss3: '👑 Miss Trot 3',
       quickGroupKings: '🎤 King of Singers',
+      quickGroupAllAlpha: '🎤 All singers (A–Z)',
       quickGroupWord: '❤️ A word on your mind',
       findSaveBtn: 'Save this to My Favourite Songs',
       findSaveNote: '⭐ Anything you save goes straight into “My Favourite Songs” at the top.',
@@ -3391,14 +3397,42 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     { q: '청춘', ic: '✨' }, { q: '추억', ic: '☕' }
   ];
   var QUICK_GENRES = [
-    { q: '트로트 메들리', ic: '🎵', genre: true }, { q: '7080 인기곡', ic: '🎶', genre: true },
-    { q: '옛날 가요', ic: '📻', genre: true }, { q: '민요 메들리', ic: '🥁', genre: true }
+    { q: '트로트 인기곡', label: '트로트', ic: '🎵', genre: true },
+    { q: '발라드 인기곡', label: '발라드', ic: '🎹', genre: true },
+    { q: '힙합 인기곡', label: '힙합', ic: '🎧', genre: true },
+    { q: '신나는 댄스곡', label: '댄스', ic: '💃', genre: true },
+    { q: '7080 인기곡', label: '7080', ic: '🎶', genre: true },
+    { q: '록 밴드 명곡', label: '록·밴드', ic: '🎸', genre: true },
+    { q: '올드팝 명곡', label: '팝송', ic: '🌍', genre: true },
+    { q: '옛날 가요 메들리', label: '옛날 가요', ic: '📻', genre: true },
+    { q: '민요 메들리', label: '민요', ic: '🥁', genre: true },
+    { q: '불교 음악 찬불가', label: '불교음악', ic: '🪷', genre: true },
+    { q: '어린이 동요 모음', label: '동요', ic: '🧒', genre: true },
+    { q: '편안한 재즈 연주', label: '재즈·카페', ic: '☕', genre: true }
   ];
+  /* 등록된 모든 가수를 중복 없이 모아 한국어(ko) 가나다순으로 — ‘전체’ 탭에서 한 번에 보기 */
+  var SINGER_GROUPS = [QUICK_SINGERS, QUICK_TROT, QUICK_MISS1, QUICK_MISS2, QUICK_MISS3, QUICK_KINGS];
+  function allSingersAlpha() {
+    var seen = {}, out = [];
+    SINGER_GROUPS.forEach(function (arr) {
+      arr.forEach(function (x) {
+        if (!x || !x.q || seen[x.q]) return;
+        seen[x.q] = 1;
+        out.push(x);
+      });
+    });
+    out.sort(function (a, b) { return a.q.localeCompare(b.q, 'ko'); });
+    return out;
+  }
+  var QUICK_ALL_SINGERS = allSingersAlpha();
+  function allQuickItems() {
+    return QUICK_WORDS.concat(QUICK_GENRES).concat(QUICK_ALL_SINGERS);
+  }
   var quick = { mine: [] };
 
-  /* 가수 묶음 필터 탭 — 한 묶음만 골라 보기 (기본: 전체) */
+  /* 가수 묶음 필터 탭 — 한 묶음만 골라 보기 (기본: 전체 = 가나다순 전체 가수 + 단어·장르) */
   var QUICK_FILTERS = {
-    all: ['singer', 'trot', 'miss1', 'miss2', 'miss3', 'kings', 'word', 'genre'],
+    all: ['allalpha', 'word', 'genre'],
     singer: ['singer'],
     trot: ['trot'],
     miss: ['miss1', 'miss2', 'miss3'],
@@ -3468,7 +3502,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       ' data-q="' + esc(item.q) + '" data-genre="' + (item.genre ? '1' : '0') + '"' +
       ' data-singer="' + (item.singer ? '1' : '0') + '">' +
       '<span class="qi" aria-hidden="true">' + item.ic + '</span>' +
-      '<span class="qt">' + esc(item.q) + '</span></button>';
+      '<span class="qt">' + esc(item.label || item.q) + '</span></button>';
   }
 
   function renderMyWords() {
@@ -3489,6 +3523,10 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   function renderQuick() {
     var grid = $('#quickGrid'), genres = $('#genreGrid'), singers = $('#singerGrid'), trot = $('#trotGrid');
     var m1 = $('#miss1Grid'), m2 = $('#miss2Grid'), m3 = $('#miss3Grid'), kg = $('#kingsGrid');
+    var allAlpha = $('#allAlphaGrid');
+    if (allAlpha) allAlpha.innerHTML = QUICK_ALL_SINGERS.map(function (x) {
+      return quickBtnHTML({ q: x.q, ic: '🎤', singer: true });
+    }).join('');
     if (singers) singers.innerHTML = QUICK_SINGERS.map(function (x) { return quickBtnHTML(x); }).join('');
     if (trot) trot.innerHTML = QUICK_TROT.map(function (x) { return quickBtnHTML(x); }).join('');
     if (m1) m1.innerHTML = QUICK_MISS1.map(function (x) { return quickBtnHTML(x); }).join('');
@@ -3506,9 +3544,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     var v = String((el && el.value) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
     if (!v) { toast(t('myWordNeed')); try { el.focus(); } catch (e) {} return; }
     var dup = quick.mine.some(function (x) { return x === v; }) ||
-      QUICK_WORDS.concat(QUICK_GENRES).concat(QUICK_SINGERS).concat(QUICK_TROT)
-        .concat(QUICK_MISS1).concat(QUICK_MISS2).concat(QUICK_MISS3).concat(QUICK_KINGS)
-        .some(function (x) { return x.q === v; });
+      allQuickItems().some(function (x) { return x.q === v || x.label === v; });
     if (dup) { toast(t('myWordDup')); return; }
     if (quick.mine.length >= QUICK_MAX) { toast(t('myWordFull', { n: QUICK_MAX })); return; }
     quick.mine.push(v);
