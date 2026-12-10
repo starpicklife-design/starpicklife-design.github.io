@@ -1,11 +1,11 @@
-/* 🚗 와글링 운전연습 (Wagle Drive Practice) · 가벼운 Service Worker (v3)
+/* 🚗 와글링 운전연습 (Wagle Drive Practice) · 가벼운 Service Worker (v4)
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기(화면)만 열리도록 캐시
    - 이 앱 폴더(/drive-game/) 밖의 요청은 절대 가로채지 않음 → 루트 허브·다른 앱과 충돌 없음
    - 캐시 정리도 이 앱 것(watt-drive-*)만 지움 → 다른 앱의 오프라인 캐시는 그대로
    - 외부(날씨 API 등) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'watt-drive-v3';
+const CACHE = 'watt-drive-v4';
 const CACHE_PREFIX = 'watt-drive-';
 const SHELL = [
   './',

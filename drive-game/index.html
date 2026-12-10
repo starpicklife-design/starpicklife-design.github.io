@@ -7,13 +7,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131A24'/%3E%3Cpath d='M6 22h52v10H6z' fill='%2357E3C4' opacity='.55'/%3E%3Ccircle cx='32' cy='36' r='16' fill='none' stroke='%23FFC24A' stroke-width='6'/%3E%3Cpath d='M32 36 L21 45 M32 36 L43 45 M32 36 L32 51' stroke='%23FFC24A' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='5.4' fill='%23FFC24A'/%3E%3C/svg%3E" />
 <title>🚗 와글링 운전연습</title>
 <meta name="description" content="폰을 좌우로 기울이면 핸들이 돌아가는 운전 감각 연습 앱 — 화면 위쪽엔 도로(신호등·횡단보도·앞차)와 지나가며 배우는 실제 교통표지판, 아래쪽엔 기어 P·R·N·D, 속도계, 깜빡이, 맨 아래 큰 브레이크·액셀 페달. 📘 면허 이론 버튼에 교통표지판 도감과 운전면허 필기 핵심 15문항 퀴즈. 놀이로 익히는 기초 감각, 무료, 광고 없음, 기록은 이 기기에만." />
-<!-- build: 2026-12-10 와글링 운전연습 v2.1 (교통표지판 교육 + 📘 면허 이론 도감·퀴즈 + 🔄 초기화)
+<!-- build: 2026-12-10 와글링 운전연습 v2.2 (깜빡이 불빛·버튼 강화)
      · 위 절반 = 1인칭 도로(커브·가로수·신호등 빨강/초록·횡단보도·앞차) / 아래 절반 = 운전석 계기판
      · 핸들: 폰 기울기(DeviceOrientationEvent gamma) + 손가락 드래그 + ◀ ▶ 버튼 (셋 다 동시에)
      · 기어 P·R·N·D 실제 동작 · 속도계·주행거리·깜빡이 · 맨 아래 브레이크(왼쪽)·액셀(오른쪽) 페달
      · 지나가다 배우는 교통표지판 10종(어린이 보호구역·일시정지·유턴 금지·일방통행·횡단보도·미끄러운 도로·공사 중·주정차 금지·추월 금지·속도제한 50) + 1줄 교육 배너
      · 어린이 보호구역 30·일시정지 지키면 칭찬 배너 + ⭐ · 📘 면허 이론(표지판 도감 3분류 + 필기 핵심 15문항 퀴즈·해설·기록)
      · 🔄 초기화: 도로 위 점수 옆 버튼(점수 100·주행 0m·기어 P·위치 처음) + 퀴즈 '처음부터 다시 풀기'
+     · 깜빡이 강화: 계기판 버튼을 크게(호박 테두리 + 좌회전/우회전 글자) + 도로 화면 좌우에 초록/호박 큰 화살표 불빛이 실제로 점멸
      · 외부 라이브러리 0개 · 광고 없음 · 기록은 이 기기에만 · 놀이·기초 감각 연습용 -->
 <style>
 :root{
@@ -112,6 +113,26 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .banner.edu{background:linear-gradient(180deg,#8FC6FF,#3B82E0);color:#04213F;border-color:rgba(255,255,255,.42);
   font-size:.78rem;letter-spacing:-.035em}
 
+/* ── 도로 화면 좌우 깜빡이 불빛 (초록=좌 · 호박=우) ── */
+.tsig{position:absolute;top:4.3rem;z-index:2;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  padding:.3rem .42rem .26rem;border-radius:16px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(5,14,24,.42),rgba(5,14,24,0) 72%);
+  opacity:0;transform:scale(.9);transition:opacity .14s ease,transform .14s ease}
+.tsig.on{opacity:1;transform:scale(1);animation:tsigBlink .8s steps(1,end) infinite}
+.tsigL{left:.28rem}
+.tsigR{right:.28rem}
+.tsig .arr{width:clamp(2.9rem,14vw,3.5rem);height:auto;display:block;fill:currentColor}
+.tsig .lab{font-size:.6rem;font-weight:900;letter-spacing:-.03em;line-height:1;
+  padding:.16rem .4rem;border-radius:999px;white-space:nowrap}
+.tsigL .arr{color:#8CFFB4;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 10px #5BFF8E) drop-shadow(0 0 22px rgba(40,220,110,.95))}
+.tsigR .arr{color:#FFCF6B;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 10px #FFD479) drop-shadow(0 0 22px rgba(255,160,30,.95))}
+.tsigL .lab{background:rgba(8,38,20,.78);border:1px solid rgba(120,255,170,.55);color:#C9FFDC}
+.tsigR .lab{background:rgba(46,30,4,.78);border:1px solid rgba(255,196,74,.55);color:#FFE6B8}
+.tsigL.on .lab{background:#8BFFAE;border-color:#D6FFE4;color:#06300F}
+.tsigR.on .lab{background:#FFC94F;border-color:#FFECBC;color:#3A2400}
+@keyframes tsigBlink{0%,49%{opacity:1}50%,100%{opacity:.16}}
+
 .footChip{position:absolute;left:50%;bottom:calc(.55rem + 16px);transform:translateX(-50%);
   display:inline-flex;align-items:center;gap:.28rem;padding:.24rem .6rem;border-radius:999px;
   background:rgba(12,22,32,.46);border:1px solid rgba(255,255,255,.16);
@@ -152,12 +173,22 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .gbtn.on[data-gear="R"]{background:linear-gradient(180deg,#FFB7A8,#FF6B5A);color:#3A0E06}
 .gbtn.on[data-gear="N"]{background:linear-gradient(180deg,#C9D8E6,#93A9BD);color:#16283A}
 
-.sigs{display:flex;gap:.22rem}
-.sig{width:clamp(32px,9vw,40px);height:clamp(30px,4.3vh,36px);border-radius:9px;
-  background:linear-gradient(180deg,#3A4A5E,#26313F);border:1px solid rgba(255,255,255,.11);
-  font-size:1rem;color:#5F7488;box-shadow:0 2px 0 rgba(0,0,0,.35)}
-.sig.on{background:linear-gradient(180deg,#B6FF6A,#4FC42B);color:#123300;border-color:rgba(255,255,255,.4);
-  animation:sigblink .7s steps(1,end) infinite;box-shadow:0 0 14px rgba(120,230,60,.5)}
+/* 깜빡이 버튼 — 크게, 한눈에 깜빡이임을 알 수 있게(호박 테두리 + 좌회전/우회전 글자) */
+.sigs{display:flex;gap:.3rem}
+.sig{position:relative;width:clamp(38px,12.2vw,56px);height:clamp(34px,5.2vh,44px);border-radius:11px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+  background:linear-gradient(180deg,#4A5C72,#26313F);
+  border:1.5px solid rgba(255,196,74,.55);
+  font-size:clamp(1rem,3.9vw,1.24rem);font-weight:900;color:#FFD98A;
+  box-shadow:0 2px 0 rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .12s ease,color .12s ease,box-shadow .12s ease}
+.sig .sl{font-size:clamp(.46rem,1.7vw,.54rem);font-weight:900;letter-spacing:-.04em;color:#C9DAE8;
+  margin-top:.1rem;line-height:1}
+.sig.on{background:linear-gradient(180deg,#CCFF86,#4FC42B);color:#0E2B00;border-color:#EAFFD2;
+  animation:sigblink .7s steps(1,end) infinite;
+  box-shadow:0 0 16px rgba(140,255,90,.72),0 0 30px rgba(90,220,50,.36),0 2px 0 rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.sig.on .sl{color:#123300}
+.sig:active{transform:translateY(1px)}
 @keyframes sigblink{0%,49%{opacity:1}50%,100%{opacity:.42}}
 
 .wheelRow{display:flex;align-items:center;justify-content:space-between;gap:.3rem;
@@ -342,6 +373,14 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       </div>
       <span class="chip sigchip" id="sigChip" hidden><span id="sigDot">🔴</span><b id="sigTxt">빨간불</b></span>
     </div>
+    <div class="tsig tsigL" id="tsigL" aria-hidden="true">
+      <svg class="arr" viewBox="0 0 64 48"><path d="M4 24 L28 3 L28 16 H60 V32 H28 V45 Z"/></svg>
+      <span class="lab" data-i18n="tsigL">좌회전 깜빡이</span>
+    </div>
+    <div class="tsig tsigR" id="tsigR" aria-hidden="true">
+      <svg class="arr" viewBox="0 0 64 48"><path d="M60 24 L36 3 L36 16 H4 V32 H36 V45 Z"/></svg>
+      <span class="lab" data-i18n="tsigR">우회전 깜빡이</span>
+    </div>
     <div class="banner" id="banner" role="status" aria-live="polite"></div>
     <button type="button" class="footChip" id="infoBtn">
       <span data-i18n="footChip">무료 · 광고 없음 · 놀이·연습용 · 이 기기에만</span><b>?</b>
@@ -382,8 +421,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       <div class="sigBox">
         <span class="glabel" data-i18n="blink">깜빡이</span>
         <div class="sigs" role="group" aria-label="깜빡이">
-          <button type="button" class="sig" id="blinkL" aria-pressed="false" data-i18n-aria="leftAria">◀</button>
-          <button type="button" class="sig" id="blinkR" aria-pressed="false" data-i18n-aria="rightAria">▶</button>
+          <button type="button" class="sig" id="blinkL" aria-pressed="false" data-i18n-aria="blinkLAria"><span aria-hidden="true">◀</span><span class="sl" data-i18n="sigLshort">좌회전</span></button>
+          <button type="button" class="sig" id="blinkR" aria-pressed="false" data-i18n-aria="blinkRAria"><span aria-hidden="true">▶</span><span class="sl" data-i18n="sigRshort">우회전</span></button>
         </div>
       </div>
     </div>
@@ -516,6 +555,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       tCal: '지금 자세를 0으로 맞췄어요',
       sigRed: '빨간불', sigGreen: '초록불', sigYellow: '곧 빨간불',
       leftAria: '왼쪽으로', rightAria: '오른쪽으로', hornAria: '경적',
+      blinkLAria: '좌회전 깜빡이 켜고 끄기', blinkRAria: '우회전 깜빡이 켜고 끄기',
+      sigLshort: '좌회전', sigRshort: '우회전',
+      tsigL: '좌회전 깜빡이', tsigR: '우회전 깜빡이',
       helpTitle: '운전연습, 이렇게 해요',
       help1: '기어 <b>D</b>를 누르고 <b>액셀</b>을 꾹 누르면 출발해요.',
       help2: '폰을 <b>좌우로 기울이면</b> 핸들이 돌아가요. 안 되면 화면 핸들을 손가락으로 끌거나 <b>◀ ▶</b>를 눌러요.',
@@ -576,6 +618,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       tCal: 'Set your current hold as centre',
       sigRed: 'Red', sigGreen: 'Green', sigYellow: 'Amber',
       leftAria: 'Steer left', rightAria: 'Steer right', hornAria: 'Horn',
+      blinkLAria: 'Toggle left turn signal', blinkRAria: 'Toggle right turn signal',
+      sigLshort: 'LEFT', sigRshort: 'RIGHT',
+      tsigL: 'Left turn signal', tsigR: 'Right turn signal',
       helpTitle: 'How to practise',
       help1: 'Press gear <b>D</b>, then hold <b>GAS</b> to pull away.',
       help2: 'Tilt the phone <b>left or right</b> to turn the wheel. If that does not work, drag the wheel or tap <b>◀ ▶</b>.',
@@ -1604,6 +1649,10 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     $('#blinkR').classList.toggle('on', app.blink === 1);
     $('#blinkL').setAttribute('aria-pressed', String(app.blink === -1));
     $('#blinkR').setAttribute('aria-pressed', String(app.blink === 1));
+    /* 도로 화면 좌우 큰 깜빡이 불빛도 같이 점멸 */
+    var tl = $('#tsigL'), tr = $('#tsigR');
+    if (tl) tl.classList.toggle('on', app.blink === -1);
+    if (tr) tr.classList.toggle('on', app.blink === 1);
   }
   function renderTilt() {
     var b = $('#tiltBtn');
