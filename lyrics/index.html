@@ -157,8 +157,17 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .quickwrap{margin:.9rem 0 0;border:2px dashed #E3C48D;background:#FFFBEF;border-radius:1rem;padding:.75rem .65rem .85rem}
 .quicktitle{font-size:1.08rem;font-weight:900;line-height:1.3;color:#8A4318;overflow-wrap:anywhere}
 .quicklead{margin:.3rem 0 .65rem;font-size:.9rem;font-weight:800;line-height:1.45;color:#7A6350}
-.qgroup{margin:.2rem 0 .4rem;font-size:.86rem;font-weight:900;color:#6B5745}
-.qgroup:not(:first-of-type){margin-top:.8rem}
+/* 가수 묶음 고르는 필터 탭(칩) */
+.qfilters{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0 .1rem}
+.qf{min-height:2.4rem;padding:.2rem .62rem;border-radius:999px;background:#fff;border:2px solid #E2C89F;
+  font-size:.86rem;font-weight:900;line-height:1.2;color:#6B5745;box-shadow:0 1px 0 #E6D2AC;
+  white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.qf:active{background:#FFF6DF}
+.qf.on{background:var(--brown);border-color:var(--brown);color:#FFE9B0;box-shadow:0 2px 0 #4A2F1C}
+.qsec{margin-top:.6rem}
+.qsec[hidden]{display:none}
+.qfilters + .qsec{margin-top:.45rem}
+.qgroup{margin:0 0 .3rem;font-size:.85rem;font-weight:900;color:#6B5745}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .qgrid.q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
 .qbtn{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.9rem;padding:.25rem .35rem;
@@ -182,11 +191,21 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .myadd{flex:none;min-height:3.4rem;border-radius:.8rem;background:var(--brown);color:#FFE9B0;
   font-weight:900;font-size:.98rem;padding:0 .85rem;touch-action:manipulation}
 .myadd:active{background:var(--brown2)}
-.myrows{display:flex;flex-direction:column;gap:.45rem;margin-top:.5rem}
-.myrow{display:flex;gap:.4rem;align-items:stretch}
-.qdel{flex:none;width:3.4rem;border-radius:.9rem;background:#F5E6D2;border:2px solid #EADCC5;
-  font-size:1.15rem;font-weight:900;color:#7A4A22;touch-action:manipulation}
-.qdel:active{background:#EDD9BF}
+/* 내 가수·단어: 2열 콤팩트 (버튼 + ✕ 한 칸에) */
+.myrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin-top:.5rem}
+.myrows[hidden]{display:none}
+.myrow{display:flex;align-items:stretch;min-height:2.9rem;background:#F1FBF4;border:2px solid #93D3A8;
+  border-radius:.7rem;overflow:hidden;box-shadow:0 2px 0 #CBE7D4}
+.myrow .qbtn.mine{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:.2rem;
+  min-height:2.9rem;padding:.2rem .3rem;border:0;border-radius:0;background:transparent;box-shadow:none;
+  font-size:.9rem;line-height:1.15;color:#0D6634}
+.myrow .qbtn.mine:active{background:#DFF4E7;transform:none;box-shadow:none}
+.myrow .qbtn.mine .qi{font-size:.95rem}
+.myrow .qbtn.mine .qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdel{flex:none;width:2.5rem;min-width:2.5rem;min-height:2.9rem;border:0;border-left:1.5px solid #93D3A8;
+  border-radius:0;background:#E4F5EA;font-size:1rem;font-weight:900;line-height:1;color:#0D6634;
+  touch-action:manipulation}
+.qdel:active{background:#CFEBD9}
 
 /* ── ⭐ 찾은 노래 주소 저장 ───────── */
 .savesec{margin-top:1rem;border-top:2px dashed #D9C29D;padding-top:.8rem}
@@ -229,7 +248,9 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .sact.open{background:#B4451C;border-color:#B4451C;color:#FFF6E4;box-shadow:0 2px 0 #7E2E10}
 .sact.del{flex:none;min-width:3rem;color:#9B2A1C;border-color:#E3A096;background:#FFF4F2}
 .saveempty{margin:.6rem 0 0;font-size:.88rem;font-weight:800;line-height:1.45;color:#8A7561}
-@media (max-width:22rem){.qbtn{font-size:.95rem}.qbtn.genre{font-size:.9rem}.qgrid.q3{gap:.3rem}.qgrid.q3 .qi{display:none}}
+@media (max-width:22rem){.qbtn{font-size:.95rem}.qbtn.genre{font-size:.9rem}.qgrid.q3{gap:.3rem}.qgrid.q3 .qi{display:none}
+  .qf{font-size:.8rem;padding:.15rem .5rem}.myrow .qbtn.mine{font-size:.84rem}.qdel{width:2.4rem;min-width:2.4rem}
+  .myrow .qbtn.mine .qi{display:none}}
 
 /* ── 편집 화면 ────────────────────────── */
 #scr-edit{max-width:46rem;margin:0 auto;padding:.85rem .9rem 7.6rem}
@@ -570,20 +591,41 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     <div class="quickwrap" id="quickWrap" aria-labelledby="quickTitle">
       <h3 class="quicktitle" id="quickTitle">⚡ <span data-i18n="quickTitle">한 번만 누르면 바로 노래 나와요</span></h3>
       <p class="quicklead" data-i18n="quickLead">단어를 한 번만 누르면 유튜브에서 바로 찾아 드려요.</p>
-      <p class="qgroup" data-i18n="quickGroupSinger">🎙️ 인기 가수로 바로 찾기</p>
-      <div class="qgrid q3" id="singerGrid"></div>
-      <p class="qgroup" data-i18n="quickGroupTrot">🌟 요즘 미스트롯 · 트롯 가수</p>
-      <div class="qgrid q3" id="trotGrid"></div>
-      <p class="qgroup" data-i18n="quickGroupMiss1">👑 미스트롯 1</p>
-      <div class="qgrid q3" id="miss1Grid"></div>
-      <p class="qgroup" data-i18n="quickGroupMiss2">👑 미스트롯 2</p>
-      <div class="qgrid q3" id="miss2Grid"></div>
-      <p class="qgroup" data-i18n="quickGroupMiss3">👑 미스트롯 3</p>
-      <div class="qgrid q3" id="miss3Grid"></div>
-      <p class="qgroup" data-i18n="quickGroupWord">❤️ 마음에 떠오른 단어</p>
-      <div class="qgrid" id="quickGrid"></div>
-      <p class="qgroup" data-i18n="quickGroupGenre">🎵 어르신 인기 장르</p>
-      <div class="qgrid" id="genreGrid"></div>
+      <div class="qfilters" id="quickFilters" role="group" aria-label="가수 묶음 골라 보기" data-i18n-aria="qfAria">
+        <button type="button" class="qf on" data-qf="all" aria-pressed="true" data-i18n="qfAll">전체</button>
+        <button type="button" class="qf" data-qf="singer" aria-pressed="false" data-i18n="qfSinger">인기가수</button>
+        <button type="button" class="qf" data-qf="trot" aria-pressed="false" data-i18n="qfTrot">요즘트롯</button>
+        <button type="button" class="qf" data-qf="miss" aria-pressed="false" data-i18n="qfMiss">미스트롯1·2·3</button>
+        <button type="button" class="qf" data-qf="word" aria-pressed="false" data-i18n="qfWord">단어·장르</button>
+      </div>
+      <div class="qsec" data-qsec="singer">
+        <p class="qgroup" data-i18n="quickGroupSinger">🎙️ 인기 가수로 바로 찾기</p>
+        <div class="qgrid q3" id="singerGrid"></div>
+      </div>
+      <div class="qsec" data-qsec="trot">
+        <p class="qgroup" data-i18n="quickGroupTrot">🌟 요즘 미스트롯 · 트롯 가수</p>
+        <div class="qgrid q3" id="trotGrid"></div>
+      </div>
+      <div class="qsec" data-qsec="miss1">
+        <p class="qgroup" data-i18n="quickGroupMiss1">👑 미스트롯 1</p>
+        <div class="qgrid q3" id="miss1Grid"></div>
+      </div>
+      <div class="qsec" data-qsec="miss2">
+        <p class="qgroup" data-i18n="quickGroupMiss2">👑 미스트롯 2</p>
+        <div class="qgrid q3" id="miss2Grid"></div>
+      </div>
+      <div class="qsec" data-qsec="miss3">
+        <p class="qgroup" data-i18n="quickGroupMiss3">👑 미스트롯 3</p>
+        <div class="qgrid q3" id="miss3Grid"></div>
+      </div>
+      <div class="qsec" data-qsec="word">
+        <p class="qgroup" data-i18n="quickGroupWord">❤️ 마음에 떠오른 단어</p>
+        <div class="qgrid" id="quickGrid"></div>
+      </div>
+      <div class="qsec" data-qsec="genre">
+        <p class="qgroup" data-i18n="quickGroupGenre">🎵 어르신 인기 장르</p>
+        <div class="qgrid" id="genreGrid"></div>
+      </div>
 
       <div class="mywrap">
         <h4 class="mytitle" data-i18n="myWordTitle">➕ 내 가수·단어 버튼 추가</h4>
@@ -987,6 +1029,9 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: '한 번만 누르면 바로 노래 나와요',
       quickLead: '단어나 가수 이름을 한 번만 누르면 유튜브에서 바로 찾아 드려요.',
       quickGroupSinger: '🎙️ 인기 가수로 바로 찾기',
+      qfAll: '전체', qfSinger: '인기가수', qfTrot: '요즘트롯',
+      qfMiss: '미스트롯1·2·3', qfWord: '단어·장르',
+      qfAria: '가수 묶음 골라 보기',
       quickGroupTrot: '🌟 요즘 미스트롯 · 트롯 가수',
       quickGroupMiss1: '👑 미스트롯 1',
       quickGroupMiss2: '👑 미스트롯 2',
@@ -1155,6 +1200,9 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: 'One tap and the songs come up',
       quickLead: 'Tap a word or a singer once and YouTube opens the songs for you.',
       quickGroupSinger: '🎙️ Popular singers — one tap',
+      qfAll: 'All', qfSinger: 'Popular', qfTrot: 'Trending',
+      qfMiss: 'Miss Trot 1·2·3', qfWord: 'Words·Genres',
+      qfAria: 'Choose a singer group',
       quickGroupTrot: '🌟 Trending Trot Singers',
       quickGroupMiss1: '👑 Miss Trot 1',
       quickGroupMiss2: '👑 Miss Trot 2',
@@ -3283,6 +3331,29 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   ];
   var quick = { mine: [] };
 
+  /* 가수 묶음 필터 탭 — 한 묶음만 골라 보기 (기본: 전체) */
+  var QUICK_FILTERS = {
+    all: ['singer', 'trot', 'miss1', 'miss2', 'miss3', 'word', 'genre'],
+    singer: ['singer'],
+    trot: ['trot'],
+    miss: ['miss1', 'miss2', 'miss3'],
+    word: ['word', 'genre']
+  };
+  var quickFilter = 'all';
+
+  function applyQuickFilter() {
+    var key = QUICK_FILTERS[quickFilter] ? quickFilter : 'all';
+    var keep = QUICK_FILTERS[key];
+    $$('#quickWrap .qsec').forEach(function (sec) {
+      sec.hidden = keep.indexOf(sec.getAttribute('data-qsec')) < 0;
+    });
+    $$('#quickFilters .qf').forEach(function (b) {
+      var on = b.getAttribute('data-qf') === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function loadQuick() {
     try {
       var raw = localStorage.getItem(QUICK_KEY);
@@ -3341,7 +3412,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     box.hidden = false;
     box.innerHTML = quick.mine.map(function (w, i) {
       return '<div class="myrow">' +
-        '<button type="button" class="qbtn mine" data-mine="' + i + '">' +
+        '<button type="button" class="qbtn mine" data-mine="' + i + '" title="' + esc(w) + '">' +
           '<span class="qi" aria-hidden="true">⭐</span><span class="qt">' + esc(w) + '</span></button>' +
         '<button type="button" class="qdel" data-minedel="' + i + '"' +
           ' aria-label="' + esc(t('myWordDeleteAria')) + '">✕</button>' +
@@ -3360,6 +3431,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     if (grid) grid.innerHTML = QUICK_WORDS.map(function (x) { return quickBtnHTML(x); }).join('');
     if (genres) genres.innerHTML = QUICK_GENRES.map(function (x) { return quickBtnHTML(x); }).join('');
     renderMyWords();
+    applyQuickFilter();
   }
 
   function addMyWord() {
@@ -3395,6 +3467,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   var quickWrapEl = $('#quickWrap');
   if (quickWrapEl) {
     quickWrapEl.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-qf]');
+      if (f) { quickFilter = f.getAttribute('data-qf'); applyQuickFilter(); return; }
       var del = e.target.closest('[data-minedel]');
       if (del) { removeMyWord(Number(del.getAttribute('data-minedel'))); return; }
       var mine = e.target.closest('[data-mine]');
