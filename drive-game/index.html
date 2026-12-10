@@ -7,12 +7,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131A24'/%3E%3Cpath d='M6 22h52v10H6z' fill='%2357E3C4' opacity='.55'/%3E%3Ccircle cx='32' cy='36' r='16' fill='none' stroke='%23FFC24A' stroke-width='6'/%3E%3Cpath d='M32 36 L21 45 M32 36 L43 45 M32 36 L32 51' stroke='%23FFC24A' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='5.4' fill='%23FFC24A'/%3E%3C/svg%3E" />
 <title>🚗 와글링 운전연습</title>
 <meta name="description" content="폰을 좌우로 기울이면 핸들이 돌아가는 운전 감각 연습 앱 — 화면 위쪽엔 도로(신호등·횡단보도·앞차)와 지나가며 배우는 실제 교통표지판, 아래쪽엔 기어 P·R·N·D, 속도계, 깜빡이, 맨 아래 큰 브레이크·액셀 페달. 📘 면허 이론 버튼에 교통표지판 도감과 운전면허 필기 핵심 15문항 퀴즈. 놀이로 익히는 기초 감각, 무료, 광고 없음, 기록은 이 기기에만." />
-<!-- build: 2026-12-10 와글링 운전연습 v2 (교통표지판 교육 + 📘 면허 이론 도감·퀴즈)
+<!-- build: 2026-12-10 와글링 운전연습 v2.1 (교통표지판 교육 + 📘 면허 이론 도감·퀴즈 + 🔄 초기화)
      · 위 절반 = 1인칭 도로(커브·가로수·신호등 빨강/초록·횡단보도·앞차) / 아래 절반 = 운전석 계기판
      · 핸들: 폰 기울기(DeviceOrientationEvent gamma) + 손가락 드래그 + ◀ ▶ 버튼 (셋 다 동시에)
      · 기어 P·R·N·D 실제 동작 · 속도계·주행거리·깜빡이 · 맨 아래 브레이크(왼쪽)·액셀(오른쪽) 페달
      · 지나가다 배우는 교통표지판 10종(어린이 보호구역·일시정지·유턴 금지·일방통행·횡단보도·미끄러운 도로·공사 중·주정차 금지·추월 금지·속도제한 50) + 1줄 교육 배너
      · 어린이 보호구역 30·일시정지 지키면 칭찬 배너 + ⭐ · 📘 면허 이론(표지판 도감 3분류 + 필기 핵심 15문항 퀴즈·해설·기록)
+     · 🔄 초기화: 도로 위 점수 옆 버튼(점수 100·주행 0m·기어 P·위치 처음) + 퀴즈 '처음부터 다시 풀기'
      · 외부 라이브러리 0개 · 광고 없음 · 기록은 이 기기에만 · 놀이·기초 감각 연습용 -->
 <style>
 :root{
@@ -80,6 +81,10 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #cv{position:absolute;inset:0;display:block;touch-action:none}
 .hud{position:absolute;top:.42rem;left:.45rem;right:.45rem;display:flex;justify-content:space-between;
   align-items:flex-start;gap:.3rem;pointer-events:none}
+.hudL{display:flex;align-items:center;gap:.3rem;min-width:0;flex:0 1 auto}
+.chip.resetChip{pointer-events:auto;font:inherit;background:rgba(44,32,10,.66);
+  border-color:rgba(255,194,74,.5);color:#FFE6B8;gap:.18rem;padding:0 .5rem;letter-spacing:-.03em}
+.chip.resetChip:active{transform:scale(.94);background:rgba(255,194,74,.9);color:#3A2400}
 .chip{display:inline-flex;align-items:center;gap:.24rem;height:1.62rem;padding:0 .5rem;border-radius:999px;
   background:rgba(12,22,32,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   border:1px solid rgba(255,255,255,.18);font-size:.72rem;font-weight:900;color:#F4FAFF;
@@ -279,6 +284,10 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .qzDone .big b{color:#FFC24A}
 .qzDone p{margin:.5rem 0 0;font-size:.78rem;font-weight:800;color:#9FB4C7;line-height:1.5}
 .qzDone .qzNext{margin-top:1rem}
+.qzReset{display:block;width:100%;min-height:2.7rem;margin:.75rem 0 0;border-radius:13px;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.22);
+  font-size:.76rem;font-weight:900;color:#9FB4C7;letter-spacing:-.02em}
+.qzReset:active{background:rgba(255,255,255,.12);color:#EAF2F9}
 </style>
 </head>
 <body>
@@ -327,7 +336,10 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     <canvas id="cv" width="390" height="380" role="img"
       aria-label="앞이 보이는 도로 — 신호등과 횡단보도, 앞차가 있는 1인칭 도로 화면"></canvas>
     <div class="hud">
-      <span class="chip" id="scoreChip">🛡️ <b id="scoreNum">100</b><span class="starc" id="starChip" hidden>⭐<b id="starNum">0</b></span></span>
+      <div class="hudL">
+        <span class="chip" id="scoreChip">🛡️ <b id="scoreNum">100</b><span class="starc" id="starChip" hidden>⭐<b id="starNum">0</b></span></span>
+        <button type="button" class="chip resetChip" id="resetTop" aria-label="처음 상태로 초기화 — 점수 100·주행 0m·기어 P" data-i18n-aria="resetAria">🔄 <span data-i18n="resetShort">초기화</span></button>
+      </div>
       <span class="chip sigchip" id="sigChip" hidden><span id="sigDot">🔴</span><b id="sigTxt">빨간불</b></span>
     </div>
     <div class="banner" id="banner" role="status" aria-live="polite"></div>
@@ -433,6 +445,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       <li data-i18n-html="help2">폰을 <b>좌우로 기울이면</b> 핸들이 돌아가요. 안 되면 화면 핸들을 손가락으로 끌거나 <b>◀ ▶</b>를 눌러요.</li>
       <li data-i18n-html="help3">차선을 바꿀 땐 <b>깜빡이</b>를 먼저, 신호 앞에선 <b>브레이크</b>로 멈춰요.</li>
       <li data-i18n-html="help4">빨간불·속도 초과·차선 이탈은 부드럽게 알려 줘요. 안전 점수는 100점에서 시작해요.</li>
+      <li data-i18n-html="help5">위쪽 <b>🔄 초기화</b>를 누르면 점수·주행거리·기어가 처음 상태로 돌아가요.</li>
     </ol>
     <p class="shNote" data-i18n="helpNote">놀이로 운전 감각을 익히는 연습용이에요. 실제 도로 주행과는 달라요 — 진짜 운전은 꼭 전문 교육을 받으세요.</p>
     <p class="shSub" id="bestTxt" style="margin:.7rem 0 0">최고 기록 · 주행 0 m · 안전 100</p>
@@ -508,6 +521,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       help2: '폰을 <b>좌우로 기울이면</b> 핸들이 돌아가요. 안 되면 화면 핸들을 손가락으로 끌거나 <b>◀ ▶</b>를 눌러요.',
       help3: '차선을 바꿀 땐 <b>깜빡이</b>를 먼저, 신호 앞에선 <b>브레이크</b>로 멈춰요.',
       help4: '빨간불·속도 초과·차선 이탈은 부드럽게 알려 줘요. 안전 점수는 100점에서 시작해요.',
+      help5: '위쪽 <b>🔄 초기화</b>를 누르면 점수·주행거리·기어가 처음 상태로 돌아가요.',
       helpNote: '놀이로 운전 감각을 익히는 연습용이에요. 실제 도로 주행과는 달라요 — 진짜 운전은 꼭 전문 교육을 받으세요.',
       best: '최고 기록', reset: '처음부터', close: '확인', resetDone: '처음부터 다시 시작해요',
       installTitle: '홈 화면에 추가', installSub: '한 번만 더하면 앱처럼 바로 열려요',
@@ -518,6 +532,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       shareText: '폰을 기울이면 핸들! 기어·속도계·브레이크·액셀, 지나가며 교통표지판도 배우는 와글링 운전연습 🚗',
       'dist.unit': '주행',
       lic: '면허 이론',
+      resetShort: '초기화',
+      resetAria: '처음 상태로 초기화 — 점수 100·주행 0m·기어 P',
+      qzReset: '🔄 처음부터 다시 풀기',
       licTitle: '📘 운전면허 이론',
       licTabSigns: '🚸 교통표지판 도감',
       licTabQuiz: '📝 핵심 퀴즈',
@@ -564,6 +581,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       help2: 'Tilt the phone <b>left or right</b> to turn the wheel. If that does not work, drag the wheel or tap <b>◀ ▶</b>.',
       help3: 'Signal with <b>◀ ▶</b> before changing lanes, and use <b>BRAKE</b> at a light.',
       help4: 'Red lights, speeding and lane drift get a gentle nudge. Your safety score starts at 100.',
+      help5: 'Tap <b>🔄 Reset</b> at the top to start again — score, distance and gear go back to the beginning.',
       helpNote: 'This is practice play for the feel of driving, not a real road. For real driving, take proper lessons.',
       best: 'Best', reset: 'Start over', close: 'OK', resetDone: 'Started over',
       installTitle: 'Add to home screen', installSub: 'One tap and it opens like an app',
@@ -574,6 +592,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       shareText: 'Tilt the phone to steer — gear, speedo, brake and gas, and real road signs as you drive. Wagle Drive Practice 🚗',
       'dist.unit': 'trip',
       lic: 'Licence',
+      resetShort: 'Reset',
+      resetAria: 'Reset to the start — score 100, 0 m, gear P',
+      qzReset: '🔄 Start over',
       licTitle: '📘 Driving Licence Theory',
       licTabSigns: '🚸 Sign guide',
       licTabQuiz: '📝 Quiz',
@@ -2086,6 +2107,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       h += '<button type="button" class="qzNext" data-act="next">' +
         (lic.qi + 1 >= n ? t('qzSeeResult') : t('qzNext')) + '</button>';
     }
+    /* 언제든 처음부터 — 나온 답·맞힌 개수를 바로 지우고 1번 문항으로 */
+    h += '<button type="button" class="qzReset" data-act="reset">' + t('qzReset') + '</button>';
     return h;
   }
   function renderLic() {
@@ -2124,6 +2147,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       renderLic();
     } else if (act === 'again') {
       resetQuiz(); renderLic();
+    } else if (act === 'reset') {
+      resetQuiz(); renderLic(); sTick(); vibrate(18);
     }
   });
   $('#licBtn').addEventListener('click', function () {
@@ -2167,16 +2192,25 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     showSheet($('#installGuide'));
   });
 
-  $('#resetBtn').addEventListener('click', function () {
+  /* 처음 상태로 — 안내 팝업의 '처음부터'와 주행 화면 위쪽 '🔄 초기화'가 같은 일을 함 */
+  function doReset() {
     if (app.dist > best.dist) best.dist = app.dist;
     best.score = Math.max(best.score, app.score);
     app.pos = 0; app.lastPos = 0; app.speed = 0; app.gear = 'P'; app.blink = 0;
     app.playerX = 0.25; app.lane = 0; app.steer = 0; app.drag = 0; app.dist = 0;
-    app.score = 100; lastWarn = {};
+    app.score = 100; app.t = 0; lastWarn = {};
     for (var si = 0; si < signs.length; si++) { signs[si].seen = null; signs[si].run = null; }
     resetCars(); savePrefs();
     renderGear(); renderBlink(); renderScore(); shownDist = -1; shownSpeed = -1;
-    hideSheet(); notify(t('resetDone'), 'good');
+    shownSteer = 99; renderWheel();
+    notify(t('resetDone'), 'good');
+    blip(520, 0.07, 'square', 0.045); vibrate(25);
+  }
+  $('#resetBtn').addEventListener('click', function () { doReset(); hideSheet(); });
+  $('#resetTop').addEventListener('click', function () {
+    ensureAudio();
+    if (Math.abs(app.speed) > 20) { vibrate(18); }
+    doReset();
   });
 
   /* ═══════════ 시작 ═══════════ */
