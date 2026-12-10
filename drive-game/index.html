@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+<meta name="theme-color" content="#131A24" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131A24'/%3E%3Cpath d='M6 22h52v10H6z' fill='%2357E3C4' opacity='.55'/%3E%3Ccircle cx='32' cy='36' r='16' fill='none' stroke='%23FFC24A' stroke-width='6'/%3E%3Cpath d='M32 36 L21 45 M32 36 L43 45 M32 36 L32 51' stroke='%23FFC24A' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='5.4' fill='%23FFC24A'/%3E%3C/svg%3E" />
+<title>🚗 와글링 운전연습</title>
+<meta name="description" content="폰을 좌우로 기울이면 핸들이 돌아가는 운전 감각 연습 앱 — 화면 위쪽엔 도로(신호등·횡단보도·앞차)와 지나가며 배우는 실제 교통표지판, 아래쪽엔 기어 P·R·N·D, 속도계, 깜빡이, 맨 아래 큰 브레이크·액셀 페달. 📘 면허 이론 버튼에 교통표지판 도감과 운전면허 필기 핵심 15문항 퀴즈. 놀이로 익히는 기초 감각, 무료, 광고 없음, 기록은 이 기기에만." />
+<!-- build: 2026-12-10 와글링 운전연습 v2 (교통표지판 교육 + 📘 면허 이론 도감·퀴즈)
+     · 위 절반 = 1인칭 도로(커브·가로수·신호등 빨강/초록·횡단보도·앞차) / 아래 절반 = 운전석 계기판
+     · 핸들: 폰 기울기(DeviceOrientationEvent gamma) + 손가락 드래그 + ◀ ▶ 버튼 (셋 다 동시에)
+     · 기어 P·R·N·D 실제 동작 · 속도계·주행거리·깜빡이 · 맨 아래 브레이크(왼쪽)·액셀(오른쪽) 페달
+     · 지나가다 배우는 교통표지판 10종(어린이 보호구역·일시정지·유턴 금지·일방통행·횡단보도·미끄러운 도로·공사 중·주정차 금지·추월 금지·속도제한 50) + 1줄 교육 배너
+     · 어린이 보호구역 30·일시정지 지키면 칭찬 배너 + ⭐ · 📘 면허 이론(표지판 도감 3분류 + 필기 핵심 15문항 퀴즈·해설·기록)
+     · 외부 라이브러리 0개 · 광고 없음 · 기록은 이 기기에만 · 놀이·기초 감각 연습용 -->
+<style>
+:root{
+  --bg:#0B1119; --dash1:#2B3748; --dash2:#141C27; --panel:#1B2533;
+  --ink:#EAF2F9; --ink2:#94A7BA; --line:rgba(255,255,255,.10);
+  --amber:#FFC24A; --amber2:#FF9F1C; --teal:#57E3C4; --coral:#FF6B5A; --green:#3DD68C;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--bg)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Segoe UI",Roboto,"Helvetica Neue","Liberation Sans",Arial,sans-serif;
+  color:var(--ink);font-size:16px;line-height:1.35;word-break:keep-all;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{height:100vh;height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;
+  background:var(--bg);position:relative;overflow:hidden}
+
+/* ── 맨 위 날짜·날씨 (모든 앱 공통 기본) ── */
+.datebar{display:flex;align-items:center;gap:.35rem;justify-content:space-between;flex:0 0 auto;
+  margin:.4rem .5rem 0;padding:.22rem .4rem .22rem .55rem;border-radius:11px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+  font-size:.72rem;font-weight:800;color:#CFE0EE;text-align:left}
+.db-main{display:flex;align-items:center;gap:.4rem;min-width:0;flex:1 1 auto;text-align:left;
+  font:inherit;color:inherit;padding:.06rem 0}
+.db-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.db-right{display:flex;align-items:center;gap:.3rem;min-width:0;flex:0 0 auto}
+.db-wx{color:#FFD98A;white-space:nowrap}
+.db-place{font-size:.62rem;font-weight:800;color:#0E2A2A;background:linear-gradient(180deg,#8FF0DA,#57E3C4);
+  padding:.06rem .34rem;border-radius:999px;flex:0 0 auto}
+.db-tools{display:flex;align-items:center;gap:.28rem;flex:0 0 auto}
+.tiny{min-width:2rem;height:1.6rem;padding:0 .4rem;border-radius:8px;background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.10);font-size:.68rem;font-weight:900;color:#CFE0EE;line-height:1}
+
+/* ── 머리말 ── */
+.head{display:flex;align-items:center;gap:.45rem;flex:0 0 auto;margin:.3rem .52rem .34rem}
+.badge{width:2.3rem;height:2.3rem;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(160deg,#33445A,#1A2534);border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.badge svg{width:78%;height:78%;display:block}
+.ttl{min-width:0;flex:1 1 auto}
+.ttl h1{margin:0;font-size:.98rem;font-weight:900;letter-spacing:-.045em;line-height:1.14;color:#F2F8FD;white-space:nowrap}
+.ttl h1 b{color:var(--amber)}
+.ttl .sub{margin:.08rem 0 0;font-size:.66rem;font-weight:800;color:#93A9BD;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:.26rem;flex:0 0 auto}
+.tool{height:1.95rem;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);
+  font-size:.7rem;font-weight:900;color:#DCE9F4;padding:0 .46rem;line-height:1;
+  display:flex;align-items:center;gap:.18rem;white-space:nowrap}
+.tool.sq{width:1.95rem;padding:0;justify-content:center;font-size:.92rem}
+.tool.on{background:linear-gradient(180deg,#8FF0DA,#3FCFB0);border-color:transparent;color:#062A26}
+.tool:active{transform:scale(.96)}
+.tool .tw{display:inline}
+/* 아주 좁은 화면(320~374px)에서는 '면허 이론' 글자를 빼고 📘 만 — 가로 넘침 0 */
+@media (max-width:374px){ .tool .tw{display:none} }
+@media (max-width:339px){ #tiltTxt{display:none} #licBtn{padding:0 .5rem} .tools{gap:.22rem} }
+
+/* ── 도로 화면(위 절반) ── */
+.stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#CFE9FF;
+  border-radius:0 0 16px 16px}
+#cv{position:absolute;inset:0;display:block;touch-action:none}
+.hud{position:absolute;top:.42rem;left:.45rem;right:.45rem;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:.3rem;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:.24rem;height:1.62rem;padding:0 .5rem;border-radius:999px;
+  background:rgba(12,22,32,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);font-size:.72rem;font-weight:900;color:#F4FAFF;
+  letter-spacing:-.02em;white-space:nowrap}
+.chip b{color:#FFF}
+.chip.sigchip{transition:background .2s ease,border-color .2s ease}
+.chip.sigchip.red{background:rgba(150,24,24,.72);border-color:rgba(255,120,110,.55)}
+.chip.sigchip.green{background:rgba(10,92,60,.70);border-color:rgba(110,240,190,.45)}
+.chip.sigchip.yellow{background:rgba(140,96,8,.72);border-color:rgba(255,214,120,.5)}
+.chip.tick b{animation:pop .22s ease}
+.chip .starc{display:inline-flex;align-items:center;gap:.1rem;margin-left:.3rem;padding-left:.32rem;
+  border-left:1px solid rgba(255,255,255,.24);color:#FFE08A;font-size:.72rem;font-weight:900}
+@keyframes pop{0%{transform:scale(1.32)}100%{transform:scale(1)}}
+
+.banner{position:absolute;left:50%;top:2.5rem;transform:translateX(-50%) translateY(-6px);
+  max-width:calc(100% - 1.4rem);padding:.44rem .8rem;border-radius:999px;
+  font-size:.82rem;font-weight:900;letter-spacing:-.03em;text-align:center;line-height:1.2;
+  background:rgba(18,28,40,.86);color:#FFF;border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease}
+.banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner.warn{background:linear-gradient(180deg,#FFC24A,#FF9F1C);color:#3A2400;border-color:rgba(255,255,255,.4)}
+.banner.bad{background:linear-gradient(180deg,#FF7B6B,#E03B2C);color:#FFF}
+.banner.good{background:linear-gradient(180deg,#6CF0C0,#22B784);color:#04301F}
+.banner.edu{background:linear-gradient(180deg,#8FC6FF,#3B82E0);color:#04213F;border-color:rgba(255,255,255,.42);
+  font-size:.78rem;letter-spacing:-.035em}
+
+.footChip{position:absolute;left:50%;bottom:calc(.55rem + 16px);transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:.28rem;padding:.24rem .6rem;border-radius:999px;
+  background:rgba(12,22,32,.46);border:1px solid rgba(255,255,255,.16);
+  font-size:.64rem;font-weight:800;color:#EAF6FF;white-space:nowrap;letter-spacing:-.02em;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.footChip b{display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:50%;
+  background:rgba(255,255,255,.9);color:#16283A;font-size:.62rem;font-weight:900;line-height:1}
+
+/* ── 운전석(아래 절반) ── */
+.cockpit{position:relative;flex:0 0 auto;margin-top:-14px;z-index:3;
+  padding:.6rem .6rem calc(.44rem + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#2C3A4C 0%,#1B2532 46%,#111922 100%);
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -8px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);
+  display:flex;flex-direction:column;gap:.4rem}
+
+.status{display:flex;align-items:center;justify-content:space-between;gap:.4rem;
+  height:clamp(66px,10.2vh,90px)}
+.gauge{flex:0 0 auto;width:clamp(88px,24.5vw,108px);height:100%;display:flex;align-items:center}
+.dial{width:100%;height:auto;display:block;overflow:visible}
+.dial .arcbg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:7;stroke-linecap:round}
+.dial .arcfg{fill:none;stroke:url(#gaugeGrad);stroke-width:7;stroke-linecap:round;
+  transition:stroke-dashoffset .12s linear}
+.dial .spd{font-size:27px;font-weight:900;fill:#F6FBFF;letter-spacing:-1.4px}
+.dial .unit{font-size:8.5px;font-weight:800;fill:#8FA6BA;letter-spacing:.2px}
+.dial .distl{font-size:8.4px;font-weight:800;fill:#7F97AB}
+
+.gearBox,.sigBox{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.glabel{font-size:.58rem;font-weight:900;color:#8199AE;letter-spacing:.04em}
+.gears{display:flex;gap:.22rem}
+.gbtn{width:clamp(26px,7.2vw,32px);height:clamp(30px,4.3vh,36px);border-radius:9px;
+  background:linear-gradient(180deg,#3A4A5E,#26313F);border:1px solid rgba(255,255,255,.11);
+  font-size:.92rem;font-weight:900;color:#A9C0D4;box-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:transform .1s ease,background .15s ease,color .15s ease}
+.gbtn:active{transform:translateY(1px)}
+.gbtn.on{background:linear-gradient(180deg,#FFD979,#FFB020);color:#3A2400;border-color:rgba(255,255,255,.4);
+  box-shadow:0 0 14px rgba(255,178,32,.45),0 2px 0 rgba(150,96,0,.6)}
+.gbtn.on[data-gear="R"]{background:linear-gradient(180deg,#FFB7A8,#FF6B5A);color:#3A0E06}
+.gbtn.on[data-gear="N"]{background:linear-gradient(180deg,#C9D8E6,#93A9BD);color:#16283A}
+
+.sigs{display:flex;gap:.22rem}
+.sig{width:clamp(32px,9vw,40px);height:clamp(30px,4.3vh,36px);border-radius:9px;
+  background:linear-gradient(180deg,#3A4A5E,#26313F);border:1px solid rgba(255,255,255,.11);
+  font-size:1rem;color:#5F7488;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sig.on{background:linear-gradient(180deg,#B6FF6A,#4FC42B);color:#123300;border-color:rgba(255,255,255,.4);
+  animation:sigblink .7s steps(1,end) infinite;box-shadow:0 0 14px rgba(120,230,60,.5)}
+@keyframes sigblink{0%,49%{opacity:1}50%,100%{opacity:.42}}
+
+.wheelRow{display:flex;align-items:center;justify-content:space-between;gap:.3rem;
+  height:clamp(102px,17.4vh,150px)}
+.steerBtn{flex:0 0 auto;width:clamp(44px,13vw,58px);height:clamp(48px,13.5vw,60px);border-radius:14px;
+  background:linear-gradient(180deg,#33445A,#212C3B);border:1px solid rgba(255,255,255,.12);
+  font-size:1.1rem;color:#BBD0E2;box-shadow:0 3px 0 rgba(0,0,0,.38);display:grid;place-items:center}
+.steerBtn:active,.steerBtn.on{background:linear-gradient(180deg,#57E3C4,#2AAE90);color:#062A26;
+  transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.38)}
+.wheelBox{position:relative;flex:1 1 auto;height:100%;display:flex;align-items:center;justify-content:center;
+  touch-action:none;min-width:0}
+#wheelSvg{height:100%;width:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(42px,12vw,52px);height:clamp(42px,12vw,52px);border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#4A5B71,#222D3C 70%);
+  border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.05rem;
+  box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.hub:active{background:radial-gradient(circle at 38% 32%,#FFD979,#FF9F1C);transform:translate(-50%,-50%) scale(.94)}
+
+.pedals{display:grid;grid-template-columns:1fr 1.04fr;gap:.5rem;
+  height:clamp(86px,13.2vh,118px)}
+.pedal{position:relative;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.1rem;touch-action:none;
+  box-shadow:0 6px 0 rgba(0,0,0,.42),0 10px 20px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,255,255,.26);
+  transition:transform .07s ease,box-shadow .07s ease,filter .12s ease}
+.pedal .pgrip{position:absolute;inset:9px 12px;border-radius:11px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.20) 0 4px,rgba(0,0,0,.10) 4px 9px);
+  opacity:.85}
+.pedal .plab{position:relative;display:flex;align-items:center;gap:.28rem;
+  font-size:clamp(.86rem,3.6vw,1.02rem);font-weight:900;color:#FFF;letter-spacing:-.03em;
+  text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pedal .pico{font-size:.8rem;opacity:.9}
+.pedal .psub{position:relative;font-size:.6rem;font-weight:800;color:rgba(255,255,255,.82);letter-spacing:-.02em}
+.pedal.brake{background:linear-gradient(180deg,#FF8C7C,#E1412F 78%,#C9301F)}
+.pedal.accel{background:linear-gradient(180deg,#77EFC0,#22B37A 78%,#159563)}
+.pedal.on{transform:translateY(7px);box-shadow:0 1px 0 rgba(0,0,0,.40),0 3px 8px rgba(0,0,0,.30),
+  inset 0 6px 16px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.08);filter:saturate(1.2) brightness(1.12)}
+.pedal.on .pgrip{opacity:.55}
+
+/* ── 안내 팝업 ── */
+.sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 0 env(safe-area-inset-bottom);background:rgba(6,12,20,.55);animation:fade .18s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheetCard{width:100%;max-width:430px;background:linear-gradient(180deg,#26313F,#161E29);
+  border-radius:20px 20px 0 0;padding:1rem .9rem calc(1rem + env(safe-area-inset-bottom));
+  border:1px solid rgba(255,255,255,.10);border-bottom:0;box-shadow:0 -10px 30px rgba(0,0,0,.5);
+  animation:up .22s cubic-bezier(.2,.9,.3,1) both}
+@keyframes up{from{transform:translateY(24px)}to{transform:translateY(0)}}
+.shTitle{margin:0 0 .5rem;font-size:1.02rem;font-weight:900;letter-spacing:-.04em;color:#F4FAFF}
+.shSub{margin:-.3rem 0 .7rem;font-size:.74rem;font-weight:800;color:#93A9BD}
+.shList{margin:0;padding:0 0 0 1.05rem;display:flex;flex-direction:column;gap:.44rem}
+.shList li{font-size:.82rem;font-weight:700;color:#D8E6F2;letter-spacing:-.02em;line-height:1.4}
+.shList li b{color:var(--amber)}
+.shStep{display:flex;gap:.55rem;align-items:flex-start;margin:.5rem 0;font-size:.8rem;font-weight:700;
+  color:#D8E6F2;line-height:1.4}
+.shStep .n{flex:0 0 auto;width:1.35rem;height:1.35rem;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.13);font-size:.72rem;font-weight:900;color:#EAF6FF}
+.shStep b{color:var(--amber)}
+.shNote{margin:.8rem 0 .2rem;padding:.6rem .7rem;border-radius:12px;background:rgba(255,194,74,.10);
+  border:1px solid rgba(255,194,74,.25);font-size:.72rem;font-weight:800;color:#FFE2A8;line-height:1.45}
+.shRow{display:flex;gap:.45rem;margin-top:.8rem}
+.sbtn{flex:1;min-height:2.8rem;border-radius:14px;font-size:.86rem;font-weight:900;letter-spacing:-.02em;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);color:#DCE9F4}
+.sbtn.primary{background:linear-gradient(180deg,#FFD979,#FFB020);color:#3A2400;border-color:transparent;
+  box-shadow:0 5px 16px rgba(255,178,32,.3)}
+.sbtn:active{transform:scale(.98)}
+.foot{margin:.6rem .8rem 0;text-align:center;font-size:.62rem;font-weight:800;color:#7F97AB;letter-spacing:-.01em}
+
+/* ── 📘 면허 이론 (표지판 도감 · 핵심 퀴즈) ── */
+.licSheet{align-items:stretch;padding:0}
+.licCard{width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;height:100dvh;
+  background:linear-gradient(180deg,#232F3D 0%,#161E29 62%,#121A23 100%);
+  border-radius:0;border:0;box-shadow:none;animation:up .2s cubic-bezier(.2,.9,.3,1) both}
+.licHead{display:flex;align-items:center;gap:.5rem;flex:0 0 auto;
+  padding:calc(.7rem + env(safe-area-inset-top)) .8rem .5rem;border-bottom:1px solid var(--line)}
+.licHead h2{margin:0;font-size:1rem;font-weight:900;letter-spacing:-.04em;color:#F4FAFF;flex:1 1 auto;min-width:0}
+.licX{flex:0 0 auto;width:2.1rem;height:2.1rem;border-radius:50%;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.14);font-size:.9rem;font-weight:900;color:#D6E4F0;display:grid;place-items:center}
+.licX:active{transform:scale(.94)}
+.licTabs{display:flex;gap:.35rem;flex:0 0 auto;padding:.55rem .8rem .5rem}
+.licTab{flex:1;height:2.35rem;border-radius:12px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.11);font-size:.78rem;font-weight:900;color:#A9BFD2;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.licTab.on{background:linear-gradient(180deg,#FFD979,#FFB020);color:#3A2400;border-color:transparent;
+  box-shadow:0 4px 14px rgba(255,178,32,.26)}
+.licBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:.15rem .8rem calc(1rem + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sgGroup{margin:.7rem 0 .35rem;display:flex;align-items:center;gap:.35rem;
+  font-size:.7rem;font-weight:900;color:#8FA6BA;letter-spacing:-.01em}
+.sgGroup b{font-size:.74rem;color:#CFE0EE}
+.sgGroup i{flex:1 1 auto;height:1px;background:rgba(255,255,255,.10);font-style:normal}
+.sgCard{display:flex;align-items:center;gap:.55rem;padding:.42rem .5rem;margin-bottom:.34rem;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:13px}
+.sgFace{width:2.9rem;height:2.9rem;flex:0 0 auto;display:block}
+.sgTxt{min-width:0;flex:1 1 auto}
+.sgTxt b{display:block;font-size:.86rem;font-weight:900;color:#F1F8FE;letter-spacing:-.035em;line-height:1.2}
+.sgTxt span{display:block;margin-top:.1rem;font-size:.7rem;font-weight:800;color:#9FB4C7;letter-spacing:-.02em;line-height:1.32}
+.sgTxt em{font-style:normal;display:block;font-size:.6rem;font-weight:900;color:#6E8AA3;letter-spacing:0}
+
+.qzTop{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.5rem 0 .3rem;
+  font-size:.72rem;font-weight:900;color:#9FB4C7}
+.qzTop b{color:#FFE08A;font-size:.82rem}
+.qzBar{height:.34rem;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin-bottom:.7rem}
+.qzBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#57E3C4,#FFD979);transition:width .25s ease}
+.qzQ{margin:0 0 .7rem;font-size:.94rem;font-weight:900;color:#F4FAFF;letter-spacing:-.035em;line-height:1.42;word-break:keep-all}
+.qzOpts{display:flex;flex-direction:column;gap:.42rem}
+.qzOpt{width:100%;min-height:2.9rem;padding:.6rem .7rem;border-radius:13px;text-align:left;
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.13);
+  font-size:.82rem;font-weight:800;color:#DCE9F4;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+.qzOpt:active{transform:scale(.99)}
+.qzOpt.pick{background:rgba(255,194,74,.18);border-color:rgba(255,194,74,.55);color:#FFE6B8}
+.qzOpt.right{background:linear-gradient(180deg,#6CF0C0,#22B784);color:#04301F;border-color:transparent}
+.qzOpt.wrong{background:linear-gradient(180deg,#FF9C8D,#E1412F);color:#FFF;border-color:transparent}
+.qzOpt[disabled]{opacity:1}
+.qzX{margin:.7rem 0 0;padding:.62rem .7rem;border-radius:12px;background:rgba(87,227,196,.10);
+  border:1px solid rgba(87,227,196,.26);font-size:.76rem;font-weight:800;color:#C8F5E8;line-height:1.45;letter-spacing:-.01em}
+.qzX b{color:#8FF0DA}
+.qzNext{width:100%;min-height:3rem;margin-top:.7rem;border-radius:14px;font-size:.9rem;font-weight:900;
+  background:linear-gradient(180deg,#FFD979,#FFB020);color:#3A2400;letter-spacing:-.02em;
+  box-shadow:0 5px 16px rgba(255,178,32,.28)}
+.qzNext:active{transform:scale(.99)}
+.qzDone{padding:1.4rem .2rem .4rem;text-align:center}
+.qzDone .big{margin:0;font-size:1.5rem;font-weight:900;color:#F4FAFF;letter-spacing:-.04em}
+.qzDone .big b{color:#FFC24A}
+.qzDone p{margin:.5rem 0 0;font-size:.78rem;font-weight:800;color:#9FB4C7;line-height:1.5}
+.qzDone .qzNext{margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 오늘 날짜·요일·날씨 -->
+  <div class="datebar">
+    <button type="button" class="db-main" id="todayCard" aria-label="오늘 날짜와 날씨 — 누르면 현위치 날씨로 새로고침">
+      <span class="db-date" id="todayDate">오늘</span>
+      <span class="db-right">
+        <span class="db-wx" id="todayWx">🌤️ 대체로 맑음 11°</span>
+        <span class="db-place" id="wxPlace">김해</span>
+      </span>
+    </button>
+    <span class="db-tools">
+      <button type="button" class="tiny" id="langBtn" aria-label="한국어·영어 바꾸기">EN</button>
+      <button type="button" class="tiny" id="sndBtn" aria-label="소리 켜기·끄기">🔊</button>
+    </span>
+  </div>
+
+  <header class="head">
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="17" fill="none" stroke="#FFC24A" stroke-width="6.4"/>
+        <path d="M32 34 L20 44 M32 34 L44 44 M32 34 L32 51" stroke="#FFC24A" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="32" cy="34" r="5.6" fill="#FFC24A"/>
+        <path d="M6 20h52" stroke="#57E3C4" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg>
+    </div>
+    <div class="ttl">
+      <h1><span data-i18n="title1">와글링</span> <b data-i18n="title2">운전연습</b></h1>
+      <p class="sub" id="subTxt">기울여 핸들 · 아래는 브레이크</p>
+    </div>
+    <div class="tools">
+      <button type="button" class="tool" id="tiltBtn" aria-pressed="false">
+        <span>📱</span><span id="tiltTxt" data-i18n="tilt">기울기</span>
+      </button>
+      <button type="button" class="tool" id="licBtn" aria-haspopup="dialog" aria-label="운전면허 이론 — 교통표지판 도감과 핵심 퀴즈">
+        <span aria-hidden="true">📘</span><span class="tw" data-i18n="lic">면허 이론</span>
+      </button>
+      <button type="button" class="tool sq" id="installBtn" aria-label="홈 화면에 추가">📲</button>
+      <button type="button" class="tool sq" id="shareBtn" aria-label="공유하기">📤</button>
+    </div>
+  </header>
+
+  <!-- 위 절반: 1인칭 도로 -->
+  <div class="stage" id="stage">
+    <canvas id="cv" width="390" height="380" role="img"
+      aria-label="앞이 보이는 도로 — 신호등과 횡단보도, 앞차가 있는 1인칭 도로 화면"></canvas>
+    <div class="hud">
+      <span class="chip" id="scoreChip">🛡️ <b id="scoreNum">100</b><span class="starc" id="starChip" hidden>⭐<b id="starNum">0</b></span></span>
+      <span class="chip sigchip" id="sigChip" hidden><span id="sigDot">🔴</span><b id="sigTxt">빨간불</b></span>
+    </div>
+    <div class="banner" id="banner" role="status" aria-live="polite"></div>
+    <button type="button" class="footChip" id="infoBtn">
+      <span data-i18n="footChip">무료 · 광고 없음 · 놀이·연습용 · 이 기기에만</span><b>?</b>
+    </button>
+  </div>
+
+  <!-- 아래 절반: 운전석 -->
+  <section class="cockpit" aria-label="운전석 계기판">
+    <div class="status">
+      <div class="gauge">
+        <svg class="dial" viewBox="0 0 120 104" aria-hidden="true">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#57E3C4"/><stop offset=".62" stop-color="#FFD979"/>
+              <stop offset="1" stop-color="#FF6B5A"/>
+            </linearGradient>
+          </defs>
+          <path class="arcbg" d="M 23.6 83 A 42 42 0 1 1 96.4 83"/>
+          <path class="arcfg" id="arcFg" d="M 23.6 83 A 42 42 0 1 1 96.4 83"
+                stroke-dasharray="175.9" stroke-dashoffset="175.9"/>
+          <g id="needle">
+            <line x1="60" y1="43" x2="60" y2="22" stroke="#FFC24A" stroke-width="3.4" stroke-linecap="round"/>
+          </g>
+          <text class="spd" id="spdTxt" x="60" y="64" text-anchor="middle">0</text>
+          <text class="unit" x="60" y="77" text-anchor="middle">km/h</text>
+          <text class="distl" id="distTxt" x="60" y="95" text-anchor="middle">주행 0 m</text>
+        </svg>
+      </div>
+      <div class="gearBox">
+        <span class="glabel" data-i18n="gear">기어</span>
+        <div class="gears" role="group" aria-label="기어">
+          <button type="button" class="gbtn on" data-gear="P" aria-pressed="true">P</button>
+          <button type="button" class="gbtn" data-gear="R" aria-pressed="false">R</button>
+          <button type="button" class="gbtn" data-gear="N" aria-pressed="false">N</button>
+          <button type="button" class="gbtn" data-gear="D" aria-pressed="false">D</button>
+        </div>
+      </div>
+      <div class="sigBox">
+        <span class="glabel" data-i18n="blink">깜빡이</span>
+        <div class="sigs" role="group" aria-label="깜빡이">
+          <button type="button" class="sig" id="blinkL" aria-pressed="false" data-i18n-aria="leftAria">◀</button>
+          <button type="button" class="sig" id="blinkR" aria-pressed="false" data-i18n-aria="rightAria">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wheelRow">
+      <button type="button" class="steerBtn" id="steerL" data-i18n-aria="leftAria" aria-label="왼쪽으로">◀</button>
+      <div class="wheelBox" id="wheelBox">
+        <svg id="wheelSvg" viewBox="0 0 100 100" role="img" aria-label="핸들">
+          <defs>
+            <radialGradient id="rimG" cx="38%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#5D6E84"/><stop offset=".55" stop-color="#39465A"/>
+              <stop offset="1" stop-color="#1B2431"/>
+            </radialGradient>
+            <radialGradient id="hubG" cx="36%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#55677E"/><stop offset="1" stop-color="#232E3D"/>
+            </radialGradient>
+          </defs>
+          <g id="wheelTurn">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="13"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="url(#rimG)" stroke-width="10.5"/>
+            <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.10)" stroke-width=".8"/>
+            <path d="M50 50 L19 66" stroke="#2E3A4C" stroke-width="7.6" stroke-linecap="round"/>
+            <path d="M50 50 L81 66" stroke="#2E3A4C" stroke-width="7.6" stroke-linecap="round"/>
+            <path d="M50 50 L50 90" stroke="#2E3A4C" stroke-width="7.6" stroke-linecap="round"/>
+            <path d="M50 50 L19 66" stroke="rgba(255,255,255,.07)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M50 50 L81 66" stroke="rgba(255,255,255,.07)" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="13.5" fill="url(#hubG)" stroke="rgba(255,255,255,.13)" stroke-width=".8"/>
+            <circle cx="50" cy="7.5" r="3" fill="#FFC24A"/>
+            <circle cx="50" cy="7.5" r="3" fill="none" stroke="rgba(255,194,74,.45)" stroke-width="2.4"/>
+          </g>
+        </svg>
+        <button type="button" class="hub" id="hubBtn" data-i18n-aria="hornAria" aria-label="경적">📢</button>
+      </div>
+      <button type="button" class="steerBtn" id="steerR" data-i18n-aria="rightAria" aria-label="오른쪽으로">▶</button>
+    </div>
+
+    <div class="pedals">
+      <button type="button" class="pedal brake" id="pedalBrake" aria-pressed="false">
+        <span class="pgrip" aria-hidden="true"></span>
+        <span class="plab"><span class="pico" aria-hidden="true">■</span><span data-i18n="brake">브레이크</span></span>
+        <span class="psub" data-i18n="brakeSub">꾹 누르면 서요</span>
+      </button>
+      <button type="button" class="pedal accel" id="pedalAccel" aria-pressed="false">
+        <span class="pgrip" aria-hidden="true"></span>
+        <span class="plab"><span class="pico" aria-hidden="true">▲</span><span data-i18n="accel">액셀</span></span>
+        <span class="psub" data-i18n="accelSub">꾹 누르면 나가요</span>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 안내 · 기록 -->
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <p class="shTitle" id="helpTitle">🚗 <span data-i18n="helpTitle">운전연습, 이렇게 해요</span></p>
+    <ol class="shList">
+      <li data-i18n-html="help1">기어 <b>D</b>를 누르고 <b>액셀</b>을 꾹 누르면 출발해요.</li>
+      <li data-i18n-html="help2">폰을 <b>좌우로 기울이면</b> 핸들이 돌아가요. 안 되면 화면 핸들을 손가락으로 끌거나 <b>◀ ▶</b>를 눌러요.</li>
+      <li data-i18n-html="help3">차선을 바꿀 땐 <b>깜빡이</b>를 먼저, 신호 앞에선 <b>브레이크</b>로 멈춰요.</li>
+      <li data-i18n-html="help4">빨간불·속도 초과·차선 이탈은 부드럽게 알려 줘요. 안전 점수는 100점에서 시작해요.</li>
+    </ol>
+    <p class="shNote" data-i18n="helpNote">놀이로 운전 감각을 익히는 연습용이에요. 실제 도로 주행과는 달라요 — 진짜 운전은 꼭 전문 교육을 받으세요.</p>
+    <p class="shSub" id="bestTxt" style="margin:.7rem 0 0">최고 기록 · 주행 0 m · 안전 100</p>
+    <div class="shRow">
+      <button type="button" class="sbtn" id="resetBtn" data-i18n="reset">처음부터</button>
+      <button type="button" class="sbtn primary" id="helpClose" data-i18n="close">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 홈 화면 추가 안내 -->
+<div class="sheet" id="installGuide" hidden>
+  <div class="sheetCard" role="dialog" aria-modal="true">
+    <p class="shTitle">📲 <span data-i18n="installTitle">홈 화면에 추가</span></p>
+    <p class="shSub" data-i18n="installSub">한 번만 더하면 앱처럼 바로 열려요</p>
+    <div class="shStep"><span class="n">1</span><div data-i18n-html="install1"><b>안드로이드</b> 크롬·삼성 인터넷<br>오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b></div></div>
+    <div class="shStep"><span class="n">2</span><div data-i18n-html="install2"><b>아이폰</b> 사파리<br>아래 <b>공유</b> → <b>홈 화면에 추가</b></div></div>
+    <div class="shStep"><span class="n">3</span><div data-i18n-html="install3"><b>카톡·인스타 안에서</b> 열렸다면<br><b>···</b> → <b>다른 브라우저로 열기</b> 먼저</div></div>
+    <div class="shRow"><button type="button" class="sbtn primary" id="installClose" data-i18n="close">확인</button></div>
+  </div>
+</div>
+
+<!-- 📘 면허 이론: 표지판 도감 + 핵심 퀴즈 -->
+<div class="sheet licSheet" id="licSheet" hidden>
+  <div class="licCard" role="dialog" aria-modal="true" aria-labelledby="licTitle">
+    <div class="licHead">
+      <h2 id="licTitle" data-i18n="licTitle">📘 운전면허 이론</h2>
+      <button type="button" class="licX" id="licClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="licTabs" role="tablist" aria-label="면허 이론 갈래">
+      <button type="button" class="licTab on" id="licTabSigns" role="tab" aria-selected="true" data-tab="signs" data-i18n="licTabSigns">🚸 교통표지판 도감</button>
+      <button type="button" class="licTab" id="licTabQuiz" role="tab" aria-selected="false" data-tab="quiz" data-i18n="licTabQuiz">📝 핵심 퀴즈</button>
+    </div>
+    <div class="licBody" id="licBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var LS = 'wagleDrive.v1';
+
+  /* ═══════════ 글 (한/EN) ═══════════ */
+  var T = {
+    ko: {
+      title1: '와글링', title2: '운전연습',
+      sub: '기울여 핸들 · 아래는 브레이크',
+      coach: '① 기어 D → ② 액셀을 꾹',
+      tilt: '기울기', tiltOn: '켜짐',
+      gear: '기어', blink: '깜빡이', brake: '브레이크', accel: '액셀',
+      brakeSub: '꾹 누르면 서요', accelSub: '꾹 누르면 나가요',
+      footChip: '무료 · 광고 없음 · 놀이·연습용 · 이 기기에만',
+      foot: '무료 · 광고 없음 · 기록은 이 기기에만 저장 · 놀이로 익히는 운전 감각 연습',
+      wRed: '빨간불! 정지선 앞에서 멈춰요',
+      wSpeed: '속도가 빨라요 — 제한 50',
+      wCenter: '중앙선을 넘었어요',
+      wLane: '차선을 벗어났어요',
+      wBlink: '차선을 바꿀 땐 깜빡이 먼저',
+      wCar: '앞차가 가까워요 — 브레이크!',
+      gBlink: '깜빡이 켜고 차선 변경 — 좋아요',
+      shiftLock: '멈춘 뒤에 기어를 바꿔 주세요',
+      tOn: '기울기 핸들 켜짐 — 폰을 살짝 기울여 보세요',
+      tDenied: '기울기 사용을 허용해 주세요',
+      tNo: '기울기를 못 읽어요 — 화면 핸들을 써 주세요',
+      tCal: '지금 자세를 0으로 맞췄어요',
+      sigRed: '빨간불', sigGreen: '초록불', sigYellow: '곧 빨간불',
+      leftAria: '왼쪽으로', rightAria: '오른쪽으로', hornAria: '경적',
+      helpTitle: '운전연습, 이렇게 해요',
+      help1: '기어 <b>D</b>를 누르고 <b>액셀</b>을 꾹 누르면 출발해요.',
+      help2: '폰을 <b>좌우로 기울이면</b> 핸들이 돌아가요. 안 되면 화면 핸들을 손가락으로 끌거나 <b>◀ ▶</b>를 눌러요.',
+      help3: '차선을 바꿀 땐 <b>깜빡이</b>를 먼저, 신호 앞에선 <b>브레이크</b>로 멈춰요.',
+      help4: '빨간불·속도 초과·차선 이탈은 부드럽게 알려 줘요. 안전 점수는 100점에서 시작해요.',
+      helpNote: '놀이로 운전 감각을 익히는 연습용이에요. 실제 도로 주행과는 달라요 — 진짜 운전은 꼭 전문 교육을 받으세요.',
+      best: '최고 기록', reset: '처음부터', close: '확인', resetDone: '처음부터 다시 시작해요',
+      installTitle: '홈 화면에 추가', installSub: '한 번만 더하면 앱처럼 바로 열려요',
+      install1: '<b>안드로이드</b> 크롬·삼성 인터넷<br>오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>',
+      install2: '<b>아이폰</b> 사파리<br>아래 <b>공유</b> → <b>홈 화면에 추가</b>',
+      install3: '<b>카톡·인스타 안에서</b> 열렸다면<br><b>···</b> → <b>다른 브라우저로 열기</b> 먼저',
+      shareTitle: '🚗 와글링 운전연습',
+      shareText: '폰을 기울이면 핸들! 기어·속도계·브레이크·액셀, 지나가며 교통표지판도 배우는 와글링 운전연습 🚗',
+      'dist.unit': '주행',
+      lic: '면허 이론',
+      licTitle: '📘 운전면허 이론',
+      licTabSigns: '🚸 교통표지판 도감',
+      licTabQuiz: '📝 핵심 퀴즈',
+      licSignsLead: '지나가며 만나는 표지판이에요. 눌러 두고 몇 번씩 봐 두면 길에서 바로 알아보게 돼요.',
+      licQuizLead: '운전면허 필기에서 꼭 나오는 15문항. 고르면 바로 해설이 나와요.',
+      gSchool: '🚸 어린이 보호구역 — 천천히 잘 지켰어요! ⭐+1',
+      gStop: '🛑 일시정지 — 완전히 멈췄다 출발, 잘했어요! ⭐+1',
+      wSchool: '🚸 어린이 보호구역 — 시속 30km 이하로!',
+      wStop: '🛑 일시정지 — 바퀴가 완전히 멈춰야 해요',
+      qzOf: '문항',
+      qzRightShort: '정답',
+      qzNext: '다음 문항 →',
+      qzSeeResult: '결과 보기',
+      qzDoneTitle: '{n}문항 중 <b>{c}개</b> 정답',
+      qzBest: '내 최고 기록 · {n}개',
+      qzAgain: '다시 풀기',
+      qzRetry: '틀린 문제는 해설을 다시 읽어 보면 금방 늘어요. 한 번 더 풀어 볼까요?'
+    },
+    en: {
+      title1: 'Wagle', title2: 'Drive Practice',
+      sub: 'Tilt to steer · brake below',
+      coach: '① Gear D → ② hold GAS',
+      tilt: 'Tilt', tiltOn: 'On',
+      gear: 'GEAR', blink: 'SIGNAL', brake: 'BRAKE', accel: 'GAS',
+      brakeSub: 'hold to stop', accelSub: 'hold to go',
+      footChip: 'Free · no ads · practice play · this device only',
+      foot: 'Free · no ads · records saved on this device only · practice play for basic feel',
+      wRed: 'Red light! Stop before the line',
+      wSpeed: 'A bit fast — limit 50',
+      wCenter: 'You crossed the centre line',
+      wLane: 'You left your lane',
+      wBlink: 'Signal before you change lanes',
+      wCar: 'Car ahead — brake!',
+      gBlink: 'Signalled lane change — nice',
+      shiftLock: 'Stop first, then change gear',
+      tOn: 'Tilt steering on — lean the phone a little',
+      tDenied: 'Please allow motion access',
+      tNo: 'Cannot read tilt — use the on-screen wheel',
+      tCal: 'Set your current hold as centre',
+      sigRed: 'Red', sigGreen: 'Green', sigYellow: 'Amber',
+      leftAria: 'Steer left', rightAria: 'Steer right', hornAria: 'Horn',
+      helpTitle: 'How to practise',
+      help1: 'Press gear <b>D</b>, then hold <b>GAS</b> to pull away.',
+      help2: 'Tilt the phone <b>left or right</b> to turn the wheel. If that does not work, drag the wheel or tap <b>◀ ▶</b>.',
+      help3: 'Signal with <b>◀ ▶</b> before changing lanes, and use <b>BRAKE</b> at a light.',
+      help4: 'Red lights, speeding and lane drift get a gentle nudge. Your safety score starts at 100.',
+      helpNote: 'This is practice play for the feel of driving, not a real road. For real driving, take proper lessons.',
+      best: 'Best', reset: 'Start over', close: 'OK', resetDone: 'Started over',
+      installTitle: 'Add to home screen', installSub: 'One tap and it opens like an app',
+      install1: '<b>Android</b> Chrome / Samsung Internet<br>top right <b>⋮</b> → <b>Add to Home screen</b>',
+      install2: '<b>iPhone</b> Safari<br><b>Share</b> → <b>Add to Home Screen</b>',
+      install3: '<b>Inside KakaoTalk / Instagram</b><br><b>···</b> → <b>Open in browser</b> first',
+      shareTitle: '🚗 Wagle Drive Practice',
+      shareText: 'Tilt the phone to steer — gear, speedo, brake and gas, and real road signs as you drive. Wagle Drive Practice 🚗',
+      'dist.unit': 'trip',
+      lic: 'Licence',
+      licTitle: '📘 Driving Licence Theory',
+      licTabSigns: '🚸 Sign guide',
+      licTabQuiz: '📝 Quiz',
+      licSignsLead: 'Signs you meet on the road. Read them a few times and you will know them at a glance.',
+      licQuizLead: '15 questions that come up in the Korean written test. Pick one and the explanation appears at once.',
+      gSchool: '🚸 School zone — nice and slow! ⭐+1',
+      gStop: '🛑 Stop sign — fully stopped, well done! ⭐+1',
+      wSchool: '🚸 School zone — 30 km/h or slower!',
+      wStop: '🛑 Stop sign — the wheels must stop completely',
+      qzOf: 'of',
+      qzRightShort: 'correct',
+      qzNext: 'Next →',
+      qzSeeResult: 'See result',
+      qzDoneTitle: '<b>{c}</b> of {n} correct',
+      qzBest: 'My best · {n}',
+      qzAgain: 'Play again',
+      qzRetry: 'Read the explanations once more and it will stick. Try again?'
+    }
+  };
+  function t(k) { var d = T[app.lang]; return (d && d[k]) || T.ko[k] || k; }
+
+  /* ═══════════ 교통표지판 10종 (지나가며 교육 + 도감 공용) ═══════════ */
+  var SIGN = {
+    school:    { g: 'warn', emoji: '🚸', ko: '어린이 보호구역', en: 'School zone',
+                 k1: '시속 30km 이하로 천천히!', e1: '30 km/h or slower — children about' },
+    stop:      { g: 'reg',  emoji: '🛑', ko: '일시정지', en: 'Stop',
+                 k1: '바퀴가 완전히 멈춘 뒤 출발해요', e1: 'Stop completely, then go' },
+    nouturn:   { g: 'reg',  emoji: '⛔', ko: '유턴 금지', en: 'No U-turn',
+                 k1: '여기서는 유턴할 수 없어요', e1: 'No U-turns here' },
+    oneway:    { g: 'inst', emoji: '➡️', ko: '일방통행', en: 'One way',
+                 k1: '화살표 방향으로만 다녀요', e1: 'Go the arrow way only' },
+    crosswalk: { g: 'inst', emoji: '🚶', ko: '횡단보도', en: 'Crosswalk',
+                 k1: '사람이 건너면 꼭 멈춰요', e1: 'Stop for anyone crossing' },
+    slippery:  { g: 'warn', emoji: '💧', ko: '미끄러운 도로', en: 'Slippery road',
+                 k1: '비·눈엔 천천히, 거리 두고', e1: 'Slow down and keep distance' },
+    work:      { g: 'warn', emoji: '🚧', ko: '공사 중', en: 'Road works',
+                 k1: '공사 구간에선 속도를 줄여요', e1: 'Slow down through the works' },
+    nopark:    { g: 'reg',  emoji: '🚫', ko: '주정차 금지', en: 'No parking',
+                 k1: '세우지도, 멈춰 두지도 않아요', e1: 'No stopping or parking' },
+    noover:    { g: 'reg',  emoji: '🚙', ko: '추월 금지', en: 'No overtaking',
+                 k1: '앞차를 앞질러 가면 안 돼요', e1: 'Do not pass the car ahead' },
+    limit50:   { g: 'reg',  emoji: '🚦', ko: '속도제한 50', en: 'Speed limit 50',
+                 k1: '시속 50km 넘지 않게', e1: 'Keep under 50 km/h' }
+  };
+  var SIGN_ORDER = ['school', 'stop', 'crosswalk', 'slippery', 'work', 'nopark', 'noover', 'nouturn', 'oneway', 'limit50'];
+  var SIGN_GROUP = [
+    { id: 'warn', ko: '주의 표지판 · 노란 세모', en: 'Warning · yellow triangle' },
+    { id: 'reg',  ko: '규제 표지판 · 빨강', en: 'Regulatory · red' },
+    { id: 'inst', ko: '지시 표지판 · 파랑', en: 'Instruction · blue' }
+  ];
+  function signName(id) { var s = SIGN[id]; return app.lang === 'en' ? s.en : s.ko; }
+  function signMean(id) { var s = SIGN[id]; return app.lang === 'en' ? s.e1 : s.k1; }
+
+  /* ═══════════ 운전면허 필기 핵심 15문항 ═══════════ */
+  var QUIZ = [
+    { ko: '어린이 보호구역에서는 시속 30km 이하로 다녀야 해요.',
+      en: 'In a school zone you must drive at 30 km/h or less.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 0,
+      ko2: '어린이 보호구역의 제한속도는 시속 30km예요. 아이는 갑자기 뛰어들 수 있어요.',
+      en2: 'The school-zone limit is 30 km/h. Children can dart out without warning.' },
+    { ko: '신호가 황색으로 바뀔 때 이미 정지선을 넘었다면 어떻게 할까요?',
+      en: 'The light turns amber after you already crossed the stop line. What now?',
+      o: ['즉시 급정지한다', '그대로 통과한다', '뒤로 후진해 선다'],
+      oe: ['Brake hard at once', 'Continue through', 'Reverse behind the line'], a: 1,
+      ko2: '이미 정지선을 넘었으면 급정지가 더 위험해요. 그대로 통과해 교차로를 빨리 벗어나요.',
+      en2: 'Once past the line, hard braking is more dangerous. Continue and clear the junction.' },
+    { ko: '비보호 좌회전은 녹색신호에서 마주 오는 차가 없을 때 할 수 있어요.',
+      en: 'An unprotected left turn is allowed on green if no oncoming car is near.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 0,
+      ko2: '비보호 좌회전 표시가 있는 곳에서는 녹색신호에 마주 오는 차를 살피고 좌회전할 수 있어요.',
+      en2: 'Where the sign allows it, you may turn left on green after checking oncoming traffic.' },
+    { ko: '비가 오는 빗길의 안전거리는 평소보다 어떻게 해야 할까요?',
+      en: 'How should your following distance change on a wet road?',
+      o: ['평소보다 짧게', '평소와 똑같이', '평소보다 길게'],
+      oe: ['Shorter than usual', 'Exactly the same', 'Longer than usual'], a: 2,
+      ko2: '젖은 노면은 미끄러워 멈추는 거리가 길어져요. 안전거리를 평소보다 길게 둬요.',
+      en2: 'A wet road takes longer to stop on. Keep a longer gap than usual.' },
+    { ko: '뒤에서 긴급자동차가 사이렌을 울리며 다가올 때는?',
+      en: 'An emergency vehicle comes up behind you with sirens on. What do you do?',
+      o: ['앞지르기해서 먼저 가 버린다', '교차로를 피해 진로를 양보한다', '그 자리에 그대로 서 있는다'],
+      oe: ['Speed up and pull ahead', 'Clear the junction and let it pass', 'Stay exactly where you are'], a: 1,
+      ko2: '교차로에서는 교차로를 피해 양보해요. 길을 비켜 주면 긴급자동차가 빨리 지나갈 수 있어요.',
+      en2: 'Yield without blocking the junction, so the emergency vehicle can get through quickly.' },
+    { ko: '회전교차로(로터리)에서 먼저 가는 차는?',
+      en: 'At a roundabout, who goes first?',
+      o: ['들어오는 차', '이미 회전하고 있는 차', '먼저 경적을 울린 차'],
+      oe: ['The car entering', 'The car already going round', 'Whoever honks first'], a: 1,
+      ko2: '회전교차로는 반시계 방향으로 돌고, 이미 회전 중인 차가 먼저예요.',
+      en2: 'Roundabouts run anticlockwise, and cars already on it have priority.' },
+    { ko: '일시정지 표지판 앞에서는 바퀴가 완전히 멈추지 않아도 천천히 지나가면 돼요.',
+      en: 'At a stop sign you may roll slowly through without stopping completely.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 1,
+      ko2: '일시정지는 바퀴가 완전히 멈출 때까지 서 있어야 해요. 구르듯 지나가면 안 돼요.',
+      en2: 'A stop sign means a full stop — wheels still. Rolling through is not allowed.' },
+    { ko: '고속도로에서는 갓길로 다녀도 괜찮아요.',
+      en: 'You may drive along the hard shoulder of a motorway.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 1,
+      ko2: '갓길 통행은 원칙적으로 금지예요. 고장·긴급할 때만 잠깐 이용해요.',
+      en2: 'The hard shoulder is for breakdowns and emergencies only.' },
+    { ko: '밤에 마주 오는 차의 불빛이 눈부실 때는?',
+      en: 'An oncoming car’s lights dazzle you at night. What helps?',
+      o: ['상대 차 불빛을 똑바로 본다', '시선을 도로 오른쪽 가장자리로 돌린다', '눈을 감고 잠깐 달린다'],
+      oe: ['Stare at their lights', 'Move your gaze to the right edge of your lane', 'Close your eyes for a moment'], a: 1,
+      ko2: '정면 불빛 대신 도로 오른쪽 가장자리를 보며 속도를 줄여요.',
+      en2: 'Look toward the right edge of the road instead and slow down.' },
+    { ko: '주정차 금지 구역이라면 잠깐 5분만 세워 두어도 괜찮아요.',
+      en: 'In a no-stopping zone a five-minute stop is fine.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 1,
+      ko2: '주정차 금지 구역은 잠깐 세우는 것도 안 돼요. 다른 차와 보행자의 길을 막아요.',
+      en2: 'Not even briefly — it blocks other drivers and people walking.' },
+    { ko: '어린이 보호구역에서 공이 도로로 굴러 나왔어요. 가장 안전한 행동은?',
+      en: 'A ball rolls into the road in a school zone. What is safest?',
+      o: ['공만 피해 그대로 간다', '즉시 멈춘다', '경적을 울리며 지나간다'],
+      oe: ['Steer around the ball and go on', 'Stop at once', 'Honk and keep going'], a: 1,
+      ko2: '공 뒤에는 아이가 따라올 수 있어요. 일단 멈추고 살펴요.',
+      en2: 'A child may run after the ball. Stop first, then look.' },
+    { ko: '깜빡이를 켜면 바로 차선을 바꿔도 돼요.',
+      en: 'Once your indicator is on you can change lanes straight away.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 1,
+      ko2: '깜빡이는 미리 켜고, 거울과 옆 차선을 충분히 확인한 뒤에 바꿔요.',
+      en2: 'Signal early, check the mirror and blind spot, then move.' },
+    { ko: '운전 중 졸음이 올 때 가장 좋은 방법은?',
+      en: 'What is best when you feel sleepy while driving?',
+      o: ['창문을 열고 계속 간다', '안전한 곳에 정차해 쉰다', '음악을 크게 틀고 간다'],
+      oe: ['Open the window and carry on', 'Pull over somewhere safe and rest', 'Turn the music up'], a: 1,
+      ko2: '졸음은 의지로 못 이겨요. 안전한 곳에 세우고 15~20분 쉬는 게 가장 확실해요.',
+      en2: 'Sleepiness beats willpower. Stop somewhere safe and rest for 15–20 minutes.' },
+    { ko: '교차로 신호가 바뀌어도 앞이 막혀 교차로 안에 서게 될 것 같으면?',
+      en: 'Even on green, the road ahead is blocked. What should you do?',
+      o: ['일단 들어가서 기다린다', '교차로 밖에서 기다린다', '경적을 울리며 들어간다'],
+      oe: ['Enter and wait inside', 'Wait before the junction', 'Honk and go in'], a: 1,
+      ko2: '교차로 꼬리물기는 다른 방향 차를 다 막아요. 들어갈 자리가 비면 그때 진입해요.',
+      en2: 'Blocking the box stops the other direction too. Wait until there is room.' },
+    { ko: '안전거리는 앞차가 갑자기 멈춰도 부딪히지 않을 거리예요.',
+      en: 'Safe following distance means being able to stop if the car ahead brakes suddenly.',
+      o: ['⭕ 맞아요', '❌ 아니에요'], oe: ['⭕ True', '❌ False'], a: 0,
+      ko2: '속도가 빠를수록, 길이 미끄러울수록 더 길게 두어야 해요. 3초 이상을 기억해요.',
+      en2: 'The faster you go and the wetter the road, the longer it must be. Three seconds is a good guide.' }
+  ];
+
+  /* ═══════════ 상태 ═══════════ */
+  var app = {
+    lang: 'ko', sound: true, tilt: false,
+    gear: 'P', speed: 0, pos: 0, lastPos: 0,
+    playerX: 0.25, lane: 0, steer: 0,
+    blink: 0, dist: 0, score: 100, stars: 0,
+    hasDriven: false,
+    pressed: { accel: false, brake: false, left: false, right: false },
+    drag: 0, dragging: false, t: 0, lastSpeedWarn: 0, lastLaneWarn: 0
+  };
+  var best = { dist: 0, score: 0, quiz: 0 };
+  try {
+    var raw = localStorage.getItem(LS);
+    if (raw) { var j = JSON.parse(raw); if (j) {
+      app.lang = j.lang === 'en' ? 'en' : 'ko';
+      app.sound = j.sound !== false;
+      app.hasDriven = !!j.hasDriven;
+      best.dist = +j.bestDist || 0; best.score = +j.bestScore || 0;
+      best.quiz = +j.bestQuiz || 0; app.stars = +j.stars || 0;
+    } }
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem(LS, JSON.stringify({
+      lang: app.lang, sound: app.sound, hasDriven: app.hasDriven,
+      bestDist: Math.round(best.dist), bestScore: best.score,
+      bestQuiz: best.quiz, stars: app.stars })); } catch (e) {}
+  }
+
+  /* ═══════════ 날짜·날씨 ═══════════ */
+  var KO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  var EN_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var WMO = {
+    0: ['☀️', '맑음'], 1: ['🌤️', '대체로 맑음'], 2: ['⛅', '구름 조금'], 3: ['☁️', '흐림'],
+    45: ['🌫️', '안개'], 48: ['🌫️', '안개'], 51: ['🌦️', '이슬비'], 53: ['🌦️', '이슬비'], 55: ['🌦️', '이슬비'],
+    61: ['🌧️', '비'], 63: ['🌧️', '비'], 65: ['🌧️', '비'], 66: ['🌧️', '어는 비'], 67: ['🌧️', '어는 비'],
+    71: ['🌨️', '눈'], 73: ['🌨️', '눈'], 75: ['🌨️', '눈'], 77: ['🌨️', '눈'],
+    80: ['🌦️', '소나기'], 81: ['🌦️', '소나기'], 82: ['🌧️', '소나기'], 85: ['🌨️', '눈 소나기'], 86: ['🌨️', '눈 소나기'],
+    95: ['⛈️', '천둥번개'], 96: ['⛈️', '천둥번개'], 99: ['⛈️', '천둥번개']
+  };
+  var WMO_EN = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Cloudy', 45: 'Fog', 48: 'Fog',
+    51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 61: 'Rain', 63: 'Rain', 65: 'Rain', 80: 'Showers', 81: 'Showers',
+    82: 'Showers', 71: 'Snow', 73: 'Snow', 75: 'Snow', 95: 'Thunder' };
+  var WX_DEFAULT = { lat: 35.23, lon: 128.89, place: '김해' };
+  var wxNow = { emoji: '🌤️', ko: '대체로 맑음', t: 11 }, wxPlace = WX_DEFAULT.place, wxAt = 0;
+  function wxLabel(code) {
+    var m = WMO[code] || ['🌡️', '날씨'];
+    if (app.lang === 'en') return WMO_EN[code] || m[1];
+    return m[1];
+  }
+  function renderToday() {
+    var d = new Date();
+    var dateStr = app.lang === 'en'
+      ? (EN_DOW[d.getDay()] + ', ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getDate())
+      : ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')');
+    $('#todayDate').textContent = dateStr;
+    var emoji = (WMO[wxNow.code] || ['🌤️'])[0];
+    $('#todayWx').textContent = emoji + ' ' + wxLabel(wxNow.code) + ' ' + wxNow.t + '°';
+    $('#wxPlace').textContent = wxPlace;
+  }
+  function loadWx() {
+    try {
+      var r = localStorage.getItem(LS + '.wx');
+      if (r) { var j = JSON.parse(r);
+        if (j && typeof j.t === 'number' && Date.now() - j.at < 12 * 3600 * 1000) {
+          wxNow = { code: j.code, t: Math.round(j.t) }; wxPlace = j.place || WX_DEFAULT.place; wxAt = j.at; }
+      }
+    } catch (e) {}
+    renderToday();
+    fetchWx(WX_DEFAULT.lat, WX_DEFAULT.lon);
+  }
+  function fetchWx(lat, lon) {
+    if (!window.fetch || navigator.onLine === false) return;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,weather_code&timezone=auto';
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var c = j && j.current;
+        if (!c || typeof c.temperature_2m !== 'number') return;
+        wxNow = { code: c.weather_code, t: Math.round(c.temperature_2m) };
+        wxAt = Date.now(); renderToday();
+        try { localStorage.setItem(LS + '.wx', JSON.stringify({ code: wxNow.code, t: wxNow.t, at: wxAt, place: wxPlace })); } catch (e) {}
+      }).catch(function () {});
+  }
+  $('#todayCard').addEventListener('click', function () {
+    if (!navigator.geolocation) { fetchWx(WX_DEFAULT.lat, WX_DEFAULT.lon); return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var c = p && p.coords; if (!c) return;
+      wxPlace = app.lang === 'en' ? 'here' : '현위치';
+      fetchWx(Math.round(c.latitude * 100) / 100, Math.round(c.longitude * 100) / 100);
+    }, function () { fetchWx(WX_DEFAULT.lat, WX_DEFAULT.lon); }, { timeout: 8000, maximumAge: 600000 });
+  });
+
+  /* ═══════════ 소리 (Web Audio · 첫 손길에 켜짐) ═══════════ */
+  var AC = null, master = null, eng = null, muted = false;
+  function ensureAudio() {
+    if (!app.sound) { muted = true; return; }
+    if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      AC = new C();
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+      var o1 = AC.createOscillator(), o2 = AC.createOscillator();
+      o1.type = 'sawtooth'; o1.frequency.value = 44;
+      o2.type = 'square'; o2.frequency.value = 22;
+      var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 3.5;
+      var g = AC.createGain(); g.gain.value = 0;
+      var g2 = AC.createGain(); g2.gain.value = 0.35;
+      o2.connect(g2); g2.connect(lp); o1.connect(lp);
+      lp.connect(g); g.connect(master);
+      o1.start(); o2.start();
+      eng = { o1: o1, o2: o2, lp: lp, g: g };
+    } catch (e) { AC = null; }
+  }
+  function engineLevel() {
+    if (!eng || !AC) return;
+    var s = Math.abs(app.speed), now = AC.currentTime;
+    var f = 40 + s * 1.9;
+    eng.o1.frequency.setTargetAtTime(f, now, 0.07);
+    eng.o2.frequency.setTargetAtTime(f * 0.5, now, 0.07);
+    eng.lp.frequency.setTargetAtTime(360 + s * 15, now, 0.09);
+    var base = (app.gear === 'P' || app.gear === 'N') ? 0.012 : 0.026;
+    var vol = Math.min(0.075, base + s * 0.00095);
+    if (app.pressed.accel) vol *= 1.35;
+    eng.g.gain.setTargetAtTime(vol, now, 0.12);
+  }
+  function blip(freq, dur, type, vol) {
+    if (!AC || !app.sound) return;
+    try {
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      var now = AC.currentTime, v = vol || 0.05;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(v, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(master); o.start(now); o.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+  function sTick() { blip(1180, 0.045, 'square', 0.035); }
+  function sWarn() { blip(720, 0.12, 'triangle', 0.06); setTimeout(function () { blip(540, 0.15, 'triangle', 0.055); }, 110); }
+  function sGood() { blip(700, 0.09, 'sine', 0.05); setTimeout(function () { blip(1040, 0.12, 'sine', 0.05); }, 85); }
+  function sHorn() {
+    if (!AC || !app.sound) return;
+    try {
+      var now = AC.currentTime;
+      [392, 494].forEach(function (f) {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sawtooth'; o.frequency.value = f;
+        var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.07, now + 0.03);
+        g.gain.setValueAtTime(0.07, now + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        o.connect(lp); lp.connect(g); g.connect(master); o.start(now); o.stop(now + 0.5);
+      });
+      vibrate(30);
+    } catch (e) {}
+  }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  /* ═══════════ 도로 엔진 ═══════════ */
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var VW = 390, VH = 380, DPR = 1;
+  var SEGLEN = 200, ROADW = 2200, CAMH = 1150, DRAW = 108;
+  var CAMD = 1 / Math.tan((100 / 2) * Math.PI / 180);
+  var SKY = [214, 235, 252];
+  var GRASS_A = [122, 196, 142], GRASS_B = [108, 183, 130];
+  var ROAD_A = [105, 112, 123], ROAD_B = [97, 104, 115];
+  var func = {};
+
+  function fitCanvas() {
+    var st = $('#stage'), r = st.getBoundingClientRect();
+    VW = Math.max(240, Math.round(r.width));
+    VH = Math.max(180, Math.round(r.height));
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+    cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  /* 트랙 */
+  var track = [], TLEN = 0, lights = [], signs = [];
+  function segAt(i) { var L = track.length; return track[((i % L) + L) % L]; }
+  function easeIn(a, b, p) { return a + (b - a) * p * p; }
+  function easeOut(a, b, p) { return a + (b - a) * (1 - Math.pow(1 - p, 2)); }
+  function easeInOut(a, b, p) { return a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5); }
+  function addSeg(c) { track.push({ c: c, sp: [], cross: 0, light: null }); }
+  function addRoad(enter, hold, leave, curve) {
+    var i;
+    for (i = 0; i < enter; i++) addSeg(easeIn(0, curve, i / enter));
+    for (i = 0; i < hold; i++) addSeg(curve);
+    for (i = 0; i < leave; i++) addSeg(easeInOut(curve, 0, i / leave));
+  }
+  function buildTrack() {
+    track = [];
+    addRoad(22, 30, 22, 0);
+    addRoad(18, 34, 18, 2.2);
+    addRoad(10, 16, 10, 0);
+    addRoad(18, 32, 18, -2.7);
+    addRoad(20, 38, 20, 0);
+    addRoad(18, 38, 18, 3.2);
+    addRoad(14, 24, 14, -1.5);
+    addRoad(18, 30, 18, 0);
+    TLEN = track.length;
+
+    /* 교차로: 횡단보도 + 신호등 */
+    lights = [];
+    var marks = [72, 196, 322, 452];
+    for (var k = 0; k < marks.length; k++) {
+      var idx = Math.min(marks[k], TLEN - 8);
+      for (var i2 = 0; i2 < 3; i2++) track[(idx + i2) % TLEN].cross = 1;
+      var lo = { idx: idx, off: k * 4.3, per: 16, force: null };
+      track[idx].light = lo;
+      lights.push(lo);
+      track[idx].sp.push({ t: 'light', u: 1.22 });
+    }
+    /* 교통표지판: 한 바퀴에 10종이 다 나오게 자리를 정해 둠 (앞이 1.3 = 오른쪽 길가, -1.3 = 왼쪽) */
+    signs = [];
+    var SIGN_PLAN = [
+      [36, 'limit50', 1.05], [78, 'crosswalk', -1.05], [120, 'slippery', 1.05],
+      [162, 'school', 1.06], [204, 'stop', -1.06], [246, 'nopark', 1.05],
+      [288, 'work', -1.05], [330, 'noover', 1.05], [372, 'nouturn', -1.05],
+      [414, 'oneway', 1.05], [456, 'school', -1.06], [498, 'stop', 1.06]
+    ];
+    for (var sp2 = 0; sp2 < SIGN_PLAN.length; sp2++) {
+      var plan = SIGN_PLAN[sp2];
+      var sIdx = plan[0] % TLEN;
+      track[sIdx].sp.push({ t: 'sign', u: plan[2], v: plan[1] });
+      signs.push({ z0: sIdx * SEGLEN, t: plan[1], seen: null, run: null });
+    }
+    /* 길가 풍경 */
+    for (var i = 0; i < TLEN; i++) {
+      var s = track[i];
+      if (i % 8 === 0) s.sp.push({ t: 'tree', u: (i % 16 === 0 ? -1.34 : 1.34), v: i % 3 });
+      if (i % 8 === 4) s.sp.push({ t: 'tree', u: (i % 16 === 4 ? 1.52 : -1.52), v: (i + 1) % 3 });
+      if (i % 21 === 0) s.sp.push({ t: 'pole', u: (i % 42 === 0 ? -1.1 : 1.1) });
+      if (i % 13 === 0) s.sp.push({ t: 'bush', u: (i % 26 === 0 ? 1.16 : -1.16) });
+      if (i % 71 === 0) s.sp.push({ t: 'block', u: (i % 142 === 0 ? 2.7 : -2.7), v: i % 4 });
+    }
+  }
+
+  function mix(a, b, p) {
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * p) + ',' +
+      Math.round(a[1] + (b[1] - a[1]) * p) + ',' + Math.round(a[2] + (b[2] - a[2]) * p) + ')';
+  }
+  function rr(x, y, w, h, r) {
+    var rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+  function lightState(L, t) {
+    if (L.force) return L.force;
+    var p = ((t + L.off) % L.per + L.per) % L.per;
+    return p < 8 ? 'green' : (p < 10 ? 'yellow' : 'red');
+  }
+
+  /* 하늘·먼 풍경 */
+  var par = 0;
+  function drawSky(hor) {
+    var g = ctx.createLinearGradient(0, 0, 0, hor + 6);
+    g.addColorStop(0, '#8FC9F4'); g.addColorStop(.52, '#CFE9FF'); g.addColorStop(1, '#F2FAFF');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, hor + 8);
+
+    /* 해 */
+    var sx = VW * 0.76 + par * 0.10, sy = hor * 0.30;
+    var sg = ctx.createRadialGradient(sx, sy, 3, sx, sy, Math.max(50, VW * 0.3));
+    sg.addColorStop(0, 'rgba(255,247,210,.95)'); sg.addColorStop(.32, 'rgba(255,238,175,.42)');
+    sg.addColorStop(1, 'rgba(255,238,175,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, Math.max(50, VW * 0.3), 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,224,.95)'; ctx.beginPath(); ctx.arc(sx, sy, VW * 0.045, 0, 6.2832); ctx.fill();
+
+    /* 구름 */
+    var drift = (app.t * 4) % (VW + 200) - 100;
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    cloud(drift - 40 + par * 0.06, hor * 0.22, VW * 0.10);
+    cloud(drift + VW * 0.52 + par * 0.06, hor * 0.15, VW * 0.075);
+    cloud(drift + VW * 0.30 + par * 0.05, hor * 0.62, VW * 0.062);
+
+    /* 먼 산 */
+    var off = par * 0.5;
+    ctx.fillStyle = 'rgba(150,186,206,.55)';
+    ctx.beginPath(); ctx.moveTo(-20, hor + 2);
+    for (var i = 0; i <= 12; i++) {
+      var x = -20 + (VW + 40) * i / 12;
+      var y = hor - 12 - Math.sin(i * 0.9 + 0.6) * 12 - Math.sin(i * 0.31) * 8;
+      ctx.lineTo(x + off, y);
+    }
+    ctx.lineTo(VW + 20, hor + 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(126,170,190,.5)';
+    ctx.beginPath(); ctx.moveTo(-20, hor + 2);
+    for (i = 0; i <= 14; i++) {
+      x = -20 + (VW + 40) * i / 14;
+      y = hor - 3 - Math.abs(Math.sin(i * 1.7 + 1.2)) * 9;
+      ctx.lineTo(x + off * 1.7, y);
+    }
+    ctx.lineTo(VW + 20, hor + 2); ctx.closePath(); ctx.fill();
+
+    /* 먼 도시 */
+    ctx.fillStyle = 'rgba(158,186,206,.62)';
+    for (i = 0; i < 26; i++) {
+      var bx = ((i * 47) % (VW + 60)) - 30 + off * 2.2;
+      var bh = 6 + ((i * 37) % 17);
+      ctx.fillRect(bx, hor - bh, 10 + ((i * 13) % 12), bh + 2);
+    }
+  }
+  function cloud(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 6.2832);
+    ctx.arc(x + r * 0.95, y + r * 0.18, r * 0.74, 0, 6.2832);
+    ctx.arc(x - r * 0.95, y + r * 0.22, r * 0.66, 0, 6.2832);
+    ctx.arc(x + r * 0.15, y - r * 0.5, r * 0.62, 0, 6.2832);
+    ctx.fill();
+  }
+
+  /* 스프라이트 */
+  function drawTree(x, y, k, fog, v) {
+    var h = 1180 * k, w = h * 0.56;
+    if (h < 3) return;
+    ctx.fillStyle = 'rgba(28,54,42,' + (0.16 * (1 - fog)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, w * 0.46), Math.max(1, h * 0.055), 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = mix([104, 78, 54], SKY, fog);
+    ctx.fillRect(x - w * 0.06, y - h * 0.40, w * 0.12, h * 0.40);
+    var tones = [[86, 168, 112], [72, 156, 104], [98, 178, 120]];
+    var tone = tones[(v || 0) % 3];
+    ctx.fillStyle = mix(tone, SKY, fog);
+    ctx.beginPath(); ctx.arc(x, y - h * 0.60, w * 0.40, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - w * 0.25, y - h * 0.44, w * 0.29, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + w * 0.25, y - h * 0.44, w * 0.29, 0, 6.2832); ctx.fill();
+    if (fog < 0.72) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.18 * (1 - fog)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x - w * 0.11, y - h * 0.70, w * 0.15, 0, 6.2832); ctx.fill();
+    }
+  }
+  function drawBush(x, y, k, fog) {
+    var h = 520 * k, w = h * 1.5;
+    if (h < 2) return;
+    ctx.fillStyle = mix([92, 172, 116], SKY, fog);
+    ctx.beginPath(); ctx.ellipse(x, y - h * 0.5, w * 0.5, h * 0.5, 0, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x - w * 0.26, y - h * 0.36, w * 0.30, h * 0.42, 0, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + w * 0.26, y - h * 0.36, w * 0.30, h * 0.42, 0, 0, 6.2832); ctx.fill();
+  }
+  function drawPole(x, y, k, fog) {
+    var h = 2500 * k;
+    if (h < 4) return;
+    ctx.strokeStyle = mix([124, 132, 142], SKY, fog);
+    ctx.lineWidth = Math.max(1, 46 * k);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
+    ctx.lineWidth = Math.max(1, 30 * k);
+    ctx.beginPath(); ctx.moveTo(x, y - h); ctx.quadraticCurveTo(x + 300 * k, y - h - 90 * k, x + 620 * k, y - h - 40 * k); ctx.stroke();
+    ctx.fillStyle = mix([232, 226, 208], SKY, fog);
+    ctx.beginPath(); ctx.ellipse(x + 620 * k, y - h - 40 * k, Math.max(1.2, 90 * k), Math.max(1, 36 * k), 0, 0, 6.2832); ctx.fill();
+    if (fog < 0.6) {
+      var gl = ctx.createRadialGradient(x + 620 * k, y - h - 40 * k, 0, x + 620 * k, y - h - 40 * k, Math.max(6, 220 * k));
+      gl.addColorStop(0, 'rgba(255,246,208,.34)'); gl.addColorStop(1, 'rgba(255,246,208,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x + 620 * k, y - h - 40 * k, Math.max(6, 220 * k), 0, 6.2832); ctx.fill();
+    }
+  }
+  function drawSignSprite(x, y, k, fog, type) {
+    var h = 2250 * k;
+    if (h < 4) return;
+    var s = 560 * k;
+    var top = y - h;
+    ctx.strokeStyle = mix([132, 140, 150], SKY, fog);
+    ctx.lineWidth = Math.max(1, 44 * k);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, top + s * 0.5); ctx.stroke();
+    drawSignFace(ctx, type || 'limit50', x, top, s, fog);
+  }
+
+  /* ── 표지판 얼굴: 도로 위(작게)·도감(크게) 모두 이 한 함수로 그린다 ── */
+  var C_RED = [214, 53, 38], C_YEL = [255, 205, 60], C_BLUE = [38, 104, 198],
+      C_WHITE = [252, 252, 250], C_INK = [24, 32, 44];
+  function inkC(g, rgb, fog) {
+    return fog ? mix(rgb, SKY, fog) : 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+  }
+  function rrg(g, x, y, w, h, r) {
+    var rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    g.beginPath();
+    g.moveTo(x + rad, y);
+    g.lineTo(x + w - rad, y); g.quadraticCurveTo(x + w, y, x + w, y + rad);
+    g.lineTo(x + w, y + h - rad); g.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    g.lineTo(x + rad, y + h); g.quadraticCurveTo(x, y + h, x, y + h - rad);
+    g.lineTo(x, y + rad); g.quadraticCurveTo(x, y, x + rad, y);
+    g.closePath();
+  }
+  function triPath(g, cx, cy, s) {
+    g.beginPath();
+    g.moveTo(cx, cy - s * 1.02);
+    g.lineTo(cx + s * 1.02, cy + s * 0.74);
+    g.lineTo(cx - s * 1.02, cy + s * 0.74);
+    g.closePath();
+  }
+  function octPath(g, cx, cy, r) {
+    g.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var a = Math.PI / 8 + i * Math.PI / 4;
+      var px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+      if (i) g.lineTo(px, py); else g.moveTo(px, py);
+    }
+    g.closePath();
+  }
+  function penPath(g, cx, cy, s) {
+    g.beginPath();
+    g.moveTo(cx, cy - s * 1.06);
+    g.lineTo(cx + s * 0.99, cy - s * 0.20);
+    g.lineTo(cx + s * 0.66, cy + s * 0.97);
+    g.lineTo(cx - s * 0.66, cy + s * 0.97);
+    g.lineTo(cx - s * 0.99, cy - s * 0.20);
+    g.closePath();
+  }
+  var SIGN_PIC = {
+    school: function (g, cx, cy, s, fog) {
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      g.lineWidth = Math.max(1.4, s * 0.34);
+      g.strokeStyle = inkC(g, C_RED, fog);
+      penPath(g, cx, cy, s * 0.93); g.stroke();
+      g.fillStyle = inkC(g, C_YEL, fog); penPath(g, cx, cy, s * 0.93); g.fill();
+      var ink = inkC(g, C_INK, fog);
+      function kid(kx, ky, k) {
+        g.fillStyle = ink;
+        g.beginPath(); g.arc(kx, ky - 0.24 * s * k, 0.115 * s * k, 0, 6.2832); g.fill();
+        rrg(g, kx - 0.105 * s * k, ky - 0.11 * s * k, 0.21 * s * k, 0.24 * s * k, 0.06 * s * k); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(0.8, s * 0.055 * k);
+        g.beginPath(); g.moveTo(kx - 0.045 * s * k, ky + 0.11 * s * k); g.lineTo(kx - 0.115 * s * k, ky + 0.25 * s * k); g.stroke();
+        g.beginPath(); g.moveTo(kx + 0.045 * s * k, ky + 0.11 * s * k); g.lineTo(kx + 0.115 * s * k, ky + 0.25 * s * k); g.stroke();
+      }
+      kid(cx - 0.21 * s, cy - 0.02 * s, 1);
+      kid(cx + 0.22 * s, cy + 0.05 * s, 0.82);
+    },
+    stop: function (g, cx, cy, s, fog) {
+      g.fillStyle = inkC(g, C_RED, fog); octPath(g, cx, cy, s * 0.98); g.fill();
+      g.strokeStyle = inkC(g, C_WHITE, fog); g.lineWidth = Math.max(1, s * 0.10);
+      octPath(g, cx, cy, s * 0.80); g.stroke();
+      if (s > 12) {
+        g.fillStyle = inkC(g, C_WHITE, fog); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '900 ' + Math.round(s * 0.66) + 'px system-ui,sans-serif';
+        g.fillText(app.lang === 'en' ? 'STOP' : '정지', cx, cy + s * 0.04);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+    },
+    nouturn: function (g, cx, cy, s, fog) {
+      g.beginPath(); g.arc(cx, cy, s * 0.98, 0, 6.2832);
+      g.fillStyle = inkC(g, C_RED, fog); g.fill();
+      g.beginPath(); g.arc(cx, cy, s * 0.76, 0, 6.2832);
+      g.fillStyle = inkC(g, C_WHITE, fog); g.fill();
+      g.strokeStyle = inkC(g, C_INK, fog); g.lineWidth = Math.max(1.1, s * 0.15); g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(cx + 0.30 * s, cy + 0.44 * s);
+      g.lineTo(cx + 0.30 * s, cy - 0.04 * s);
+      g.quadraticCurveTo(cx + 0.30 * s, cy - 0.34 * s, cx, cy - 0.34 * s);
+      g.quadraticCurveTo(cx - 0.30 * s, cy - 0.34 * s, cx - 0.30 * s, cy - 0.04 * s);
+      g.lineTo(cx - 0.30 * s, cy + 0.14 * s);
+      g.stroke();
+      g.fillStyle = inkC(g, C_INK, fog);
+      g.beginPath(); g.moveTo(cx - 0.30 * s, cy + 0.40 * s);
+      g.lineTo(cx - 0.46 * s, cy + 0.10 * s); g.lineTo(cx - 0.14 * s, cy + 0.10 * s);
+      g.closePath(); g.fill();
+      g.strokeStyle = inkC(g, C_RED, fog); g.lineWidth = Math.max(1.2, s * 0.17);
+      g.beginPath(); g.moveTo(cx - 0.66 * s, cy + 0.66 * s); g.lineTo(cx + 0.66 * s, cy - 0.66 * s); g.stroke();
+    },
+    oneway: function (g, cx, cy, s, fog) {
+      g.fillStyle = inkC(g, C_BLUE, fog);
+      rrg(g, cx - s * 0.98, cy - s * 0.58, s * 1.96, s * 1.16, s * 0.16); g.fill();
+      g.fillStyle = inkC(g, C_WHITE, fog);
+      rrg(g, cx - s * 0.70, cy - s * 0.115, s * 0.94, s * 0.23, s * 0.06); g.fill();
+      g.beginPath();
+      g.moveTo(cx + 0.21 * s, cy - 0.35 * s); g.lineTo(cx + 0.72 * s, cy);
+      g.lineTo(cx + 0.21 * s, cy + 0.35 * s); g.closePath(); g.fill();
+    },
+    crosswalk: function (g, cx, cy, s, fog) {
+      g.fillStyle = inkC(g, C_BLUE, fog);
+      rrg(g, cx - s * 0.94, cy - s * 0.94, s * 1.88, s * 1.88, s * 0.16); g.fill();
+      g.fillStyle = fog ? mix([210, 228, 248], SKY, fog) : 'rgba(214,232,250,.55)';
+      for (var i = 0; i < 4; i++) rrg(g, cx - 0.66 * s + i * 0.34 * s, cy + 0.30 * s, 0.18 * s, 0.52 * s, 0.05 * s), g.fill();
+      g.fillStyle = inkC(g, C_WHITE, fog);
+      g.beginPath(); g.arc(cx + 0.10 * s, cy - 0.46 * s, 0.15 * s, 0, 6.2832); g.fill();
+      g.lineWidth = Math.max(1.1, s * 0.17); g.strokeStyle = inkC(g, C_WHITE, fog); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx + 0.10 * s, cy - 0.30 * s); g.lineTo(cx - 0.02 * s, cy + 0.06 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx + 0.02 * s, cy - 0.18 * s); g.lineTo(cx + 0.30 * s, cy + 0.02 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx - 0.02 * s, cy + 0.06 * s); g.lineTo(cx + 0.26 * s, cy + 0.42 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx - 0.02 * s, cy + 0.06 * s); g.lineTo(cx - 0.26 * s, cy + 0.40 * s); g.stroke();
+    },
+    slippery: function (g, cx, cy, s, fog) {
+      g.lineJoin = 'round'; g.lineWidth = Math.max(1.4, s * 0.34);
+      g.strokeStyle = inkC(g, C_RED, fog); triPath(g, cx, cy, s * 0.93); g.stroke();
+      g.fillStyle = inkC(g, C_YEL, fog); triPath(g, cx, cy, s * 0.93); g.fill();
+      g.fillStyle = inkC(g, C_INK, fog);
+      rrg(g, cx - 0.42 * s, cy + 0.02 * s, 0.62 * s, 0.22 * s, 0.07 * s); g.fill();
+      rrg(g, cx - 0.30 * s, cy - 0.16 * s, 0.40 * s, 0.18 * s, 0.06 * s); g.fill();
+      g.lineWidth = Math.max(0.9, s * 0.07); g.lineCap = 'round'; g.strokeStyle = inkC(g, C_INK, fog);
+      for (var i = 0; i < 2; i++) {
+        g.beginPath();
+        g.moveTo(cx - 0.34 * s + i * 0.16 * s, cy + 0.34 * s);
+        g.quadraticCurveTo(cx - 0.24 * s + i * 0.16 * s, cy + 0.44 * s, cx - 0.14 * s + i * 0.16 * s, cy + 0.34 * s);
+        g.stroke();
+      }
+    },
+    work: function (g, cx, cy, s, fog) {
+      g.lineJoin = 'round'; g.lineWidth = Math.max(1.4, s * 0.34);
+      g.strokeStyle = inkC(g, C_RED, fog); triPath(g, cx, cy, s * 0.93); g.stroke();
+      g.fillStyle = inkC(g, C_YEL, fog); triPath(g, cx, cy, s * 0.93); g.fill();
+      g.strokeStyle = inkC(g, C_INK, fog); g.fillStyle = inkC(g, C_INK, fog);
+      g.lineWidth = Math.max(1.1, s * 0.10); g.lineCap = 'round';
+      g.beginPath(); g.arc(cx - 0.10 * s, cy - 0.26 * s, 0.11 * s, 0, 6.2832); g.fill();
+      g.beginPath(); g.moveTo(cx - 0.10 * s, cy - 0.14 * s); g.lineTo(cx - 0.10 * s, cy + 0.12 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx - 0.10 * s, cy + 0.12 * s); g.lineTo(cx - 0.28 * s, cy + 0.40 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx - 0.10 * s, cy + 0.12 * s); g.lineTo(cx + 0.08 * s, cy + 0.40 * s); g.stroke();
+      g.lineWidth = Math.max(0.9, s * 0.07);
+      g.beginPath(); g.moveTo(cx - 0.10 * s, cy - 0.06 * s); g.lineTo(cx + 0.34 * s, cy + 0.16 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx + 0.34 * s, cy + 0.16 * s); g.lineTo(cx + 0.46 * s, cy + 0.01 * s); g.stroke();
+    },
+    nopark: function (g, cx, cy, s, fog) {
+      g.beginPath(); g.arc(cx, cy, s * 0.98, 0, 6.2832);
+      g.fillStyle = inkC(g, C_BLUE, fog); g.fill();
+      g.strokeStyle = inkC(g, C_RED, fog); g.lineWidth = Math.max(1.4, s * 0.20);
+      g.beginPath(); g.arc(cx, cy, s * 0.87, 0, 6.2832); g.stroke();
+      g.lineCap = 'round'; g.lineWidth = Math.max(1.4, s * 0.16);
+      g.beginPath(); g.moveTo(cx - 0.60 * s, cy - 0.60 * s); g.lineTo(cx + 0.60 * s, cy + 0.60 * s); g.stroke();
+      g.beginPath(); g.moveTo(cx + 0.60 * s, cy - 0.60 * s); g.lineTo(cx - 0.60 * s, cy + 0.60 * s); g.stroke();
+    },
+    noover: function (g, cx, cy, s, fog) {
+      g.beginPath(); g.arc(cx, cy, s * 0.98, 0, 6.2832);
+      g.fillStyle = inkC(g, C_RED, fog); g.fill();
+      g.beginPath(); g.arc(cx, cy, s * 0.76, 0, 6.2832);
+      g.fillStyle = inkC(g, C_WHITE, fog); g.fill();
+      g.fillStyle = inkC(g, C_RED, fog);
+      rrg(g, cx - 0.58 * s, cy - 0.10 * s, 0.34 * s, 0.34 * s, 0.07 * s); g.fill();
+      rrg(g, cx - 0.52 * s, cy - 0.24 * s, 0.22 * s, 0.18 * s, 0.05 * s); g.fill();
+      g.fillStyle = inkC(g, C_INK, fog);
+      rrg(g, cx + 0.12 * s, cy - 0.10 * s, 0.34 * s, 0.34 * s, 0.07 * s); g.fill();
+      rrg(g, cx + 0.18 * s, cy - 0.24 * s, 0.22 * s, 0.18 * s, 0.05 * s); g.fill();
+      g.fillStyle = inkC(g, C_INK, fog);
+      rrg(g, cx - 0.62 * s, cy + 0.26 * s, 0.26 * s, 0.07 * s, 0.03 * s); g.fill();
+      rrg(g, cx + 0.36 * s, cy + 0.26 * s, 0.26 * s, 0.07 * s, 0.03 * s); g.fill();
+    },
+    limit50: function (g, cx, cy, s, fog) {
+      g.beginPath(); g.arc(cx, cy, s * 0.98, 0, 6.2832);
+      g.fillStyle = inkC(g, C_RED, fog); g.fill();
+      g.beginPath(); g.arc(cx, cy, s * 0.78, 0, 6.2832);
+      g.fillStyle = inkC(g, C_WHITE, fog); g.fill();
+      if (s > 10) {
+        g.fillStyle = inkC(g, C_INK, fog); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '900 ' + Math.round(s * 0.82) + 'px system-ui,sans-serif';
+        g.fillText('50', cx, cy + s * 0.05);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+    }
+  };
+  function drawSignFace(g, type, cx, cy, s, fog) {
+    if (s < 1.2) return;
+    var fn = SIGN_PIC[type] || SIGN_PIC.limit50;
+    try { fn(g, cx, cy, s, fog || 0); } catch (e) {}
+  }
+  function drawBlock(x, y, k, fog, v) {
+    var h = (1900 + (v || 0) * 480) * k, w = h * 1.25;
+    if (h < 5) return;
+    var b = mix([176, 196, 210], SKY, fog);
+    ctx.fillStyle = b; ctx.fillRect(x - w / 2, y - h, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.30 * (1 - fog)).toFixed(3) + ')';
+    ctx.fillRect(x - w / 2, y - h, w, Math.max(1, h * 0.06));
+    if (w > 26) {
+      ctx.fillStyle = mix([120, 150, 172], SKY, fog);
+      var cols = 3, rows = Math.max(2, Math.round(h / (w * 0.4)));
+      for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) {
+        ctx.fillRect(x - w / 2 + w * (0.12 + i * 0.28), y - h + h * (0.14 + j * (0.78 / rows)),
+          w * 0.15, Math.max(1, h * 0.06));
+      }
+    }
+  }
+  function drawLightSprite(x, y, k, fog, st) {
+    var h = 3300 * k;
+    if (h < 6) return;
+    ctx.strokeStyle = mix([116, 124, 134], SKY, fog);
+    ctx.lineWidth = Math.max(1, 52 * k);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
+    /* 가로 팔 */
+    ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x - 620 * k, y - h + 40 * k); ctx.stroke();
+    var hx = x - 620 * k, hy = y - h + 40 * k;
+    var bw = Math.max(3, 220 * k), bh = Math.max(4, 560 * k);
+    ctx.fillStyle = mix([38, 48, 58], SKY, fog * 0.6);
+    rr(hx - bw / 2, hy, bw, bh, Math.max(1, bw * 0.28)); ctx.fill();
+    var lamp = [[hx, hy + bh * 0.18, '#FF4B3E', st === 'red'],
+                [hx, hy + bh * 0.5, '#FFC24A', st === 'yellow'],
+                [hx, hy + bh * 0.82, '#3BE07C', st === 'green']];
+    for (var i = 0; i < 3; i++) {
+      var L = lamp[i], r = Math.max(1, bw * 0.30);
+      ctx.fillStyle = L[3] ? L[2] : mix([60, 68, 78], SKY, fog * 0.7);
+      ctx.beginPath(); ctx.arc(L[0], L[1], r, 0, 6.2832); ctx.fill();
+      if (L[3] && fog < 0.55) {
+        var gl = ctx.createRadialGradient(L[0], L[1], 0, L[0], L[1], r * 4);
+        gl.addColorStop(0, 'rgba(255,255,255,.42)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(L[0], L[1], r * 4, 0, 6.2832); ctx.fill();
+      }
+    }
+  }
+  function drawCarSprite(x, y, k, fog, col, rear) {
+    var h = 720 * k, w = h * 1.15;
+    if (h < 3) return;
+    ctx.fillStyle = 'rgba(20,32,46,' + (0.24 * (1 - fog)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, w * 0.55, Math.max(1, h * 0.10), 0, 0, 6.2832); ctx.fill();
+    var body = mix(col, SKY, fog * 1.05);
+    /* 아래 차체 */
+    ctx.fillStyle = body;
+    rr(x - w / 2, y - h * 0.72, w, h * 0.62, Math.max(1.5, h * 0.16)); ctx.fill();
+    /* 지붕 */
+    ctx.fillStyle = mix([Math.round(col[0] * 0.86), Math.round(col[1] * 0.88), Math.round(col[2] * 0.9)], SKY, fog);
+    rr(x - w * 0.33, y - h, w * 0.66, h * 0.42, Math.max(1.5, h * 0.14)); ctx.fill();
+    /* 유리 */
+    ctx.fillStyle = 'rgba(226,242,255,' + (0.86 * (1 - fog * 0.8)).toFixed(3) + ')';
+    rr(x - w * 0.27, y - h * 0.95, w * 0.54, h * 0.22, Math.max(1, h * 0.06)); ctx.fill();
+    /* 바퀴 */
+    ctx.fillStyle = mix([30, 34, 40], SKY, fog);
+    ctx.fillRect(x - w * 0.50, y - h * 0.18, w * 0.13, h * 0.18);
+    ctx.fillRect(x + w * 0.37, y - h * 0.18, w * 0.13, h * 0.18);
+    if (rear) {
+      ctx.fillStyle = 'rgba(255,74,58,.95)';
+      ctx.fillRect(x - w * 0.44, y - h * 0.60, w * 0.16, h * 0.11);
+      ctx.fillRect(x + w * 0.28, y - h * 0.60, w * 0.16, h * 0.11);
+      if (app.pressed.brake && fog < 0.7) {
+        ctx.fillStyle = 'rgba(255,60,40,.32)';
+        ctx.beginPath(); ctx.arc(x - w * 0.36, y - h * 0.55, w * 0.16, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + w * 0.36, y - h * 0.55, w * 0.16, 0, 6.2832); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255,250,214,.95)';
+      ctx.fillRect(x - w * 0.44, y - h * 0.58, w * 0.17, h * 0.10);
+      ctx.fillRect(x + w * 0.27, y - h * 0.58, w * 0.17, h * 0.10);
+    }
+  }
+
+  /* 앞차·마주 오는 차 */
+  var CARCOLS = [[214, 84, 72], [58, 122, 196], [230, 232, 236], [92, 104, 120], [232, 176, 62], [76, 168, 140]];
+  var cars = [];
+  function resetCars() {
+    cars = [];
+    var i;
+    for (i = 0; i < 3; i++) {
+      cars.push({ u: i === 1 ? 0.75 : 0.25, z: app.pos + 11000 + i * 13000, v: 620 + Math.random() * 280,
+        rear: true, col: CARCOLS[(i * 2 + 1) % 6] });
+    }
+    for (i = 0; i < 4; i++) {
+      cars.push({ u: i % 2 === 0 ? -0.25 : -0.75, z: app.pos + 14000 + i * 11000, v: -1650 - Math.random() * 550,
+        rear: false, col: CARCOLS[(i * 3 + 2) % 6] });
+    }
+  }
+
+  /* ═══════════ 렌더 ═══════════ */
+  function render() {
+    var L = track.length;
+    var base = Math.floor(app.pos / SEGLEN);
+    var pct = (app.pos - base * SEGLEN) / SEGLEN;
+    var x = 0, dx = -segAt(base).c * pct;
+    var hor = VH * 0.455;
+    var f = VW * 0.5;
+    var camX = app.playerX * ROADW;
+    var vis = [], frame = [];
+    var farSX = VW / 2;
+
+    ctx.clearRect(0, 0, VW, VH);
+    drawSky(hor);
+
+    for (var n = 1; n < DRAW; n++) {
+      var idx = base + n;
+      var sg = segAt(idx);
+      var dz1 = idx * SEGLEN - app.pos;
+      var dz2 = dz1 + SEGLEN;
+      var fo = Math.min(0.96, Math.pow(n / DRAW, 1.42));
+      var alt = (Math.floor(idx / 3) % 2 === 0);
+      if (dz2 < 80) { x += dx; dx += sg.c; continue; }
+      var sc1 = CAMD / Math.max(80, dz1);
+      var sc2 = CAMD / dz2;
+      var sx1 = VW / 2 + sc1 * (x - camX) * f;
+      var sx2 = VW / 2 + sc2 * (x + dx - camX) * f;
+      var w1 = sc1 * ROADW * f, w2 = sc2 * ROADW * f;
+      var y1 = hor + sc1 * CAMH * f, y2 = hor + sc2 * CAMH * f;
+      frame[n] = { sx: sx1, y: y1, w: w1, sc: sc1, dz: dz1 };
+      if (n === Math.floor(DRAW * 0.72)) farSX = sx1;
+      if (y2 >= y1) { x += dx; dx += sg.c; continue; }
+
+      /* 잔디 (길 양옆만 — 길 위에 초록 줄이 남지 않도록) */
+      ctx.fillStyle = mix(alt ? GRASS_A : GRASS_B, SKY, fo);
+      var el1 = sx1 - w1 * 1.06, el2 = sx2 - w2 * 1.06;
+      var er1 = sx1 + w1 * 1.06, er2 = sx2 + w2 * 1.06;
+      if (el1 > -40 || el2 > -40) poly(0, y1 + 1, el1, y1 + 1, el2, y2, 0, y2);
+      if (er1 < VW + 40 || er2 < VW + 40) poly(VW, y1 + 1, er1, y1 + 1, er2, y2, VW, y2);
+
+      /* 길가 잔디 결 (길 경계를 또렷하게) */
+      ctx.fillStyle = mix([96, 172, 118], SKY, fo);
+      band(sx1, w1, sx2, w2, y1 + 1, y2, -1.16, -1.06);
+      band(sx1, w1, sx2, w2, y1 + 1, y2, 1.06, 1.16);
+
+      /* 길 어깨 */
+      ctx.fillStyle = mix([134, 142, 150], SKY, fo);
+      poly(el1, y1 + 1, er1, y1 + 1, er2, y2, el2, y2);
+
+      /* 아스팔트 */
+      ctx.fillStyle = mix(alt ? ROAD_A : ROAD_B, SKY, fo);
+      poly(sx1 - w1, y1 + 1, sx1 + w1, y1 + 1, sx2 + w2, y2, sx2 - w2, y2);
+
+      /* 바깥 흰 선 */
+      ctx.fillStyle = mix([240, 246, 252], SKY, fo * 0.9);
+      band(sx1, w1, sx2, w2, y1, y2, 0.94, 0.985);
+
+      /* 중앙 이중 노란선 */
+      ctx.fillStyle = mix([244, 198, 78], SKY, fo);
+      band(sx1, w1, sx2, w2, y1, y2, -0.045, -0.018);
+      band(sx1, w1, sx2, w2, y1, y2, 0.018, 0.045);
+
+      /* 차선 점선 */
+      if (Math.floor(idx / 3) % 2 === 0) {
+        ctx.fillStyle = mix([246, 250, 255], SKY, fo * 0.95);
+        band(sx1, w1, sx2, w2, y1, y2, -0.512, -0.492);
+        band(sx1, w1, sx2, w2, y1, y2, 0.492, 0.512);
+      }
+
+      /* 횡단보도 */
+      if (sg.cross) {
+        ctx.fillStyle = mix([250, 252, 255], SKY, fo * 0.92);
+        for (var b = 0; b < 8; b++) {
+          var u1 = -0.93 + b * 0.235, u2 = u1 + 0.13;
+          band(sx1, w1, sx2, w2, y1, y2, u1, u2);
+        }
+      }
+
+      /* 스프라이트 수집 */
+      if (sg.sp.length || sg.light) {
+        for (var s2 = 0; s2 < sg.sp.length; s2++) {
+          var spr = sg.sp[s2];
+          if (spr.t === 'light' && (!sg.light || dz1 < 3000)) continue;
+          vis.push({ spr: spr, x: sx1 + spr.u * w1, y: y1, k: sc1 * f, fog: fo, dz: dz1,
+            st: sg.light ? lightState(sg.light, app.t) : null });
+        }
+      }
+      x += dx; dx += sg.c;
+    }
+
+    /* 차량 */
+    for (var c = 0; c < cars.length; c++) {
+      var car = cars[c];
+      var cdz = car.z - app.pos;
+      if (cdz < 1150 || cdz > DRAW * SEGLEN * 0.95) continue;
+      var nn = Math.round(cdz / SEGLEN);
+      if (nn < 1 || nn >= DRAW) continue;
+      var fr = frame[nn];
+      if (!fr) continue;
+      vis.push({ spr: { t: 'car', rear: car.rear, col: car.col }, x: fr.sx + car.u * fr.w, y: fr.y,
+        k: fr.sc * f, fog: Math.min(0.95, Math.pow(nn / DRAW, 1.3)), dz: cdz, st: null });
+    }
+
+    vis.sort(function (a, b) { return b.dz - a.dz; });
+    for (var i = 0; i < vis.length; i++) {
+      var o = vis[i], sp = o.spr;
+      if (sp.t === 'tree') drawTree(o.x, o.y, o.k, o.fog, sp.v);
+      else if (sp.t === 'bush') drawBush(o.x, o.y, o.k, o.fog);
+      else if (sp.t === 'pole') drawPole(o.x, o.y, o.k, o.fog);
+      else if (sp.t === 'sign') drawSignSprite(o.x, o.y, o.k, o.fog, sp.v);
+      else if (sp.t === 'block') drawBlock(o.x, o.y, o.k, o.fog, sp.v);
+      else if (sp.t === 'light') drawLightSprite(o.x, o.y, o.k, o.fog, o.st);
+      else if (sp.t === 'car') drawCarSprite(o.x, o.y, o.k, o.fog, sp.col, sp.rear);
+    }
+
+    /* 먼지·속도감 (아주 옅게) */
+    if (Math.abs(app.speed) > 40) {
+      var a = Math.min(0.16, (Math.abs(app.speed) - 40) / 200);
+      ctx.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      for (var k2 = 0; k2 < 5; k2++) {
+        var lx = VW * (0.12 + k2 * 0.19), ly = VH * (0.62 + ((k2 * 7) % 5) * 0.05);
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 3, ly + 26); ctx.stroke();
+      }
+    }
+
+    /* 유리 느낌 비네트 */
+    var vg = ctx.createRadialGradient(VW / 2, VH * 0.52, VH * 0.34, VW / 2, VH * 0.52, VH * 0.94);
+    vg.addColorStop(0, 'rgba(8,18,30,0)'); vg.addColorStop(1, 'rgba(8,18,30,.34)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
+
+    par += ((farSX - VW / 2) * 0.16 - par) * 0.06;
+  }
+  function poly(a, b, c, d, e, f2, g, h) {
+    ctx.beginPath();
+    ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f2); ctx.lineTo(g, h);
+    ctx.closePath(); ctx.fill();
+  }
+  function band(sx1, w1, sx2, w2, y1, y2, u1, u2) {
+    ctx.beginPath();
+    ctx.moveTo(sx1 + u1 * w1, y1); ctx.lineTo(sx1 + u2 * w1, y1);
+    ctx.lineTo(sx2 + u2 * w2, y2); ctx.lineTo(sx2 + u1 * w2, y2);
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* ═══════════ 경고·알림 ═══════════ */
+  var bannerEl = $('#banner'), bannerTimer = null, lastWarn = {};
+  function notify(msg, kind) {
+    bannerEl.textContent = msg;
+    bannerEl.className = 'banner show ' + (kind || '');
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { bannerEl.className = 'banner ' + (kind || ''); }, kind === 'good' ? 1500 : 2200);
+  }
+  function warn(key, msg, penalty) {
+    var now = app.t;
+    if (lastWarn[key] && now - lastWarn[key] < 4.5) return;
+    lastWarn[key] = now;
+    notify(msg, 'bad');
+    sWarn(); vibrate(55);
+    addScore(-penalty);
+  }
+  function addScore(n) {
+    app.score = clamp(app.score + n, 0, 100);
+    renderScore();
+  }
+  /* 칭찬 별: 점수는 100점이 천장이라 넘칠 땐 별로 따로 쌓아요 (표지판 잘 지킬 때마다 ⭐+1) */
+  function addStar(msg) {
+    app.stars++;
+    addScore(1);
+    renderStars();
+    savePrefs();
+    if (msg) notify(msg, 'good');
+    sGood(); vibrate(22);
+  }
+  function renderStars() {
+    var w = $('#starChip');
+    if (!w) return;
+    w.hidden = app.stars <= 0;
+    $('#starNum').textContent = app.stars;
+  }
+  function renderScore() {
+    $('#scoreNum').textContent = app.score;
+    var chip = $('#scoreChip');
+    chip.classList.remove('tick');
+    void chip.offsetWidth;
+    chip.classList.add('tick');
+  }
+
+  /* ═══════════ 계기판 UI ═══════════ */
+  var needle = $('#needle'), arcFg = $('#arcFg'), ARC = 175.9;
+  var shownSpeed = -1, shownDist = -1;
+  function renderDash() {
+    var v = Math.abs(app.speed);
+    if (Math.abs(v - shownSpeed) > 0.4) {
+      shownSpeed = v;
+      $('#spdTxt').textContent = Math.round(v);
+      var frac = clamp(v / 80, 0, 1);
+      arcFg.setAttribute('stroke-dashoffset', (ARC * (1 - frac)).toFixed(1));
+      needle.setAttribute('transform', 'rotate(' + (-120 + 240 * frac).toFixed(1) + ' 60 62)');
+    }
+    if (Math.abs(app.dist - shownDist) >= 1) {
+      shownDist = app.dist;
+      var m = Math.round(app.dist);
+      $('#distTxt').textContent = (app.lang === 'en' ? 'trip ' : '주행 ') +
+        (m >= 1000 ? (m / 1000).toFixed(2) + ' km' : m + ' m');
+    }
+  }
+  function renderGear() {
+    $$('.gbtn').forEach(function (b) {
+      var on = b.getAttribute('data-gear') === app.gear;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function renderBlink() {
+    $('#blinkL').classList.toggle('on', app.blink === -1);
+    $('#blinkR').classList.toggle('on', app.blink === 1);
+    $('#blinkL').setAttribute('aria-pressed', String(app.blink === -1));
+    $('#blinkR').setAttribute('aria-pressed', String(app.blink === 1));
+  }
+  function renderTilt() {
+    var b = $('#tiltBtn');
+    b.classList.toggle('on', app.tilt);
+    b.setAttribute('aria-pressed', String(app.tilt));
+    $('#tiltTxt').textContent = app.tilt ? t('tiltOn') : t('tilt');
+  }
+  function renderSub() {
+    $('#subTxt').textContent = app.hasDriven ? t('sub') : t('coach');
+  }
+
+  /* ═══════════ 조작 ═══════════ */
+  function setGear(g) {
+    if (g === 'P' && Math.abs(app.speed) > 4) { notify(t('shiftLock'), 'warn'); return; }
+    if (g === 'R' && app.speed > 5) { notify(t('shiftLock'), 'warn'); return; }
+    if (g === 'D' && app.speed < -4) { notify(t('shiftLock'), 'warn'); return; }
+    var prev = app.gear;
+    app.gear = g;
+    if (g === 'P') app.speed = 0;
+    /* 주차에서 출발할 때 잡고 있는 자세를 핸들 0점으로 — 기울기 핸들이 한쪽으로 쏠리지 않게 */
+    if (g === 'D' && prev === 'P' && app.tilt && tilt.ready) tilt.base = tilt.raw;
+    if (g === 'D' && !app.hasDriven) { app.hasDriven = true; savePrefs(); renderSub(); }
+    renderGear();
+    blip(g === 'D' ? 620 : 400, 0.06, 'square', 0.05);
+    updateEngineSoon();
+  }
+  $$('.gbtn').forEach(function (b) {
+    b.addEventListener('click', function () { ensureAudio(); setGear(b.getAttribute('data-gear')); });
+  });
+  function toggleBlink(dir) {
+    app.blink = app.blink === dir ? 0 : dir;
+    renderBlink(); sTick(); vibrate(12);
+  }
+  $('#blinkL').addEventListener('click', function () { ensureAudio(); toggleBlink(-1); });
+  $('#blinkR').addEventListener('click', function () { ensureAudio(); toggleBlink(1); });
+
+  var holdsByPid = {};
+  function hold(el, onName, onStart) {
+    var active = false;
+    function down(e) {
+      if (e && e.preventDefault && e.pointerType !== 'mouse') e.preventDefault();
+      if (active) return;
+      active = true;
+      holdsByPid[e.pointerId] = up;
+      el.classList.add('on');
+      el.setAttribute('aria-pressed', 'true');
+      app.pressed[onName] = true;
+      ensureAudio();
+      if (onStart) onStart();
+    }
+    function up() {
+      if (!active) return;
+      active = false;
+      el.classList.remove('on');
+      el.setAttribute('aria-pressed', 'false');
+      app.pressed[onName] = false;
+    }
+    el.addEventListener('pointerdown', function (e) { try { el.setPointerCapture(e.pointerId); } catch (err) {} down(e); });
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    return { up: up };
+  }
+  hold($('#pedalAccel'), 'accel');
+  hold($('#pedalBrake'), 'brake');
+  hold($('#steerL'), 'left');
+  hold($('#steerR'), 'right');
+
+  /* 핸들 드래그 + 경적 */
+  var wheelBox = $('#wheelBox'), hubBtn = $('#hubBtn');
+  var dragStart = 0, dragBase = 0, dragMoved = 0, dragT0 = 0, hornCandidate = false;
+  wheelBox.addEventListener('pointerdown', function (e) {
+    ensureAudio();
+    try { wheelBox.setPointerCapture(e.pointerId); } catch (err) {}
+    app.dragging = true; dragStart = e.clientX; dragBase = app.drag; dragMoved = 0;
+    dragT0 = performance.now();
+    hornCandidate = (e.target === hubBtn || hubBtn.contains(e.target));
+  });
+  wheelBox.addEventListener('pointermove', function (e) {
+    if (!app.dragging) return;
+    var dx = e.clientX - dragStart;
+    dragMoved = Math.max(dragMoved, Math.abs(dx));
+    app.drag = clamp(dragBase + dx / 66, -1, 1);
+  });
+  function endDrag(e) {
+    if (!app.dragging) return;
+    app.dragging = false;
+    if (hornCandidate && dragMoved < 8 && performance.now() - dragT0 < 500) sHorn();
+    hornCandidate = false;
+  }
+  wheelBox.addEventListener('pointerup', endDrag);
+  wheelBox.addEventListener('pointercancel', endDrag);
+  wheelBox.addEventListener('lostpointercapture', endDrag);
+  hubBtn.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  /* 기울기 */
+  var tilt = { base: null, raw: 0, ready: false };
+  function tiltValue() {
+    if (!app.tilt || !tilt.ready) return null;
+    var v = tilt.raw - tilt.base;
+    var dz = 0.10;
+    if (Math.abs(v) < dz) return 0;
+    return clamp((v - (v > 0 ? dz : -dz)) / (1 - dz), -1, 1);
+  }
+  function onOrient(e) {
+    if (e.gamma === null || e.gamma === undefined) return;
+    tilt.raw = clamp(e.gamma / 26, -1, 1);
+    if (tilt.base === null) tilt.base = tilt.raw;
+    tilt.ready = true;
+  }
+  function attachTilt(silent) {
+    window.addEventListener('deviceorientation', onOrient, true);
+    app.tilt = true; tilt.ready = false; tilt.base = null;
+    renderTilt();
+    if (!silent) { notify(t('tOn'), 'good'); blip(880, 0.08, 'sine', 0.05); }
+    setTimeout(function () {
+      if (!tilt.ready) { notify(t('tNo'), 'warn'); tilt.base = tilt.raw || 0; }
+    }, 1400);
+  }
+  function enableTilt() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (st) {
+          if (st === 'granted') attachTilt();
+          else notify(t('tDenied'), 'warn');
+        }).catch(function () { notify(t('tDenied'), 'warn'); });
+      } else if (typeof DeviceOrientationEvent !== 'undefined' || 'ondeviceorientation' in window) {
+        attachTilt();
+      } else {
+        notify(t('tNo'), 'warn');
+      }
+    } catch (e) { notify(t('tNo'), 'warn'); }
+  }
+  $('#tiltBtn').addEventListener('click', function () {
+    ensureAudio();
+    if (app.tilt) {
+      app.tilt = false; renderTilt();
+      window.removeEventListener('deviceorientation', onOrient, true);
+      blip(420, 0.07, 'sine', 0.045);
+    } else enableTilt();
+  });
+
+  /* ═══════════ 지나가다 배우는 표지판 ═══════════ */
+  function eduSign(s) {
+    var S = SIGN[s.t];
+    if (!S) return;
+    notify(S.emoji + ' ' + signName(s.t) + ' — ' + signMean(s.t), 'edu');
+    blip(780, 0.06, 'sine', 0.045);
+  }
+  var LOOPLEN = 0;
+  function checkSigns() {
+    if (!signs.length) return;
+    if (!LOOPLEN) LOOPLEN = TLEN * SEGLEN;
+    for (var i = 0; i < signs.length; i++) {
+      var s = signs[i];
+      var z = s.z0 + Math.floor((app.pos - s.z0) / LOOPLEN) * LOOPLEN;
+      if (z - app.pos < -1800) z += LOOPLEN;
+      var ahead = z - app.pos;
+      /* ① 다가오면 1줄 교육 배너 (같은 표지판은 한 바퀴에 한 번) */
+      if (ahead > 0 && ahead < 7200 && s.seen !== z) {
+        s.seen = z; eduSign(s);
+        s.run = { z: z, warned: false, stopped: false };
+      }
+      var r = (s.run && s.run.z === z) ? s.run : null;
+      if (!r) continue;
+      /* ② 어린이 보호구역: 시속 30 안팎으로 지나면 칭찬 */
+      if (s.t === 'school') {
+        if (app.pos > z - 420 && app.pos < z + 1700 && Math.abs(app.speed) > 33 && !r.warned) {
+          r.warned = true;
+          notify(t('wSchool'), 'bad'); sWarn(); vibrate(50); addScore(-3);
+        }
+        if (app.pos >= z + 1700) {
+          if (!r.warned) addStar(t('gSchool'));
+          s.run = null;
+        }
+      } else if (s.t === 'stop') {
+        /* ③ 일시정지: 앞에서 완전히 멈췄다 출발하면 칭찬 */
+        if (app.pos > z - 1200 && Math.abs(app.speed) < 3) r.stopped = true;
+        if (app.pos >= z + 280) {
+          if (r.stopped) addStar(t('gStop'));
+          else { notify(t('wStop'), 'bad'); sWarn(); vibrate(50); addScore(-3); }
+          s.run = null;
+        }
+      } else if (app.pos >= z + 600) {
+        s.run = null;
+      }
+    }
+  }
+
+  /* ═══════════ 주행 계산 ═══════════ */
+  function steerTarget() {
+    if (app.pressed.left) return -1;
+    if (app.pressed.right) return 1;
+    if (app.dragging) return app.drag;
+    if (Math.abs(app.drag) > 0.001) return app.drag;
+    var tv = tiltValue();
+    if (tv !== null) return tv;
+    return 0;
+  }
+  var engineTick = 0;
+  var lastSave = 0;
+  function updateEngineSoon() {}
+
+  function step(dt) {
+    app.t += dt;
+    var s = app.speed;
+    var accel = app.pressed.accel, brake = app.pressed.brake;
+
+    if (app.gear === 'D') {
+      if (accel) s += (19 - s * 0.16) * dt;
+      if (brake) s -= 78 * dt;
+      s = Math.max(0, s);
+    } else if (app.gear === 'R') {
+      if (accel) s -= (14 - Math.abs(s) * 0.35) * dt;
+      if (brake) s += 78 * dt;
+      s = Math.min(0, s);
+    } else if (app.gear === 'N') {
+      if (brake) s -= 62 * dt;
+    } else {
+      var st = 150 * dt;
+      s = Math.abs(s) <= st ? 0 : s - Math.sign(s) * st;
+    }
+    if (!accel && app.gear !== 'P') {
+      var drag = app.gear === 'N' ? 8 : 5.5;
+      if (s > 0) s = Math.max(0, s - drag * dt);
+      else if (s < 0) s = Math.min(0, s + drag * dt);
+    }
+    if (s > 72) s = 72;
+    if (s < -14) s = -14;
+    app.speed = s;
+
+    app.pos += s * 24 * dt;
+    app.dist += Math.abs(s) / 3.6 * dt;
+    if (app.dist > best.dist) {
+      best.dist = app.dist;
+      if (app.t - lastSave > 6) { lastSave = app.t; savePrefs(); }
+    }
+
+    /* 조향 */
+    var target = steerTarget();
+    app.steer += (target - app.steer) * Math.min(1, dt * 10);
+    if (!app.dragging && Math.abs(app.drag) > 0.001) app.drag *= Math.max(0, 1 - dt * 3.4);
+    if (Math.abs(app.drag) < 0.004) app.drag = 0;
+
+    var grip = Math.min(1, Math.abs(s) / 16);
+    if (Math.abs(s) > 0.5) app.playerX += app.steer * dt * 0.34 * grip * (s < 0 ? -1 : 1);
+    /* 커브에서 밀리는 느낌 */
+    var curve = segAt(Math.floor(app.pos / SEGLEN)).c;
+    if (Math.abs(s) > 10) app.playerX -= curve * Math.abs(s) * dt * 0.0009;
+    /* 길 밖으로 나가면 턱에 살짝 밀려 돌아옴 */
+    if (app.playerX > 0.94) app.playerX -= (app.playerX - 0.94) * Math.min(1, dt * 2.6);
+    app.playerX = clamp(app.playerX, -0.42, 0.99);
+
+    /* 차선·중앙선 */
+    if (Math.abs(s) > 6) {
+      if (app.playerX < 0.055) warn('center', t('wCenter'), 3);
+      else if (app.playerX > 0.9) warn('lane', t('wLane'), 2);
+    }
+    var lane = app.playerX < 0.62 ? 0 : 1;
+    if (lane !== app.lane) {
+      var dir = lane > app.lane ? 1 : -1;
+      if (app.blink === dir) { addScore(1); notify(t('gBlink'), 'good'); sGood(); }
+      else { warn('blink', t('wBlink'), 2); }
+      app.lane = lane;
+    }
+
+    /* 속도 초과 */
+    if (s > 50) warn('speed', t('wSpeed'), 2);
+
+    /* 신호 위반 */
+    for (var i = 0; i < lights.length; i++) {
+      var L = lights[i], per = TLEN * SEGLEN;
+      var k = Math.floor((app.pos - L.idx * SEGLEN) / per);
+      var lz = L.idx * SEGLEN + k * per;
+      if (app.lastPos < lz && app.pos >= lz && Math.abs(s) > 6) {
+        if (lightState(L, app.t) === 'red') warn('red', t('wRed'), 12);
+      } else if (app.pos < lz - per * 0.5) { /* noop */ }
+    }
+    app.lastPos = app.pos;
+
+    /* 표지판 교육·보호구역·일시정지 */
+    checkSigns();
+
+    /* 차량 */
+    var closest = null;
+    for (i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      c.z += c.v * dt;
+      if (c.v < 0 && c.z < app.pos - 2600) { c.z = app.pos + 24000 + Math.random() * 14000; c.u = Math.random() < 0.5 ? -0.25 : -0.75; }
+      if (c.v > 0 && c.z - app.pos < -1500) { c.z = app.pos + 18000 + Math.random() * 16000; c.u = Math.random() < 0.45 ? 0.25 : 0.75; }
+      if (c.v > 0) {
+        var gap = c.z - app.pos;
+        if (gap > 0 && gap < 2600) {
+          var sameLane = Math.abs(c.u - app.playerX) < 0.28;
+          if (sameLane && (!closest || gap < closest.gap)) closest = { gap: gap, c: c };
+        }
+      }
+    }
+    if (closest) {
+      if (closest.gap < 1500 && s > 8) {
+        warn('car', t('wCar'), 2);
+        app.speed = Math.min(app.speed, Math.max(0, closest.c.v / 24 - 2));
+      }
+    }
+  }
+
+  /* ═══════════ 기울기 핸들 그림 ═══════════ */
+  var wheelTurn = $('#wheelTurn'), shownSteer = 99;
+  function renderWheel() {
+    var deg = app.steer * 118;
+    if (Math.abs(deg - shownSteer) < 0.4) return;
+    shownSteer = deg;
+    wheelTurn.setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' 50 50)');
+  }
+
+  /* ═══════════ 신호 HUD ═══════════ */
+  var sigChip = $('#sigChip'), sigDot = $('#sigDot'), sigTxt = $('#sigTxt'), sigShown = '';
+  function renderSignal() {
+    var best2 = null;
+    for (var i = 0; i < lights.length; i++) {
+      var L = lights[i], per = TLEN * SEGLEN;
+      var k = Math.floor((app.pos - L.idx * SEGLEN) / per);
+      var z = L.idx * SEGLEN + k * per;
+      if (z - app.pos < -260) z += per;
+      var ahead = z - app.pos;
+      if (!best2 || ahead < best2.ahead) best2 = { L: L, ahead: ahead };
+    }
+    if (!best2 || best2.ahead > 3600) { if (sigShown !== '') { sigChip.hidden = true; sigShown = ''; } return; }
+    var st = lightState(best2.L, app.t);
+    if (st === sigShown) return;
+    sigShown = st;
+    sigChip.hidden = false;
+    sigChip.className = 'chip sigchip ' + (st === 'red' ? 'red' : st === 'green' ? 'green' : 'yellow');
+    sigDot.textContent = st === 'red' ? '🔴' : st === 'green' ? '🟢' : '🟡';
+    sigTxt.textContent = st === 'red' ? t('sigRed') : st === 'green' ? t('sigGreen') : t('sigYellow');
+  }
+
+  /* ═══════════ 반복 ═══════════ */
+  var lastT = 0, blinkPhase = 0;
+  function loop(ts) {
+    if (!lastT) lastT = ts;
+    var dt = Math.min(0.05, (ts - lastT) / 1000);
+    lastT = ts;
+    if (dt > 0 && !openSheet) step(dt);
+    render();
+    renderDash();
+    renderWheel();
+    renderSignal();
+    engineLevel();
+    if (app.blink !== 0) {
+      blinkPhase += dt;
+      if (blinkPhase > 0.46) { blinkPhase = 0; if (app.sound) sTick(); }
+    } else blinkPhase = 0;
+    requestAnimationFrame(loop);
+  }
+
+  /* ═══════════ 한/EN · 소리 · 공유 · 설치 ═══════════ */
+  function applyLang() {
+    document.documentElement.lang = app.lang;
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n'); if (T[app.lang][k]) el.textContent = T[app.lang][k];
+    });
+    $$('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html'); if (T[app.lang][k]) el.innerHTML = T[app.lang][k];
+    });
+    $$('[data-i18n-aria]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-aria'); if (T[app.lang][k]) el.setAttribute('aria-label', T[app.lang][k]);
+    });
+    $('#langBtn').textContent = app.lang === 'ko' ? 'EN' : '한';
+    document.title = app.lang === 'ko' ? '🚗 와글링 운전연습' : '🚗 Wagle Drive Practice';
+    shownDist = -1;
+    renderToday(); renderTilt(); renderSub(); renderBest(); renderStars();
+    if (openSheet === $('#licSheet')) renderLic();
+  }
+  $('#langBtn').addEventListener('click', function () {
+    app.lang = app.lang === 'ko' ? 'en' : 'ko';
+    savePrefs(); applyLang(); blip(660, 0.06, 'sine', 0.04);
+  });
+  function renderSound() {
+    $('#sndBtn').textContent = app.sound ? '🔊' : '🔇';
+    $('#sndBtn').setAttribute('aria-pressed', String(app.sound));
+    if (master) master.gain.value = app.sound ? 0.9 : 0;
+  }
+  $('#sndBtn').addEventListener('click', function () {
+    app.sound = !app.sound; savePrefs(); renderSound();
+    if (app.sound) { ensureAudio(); blip(760, 0.07, 'sine', 0.05); }
+  });
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).then(function () { return true; }).catch(function () { return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  $('#shareBtn').addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    var data = { title: t('shareTitle'), text: t('shareText'), url: url };
+    if (navigator.share) {
+      try {
+        navigator.share(data).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyText(url).then(function (ok) {
+            notify(ok ? (app.lang === 'en' ? 'Link copied — paste it anywhere.' : '링크를 복사했어요. 붙여넣어 보내 주세요!') : '—', 'good');
+          });
+        });
+        return;
+      } catch (e) {}
+    }
+    copyText(url).then(function (ok) {
+      notify(ok ? (app.lang === 'en' ? 'Link copied — paste it anywhere.' : '공유 기능이 없어 링크를 복사했어요!') : '—', 'good');
+    });
+  });
+
+  /* 팝업 */
+  var openSheet = null;
+  function showSheet(el) {
+    el.hidden = false; openSheet = el;
+    try { history.pushState({ sheet: 1 }, ''); } catch (e) {}
+  }
+  function hideSheet() {
+    if (!openSheet) return;
+    openSheet.hidden = true; openSheet = null;
+  }
+  window.addEventListener('popstate', function () { hideSheet(); });
+  $('#infoBtn').addEventListener('click', function () { renderBest(); showSheet($('#helpSheet')); });
+  $('#helpClose').addEventListener('click', function () { hideSheet(); if (history.state && history.state.sheet) { try { history.back(); } catch (e) {} } });
+  $('#installClose').addEventListener('click', function () { hideSheet(); if (history.state && history.state.sheet) { try { history.back(); } catch (e) {} } });
+  $('#helpSheet').addEventListener('click', function (e) { if (e.target === $('#helpSheet')) hideSheet(); });
+  $('#installGuide').addEventListener('click', function (e) { if (e.target === $('#installGuide')) hideSheet(); });
+
+  /* ═══════════ 📘 면허 이론: 표지판 도감 · 핵심 퀴즈 ═══════════ */
+  var lic = { tab: 'signs', qi: 0, correct: 0, pick: -1, done: false };
+
+  function signCardHTML(id) {
+    var S = SIGN[id];
+    return '<div class="sgCard">' +
+      '<canvas class="sgFace" width="116" height="116" data-sign="' + id + '" aria-hidden="true"></canvas>' +
+      '<div class="sgTxt"><b>' + S.emoji + ' ' + signName(id) + '</b>' +
+      '<span>' + signMean(id) + '</span></div></div>';
+  }
+  function renderSignsTab() {
+    var h = '<p class="qzNote" style="margin:.5rem 0 .2rem;font-size:.74rem;font-weight:800;color:#9FB4C7;line-height:1.45">' +
+      t('licSignsLead') + '</p>';
+    for (var gi = 0; gi < SIGN_GROUP.length; gi++) {
+      var grp = SIGN_GROUP[gi];
+      h += '<div class="sgGroup"><b>' + (app.lang === 'en' ? grp.en : grp.ko) + '</b><i></i></div>';
+      for (var oi = 0; oi < SIGN_ORDER.length; oi++) {
+        if (SIGN[SIGN_ORDER[oi]].g === grp.id) h += signCardHTML(SIGN_ORDER[oi]);
+      }
+    }
+    return h;
+  }
+  function paintSignFaces() {
+    $$('.sgFace').forEach(function (c) {
+      var g2 = c.getContext('2d');
+      g2.setTransform(1, 0, 0, 1, 0, 0);
+      g2.clearRect(0, 0, c.width, c.height);
+      drawSignFace(g2, c.getAttribute('data-sign'), 58, 58, 46, 0);
+    });
+  }
+  function renderQuizTab() {
+    var n = QUIZ.length;
+    if (lic.done) {
+      var msg = t('qzDoneTitle').replace('{n}', n).replace('{c}', lic.correct);
+      var bestTxt = best.quiz > 0
+        ? '<p>' + t('qzBest').replace('{n}', best.quiz) + '</p>' : '';
+      return '<div class="qzDone"><p class="big">' + msg + '</p>' + bestTxt +
+        '<p>' + t('qzRetry') + '</p>' +
+        '<button type="button" class="qzNext" data-act="again">' + t('qzAgain') + '</button></div>';
+    }
+    var q = QUIZ[lic.qi], opts = app.lang === 'en' ? q.oe : q.o;
+    var h = '<div class="qzTop"><span>' + (lic.qi + 1) + ' / ' + n + '</span>' +
+      '<span>' + t('qzRightShort') + ' <b>' + lic.correct + '</b></span></div>';
+    h += '<div class="qzBar"><i style="width:' + Math.round((lic.qi + (lic.pick >= 0 ? 1 : 0)) / n * 100) + '%"></i></div>';
+    h += '<p class="qzQ">' + (app.lang === 'en' ? q.en : q.ko) + '</p><div class="qzOpts">';
+    for (var i = 0; i < opts.length; i++) {
+      var cls = 'qzOpt';
+      if (lic.pick >= 0) {
+        if (i === q.a) cls += ' right';
+        else if (i === lic.pick) cls += ' wrong';
+      }
+      h += '<button type="button" class="' + cls + '" data-act="pick" data-i="' + i + '"' +
+        (lic.pick >= 0 ? ' disabled' : '') + '>' + opts[i] + '</button>';
+    }
+    h += '</div>';
+    if (lic.pick >= 0) {
+      h += '<p class="qzX">' + (app.lang === 'en' ? q.en2 : q.ko2) + '</p>';
+      h += '<button type="button" class="qzNext" data-act="next">' +
+        (lic.qi + 1 >= n ? t('qzSeeResult') : t('qzNext')) + '</button>';
+    }
+    return h;
+  }
+  function renderLic() {
+    var body = $('#licBody');
+    body.innerHTML = lic.tab === 'signs' ? renderSignsTab() : renderQuizTab();
+    if (lic.tab === 'signs') paintSignFaces();
+    $('#licTabSigns').classList.toggle('on', lic.tab === 'signs');
+    $('#licTabQuiz').classList.toggle('on', lic.tab === 'quiz');
+    $('#licTabSigns').setAttribute('aria-selected', String(lic.tab === 'signs'));
+    $('#licTabQuiz').setAttribute('aria-selected', String(lic.tab === 'quiz'));
+    body.scrollTop = 0;
+  }
+  function resetQuiz() { lic.qi = 0; lic.correct = 0; lic.pick = -1; lic.done = false; }
+  function finishQuiz() {
+    if (lic.correct > best.quiz) { best.quiz = lic.correct; savePrefs(); }
+  }
+  $$('.licTab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lic.tab = b.getAttribute('data-tab');
+      renderLic(); sTick();
+    });
+  });
+  $('#licBody').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'pick') {
+      if (lic.pick >= 0) return;
+      var i = +b.getAttribute('data-i');
+      lic.pick = i;
+      if (i === QUIZ[lic.qi].a) { lic.correct++; sGood(); vibrate(18); } else { sWarn(); vibrate(35); }
+      renderLic();
+    } else if (act === 'next') {
+      if (lic.qi + 1 >= QUIZ.length) { lic.done = true; finishQuiz(); }
+      else { lic.qi++; lic.pick = -1; }
+      renderLic();
+    } else if (act === 'again') {
+      resetQuiz(); renderLic();
+    }
+  });
+  $('#licBtn').addEventListener('click', function () {
+    ensureAudio(); sTick();
+    renderLic(); showSheet($('#licSheet'));
+  });
+  $('#licClose').addEventListener('click', function () {
+    hideSheet(); if (history.state && history.state.sheet) { try { history.back(); } catch (e) {} }
+  });
+  $('#licSheet').addEventListener('click', function (e) { if (e.target === $('#licSheet')) hideSheet(); });
+
+  function renderBest() {
+    function fmt(m0) { var m = Math.round(m0); return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : m + ' m'; }
+    var label = app.lang === 'en'
+      ? 'Best ' + fmt(best.dist) + ' · now ' + fmt(app.dist) + ' · safety ' + app.score
+      : '최고 주행 ' + fmt(best.dist) + ' · 이번 ' + fmt(app.dist) + ' · 안전 ' + app.score;
+    $('#bestTxt').textContent = label;
+  }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  $('#installBtn').addEventListener('click', function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        notify(app.lang === 'en' ? 'Already open from your home screen!' : '이미 홈 화면에서 열고 있어요!', 'good');
+        return;
+      }
+    } catch (e) {}
+    if (deferred) {
+      var dp = deferred; deferred = null;
+      try {
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then) dp.userChoice.then(function (r) {
+          notify(r && r.outcome === 'accepted'
+            ? (app.lang === 'en' ? 'Adding to your home screen!' : '홈 화면에 추가하는 중이에요!')
+            : (app.lang === 'en' ? 'Tap again anytime.' : '언제든 다시 눌러 주세요.'), 'good');
+        }).catch(function () {});
+        return;
+      } catch (e) {}
+    }
+    showSheet($('#installGuide'));
+  });
+
+  $('#resetBtn').addEventListener('click', function () {
+    if (app.dist > best.dist) best.dist = app.dist;
+    best.score = Math.max(best.score, app.score);
+    app.pos = 0; app.lastPos = 0; app.speed = 0; app.gear = 'P'; app.blink = 0;
+    app.playerX = 0.25; app.lane = 0; app.steer = 0; app.drag = 0; app.dist = 0;
+    app.score = 100; lastWarn = {};
+    for (var si = 0; si < signs.length; si++) { signs[si].seen = null; signs[si].run = null; }
+    resetCars(); savePrefs();
+    renderGear(); renderBlink(); renderScore(); shownDist = -1; shownSpeed = -1;
+    hideSheet(); notify(t('resetDone'), 'good');
+  });
+
+  /* ═══════════ 시작 ═══════════ */
+  buildTrack();
+  resetCars();
+  fitCanvas();
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(function () { fitCanvas(); }).observe($('#stage')); } catch (e) {}
+  } else {
+    window.addEventListener('resize', fitCanvas);
+  }
+  window.addEventListener('resize', function () { setTimeout(fitCanvas, 60); });
+  window.addEventListener('orientationchange', function () { setTimeout(fitCanvas, 200); });
+
+  applyLang();
+  renderSound();
+  renderGear(); renderBlink(); renderScore(); renderTilt();
+  loadWx();
+  requestAnimationFrame(loop);
+
+  /* 안드로이드 등 권한 창이 없는 기기: 기울기 신호가 실제로 오는지 살짝 엿보고 자동으로 켬
+     (아이폰은 사용자가 '기울기' 버튼을 눌러야 권한을 물어볼 수 있어서 자동 켜지 않음) */
+  (function probeTilt() {
+    try {
+      if (typeof DeviceOrientationEvent === 'undefined') return;
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
+      var done = false;
+      function probe(e) {
+        if (done || e.gamma === null || e.gamma === undefined) return;
+        done = true;
+        window.removeEventListener('deviceorientation', probe, true);
+        if (!app.tilt) attachTilt(true);
+      }
+      window.addEventListener('deviceorientation', probe, true);
+      setTimeout(function () {
+        if (!done) window.removeEventListener('deviceorientation', probe, true);
+      }, 4000);
+    } catch (e) {}
+  })();
+
+  /* 홈 화면 설치를 위해 앱 껍데기만 캐시하는 가벼운 서비스 워커 (실패해도 앱은 그대로) */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+    });
+  }
+
+  /* 테스트·점검용 작은 손잡이 */
+  window.__drive = {
+    app: app, notify: notify, setGear: setGear,
+    setTilt: function (g) { tilt.raw = clamp(g / 26, -1, 1); tilt.ready = true; if (tilt.base === null) tilt.base = 0; },
+    state: function () {
+      return { gear: app.gear, speed: app.speed, playerX: app.playerX, steer: app.steer,
+        dist: app.dist, score: app.score, tilt: app.tilt, blink: app.blink, pos: app.pos };
+    },
+    attachTilt: attachTilt,
+    lights: lights,
+    signs: signs,
+    lic: lic,
+    openLic: function (tab) { lic.tab = tab || 'signs'; renderLic(); showSheet($('#licSheet')); },
+    setLight: function (i, st) { lights[i].force = st; }
+  };
+  document.body.setAttribute('data-ready', '1');
+
+  /* 백그라운드에서 돌아오면 시간 튐 방지 + 손을 뗀 걸 놓쳤을 때 안전하게 해제 */
+  document.addEventListener('visibilitychange', function () {
+    lastT = 0;
+    if (document.hidden) { releaseAll(); savePrefs(); }
+  });
+  function releaseAll() {
+    ['accel', 'brake', 'left', 'right'].forEach(function (k) { app.pressed[k] = false; });
+    $$('.pedal, .steerBtn').forEach(function (el) {
+      el.classList.remove('on'); el.setAttribute('aria-pressed', 'false');
+    });
+    app.dragging = false;
+    holdsByPid = {};
+  }
+  window.addEventListener('blur', releaseAll);
+  window.addEventListener('pointerup', function (e) {
+    var up = holdsByPid[e.pointerId];
+    if (up) { up(); delete holdsByPid[e.pointerId]; }
+  }, true);
+  window.addEventListener('pointercancel', function (e) {
+    var up = holdsByPid[e.pointerId];
+    if (up) { up(); delete holdsByPid[e.pointerId]; }
+  }, true);
+})();
+</script>
+</body>
+</html>
