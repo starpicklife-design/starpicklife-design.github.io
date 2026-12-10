@@ -46,10 +46,13 @@ a{color:var(--accent)}
 .btxt{min-width:0}
 .btxt h1{font-size:1.24rem;line-height:1.2;font-weight:900}
 .btxt p{font-size:.78rem;color:var(--ink2);font-weight:800;margin-top:.15rem}
-.tools{display:flex;gap:.4rem;flex-wrap:wrap;max-width:46rem;margin:.6rem auto 0}
-.toolbtn{min-height:2.6rem;padding:0 .85rem;border-radius:999px;background:#fff;border:1px solid var(--line);
-  font-weight:900;font-size:.86rem;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:.2rem}
+.tools{display:flex;gap:.35rem;flex-wrap:wrap;max-width:46rem;margin:.6rem auto 0}
+.toolbtn{min-height:2.6rem;padding:0 .72rem;border-radius:999px;background:#fff;border:1px solid var(--line);
+  font-weight:900;font-size:.84rem;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:.2rem}
 .toolbtn:active{transform:translateY(1px)}
+.toolbtn[hidden]{display:none}
+.mtbacktop{background:var(--brown);color:#FFE9A8;border-color:var(--brown);box-shadow:0 2px 0 #4A2F1C}
+.mtbacktop:active{transform:translateY(1px)}
 
 /* ── 첫 화면 ──────────────────────────── */
 main#scr-lib{padding:.9rem .9rem 2rem;max-width:46rem;margin:0 auto}
@@ -432,6 +435,24 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 .gbtitles{flex:1;min-width:0}
 .gbtitles b{display:block;font-size:1.06rem;font-weight:900;line-height:1.2;color:#33251B}
 .gbtitles span{display:block;font-size:.72rem;font-weight:800;color:var(--ink2);margin-top:.1rem}
+.mttop{padding:calc(.5rem + env(safe-area-inset-top)) .8rem .5rem}
+.mttop .gbtitles b{font-size:1.12rem;display:flex;align-items:baseline;gap:.35rem}
+.mtcount{font-size:.8rem;font-weight:900;color:#8A4318;margin:0}
+.mtquick{margin:.1rem 0 .8rem;border:2px solid #E9B98C;background:#FFF8EC;border-radius:.95rem;padding:.7rem .65rem .6rem}
+.mtquick[hidden]{display:none}
+.mtqhead{margin:0 0 .3rem;font-size:.95rem;font-weight:900;color:#8A4318}
+.mtqlab{display:block;font-size:.82rem;font-weight:900;color:#6B5745;margin:.45rem 0 .25rem}
+.mtqin{display:block;width:100%;min-height:3.2rem;border:2px solid #C8AC82;border-radius:.8rem;background:#fff;
+  padding:.4rem .7rem;font-size:1.02rem;font-weight:800;line-height:1.3;color:#251911}
+.mtqin::placeholder{font-size:.9rem;color:#9C856C;font-weight:800}
+.mtqin:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(217,162,39,.2)}
+.mtqnote{margin:.45rem 0 0;font-size:.8rem;font-weight:800;line-height:1.45;color:#7A6350}
+.mtqbtns{display:flex;gap:.45rem;margin-top:.6rem}
+.mtqsave{flex:1;min-height:3.2rem;border-radius:.8rem;background:var(--brown);color:#FFE9B0;font-weight:900;font-size:1rem}
+.mtqsave:active{background:var(--brown2)}
+.mtqclose{flex:none;min-width:5.2rem;min-height:3.2rem;border-radius:.8rem;background:#fff;border:2px solid #E0C89A;
+  font-weight:900;font-size:.95rem;color:#6B5745}
+.mtqclose:active{background:#FFF6DF}
 .gbwrap{max-width:46rem;margin:0 auto;padding:.7rem .9rem 0}
 .gbtabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:.15rem 0 .6rem}
 .gbtab{flex:none;min-height:2.9rem;padding:0 .8rem;border-radius:999px;background:#fff;border:1.5px solid var(--line);
@@ -533,6 +554,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     </div>
   </div>
   <div class="tools">
+    <button type="button" class="toolbtn mtbacktop" id="mtBackTop" hidden data-i18n="mtBack">← 노래방</button>
     <button type="button" class="toolbtn" id="btnLang" aria-label="English">🌐 EN</button>
     <button type="button" class="toolbtn" id="installBtn" aria-haspopup="dialog" data-i18n="instPill">📲 설치</button>
     <button type="button" class="toolbtn" id="shareBtn" data-i18n="sharePill">📤 공유</button>
@@ -845,18 +867,30 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 </section>
 
 <section id="scr-mytrot" hidden aria-label="나의 애창곡">
-  <div class="gbtop">
-    <button type="button" class="gbback" id="mtBack" data-i18n="mtBack">← 노래방</button>
+  <div class="gbtop mttop">
     <div class="gbtitles">
-      <b>🎤 <span data-i18n="mtTitle">나의 애창곡</span></b>
-      <span id="mtSub" data-i18n="mtSub">저장한 노래로 큰 가사와 함께 불러요</span>
+      <b>🎤 <span data-i18n="mtTitle">나의 애창곡</span><span class="mtcount" id="mtSub"></span></b>
     </div>
   </div>
   <div class="gbwrap">
-    <button type="button" class="mtaddbig" id="mtAddFound">
+    <button type="button" class="mtaddbig" id="mtAddFound" aria-expanded="false" aria-controls="mtQuick">
       <span aria-hidden="true">➕</span>
-      <span data-i18n="mtAddFound">검색해서 찾은 노래·가사 넣기</span>
+      <span data-i18n="mtAddFound">노래 제목·채널 바로 추가</span>
     </button>
+    <div class="mtquick" id="mtQuick" hidden>
+      <p class="mtqhead" data-i18n="mtQuickHead">➕ 노래·채널 바로 추가</p>
+      <label class="mtqlab" for="mtAddTitle" data-i18n="mtQuickTitleLabel">노래 제목 또는 가수</label>
+      <input class="mtqin" id="mtAddTitle" type="text" maxlength="60" autocomplete="off"
+        autocapitalize="off" enterkeyhint="next" placeholder="예: 남자라는 이유로" data-i18n-ph="mtQuickTitlePh" />
+      <label class="mtqlab" for="mtAddUrl" data-i18n="mtQuickUrlLabel">노래·유튜브 채널 주소 (선택)</label>
+      <input class="mtqin" id="mtAddUrl" type="url" inputmode="url" maxlength="500" autocomplete="off"
+        autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="https://..." data-i18n-ph="mtQuickUrlPh" />
+      <p class="mtqnote" data-i18n="mtQuickNote">제목만 넣어도 저장돼요. 가사는 나중에 ✏️ 버튼으로 넣을 수 있어요.</p>
+      <div class="mtqbtns">
+        <button type="button" class="mtqsave" id="mtQuickSave" data-i18n="mtQuickSave">저장</button>
+        <button type="button" class="mtqclose" id="mtQuickClose" data-i18n="mtQuickClose">닫기</button>
+      </div>
+    </div>
     <div id="mtList"></div>
     <p class="gbnote" data-i18n="mtNote">찾은 노래·채널·가사를 저장하면 여기 모여요. 이 폰에만 저장돼요.</p>
   </div>
@@ -1104,7 +1138,15 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       mtTitle: '나의 애창곡',
       mtSubEmpty: '저장한 노래·가사로 따라 불러요',
       mtSubN: '{n}곡 · 내가 저장한 노래·가사로 불러요',
-      mtAddFound: '검색해서 찾은 노래·가사 넣기',
+      mtAddFound: '노래 제목·채널 바로 추가',
+      mtQuickHead: '➕ 노래·채널 바로 추가',
+      mtQuickTitleLabel: '노래 제목 또는 가수',
+      mtQuickTitlePh: '예: 남자라는 이유로',
+      mtQuickUrlLabel: '노래·유튜브 채널 주소 (선택)',
+      mtQuickUrlPh: 'https://...',
+      mtQuickNote: '제목만 넣어도 저장돼요. 가사는 나중에 ✏️ 버튼으로 넣을 수 있어요.',
+      mtQuickSave: '저장',
+      mtQuickClose: '닫기',
       mtSub: '저장한 노래로 큰 가사와 함께 불러요',
       mtNote: '찾은 노래·채널·가사를 저장하면 여기 모여요. 이 폰에만 저장돼요.',
       mtEmptyTitle: '아직 저장한 노래가 없어요',
@@ -1276,7 +1318,15 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       mtTitle: 'My Favourite Songs',
       mtSubEmpty: 'Sing along with the songs you saved',
       mtSubN: '{n} songs · sing along with what you saved',
-      mtAddFound: 'Add a song or lyrics you found',
+      mtAddFound: 'Add a title or channel right here',
+      mtQuickHead: '➕ Add a song or channel',
+      mtQuickTitleLabel: 'Song title or singer',
+      mtQuickTitlePh: 'e.g. My Way',
+      mtQuickUrlLabel: 'Link to the song or YouTube channel (optional)',
+      mtQuickUrlPh: 'https://...',
+      mtQuickNote: 'A title alone is enough. Add lyrics later with the ✏️ button.',
+      mtQuickSave: 'Save',
+      mtQuickClose: 'Close',
       mtSub: 'Sing along with big lyrics from your saved songs',
       mtNote: 'Save a song, channel or lyrics and it gathers here. Saved on this phone only.',
       mtEmptyTitle: 'Nothing saved yet',
@@ -2059,6 +2109,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     $('#scr-mytrot').hidden = name !== 'mytrot';
     $('#scr-gsong').hidden = name !== 'gsong';
     $('#scr-saved').hidden = name !== 'saved';
+    var mtBack = $('#mtBackTop');
+    if (mtBack) mtBack.hidden = name !== 'mytrot';
     document.body.classList.toggle('locked', name === 'play' || name === 'gsong');
     if (name !== 'play') { stopMedia(); }
     if (name === 'lib') { renderLib(); window.scrollTo(0, 0); }
@@ -3893,7 +3945,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     var box = $('#mtList');
     if (!box) return;
     var sub = $('#mtSub');
-    if (sub) sub.textContent = saved.list.length ? t('mtSubN', { n: saved.list.length }) : t('mtSub');
+    if (sub) sub.textContent = saved.list.length ? '· ' + t('songCount', { n: saved.list.length }) : '';
     if (!saved.list.length) {
       box.innerHTML = '<div class="mtempty">' +
         '<b>' + esc(t('mtEmptyTitle')) + '</b>' +
@@ -3901,7 +3953,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         '<button type="button" class="mtadd" id="mtAdd">' + esc(t('mtAddBtn')) + '</button>' +
       '</div>';
       var add = $('#mtAdd');
-      if (add) add.addEventListener('click', goSaveForm);
+      if (add) add.addEventListener('click', function () { openMtQuick(true); });
       return;
     }
     box.innerHTML = saved.list.map(function (x, i) {
@@ -3927,6 +3979,45 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     if (push !== false) { try { history.pushState({ scr: 'mytrot' }, ''); } catch (e) {} }
     renderMyTrot();
     showScreen('mytrot');
+  }
+
+  /* ➕ 나의 애창곡 화면 안에서 제목·채널만 바로 추가 */
+  function openMtQuick(open) {
+    var box = $('#mtQuick');
+    if (!box) return;
+    var on = (typeof open === 'boolean') ? open : box.hidden;
+    box.hidden = !on;
+    var b = $('#mtAddFound');
+    if (b) { b.hidden = !!on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    if (on) {
+      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      setTimeout(function () { try { $('#mtAddTitle').focus({ preventScroll: true }); } catch (e) {} }, 260);
+    } else {
+      var ti = $('#mtAddTitle'), ui = $('#mtAddUrl');
+      if (ti) ti.value = '';
+      if (ui) ui.value = '';
+    }
+  }
+
+  function addSavedQuick() {
+    var tEl = $('#mtAddTitle'), uEl = $('#mtAddUrl');
+    var title = String((tEl && tEl.value) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var rawUrl = String((uEl && uEl.value) || '').trim();
+    if (!title && !rawUrl) { toast(t('savedNeedAny')); try { (tEl || uEl).focus(); } catch (e) {} return; }
+    var url = '';
+    if (rawUrl) {
+      url = normUrl(rawUrl);
+      if (!url) { toast(t('saveBadUrl')); try { uEl.focus(); } catch (e) {} return; }
+    }
+    if (saved.list.length >= SAVE_MAX) { toast(t('saveFull', { n: SAVE_MAX })); return; }
+    if (!title) title = t('saveDefaultTitle', { n: nextSavedNo() });
+    saved.list.unshift({ t: title, u: url, l: '', ts: Date.now() });
+    saveSaved();
+    renderSaved();
+    renderMyTrot();
+    updateMyTrotHome();
+    openMtQuick(false);
+    toast(t('savedOk'));
   }
 
   function goSaveSec() {
@@ -3970,8 +4061,17 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
   var mtOpenEl = $('#mtOpen');
   if (mtOpenEl) mtOpenEl.addEventListener('click', function () { openMyTrot(true); });
   var mtAddFoundEl = $('#mtAddFound');
-  if (mtAddFoundEl) mtAddFoundEl.addEventListener('click', goSaveForm);
-  var mtBackEl = $('#mtBack');
+  if (mtAddFoundEl) mtAddFoundEl.addEventListener('click', function () { openMtQuick(); });
+  var mtQuickSaveEl = $('#mtQuickSave');
+  if (mtQuickSaveEl) mtQuickSaveEl.addEventListener('click', addSavedQuick);
+  var mtQuickCloseEl = $('#mtQuickClose');
+  if (mtQuickCloseEl) mtQuickCloseEl.addEventListener('click', function () { openMtQuick(false); });
+  ['#mtAddTitle', '#mtAddUrl'].forEach(function (sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSavedQuick(); } });
+  });
+  var mtBackEl = $('#mtBackTop');
   if (mtBackEl) mtBackEl.addEventListener('click', function () { try { history.back(); } catch (e) { showLib(false); } });
   var mtListEl = $('#mtList');
   if (mtListEl) {
