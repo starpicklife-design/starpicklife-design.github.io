@@ -392,6 +392,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 .mtadd{min-height:3.7rem;width:100%;border-radius:.9rem;background:#B4451C;color:#FFF6E4;
   font-weight:900;font-size:1.04rem;box-shadow:0 3px 0 #7E2E10;touch-action:manipulation}
 .mtadd:active{transform:translateY(2px);box-shadow:0 1px 0 #7E2E10}
+.mtaddbig{width:100%;display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:3.7rem;
+  margin:0 0 .7rem;padding:.5rem .7rem;border-radius:1rem;background:#FFE9C2;border:2.5px solid #D9A64B;
+  color:#7A4A12;font-size:1.04rem;font-weight:900;line-height:1.3;box-shadow:0 2px 0 #E9D4A6;
+  touch-action:manipulation;word-break:keep-all}
+.mtaddbig:active{transform:translateY(1px);box-shadow:none;background:#FFDCA0}
 .mtrow{display:flex;gap:.4rem;align-items:stretch;margin-bottom:.5rem}
 .mtrow .gbsong{margin-bottom:0;flex:1;min-width:0}
 .mtedit{flex:none;width:3.4rem;border-radius:1rem;background:#FFF4EE;border:1.5px solid #E08B62;
@@ -797,6 +802,10 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     </div>
   </div>
   <div class="gbwrap">
+    <button type="button" class="mtaddbig" id="mtAddFound">
+      <span aria-hidden="true">➕</span>
+      <span data-i18n="mtAddFound">검색해서 찾은 노래·가사 넣기</span>
+    </button>
     <div id="mtList"></div>
     <p class="gbnote" data-i18n="mtNote">찾은 노래·채널·가사를 저장하면 여기 모여요. 이 폰에만 저장돼요.</p>
   </div>
@@ -1037,6 +1046,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       mtTitle: '내트롯 따라부르기',
       mtSubEmpty: '저장한 노래·가사로 따라 불러요',
       mtSubN: '{n}곡 · 내가 저장한 노래·가사로 불러요',
+      mtAddFound: '검색해서 찾은 노래·가사 넣기',
       mtSub: '저장한 노래로 큰 가사와 함께 불러요',
       mtNote: '찾은 노래·채널·가사를 저장하면 여기 모여요. 이 폰에만 저장돼요.',
       mtEmptyTitle: '아직 저장한 노래가 없어요',
@@ -1201,6 +1211,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       mtTitle: 'Sing along with My Trot',
       mtSubEmpty: 'Sing along with the songs you saved',
       mtSubN: '{n} songs · sing along with what you saved',
+      mtAddFound: 'Add a song or lyrics you found',
       mtSub: 'Sing along with big lyrics from your saved songs',
       mtNote: 'Save a song, channel or lyrics and it gathers here. Saved on this phone only.',
       mtEmptyTitle: 'Nothing saved yet',
@@ -3761,7 +3772,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         '<button type="button" class="mtadd" id="mtAdd">' + esc(t('mtAddBtn')) + '</button>' +
       '</div>';
       var add = $('#mtAdd');
-      if (add) add.addEventListener('click', goSaveSec);
+      if (add) add.addEventListener('click', goSaveForm);
       return;
     }
     box.innerHTML = saved.list.map(function (x, i) {
@@ -3799,6 +3810,29 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     }, 320);
   }
 
+  /* 내트롯 화면 → 첫 화면 ‘찾은 노래·채널·가사 저장’ 입력칸으로 (언제나 확실하게) */
+  function goSaveForm() {
+    var st = null;
+    try { st = history.state; } catch (e) {}
+    if (route && route.scr === 'mytrot') {
+      if (st && st.scr) { try { history.back(); } catch (e) { showLib(false); } }
+      else { showLib(false); }
+    } else {
+      showLib(false);
+    }
+    setTimeout(function () {
+      if (route && route.scr === 'mytrot') { try { showLib(false); } catch (e) {} }
+      var inp = $('#saveTitleInput'), sec = $('#saveSec');
+      var target = inp || sec;
+      if (!target) return;
+      try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
+      setTimeout(function () {
+        if (!inp) return;
+        try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+      }, 420);
+    }, 420);
+  }
+
   function goEditSaved(i) {
     try { history.back(); } catch (e) { showLib(false); }
     setTimeout(function () { startSaveEdit(i); }, 380);
@@ -3806,6 +3840,8 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 
   var mtOpenEl = $('#mtOpen');
   if (mtOpenEl) mtOpenEl.addEventListener('click', function () { openMyTrot(true); });
+  var mtAddFoundEl = $('#mtAddFound');
+  if (mtAddFoundEl) mtAddFoundEl.addEventListener('click', goSaveForm);
   var mtBackEl = $('#mtBack');
   if (mtBackEl) mtBackEl.addEventListener('click', function () { try { history.back(); } catch (e) { showLib(false); } });
   var mtListEl = $('#mtList');
