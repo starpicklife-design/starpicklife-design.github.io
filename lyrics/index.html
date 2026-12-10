@@ -162,8 +162,8 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .quicklead{margin:.3rem 0 .65rem;font-size:.9rem;font-weight:800;line-height:1.45;color:#7A6350}
 /* 가수 묶음 고르는 필터 탭(칩) */
 .qfilters{display:flex;flex-wrap:wrap;gap:.35rem;margin:.7rem 0 .1rem}
-.qf{min-height:2.4rem;padding:.2rem .62rem;border-radius:999px;background:#fff;border:2px solid #E2C89F;
-  font-size:.86rem;font-weight:900;line-height:1.2;color:#6B5745;box-shadow:0 1px 0 #E6D2AC;
+.qf{min-height:2.4rem;padding:.2rem .4rem;border-radius:999px;background:#fff;border:2px solid #E2C89F;
+  font-size:.84rem;font-weight:900;line-height:1.2;color:#6B5745;box-shadow:0 1px 0 #E6D2AC;
   white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .qf:active{background:#FFF6DF}
 .qf.on{background:var(--brown);border-color:var(--brown);color:#FFE9B0;box-shadow:0 2px 0 #4A2F1C}
@@ -628,6 +628,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         <button type="button" class="qf on" data-qf="all" aria-pressed="true" data-i18n="qfAll">전체</button>
         <button type="button" class="qf" data-qf="singer" aria-pressed="false" data-i18n="qfSinger">인기가수</button>
         <button type="button" class="qf" data-qf="trot" aria-pressed="false" data-i18n="qfTrot">요즘트롯</button>
+        <button type="button" class="qf" data-qf="ballad" aria-pressed="false" data-i18n="qfBallad">발라드</button>
         <button type="button" class="qf" data-qf="miss" aria-pressed="false" data-i18n="qfMiss">미스트롯1·2·3</button>
         <button type="button" class="qf" data-qf="kings" aria-pressed="false" data-i18n="qfKings">현역가왕</button>
         <button type="button" class="qf" data-qf="word" aria-pressed="false" data-i18n="qfWord">단어·장르</button>
@@ -643,6 +644,10 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       <div class="qsec" data-qsec="trot">
         <p class="qgroup" data-i18n="quickGroupTrot">🌟 요즘 미스트롯 · 트롯 가수</p>
         <div class="qgrid q3" id="trotGrid"></div>
+      </div>
+      <div class="qsec" data-qsec="ballad">
+        <p class="qgroup" data-i18n="quickGroupBallad">🎹 발라드 가수</p>
+        <div class="qgrid q3" id="balladGrid"></div>
       </div>
       <div class="qsec" data-qsec="miss1">
         <p class="qgroup" data-i18n="quickGroupMiss1">👑 미스트롯 1</p>
@@ -1070,10 +1075,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: '한 번만 누르면 바로 노래 나와요',
       quickLead: '단어나 가수 이름을 한 번만 누르면 유튜브에서 바로 찾아 드려요.',
       quickGroupSinger: '🎙️ 인기 가수로 바로 찾기',
-      qfAll: '전체', qfSinger: '인기가수', qfTrot: '요즘트롯',
+      qfAll: '전체', qfSinger: '인기가수', qfTrot: '요즘트롯', qfBallad: '발라드',
       qfMiss: '미스트롯1·2·3', qfKings: '현역가왕', qfWord: '단어·장르',
       qfAria: '가수 묶음 골라 보기',
       quickGroupTrot: '🌟 요즘 미스트롯 · 트롯 가수',
+      quickGroupBallad: '🎹 발라드 가수',
       quickGroupMiss1: '👑 미스트롯 1',
       quickGroupMiss2: '👑 미스트롯 2',
       quickGroupMiss3: '👑 미스트롯 3',
@@ -1251,10 +1257,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickTitle: 'One tap and the songs come up',
       quickLead: 'Tap a word or a singer once and YouTube opens the songs for you.',
       quickGroupSinger: '🎙️ Popular singers — one tap',
-      qfAll: 'All', qfSinger: 'Popular', qfTrot: 'Trending',
+      qfAll: 'All', qfSinger: 'Popular', qfTrot: 'Trending', qfBallad: 'Ballad',
       qfMiss: 'Miss Trot 1·2·3', qfKings: 'King of Singers', qfWord: 'Words·Genres',
       qfAria: 'Choose a singer group',
       quickGroupTrot: '🌟 Trending Trot Singers',
+      quickGroupBallad: '🎹 Ballad singers',
       quickGroupMiss1: '👑 Miss Trot 1',
       quickGroupMiss2: '👑 Miss Trot 2',
       quickGroupMiss3: '👑 Miss Trot 3',
@@ -3361,6 +3368,15 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     { q: '윤태화', ic: '🌟', singer: true }, { q: '손빈아', ic: '🌟', singer: true },
     { q: '윤윤서', ic: '🌟', singer: true }
   ];
+  /* 발라드 대표 가수 12명 (3열 × 4행, 기존 트롯·인기 가수 명단과 겹치지 않게 정리) */
+  var QUICK_BALLAD = [
+    { q: '성시경', ic: '🎹', singer: true }, { q: '박효신', ic: '🎹', singer: true },
+    { q: '김범수', ic: '🎹', singer: true }, { q: '이승철', ic: '🎹', singer: true },
+    { q: '백지영', ic: '🎹', singer: true }, { q: '거미', ic: '🎹', singer: true },
+    { q: '아이유', ic: '🎹', singer: true }, { q: '임창정', ic: '🎹', singer: true },
+    { q: '폴킴', ic: '🎹', singer: true }, { q: '정승환', ic: '🎹', singer: true },
+    { q: '이무진', ic: '🎹', singer: true }, { q: '케이윌', ic: '🎹', singer: true }
+  ];
   /* 미스트롯 1 · 2 · 3 대표 가수 (각 9명, 인기 가수·요즘 트롯과 이름이 겹치지 않게 정리) */
   var QUICK_MISS1 = [
     { q: '송가인', ic: '👑', singer: true }, { q: '정미애', ic: '👑', singer: true },
@@ -3411,7 +3427,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     { q: '편안한 재즈 연주', label: '재즈·카페', ic: '☕', genre: true }
   ];
   /* 등록된 모든 가수를 중복 없이 모아 한국어(ko) 가나다순으로 — ‘전체’ 탭에서 한 번에 보기 */
-  var SINGER_GROUPS = [QUICK_SINGERS, QUICK_TROT, QUICK_MISS1, QUICK_MISS2, QUICK_MISS3, QUICK_KINGS];
+  var SINGER_GROUPS = [QUICK_SINGERS, QUICK_TROT, QUICK_BALLAD, QUICK_MISS1, QUICK_MISS2, QUICK_MISS3, QUICK_KINGS];
   function allSingersAlpha() {
     var seen = {}, out = [];
     SINGER_GROUPS.forEach(function (arr) {
@@ -3435,6 +3451,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     all: ['allalpha', 'word', 'genre'],
     singer: ['singer'],
     trot: ['trot'],
+    ballad: ['ballad'],
     miss: ['miss1', 'miss2', 'miss3'],
     kings: ['kings'],
     word: ['word', 'genre']
@@ -3522,6 +3539,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 
   function renderQuick() {
     var grid = $('#quickGrid'), genres = $('#genreGrid'), singers = $('#singerGrid'), trot = $('#trotGrid');
+    var bal = $('#balladGrid');
     var m1 = $('#miss1Grid'), m2 = $('#miss2Grid'), m3 = $('#miss3Grid'), kg = $('#kingsGrid');
     var allAlpha = $('#allAlphaGrid');
     if (allAlpha) allAlpha.innerHTML = QUICK_ALL_SINGERS.map(function (x) {
@@ -3529,6 +3547,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     }).join('');
     if (singers) singers.innerHTML = QUICK_SINGERS.map(function (x) { return quickBtnHTML(x); }).join('');
     if (trot) trot.innerHTML = QUICK_TROT.map(function (x) { return quickBtnHTML(x); }).join('');
+    if (bal) bal.innerHTML = QUICK_BALLAD.map(function (x) { return quickBtnHTML(x); }).join('');
     if (m1) m1.innerHTML = QUICK_MISS1.map(function (x) { return quickBtnHTML(x); }).join('');
     if (m2) m2.innerHTML = QUICK_MISS2.map(function (x) { return quickBtnHTML(x); }).join('');
     if (m3) m3.innerHTML = QUICK_MISS3.map(function (x) { return quickBtnHTML(x); }).join('');
