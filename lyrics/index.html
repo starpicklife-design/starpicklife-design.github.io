@@ -128,6 +128,18 @@ h2.sec small{font-size:.76rem;color:var(--ink3);font-weight:900}
 .findbtn.ml{background:#F1FBF3;border-color:#94D9A6}.findbtn.ml b{color:#0A6630}
 .findbtn.gn{background:#F2F6FF;border-color:#A5BCE9}.findbtn.gn b{color:#1D4A93}
 .findhint{margin:.6rem 0 0;font-size:.84rem;font-weight:800;line-height:1.5;color:#7A6350}
+.findsavebtn{width:100%;margin-top:.5rem;min-height:3.3rem;border-radius:.9rem;background:#FFF8E6;
+  border:2px dashed #E3B96B;color:#8A4318;font-size:1rem;font-weight:900;display:flex;
+  align-items:center;justify-content:center;gap:.4rem;padding:.4rem .6rem;box-shadow:0 2px 0 #EADBB6;
+  touch-action:manipulation}
+.findsavebtn:active{transform:translateY(1px);box-shadow:none;background:#FFF2D2}
+.findsavebtn.on{background:#FFF1D6;border-style:solid}
+.findsavenote{margin:.55rem 0 0;font-size:.9rem;font-weight:900;line-height:1.5;color:#7A4A12;
+  background:#FFFBEF;border:1.5px dashed #E3C48D;border-radius:.8rem;padding:.55rem .7rem}
+.savetrotnote{margin:.45rem 0 0;font-size:.84rem;font-weight:900;line-height:1.45;color:#8A4318}
+.rs{flex:none;width:3.2rem;border-radius:.8rem;background:#FFF8E6;border:1.5px solid #E3C48D;
+  font-size:1.1rem;font-weight:900;color:#8A4318;display:grid;place-items:center}
+.rs:active{background:#F7E7C4}
 .recent{margin-top:.9rem;border-top:1.5px dashed #D9C29D;padding-top:.75rem}
 .recent h3{font-size:1.04rem;font-weight:900;margin-bottom:.5rem;display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;color:#2B1D12}
 .recent h3 em{font-style:normal;font-size:.8rem;color:#8A7561;font-weight:800}
@@ -456,8 +468,10 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 /* ── 알림·설치 안내 ───────────────────── */
 #toast{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(2rem);
   background:#2A1E16;color:#FFF6E4;border-radius:999px;padding:.65rem 1rem;font-size:.84rem;font-weight:900;
-  box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:92vw;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s;z-index:200;
+  width:max-content;max-width:92vw;line-height:1.4;
   display:flex;align-items:center;gap:.5rem}
+#toast span{word-break:keep-all}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 #toast button{background:#FFE9A8;color:#4A2E12;border-radius:999px;padding:.25rem .7rem;font-weight:900;font-size:.8rem}
 .dlg{position:fixed;inset:0;z-index:300;background:rgba(30,20,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
@@ -536,6 +550,11 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       <button type="button" class="findclear" id="findClear" hidden data-i18n-aria="findClearAria" aria-label="지우기">✕</button>
     </div>
 
+    <button type="button" class="findsavebtn" id="findSaveBtn" hidden>
+      <span aria-hidden="true">⭐</span>
+      <span data-i18n="findSaveBtn">검색한 제목 내트롯에 바로 저장</span>
+    </button>
+
     <button type="button" class="micbtn" id="micBtn" aria-pressed="false" data-i18n-aria="micAria" aria-label="말로 찾기 · 버튼을 누르고 가사나 가수 이름을 말해 보세요">
       <span class="mic-ic" aria-hidden="true">🎤</span>
       <span class="mic-tx"><b id="micMain" data-i18n="micMain">말로 찾기</b><small id="micSub" data-i18n="micSub">버튼을 누르고 가사나 가수 이름을 말해 보세요</small></span>
@@ -586,6 +605,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       </a>
     </div>
     <p class="findhint" data-i18n="findPhoneNote">휴대폰에서는 멜론·지니가 앱으로 넘어갈 수 있어요. 그때는 유튜브·네이버로도 찾아보세요.</p>
+    <p class="findsavenote" id="findSaveNote" data-i18n="findSaveNote">⭐ 저장하면 맨 위 ‘내트롯 따라부르기’에도 바로 담겨요.</p>
 
     <div class="recent" id="recentWrap" hidden>
       <h3><span data-i18n="findRecent">최근 찾은 가사</span><em data-i18n="findOnlyPhone">이 폰에만 저장</em></h3>
@@ -608,6 +628,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
         <button type="button" class="savecancel" id="saveCancel" hidden data-i18n="saveCancel">고치기 취소</button>
       </div>
       <p class="savenote" data-i18n="saveNote">주소와 가사 중 하나만 있어도 저장돼요. 이 폰에만 저장돼요.</p>
+      <p class="savetrotnote" data-i18n="saveNoteTrot">🎤 저장한 곡은 맨 위 ‘내트롯 따라부르기’에도 그대로 담겨요.</p>
       <div class="slist" id="saveList"></div>
       <p class="saveempty" id="saveEmpty" data-i18n="saveEmpty">아직 저장한 노래가 없어요.</p>
     </div>
@@ -953,6 +974,14 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickGroupSinger: '🎙️ 인기 가수로 바로 찾기',
       quickGroupTrot: '🌟 요즘 미스트롯 · 트롯 가수',
       quickGroupWord: '❤️ 마음에 떠오른 단어',
+      findSaveBtn: '검색한 제목 내트롯에 바로 저장',
+      findSaveNote: '⭐ 저장하면 맨 위 ‘내트롯 따라부르기’에도 바로 담겨요.',
+      recentSaveAria: '이 검색어를 내트롯에 저장',
+      saveFindNeed: '먼저 가수 이름이나 노래 제목을 넣어 주세요.',
+      saveFindOk: '내트롯 따라부르기에 저장했어요',
+      saveFindDup: '이미 내트롯 따라부르기에 있어요',
+      saveFindGo: '🎤 보기',
+      saveNoteTrot: '🎤 저장한 곡은 맨 위 ‘내트롯 따라부르기’에도 그대로 담겨요.',
       quickGroupGenre: '🎵 어르신 인기 장르',
       myWordTitle: '➕ 내 가수·단어 버튼 추가',
       myWordPh: '가수 이름이나 단어 (예: 나훈아)',
@@ -1109,6 +1138,14 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       quickGroupSinger: '🎙️ Popular singers — one tap',
       quickGroupTrot: '🌟 Trending Trot Singers',
       quickGroupWord: '❤️ A word on your mind',
+      findSaveBtn: 'Save this to My Trot',
+      findSaveNote: '⭐ Anything you save goes straight into “My Trot” at the top.',
+      recentSaveAria: 'Save this search to My Trot',
+      saveFindNeed: 'Please type a singer or a song title first.',
+      saveFindOk: 'Saved to My Trot',
+      saveFindDup: 'That is already in My Trot',
+      saveFindGo: '🎤 View',
+      saveNoteTrot: '🎤 Saved songs also go into “My Trot” at the top.',
       quickGroupGenre: '🎵 Favourite genres (Korean)',
       myWordTitle: '➕ Add my own singer or word button',
       myWordPh: 'Singer or word (e.g. Nahoon-a)',
@@ -2930,6 +2967,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     if (route.scr === 'mytrot') { renderMyTrot(); }
     updateMyTrotHome();
     syncSaveBtnText();
+    try { syncFindBox(); } catch (e) {}
     if (route.scr === 'saved' && sv.idx >= 0 && saved.list[sv.idx]) { renderSavedScreen(saved.list[sv.idx]); }
     renderSaved();
   }
@@ -3022,6 +3060,14 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     var q = findText();
     var clr = $('#findClear');
     if (clr) clr.hidden = !q;
+    var svBtn = $('#findSaveBtn');
+    if (svBtn) {
+      svBtn.hidden = !q;
+      var dup = q ? savedHasTitle(q) : false;
+      svBtn.classList.toggle('on', !!dup);
+      var lbl = svBtn.querySelector('[data-i18n]');
+      if (lbl) lbl.textContent = dup ? t('saveFindDup') : t('findSaveBtn');
+    }
     $$('.findbtn').forEach(function (a) {
       var site = siteById(a.getAttribute('data-site'));
       if (q) {
@@ -3059,6 +3105,7 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     list.innerHTML = find.recent.map(function (x, i) {
       return '<div class="rrow">' +
         '<button type="button" class="rq" data-i="' + i + '">' + esc(x.q) + '</button>' +
+        '<button type="button" class="rs" data-rsave="' + i + '" aria-label="' + esc(t('recentSaveAria')) + '">⭐</button>' +
         '<button type="button" class="rx" data-i="' + i + '" aria-label="' + esc(t('findDeleteAria')) + '">✕</button>' +
       '</div>';
     }).join('');
@@ -3137,10 +3184,20 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       try { $('#findInput').focus(); } catch (e) {}
     });
   }
+  var findSaveBtnEl = $('#findSaveBtn');
+  if (findSaveBtnEl) {
+    findSaveBtnEl.addEventListener('click', function () { saveQueryToTrot(); });
+  }
 
   var recentListEl = $('#recentList');
   if (recentListEl) {
     recentListEl.addEventListener('click', function (e) {
+      var sv = e.target.closest('[data-rsave]');
+      if (sv) {
+        var item0 = find.recent[Number(sv.getAttribute('data-rsave'))];
+        if (item0) saveQueryToTrot(item0.q);
+        return;
+      }
       var btn = e.target.closest('[data-i]');
       if (!btn) return;
       var i = Number(btn.getAttribute('data-i'));
@@ -3528,6 +3585,33 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
     saved.list.unshift({ t: title, u: url, l: lyrics, ts: Date.now() });
     saveSaved(); renderSaved(); clearSaveForm();
     toast(t('savedOk'));
+  }
+
+  function normTitle(s) {
+    return String(s || '').replace(/\s+/g, '').toLowerCase();
+  }
+  function savedHasTitle(v) {
+    try {
+      if (!saved || !Array.isArray(saved.list)) return false;
+      var n = normTitle(v);
+      return !!n && saved.list.some(function (x) { return normTitle(x.t) === n; });
+    } catch (e) { return false; }
+  }
+
+  /* ⭐ 검색한 가수·노래 제목을 그대로 ‘내트롯 따라부르기’에 저장 */
+  function saveQueryToTrot(q) {
+    var v = String(q == null ? findText() : q).replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!v) { toast(t('saveFindNeed')); try { $('#findInput').focus(); } catch (e) {} return; }
+    if (savedHasTitle(v)) { toast(t('saveFindDup')); return; }
+    if (saved.list.length >= SAVE_MAX) { toast(t('saveFull', { n: SAVE_MAX })); return; }
+    saved.list.unshift({ t: v, u: ytSearchUrl(v), l: '', ts: Date.now() });
+    saveSaved();
+    renderSaved();
+    syncFindBox();
+    toast(t('saveFindOk'), {
+      label: t('saveFindGo'),
+      fn: function () { openMyTrot(true); }
+    });
   }
 
   function removeSaved(i) {
