@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#1D3D4A" />
-<!-- build: 2026-12-09 와글링 잡동사니정리 (Wagling Tidy) v3 — 물건 카드를 한 줄 목록으로(그림 작게·글자 크게)
+<!-- build: 2026-12-11 와글링 잡동사니정리 (Wagling Tidy) v4 — 물건 카드를 얇은 두 줄 목록으로 줄임(그림 46px·여백 축소, 한 화면에 7개 안팎)
+     · 2026-12-11: 카드 = 왼쪽 작은 그림(2.55rem) + 1줄(이름 … 오른쪽 수량·날짜) + 2줄(위치 배지·칸·메모 한 줄) — 상하 패딩 0.26rem, 카드 사이 0.32rem
+     · 2026-12-09 와글링 잡동사니정리 (Wagling Tidy) v3 — 물건 카드를 한 줄 목록으로(그림 작게·글자 크게)
      · 2026-12-09: 카드 = 왼쪽 작은 그림(4.5rem) + 오른쪽 큰 이름(1.22rem)·위치 배지·수량 → 2칸 격자에서 한 줄 목록으로
      · 2026-12-09: 위치 버튼·결과 줄·안내 글씨 한 단계 키움, 아래 안내 문구가 ＋ 버튼에 가리지 않게 여백 확보
      · 2026-12-10: ‘오늘·어제·N일 전 넣음’ → 실제 날짜로 표시 — 목록 카드·크게 보기 모두 ‘2026/12/9’ 형식(연도 포함, 0 패딩 없음, 요일·‘넣음’ 없이)
@@ -129,39 +131,48 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .resultline button{margin-left:auto;font-size:.72rem;font-weight:900;color:var(--teal2);
   background:var(--tealbg);border:1px solid var(--tealline);border-radius:.5rem;padding:.14rem .4rem;white-space:nowrap}
 
-/* 물건 카드 — 그림은 작게(왼쪽 작은 칸), 글자는 크게 (2026-12-09) */
-.grid{display:grid;grid-template-columns:1fr;gap:.5rem}
-.item{display:flex;flex-direction:row;align-items:stretch;text-align:left;background:var(--card);
-  border:1.5px solid var(--line);border-radius:.9rem;overflow:hidden;box-shadow:var(--shadow);padding:0;
-  min-height:5rem;transition:transform .12s ease, box-shadow .12s ease}
-.item:active{transform:scale(.988)}
-.item .ph{position:relative;display:block;width:4.5rem;flex:0 0 auto;align-self:center;
-  aspect-ratio:1/1;margin:.45rem 0 .45rem .5rem;border-radius:.6rem;background:var(--tealbg);overflow:hidden}
+/* 물건 카드 — 얇은 두 줄 목록 카드 (2026-12-11 v4)
+   · 왼쪽 그림 2.55rem(≈46px) · 1줄 = 이름 + 오른쪽 수량·날짜 · 2줄 = 위치 배지 + 칸·메모
+   · 카드 상하 여백을 줄여 390×844 화면에서 7개 안팎이 한눈에 들어옴 */
+.grid{display:grid;grid-template-columns:1fr;gap:.32rem}
+.item{display:flex;flex-direction:row;align-items:center;gap:.46rem;text-align:left;background:var(--card);
+  border:1.5px solid var(--line);border-radius:.72rem;overflow:hidden;box-shadow:0 1px 5px rgba(60,40,20,.09);
+  padding:.26rem .4rem .26rem .3rem;min-height:0;transition:transform .12s ease, box-shadow .12s ease}
+.item:active{transform:scale(.99)}
+.item .ph{position:relative;display:block;width:2.55rem;height:2.55rem;flex:0 0 auto;
+  border-radius:.5rem;background:var(--tealbg);overflow:hidden}
 .item .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.item .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;font-size:1.95rem;
+.item .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;font-size:1.28rem;
   background:linear-gradient(150deg,#E3EFF2,#D3E6EB);opacity:.95}
-.item .outbadge{position:absolute;left:.18rem;top:.18rem;background:var(--orange);color:#fff;
-  font-size:.6rem;font-weight:900;padding:.02rem .24rem;border-radius:.4rem;box-shadow:0 1px 4px rgba(0,0,0,.24)}
-.item .body{display:block;padding:.5rem .55rem .55rem .6rem;flex:1 1 auto;min-width:0;align-self:center}
-.item .nm{display:block;font-size:1.22rem;font-weight:900;letter-spacing:-.03em;line-height:1.2;color:var(--ink)}
-.item .loc{display:block;margin-top:.24rem;font-size:.92rem;font-weight:800;color:var(--teal2);line-height:1.32}
-.item .loc b{display:inline-block;width:auto;max-width:100%;color:#FFFDF6;background:var(--teal2);border-radius:.4rem;
-  padding:.1rem .44rem;font-size:.82rem;font-weight:900;margin:0 .18rem 0 0;vertical-align:.06rem;white-space:normal;word-break:keep-all}
-.item .meta{display:block;margin-top:.22rem;font-size:.82rem;font-weight:800;color:var(--ink2);line-height:1.32}
-.item .meta.memo{color:#4E5B67}
+.item .outbadge{position:absolute;left:.1rem;top:.1rem;background:var(--orange);color:#fff;
+  font-size:.5rem;font-weight:900;line-height:1.5;padding:0 .18rem;border-radius:.3rem;box-shadow:0 1px 3px rgba(0,0,0,.24)}
+.item .body{display:block;flex:1 1 auto;min-width:0}
+.item .toprow{display:flex;align-items:baseline;gap:.36rem}
+.item .nm{flex:1 1 auto;min-width:0;font-size:1.02rem;font-weight:900;letter-spacing:-.03em;line-height:1.24;color:var(--ink)}
+.item .meta{flex:0 0 auto;font-size:.7rem;font-weight:800;color:var(--ink2);line-height:1.2;white-space:nowrap}
+.item .loc{display:block;margin-top:.1rem;font-size:.78rem;font-weight:800;color:var(--teal2);
+  line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .loc b{display:inline-block;max-width:100%;color:#FFFDF6;background:var(--teal2);border-radius:.3rem;
+  padding:.02rem .3rem;font-size:.73rem;font-weight:900;margin:0 .22rem 0 0;vertical-align:.06rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .loc .memo{color:#5B6773;font-weight:700;font-size:.73rem}
 @media (max-width:359px){
-  .item .ph{width:4rem;margin:.4rem 0 .4rem .42rem}
-  .item .nm{font-size:1.12rem}
-  .item .loc{font-size:.86rem}
-  .item .loc b{font-size:.76rem}
-  .item .meta{font-size:.78rem}
+  .item{gap:.38rem;padding:.22rem .34rem .22rem .26rem}
+  .item .ph{width:2.3rem;height:2.3rem}
+  .item .ph .noimg{font-size:1.15rem}
+  .item .nm{font-size:.96rem}
+  .item .meta{font-size:.64rem}
+  .item .loc{font-size:.72rem}
+  .item .loc b{font-size:.68rem;margin-right:.16rem}
 }
-/* 🔠 크게 — 같은 줄 모양 그대로 글자만 한 단계 더 */
-html.big .item .ph{width:5rem}
-html.big .item .nm{font-size:1.34rem}
-html.big .item .loc{font-size:1rem}
-html.big .item .loc b{font-size:.9rem}
-html.big .item .meta{font-size:.9rem}
+/* 🔠 크게 — 같은 두 줄 모양 그대로 글자만 한 단계 더 */
+html.big .item{gap:.5rem;padding:.3rem .44rem .3rem .34rem}
+html.big .item .ph{width:2.85rem;height:2.85rem}
+html.big .item .nm{font-size:1.12rem}
+html.big .item .meta{font-size:.78rem}
+html.big .item .loc{font-size:.86rem}
+html.big .item .loc b{font-size:.8rem}
+html.big .item .loc .memo{font-size:.81rem}
 
 /* 비었을 때 */
 .empty{text-align:center;background:#FFFDF7;border:1.5px dashed var(--line);border-radius:1rem;
@@ -1028,15 +1039,18 @@ textarea.inp{resize:vertical;min-height:2.9rem;line-height:1.4}
       ? '<img src="' + esc(photoSrc(it.photo)) + '" alt="" loading="lazy" />'
       : '<span class="noimg" aria-hidden="true">' + esc(itemIcon(it)) + '</span>';
     var outTag = it.out ? '<span class="outbadge">꺼냄</span>' : '';
-    var memo = it.memo ? '<span class="meta memo">' + hl(it.memo, q) + '</span>' : '';
+    /* 메모는 둘째 줄(위치·칸) 뒤에 흐린 글씨로 붙여 카드 높이를 늘리지 않음 */
+    var memo = it.memo ? '<span class="memo"> · ' + hl(it.memo, q) + '</span>' : '';
     return '<button type="button" class="item" data-id="' + esc(it.id) + '" ' +
-      'aria-label="' + esc(it.name) + ' — ' + esc(placeName(it.place)) + ' ' + esc(it.spot || '') + '">' +
+      'aria-label="' + esc(it.name) + ' — ' + esc(placeName(it.place)) + ' ' + esc(it.spot || '') +
+        ' — ' + esc(qtyText(it)) + ' · ' + esc(whenText(it.created)) + '">' +
       '<span class="ph">' + ph + outTag + '</span>' +
       '<span class="body">' +
-        '<span class="nm">' + hl(it.name, q) + '</span>' +
-        '<span class="loc"><b>' + esc(placeName(it.place)) + '</b>' + hl(it.spot, q) + '</span>' +
-        memo +
-        '<span class="meta">' + esc(qtyText(it)) + ' · ' + esc(whenText(it.created)) + '</span>' +
+        '<span class="toprow">' +
+          '<span class="nm">' + hl(it.name, q) + '</span>' +
+          '<span class="meta">' + esc(qtyText(it)) + ' · ' + esc(whenText(it.created)) + '</span>' +
+        '</span>' +
+        '<span class="loc"><b>' + esc(placeName(it.place)) + '</b>' + hl(it.spot, q) + memo + '</span>' +
       '</span></button>';
   }
 
