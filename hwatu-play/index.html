@@ -907,7 +907,11 @@
   function byMonth(a, b) { return a.m - b.m || TYPE_ORDER[a.type] - TYPE_ORDER[b.type]; }
   function monthLabel(m) { return m + '번 ' + THEME_NAME[m]; }
   function typeLabel(c) { return TYPE_NAME[c.type]; }
-  function ribbonLabel(c) { return RIBBON_NAME[c.ribbon] + ' 리본'; }
+  /* 읽어주기·화면 읽기용 — 리본은 색까지 (예: 1번 사과 빨간 리본) */
+  function sayLabel(c) {
+    return c.m + '번 ' + THEME_NAME[c.m] + ' ' +
+      (c.type === 'tti' ? (RIBBON_NAME[c.ribbon] || '') + ' 리본' : TYPE_NAME[c.type]);
+  }
 
   /* ═════════ 점수 계산 ═════════ */
   function scoreOf(caps) {
@@ -987,19 +991,19 @@
   function cardHTML(card, cls, extra) {
     return '<button type="button" class="card t-' + card.type + (cls ? ' ' + cls : '') + '" data-id="' + card.id +
       (cls && cls.indexOf('fc') >= 0 ? ' tabindex="-1"' : '') +
-      '" aria-label="' + card.m + '번 ' + THEME_NAME[card.m] + ' ' + typeLabel(card) + '">' +
+      '" aria-label="' + sayLabel(card) + '">' +
       '<span class="art">' + artSVG(card) + '</span>' +
       '<span class="mon">' + card.m + '번</span>' +
       '<span class="typ">' + typeLabel(card) + '</span>' + (extra || '') + '</button>';
   }
   function cardDivHTML(card, cls) {
-    return '<div class="card t-' + card.type + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + card.m + '번 ' + THEME_NAME[card.m] + ' ' + typeLabel(card) + '">' +
+    return '<div class="card t-' + card.type + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + sayLabel(card) + '">' +
       '<span class="art">' + artSVG(card) + '</span>' +
       '<span class="mon">' + card.m + '번</span>' +
       '<span class="typ">' + typeLabel(card) + '</span></div>';
   }
   function miniHTML(card) {
-    return '<i class="mini t-' + card.type + '" title="' + card.m + '번 ' + THEME_NAME[card.m] + ' ' + typeLabel(card) + '">' +
+    return '<i class="mini t-' + card.type + '" title="' + sayLabel(card) + '">' +
       '<span class="mini-art">' + artSVG(card) + '</span><b>' + card.m + '</b></i>';
   }
 
