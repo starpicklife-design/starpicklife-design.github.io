@@ -1,10 +1,11 @@
-/* 와글링 가계부 · 가벼운 Service Worker (v3)
+/* 와글링 가계부 · 가벼운 Service Worker (v4)
+   - v4(2026-12-11): 🖨️ 인쇄·PDF 저장(A4) 추가 — 새 화면이 바로 반영되게 캐시 이름을 올렸어요
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 인터넷이 끊겨도 마지막으로 열었던 화면이 뜨도록 껍데기만 캐시
    - 내역·문자는 브라우저(localStorage)에만 있고, 어떤 요청도 다른 곳으로 보내지 않음 */
 
-const CACHE = 'wagle-ledger-v3';
+const CACHE = 'wagle-ledger-v4';
 const SHELL = [
   './',
   './index.html',

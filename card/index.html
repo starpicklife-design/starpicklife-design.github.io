@@ -4,8 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#1D3D4A" />
-<!-- build: 2026-12-04 와글링 가계부 (Waggling Ledger) v4 — '와글링 신용카드'에서 이름 변경 · 💵 현금·🏦 계좌이체 내역 추가
-     · 맨 위 오늘 날짜·요일·날씨(김해 기본, 누르면 현위치 날씨로 새로고침 — Open-Meteo)
+<!-- build: 2026-12-11 와글링 가계부 (Waggling Ledger) v5 — 🖨️ 인쇄 · PDF 저장(A4) 추가
+     · 🖨️ 인쇄/PDF: 입력 화면 ‘이번 달 총 지출’ 카드와 📊 이번 달 화면의 단추 → 지금 보고 있는 달 가계부를 A4 지면으로
+       (제목·출력 날짜, 총 지출·카드/현금/계좌/고정·목표 대비 남은 돈, 분류별·카드사별 합계, 사용 내역 표, 고정 지출, 경조사비 전체, 바닥 안내)
+     · 인쇄에서 머리말·탭바·단추·창·알림은 숨기고 #printArea 지면만 찍힘 · @page A4 12mm · 색·줄나눔 안 깨지게
+     · 안드로이드 크롬 인쇄 창에서 ‘PDF로 저장’을 고르면 파일로도 남아요 · 캐시 v4
+     · (v4까지) 맨 위 오늘 날짜·요일·날씨(김해 기본, 누르면 현위치 날씨로 새로고침 — Open-Meteo)
      · ➕ 입력: 분류 버튼(식비·교통·마트·카페·병원·통신·경조사·기타) → 결제 수단(💳 카드 · 💵 현금 · 🏦 계좌) → 금액·메모·날짜만 넣고 저장
      · 📊 이번 달: 총 지출 = 💳 카드 + 💵 현금(+🏦 계좌) + 📌 고정, 목표 예산 게이지, 결제 수단별·카드사별·분류별 합계
      · 사용 내역: 전체 · 💳 카드 · 💵 현금 거르기, 수단 배지·합계가 한눈에 (최신순)
@@ -630,6 +634,89 @@ main{padding:.58rem .6rem 0}
 .step2{margin-top:.6rem;padding-top:.58rem}
 .block{margin-top:.62rem;padding-top:.56rem}
 .empty{padding:.95rem .76rem}
+
+/* ══════════════════════════════════════════════════════════════
+   v5 · 2026-12-11 — 🖨️ 인쇄 · PDF 저장 (A4)
+   · 화면에서 누르면 지금 보고 있는 달 가계부를 A4 지면으로 만들어 window.print()
+   · 화면에서는 #printArea 숨김 · 인쇄(@media print)에서는 조작 화면을 모두 숨기고
+     지면(#printArea)만 종이에 찍혀요. 안드로이드 크롬 ‘PDF로 저장’에서도 안 깨지게
+     @page A4 · print-color-adjust · break-inside 를 맞춰 두었어요.
+   ══════════════════════════════════════════════════════════════ */
+.printbtn{display:flex;align-items:center;justify-content:center;gap:.34rem;width:100%;min-height:2.95rem;
+  margin-top:.5rem;border-radius:.78rem;background:#FFF4E6;border:2px solid var(--orangeline);
+  color:var(--orange2);font-size:calc(16px * var(--ts));font-weight:900;letter-spacing:-.02em;
+  line-height:1.25;text-align:center;padding:.3rem .5rem}
+.printbtn:active{transform:translateY(1px);background:var(--orangebg)}
+.printmini{display:flex;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:2.8rem;
+  margin-top:.52rem;border-radius:.72rem;background:#FFFDF7;border:2px solid var(--tealline);
+  color:var(--teal2);font-size:calc(15px * var(--ts));font-weight:900;letter-spacing:-.02em;
+  line-height:1.25;text-align:center;padding:.28rem .45rem}
+.printmini:active{transform:translateY(1px);background:var(--tealbg)}
+
+/* 인쇄 지면 — 화면에서는 보이지 않아요 */
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff !important}
+  html{font-size:12px;-webkit-text-size-adjust:100%;overflow:visible !important}
+  body{color:#101820;margin:0;padding:0 !important;line-height:1.45;overflow:visible !important}
+  /* 머리말·본문·탭바·창·알림 같은 조작 화면은 종이에 찍지 않음 */
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  #printArea .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:4mm;
+    border-bottom:1.8pt solid #1E4859;padding-bottom:2.6mm;margin:0 0 3.2mm}
+  #printArea .phead h1{margin:0;font-size:15pt;line-height:1.22;font-weight:900;letter-spacing:-.02em;color:#15202B}
+  #printArea .phead h1 .pmon{color:#1E4859}
+  #printArea .phead .psub{margin:0;font-size:7.2pt;font-weight:700;color:#4A5A66;white-space:nowrap}
+  #printArea .pempty{margin:5mm 0 0;font-size:10pt;font-weight:800;color:#4A5A66}
+
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea .pkpi{margin:0 0 2.2mm;table-layout:fixed}
+  #printArea .pkpi td{border:1pt solid #B9CDD4;background:#F4F9FA;padding:1.8mm 2.3mm;vertical-align:top}
+  #printArea .pkpi .pl{display:block;font-size:6.9pt;font-weight:800;color:#4A5A66;letter-spacing:0;white-space:nowrap}
+  #printArea .pkpi b{display:block;margin-top:.6mm;font-size:11pt;font-weight:900;color:#15202B;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #printArea .pkpi td.ptot{background:#E6F0F3}
+  #printArea .pkpi td.ptot b{font-size:13.6pt;color:#183744}
+  #printArea .pkpi small{display:block;margin-top:.5mm;font-size:6.6pt;font-weight:700;color:#4A5A66;white-space:nowrap}
+
+  #printArea .pbudget{margin:0 0 1mm;font-size:8pt;font-weight:800;color:#2F4A53;
+    background:#FFF7EA;border:1pt solid #E2C79C;padding:1.8mm 2.4mm}
+  #printArea .pbudget b{color:#964803}
+
+  #printArea .psec{margin:2.8mm 0 1.3mm;font-size:9.4pt;font-weight:900;color:#183744;letter-spacing:-.01em;
+    border-left:1.1mm solid #1E4859;padding-left:2mm;break-after:avoid;page-break-after:avoid}
+  #printArea .psec .pcnt{font-size:7pt;font-weight:800;color:#4A5A66;margin-left:2mm}
+
+  /* 분류별 · 카드사별은 나란히 놓아 한 장에 들어가게 */
+  #printArea .pcols{margin:0;table-layout:fixed}
+  #printArea .pcols > tbody > tr > td{border:0;padding:0;vertical-align:top}
+  #printArea .pcols .psec{margin-top:0}
+  #printArea .pcols .pgap{width:6mm}
+
+  #printArea thead{display:table-header-group}
+  #printArea th{background:#E6F0F3;border-top:1pt solid #1E4859;border-bottom:.8pt solid #1E4859;
+    padding:1.3mm 1.6mm;text-align:left;font-size:7pt;font-weight:900;color:#183744}
+  #printArea td{border-bottom:.4pt solid #C3D3D9;padding:1.1mm 1.6mm;font-size:8.4pt;color:#15202B;vertical-align:middle}
+  #printArea tbody tr{break-inside:avoid;page-break-inside:avoid}
+  #printArea tfoot td{border-top:.9pt solid #1E4859;border-bottom:0;font-weight:900;background:#F1F6F8;color:#183744}
+  #printArea .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #printArea .muted{color:#6B7883;font-weight:700}
+  #printArea .pnone{color:#8C98A1;font-weight:700}
+  #printArea .pdate{white-space:nowrap;font-variant-numeric:tabular-nums;color:#39444F;font-weight:700}
+  #printArea .pcancel td{color:#A81B1B}
+  #printArea .pcancel .strike{text-decoration:line-through}
+  #printArea .pbadge{display:inline-block;padding:.2mm 1.1mm;border-radius:.9mm;background:#D9E8EC;color:#183744;
+    font-size:6.4pt;font-weight:900;white-space:nowrap}
+  #printArea .pbadge.cash{background:#FFE5C6;color:#964803}
+  #printArea .pbadge.bank{background:#D7EDDF;color:#196044}
+  #printArea .pbadge.neg{background:#F8D8D3;color:#A81B1B}
+  #printArea .pcat{white-space:nowrap;color:#39444F;font-weight:700}
+  #printArea .pmerch{font-weight:800;letter-spacing:-.01em}
+  #printArea .pfoot{margin:4mm 0 0;padding-top:2mm;border-top:.5pt solid #C3D3D9;
+    font-size:6.7pt;font-weight:700;color:#5B6773;line-height:1.5}
+}
 </style>
 </head>
 <body>
@@ -717,6 +804,7 @@ main{padding:.58rem .6rem 0}
       </div>
       <div class="minibar"><i id="miniFill"></i></div>
       <p class="mininote" id="miniNote">아직 넣은 내역이 없어요</p>
+      <button type="button" class="printmini" id="printMini" aria-label="이번 달 가계부를 A4로 인쇄하거나 PDF로 저장">🖨️ 이번 달 가계부 인쇄 · PDF</button>
     </div>
   </section>
 
@@ -755,6 +843,7 @@ main{padding:.58rem .6rem 0}
         <p class="bgnote" id="budNote">아직 쓴 내역이 없어요</p>
         <p class="bgsub" id="budSub">0원 / 500,000원 · 0%</p>
       </div>
+      <button type="button" class="printbtn" id="printDash" aria-label="이번 달 가계부를 A4로 인쇄하거나 PDF로 저장">🖨️ 이번 달 가계부 인쇄 · PDF 저장</button>
       <button type="button" class="mailbtn" id="mailBtn">📧 이번 달 정리해서 메일로 보내기</button>
       <div class="mailrow" id="mailRow">
         <span id="mailTo">받는 메일 · 아직 없어요</span>
@@ -885,6 +974,9 @@ main{padding:.58rem .6rem 0}
     <p>계산 결과는 참고용이에요. 실제 결제 금액은 카드사 앱에서 한 번 더 확인해 주세요.</p>
   </div>
 </main>
+
+<!-- 🖨️ 인쇄·PDF 저장 전용 지면 — 화면에서는 숨김, @media print 에서만 보입니다 -->
+<div id="printArea" aria-hidden="true"></div>
 
 <nav class="tabbar" role="tablist" aria-label="화면 고르기">
   <button type="button" class="tbtn" id="nav-qin" role="tab" aria-selected="true" data-tab="qin">
@@ -2480,6 +2572,192 @@ main{padding:.58rem .6rem 0}
       toast('메일 앱이 열려요 · 정리한 내용을 복사해 두었어요.', null, null, 4200);
     }
   }
+  /* ── 🖨️ 인쇄 / PDF 저장 ─────────────────
+     지금 보고 있는 달(cur) 가계부를 A4 지면(#printArea)으로 만들어 window.print() 를 부릅니다.
+     화면 조작부는 @media print 에서 걸러지고 #printArea 만 종이에 찍혀요. */
+  function printStamp() {
+    var d = new Date();
+    return '출력 ' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' +
+      KO_DOW[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function payBadge(it) {
+    var k = payKind(it);
+    return '<span class="pbadge' + (k === 'cash' ? ' cash' : k === 'bank' ? ' bank' : '') + '">' +
+      esc(it.cardShort) + '</span>';
+  }
+  function printEmptyRow(cols, msg) {
+    return '<tr><td colspan="' + cols + '" class="pnone">' + esc(msg) + '</td></tr>';
+  }
+  function renderPrint() {
+    var area = $('#printArea');
+    if (!area) return 0;
+
+    /* 종이에서는 날짜 순(오래된 날 먼저)이 읽기 좋아요 */
+    var items = monthItems().slice().sort(function (a, b) {
+      return (a.d - b.d) || (a.hh - b.hh) || (a.mm - b.mm) || (a.created - b.created);
+    });
+    var s = sumItems(items), fx = fixedTotal(), p = paySums(items, fx);
+    var total = p.total, over = total > S.budget;
+    var pct = Math.round(S.budget > 0 ? (total / S.budget) * 100 : 0);
+
+    var cg = {}, ccnt = {}, corder = [];
+    items.forEach(function (it) {
+      var k = it.cat || 'etc';
+      if (!Object.prototype.hasOwnProperty.call(cg, k)) { cg[k] = 0; ccnt[k] = 0; corder.push(k); }
+      cg[k] += it.cancel ? -it.amount : it.amount; ccnt[k]++;
+    });
+    corder = CATS.map(function (c) { return c.k; }).filter(function (k) { return cg[k] !== undefined; });
+
+    var kg = {}, kcnt = {}, korder = [];
+    items.forEach(function (it) {
+      if (payKind(it) !== 'card') return;
+      var k = it.cardShort || '카드';
+      if (!Object.prototype.hasOwnProperty.call(kg, k)) { kg[k] = 0; kcnt[k] = 0; korder.push(k); }
+      kg[k] += it.cancel ? -it.amount : it.amount; kcnt[k]++;
+    });
+    korder.sort(function (a, b) { return Math.abs(kg[b]) - Math.abs(kg[a]); });
+
+    var gs = giftSums();
+    var gl = S.gifts.slice().sort(function (a, b) {
+      return (a.y * 10000 + a.mo * 100 + a.d) - (b.y * 10000 + b.mo * 100 + b.d) || a.created - b.created;
+    });
+
+    var H = [];
+    H.push('<div class="phead"><h1>와글링 가계부 · <span class="pmon">' + cur.y + '년 ' + cur.mo + '월</span></h1>' +
+      '<p class="psub">' + printStamp() + ' · 이 기기에만 저장된 기록</p></div>');
+
+    /* 위 요약 — 총 지출과 결제 수단 */
+    var kpi = [
+      { cls: 'ptot', l: '💸 이번 달 총 지출', v: won(total), s: '내역 ' + items.length + '건 + 고정 ' + S.fixed.length + '개' },
+      { l: '💳 카드', v: won(p.card), s: p.cardN + '건' },
+      { l: '💵 현금', v: won(p.cash), s: p.cashN + '건' }
+    ];
+    if (p.bankN) kpi.push({ l: '🏦 계좌이체', v: won(p.bank), s: p.bankN + '건' });
+    kpi.push({ l: '📌 고정', v: won(fx), s: S.fixed.length + '개' });
+    var restW = ((kpi.length > 1 ? 66 / (kpi.length - 1) : 66)).toFixed(2);
+    H.push('<table class="pkpi"><colgroup><col style="width:34%" />' +
+      kpi.slice(1).map(function () { return '<col style="width:' + restW + '%" />'; }).join('') +
+      '</colgroup><tbody><tr>' + kpi.map(function (k) {
+        return '<td' + (k.cls ? ' class="' + k.cls + '"' : '') + '><span class="pl">' + k.l +
+          '</span><b>' + k.v + '</b><small>' + k.s + '</small></td>';
+      }).join('') + '</tr></tbody></table>');
+
+    H.push('<p class="pbudget">한 달 목표 <b>' + won(S.budget) + '</b> · ' +
+      (over ? '넘은 돈 <b>' + won(total - S.budget) + '</b>' : '남은 돈 <b>' + won(S.budget - total) + '</b>') +
+      ' · ' + pct + '% 씀' + (s.cancels ? ' · 취소 ' + s.cancels + '건은 빼고 계산' : '') + '</p>');
+
+    /* 분류별 · 카드사별 합계 — 종이에서는 나란히 놓아 한 장에 들어가게 */
+    var catHtml = '<h2 class="psec">분류별 합계<span class="pcnt">내역 합계 ' + won(s.total) + ' · ' + items.length + '건</span></h2>';
+    if (!corder.length) {
+      catHtml += '<p class="pnone">이번 달 분류별 내역이 없어요.</p>';
+    } else {
+      catHtml += '<table class="pt ptcat"><colgroup><col /><col style="width:28mm" /><col style="width:14mm" /></colgroup>' +
+        '<thead><tr><th>분류</th><th class="r">금액</th><th class="r">건수</th></tr></thead><tbody>' +
+        corder.map(function (k) {
+          var c = CAT_MAP[k] || CAT_MAP.etc;
+          return '<tr><td class="pcat">' + c.e + ' ' + esc(c.n) + '</td><td class="r">' + won(cg[k]) +
+            '</td><td class="r muted">' + ccnt[k] + '건</td></tr>';
+        }).join('') + '</tbody><tfoot><tr><td>합계</td><td class="r">' + won(s.total) +
+        '</td><td class="r">' + items.length + '건</td></tr></tfoot></table>';
+    }
+
+    var cardHtml = '';
+    if (korder.length) {
+      cardHtml = '<h2 class="psec">카드사별 합계<span class="pcnt">카드 ' + p.cardN + '건</span></h2>' +
+        '<table class="pt ptcard"><colgroup><col /><col style="width:28mm" /><col style="width:14mm" /></colgroup>' +
+        '<thead><tr><th>카드사</th><th class="r">금액</th><th class="r">건수</th></tr></thead><tbody>' +
+        korder.map(function (k) {
+          return '<tr><td class="pmerch">' + esc(k) + '</td><td class="r">' + won(kg[k]) +
+            '</td><td class="r muted">' + kcnt[k] + '건</td></tr>';
+        }).join('') + '</tbody><tfoot><tr><td>카드 합계</td><td class="r">' + won(p.card) +
+        '</td><td class="r">' + p.cardN + '건</td></tr></tfoot></table>';
+    }
+    if (cardHtml) {
+      H.push('<table class="pcols"><colgroup><col style="width:47%" /><col class="pgap" style="width:6mm" />' +
+        '<col /></colgroup><tbody><tr><td>' + catHtml + '</td><td class="pgap"></td><td>' + cardHtml +
+        '</td></tr></tbody></table>');
+    } else {
+      H.push(catHtml);
+    }
+
+    /* 상세 내역 */
+    H.push('<h2 class="psec">사용 내역<span class="pcnt">' + items.length + '건 · 날짜 순</span></h2>');
+    H.push('<table class="pt ptdetail"><colgroup><col style="width:22mm" /><col style="width:19mm" /><col />' +
+      '<col style="width:19mm" /><col style="width:24mm" /></colgroup>' +
+      '<thead><tr><th>날짜</th><th>분류</th><th>내용</th><th>수단</th><th class="r">금액</th></tr></thead><tbody>');
+    if (!items.length) {
+      H.push(printEmptyRow(5, '이번 달 사용 내역이 없어요.'));
+    } else {
+      items.forEach(function (it) {
+        var c = CAT_MAP[it.cat] || CAT_MAP.etc;
+        H.push('<tr' + (it.cancel ? ' class="pcancel"' : '') + '>' +
+          '<td class="pdate">' + it.mo + '/' + it.d + (it.hasTime ? ' ' + pad2(it.hh) + ':' + pad2(it.mm) : '') + '</td>' +
+          '<td class="pcat">' + c.e + ' ' + esc(c.n) + '</td>' +
+          '<td class="pmerch"><span' + (it.cancel ? ' class="strike"' : '') + '>' + esc(itemTitle(it)) + '</span>' +
+          (it.install ? ' <span class="muted">· ' + esc(it.install) + '</span>' : '') +
+          (it.cancel ? ' <span class="pbadge neg">취소</span>' : '') + '</td>' +
+          '<td>' + payBadge(it) + '</td>' +
+          '<td class="r">' + (it.cancel ? '-' : '') + comma(it.amount) + '원</td></tr>');
+      });
+    }
+    H.push('</tbody>' + (items.length
+      ? '<tfoot><tr><td colspan="4">내역 합계 (' + items.length + '건' +
+        (s.cancels ? ' · 취소 ' + s.cancels + '건 빼고' : '') + ')</td><td class="r">' + won(s.total) + '</td></tr></tfoot>'
+      : '') + '</table>');
+
+    /* 고정 지출 */
+    H.push('<h2 class="psec">📌 고정 지출<span class="pcnt">' + S.fixed.length + '개 · 매달 나가는 돈 · 이번 달 총 지출에 더해짐</span></h2>');
+    H.push('<table class="pt ptfix"><colgroup><col /><col style="width:20mm" /><col style="width:20mm" /><col style="width:24mm" /></colgroup>' +
+      '<thead><tr><th>항목</th><th>수단</th><th>결제일</th><th class="r">금액</th></tr></thead><tbody>');
+    if (!S.fixed.length) {
+      H.push(printEmptyRow(4, '아직 고정 지출이 없어요.'));
+    } else {
+      S.fixed.slice().sort(function (a, b) { return a.day - b.day || a.created - b.created; }).forEach(function (f) {
+        H.push('<tr><td class="pmerch">' + esc(f.name) + '</td><td>' + payBadge(f) + '</td>' +
+          '<td class="pdate">매달 ' + dayText(f.day) + '</td><td class="r">' + won(f.amount) + '</td></tr>');
+      });
+    }
+    H.push('</tbody>' + (S.fixed.length
+      ? '<tfoot><tr><td colspan="3">고정 합계</td><td class="r">' + won(fx) + '</td></tr></tfoot>' : '') + '</table>');
+
+    /* 경조사비 — 전체 기간 */
+    H.push('<h2 class="psec">💐 경조사비<span class="pcnt">전체 ' + gl.length + '건 · 낸 돈 ' + won(gs.out) +
+      ' · 받은 돈 ' + won(gs.inc) + '</span></h2>');
+    H.push('<table class="pt ptgift"><colgroup><col style="width:20mm" /><col style="width:20mm" /><col />' +
+      '<col style="width:16mm" /><col style="width:24mm" /></colgroup>' +
+      '<thead><tr><th>날짜</th><th>행사</th><th>이름 · 메모</th><th>구분</th><th class="r">금액</th></tr></thead><tbody>');
+    if (!gl.length) {
+      H.push(printEmptyRow(5, '아직 경조사비 기록이 없어요.'));
+    } else {
+      gl.forEach(function (g) {
+        var isIn = g.dir === 'in';
+        H.push('<tr><td class="pdate">' + (g.y !== new Date().getFullYear() ? g.y + '.' : '') + g.mo + '/' + g.d + '</td>' +
+          '<td class="pcat">' + esc(g.ev) + '</td>' +
+          '<td class="pmerch">' + esc(g.name) + (g.memo ? ' <span class="muted">· ' + esc(g.memo) + '</span>' : '') + '</td>' +
+          '<td>' + (isIn ? '받은 돈' : '낸 돈') + '</td>' +
+          '<td class="r">' + (isIn ? '+' : '-') + comma(g.amount) + '원</td></tr>');
+      });
+    }
+    H.push('</tbody>' + (gl.length
+      ? '<tfoot><tr><td colspan="4">낸 돈 합계 (' + gs.oc + '건)</td><td class="r">' + won(gs.out) + '</td></tr>' +
+        '<tr><td colspan="4">받은 돈 합계 (' + gs.ic + '건)</td><td class="r">' + won(gs.inc) + '</td></tr></tfoot>'
+      : '') + '</table>');
+
+    H.push('<p class="pfoot">와글링 가계부 · ' + cur.y + '년 ' + cur.mo + '월 · 무료 · 광고 없음 · 내역은 이 기기에만 저장돼요.<br />' +
+      '계산 결과는 참고용이에요. 실제 결제 금액은 카드사 앱에서 한 번 더 확인해 주세요.</p>');
+
+    area.innerHTML = H.join('');
+    return items.length;
+  }
+  function printLedger() {
+    renderPrint();
+    toast(cur.y + '년 ' + cur.mo + '월 가계부를 인쇄 화면으로 열어요 · ‘PDF로 저장’을 고르면 파일로 남아요.', null, null, 5600);
+    setTimeout(function () {
+      try { window.print(); }
+      catch (e) { toast('인쇄 창을 열지 못했어요. 브라우저 메뉴의 ‘인쇄’를 눌러 주세요.', null, null, 5200); }
+    }, 80);
+  }
+
   function renderMailRow() {
     $('#mailTo').textContent = S.mail ? '받는 메일 · ' + S.mail : '받는 메일 · 아직 없어요';
     $('#mailEdit').textContent = S.mail ? '바꾸기' : '주소 넣기';
@@ -2663,6 +2941,8 @@ main{padding:.58rem .6rem 0}
     $('#qMemo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveQuick(); } });
     $('#todayCard').addEventListener('click', refreshWeather);
     $('#miniGo').addEventListener('click', function () { goTab('dash'); });
+    $('#printMini').addEventListener('click', printLedger);
+    $('#printDash').addEventListener('click', printLedger);
 
     $$('.tbtn').forEach(function (b) {
       b.addEventListener('click', function () { goTab(b.getAttribute('data-tab')); });
@@ -2866,6 +3146,7 @@ main{padding:.58rem .6rem 0}
   window.__wagleCard = {
     parseMessage: parseMessage, splitMessages: splitMessages, ingest: ingest, guessCat: guessCat,
     buildMail: buildMail, giftSums: giftSums, mailHref: mailHref, payKind: payKind, paySums: paySums,
+    renderPrint: renderPrint, printLedger: printLedger,
     state: function () { return { items: S.items, fixed: S.fixed, gifts: S.gifts, budget: S.budget, mail: S.mail, cur: cur, tab: curTab, filter: listFilter }; },
     goTab: goTab,
     setFilter: function (f) { listFilter = f; renderList(monthItems()); }
