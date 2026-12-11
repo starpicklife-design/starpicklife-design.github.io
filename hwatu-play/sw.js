@@ -1,11 +1,11 @@
-/* 🎴 와글링 건전고스톱 · 가벼운 Service Worker (v1)
+/* 🧩 와글링 건전놀이 · 가벼운 Service Worker (v2)
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기만 열리도록 캐시
    - 이 앱 폴더(/hwatu-play/) 밖의 요청은 절대 가로채지 않음 → 루트 허브·다른 앱과 충돌 없음
    - 캐시 정리도 이 앱 것(wagle-hwatu-*)만 지움
    - 외부(날씨 API) 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'wagle-hwatu-v1';
+const CACHE = 'wagle-hwatu-v2';
 const CACHE_PREFIX = 'wagle-hwatu-';
 const SHELL = [
   './',
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE);
         return (await cache.match('./index.html')) ||
                (await cache.match('./')) ||
-               new Response('와글링 건전고스톱 · 인터넷이 없어 열지 못했어요.', {
+               new Response('와글링 건전놀이 · 인터넷이 없어 열지 못했어요.', {
                  status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                });
       }
