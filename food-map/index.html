@@ -759,6 +759,7 @@ var T = {
     installTitle:'홈 화면에 설치',
     footNote:'기록은 이 기기에만 저장돼요 · 무료 · 광고 없음 · 회원가입 없음',
     toastSaved:'저장했어요', toastUpdated:'고쳤어요', toastDeleted:'지웠어요', toastUndo:'되돌리기',
+    toastShowMap:'지도 보기',
     toastCopied:'복사했어요', toastCopyFail:'복사하지 못했어요. 길게 눌러 복사해 주세요.',
     toastNeedName:'가게 이름을 적어 주세요',
     toastPhoto:'사진을 넣었어요', toastPhotoFail:'사진을 읽지 못했어요',
@@ -833,6 +834,7 @@ var T = {
     installTitle:'Add to Home Screen',
     footNote:'Saved on this device only · Free · No ads · No sign-up',
     toastSaved:'Saved', toastUpdated:'Updated', toastDeleted:'Deleted', toastUndo:'Undo',
+    toastShowMap:'Show on map',
     toastCopied:'Copied', toastCopyFail:'Could not copy. Press and hold to copy.',
     toastNeedName:'Please enter the restaurant name',
     toastPhoto:'Photo added', toastPhotoFail:'Could not read that photo',
@@ -1847,23 +1849,20 @@ function autoGeoThenSave(name, area){
       lastMapKey = '';
       var km = haversineKm(HOME.lat, HOME.lng, d.lat, d.lng);
       restore();
-      commitForm(name, area);
-      toast(fmt(t('toastGeoPin'), { a:addr || name }) + (km > 60 ? ' · ' + t('toastGeoFar') : ''));
+      commitForm(name, area, fmt(t('toastGeoPin'), { a:addr || name }) + (km > 60 ? ' · ' + t('toastGeoFar') : ''));
       return;
     }
     restore();
-    commitForm(name, area);
-    toast(t('toastSaved') + ' · ' + t('toastNeedPick'));
+    commitForm(name, area, t('toastSaved') + ' · ' + t('toastNeedPick'));
   }).catch(function(){
     restore();
     if(!draft || draft !== d || ui.sheet !== 'form') return;
     d.geoTried = true;
-    commitForm(name, area);
-    toast(t('toastSaved') + ' · ' + t('toastNeedPick'));
+    commitForm(name, area, t('toastSaved') + ' · ' + t('toastNeedPick'));
   });
 }
 
-function commitForm(name, area){
+function commitForm(name, area, note){
   if(!draft) return;
   var it = {
     id: draft.id || uid(),
@@ -1887,21 +1886,31 @@ function commitForm(name, area){
     items.push(it);
   }
   if(!saveItems()){ if(!editing) items.pop(); return; }
-  if(!area){
-    /* 동네를 비워 두면 좌표 유무로만 표시 */
+  /* 방금 저장한 집이 지금 필터(한식·검색어)에 가려지면 안 된다 → 필터를 풀어 바로 보이게 */
+  if(filtered().every(function(x){ return x.id !== it.id; })){
+    filter = { q:'', status:'all', cat:'all' };
+    if($('#q')) $('#q').value = '';
+    if($('#qClear')) $('#qClear').hidden = true;
+    mapNeedsFit = true;
   }
   draft = null;
   ui.sel = it.id;
+  var inMap = ui.view === 'map';
+  var hasPos = typeof it.lat === 'number' && typeof it.lng === 'number';
   setUI({ sheet:null }, 'push');
-  if(ui.view === 'map'){
-    requestAnimationFrame(function(){
-      /* 방금 적은 집을 지도 한가운데에 (좌표가 없으면 전체 보기) */
-      if(typeof it.lat === 'number' && typeof it.lng === 'number') centerOn(it, 16);
-      else fitAll(true);
-      renderMapCard(); drawMap(); ensureCardVisible();
-    });
+  function centerSaved(){
+    /* 방금 적은 집을 지도 한가운데에 (좌표가 없으면 전체 보기) */
+    if(hasPos) centerOn(it, 16); else fitAll(true);
+    renderMapCard(); drawMap(); ensureCardVisible();
   }
-  toast(editing ? t('toastUpdated') : t('toastSaved'));
+  if(inMap){ requestAnimationFrame(centerSaved); }
+  function showOnMap(){
+    ui.sel = it.id;
+    setUI({ view:'map' }, 'push');
+    requestAnimationFrame(centerSaved);
+  }
+  toast(note || (editing ? t('toastUpdated') : t('toastSaved')),
+        (!inMap && hasPos) ? t('toastShowMap') : null, showOnMap);
 }
 
 function deleteItem(id){
