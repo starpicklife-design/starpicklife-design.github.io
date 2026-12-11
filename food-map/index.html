@@ -206,8 +206,6 @@ main{max-width:34rem;margin:0 auto;padding:.15rem .5rem 0}
 .thumb{width:4.4rem;height:4.4rem;flex:0 0 auto;border-radius:.7rem;overflow:hidden;display:flex;align-items:center;
   justify-content:center;font-size:1.55rem;background:var(--pcs);border:1px solid rgba(0,0,0,.06);position:relative}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .ex{position:absolute;left:.12rem;top:.12rem;font-size:.5rem;font-weight:900;background:rgba(42,26,16,.72);
-  color:#FFF6E8;border-radius:.24rem;padding:.02rem .2rem;letter-spacing:-.02em}
 .ctxt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.12rem}
 .cline{display:flex;align-items:center;gap:.28rem;min-width:0}
 .cname{font-size:.96rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -241,12 +239,6 @@ main{max-width:34rem;margin:0 auto;padding:.15rem .5rem 0}
 .empty p{font-size:.78rem;color:var(--ink2);font-weight:700;line-height:1.55}
 .empty .demo{margin:.7rem auto 0;min-height:2.9rem;padding:.4rem .9rem;border-radius:999px;
   border:1.5px solid var(--brandline);background:var(--brandbg);color:var(--brand);font-size:.8rem;font-weight:900}
-.notice{margin:.1rem 0 .5rem;display:flex;align-items:center;gap:.44rem;background:#FDF6E6;border:1px dashed var(--goldline);
-  border-radius:.8rem;padding:.5rem .6rem;font-size:.7rem;font-weight:800;color:#7A5A1C;line-height:1.4}
-.notice span{flex:1 1 auto;min-width:0}
-.notice b{color:#8A5F0F}
-.notice button{flex:0 0 auto;min-height:2.2rem;padding:.2rem .5rem;border-radius:.55rem;border:1px solid var(--goldline);
-  background:#fff;color:#7A5A1C;font-size:.68rem;font-weight:900;white-space:nowrap}
 
 /* ── 아래 고정 버튼 ───────────────────────── */
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
@@ -450,6 +442,12 @@ main{max-width:34rem;margin:0 auto;padding:.15rem .5rem 0}
     <div class="mapCard" id="mapCard" hidden></div>
     <h2 class="secTitle"><span data-i18n="onMap">지도에 보이는 맛집</span> <span class="cnt" id="mapCount">0</span></h2>
     <div class="cards" id="mapList"></div>
+    <div class="empty" id="mapEmptyState" hidden>
+      <div class="eico">🍽️</div>
+      <h3 id="mapEmptyTitle" data-i18n="emptyTitle">아직 기록한 맛집이 없어요</h3>
+      <p id="mapEmptySub" data-i18n="emptySub">가게 이름·대표 메뉴·별점·사진을 한곳에 모아 두면, 지도에서 바로 찾고 네이버·카카오 지도로 길찾기까지 한 번에 할 수 있어요.</p>
+      <button class="demo" id="mapEmptyAdd" type="button">＋ <span data-i18n="add">맛집 기록</span></button>
+    </div>
     <div class="noLoc" id="noLocBox" hidden>
       <h3>📍 <span data-i18n="noLocTitle">위치를 아직 찍지 않은 맛집</span> <span class="cnt" id="noLocCount"></span></h3>
       <div id="noLocList"></div>
@@ -459,10 +457,6 @@ main{max-width:34rem;margin:0 auto;padding:.15rem .5rem 0}
 
   <section id="viewList" aria-labelledby="tabList" hidden>
     <h2 class="secTitle"><span data-i18n="myList">내 맛집</span> <span class="cnt" id="listCount">0</span></h2>
-    <div class="notice" id="exampleNote" hidden>
-      <span data-i18n-html="exampleNote">아래 4곳은 기능을 보여 주는 <b>예시</b>예요. 실제 단골집을 기록하고 예시는 지워 주세요.</span>
-      <button type="button" id="exClear" data-i18n="exClear">예시 지우기</button>
-    </div>
     <div class="cards" id="listCards"></div>
     <div class="empty" id="emptyState" hidden>
       <div class="eico">🍽️</div>
@@ -624,15 +618,14 @@ var STATUS = [
   { id:'want',  emoji:'📌', ko:'가볼 곳',  en:'To try' }
 ];
 
-var SAMPLE = [
-  { id:'ex-guk',  name:'할머니 손맛 국밥', cat:'guk',  status:'again', area:'김해 봉황동', lat:35.2321, lng:128.8830,
-    menu:'돼지국밥 9,000원 · 수육 소 12,000원', rating:5, memo:'국물이 진하고 깍두기가 딱 좋아요. 아침에도 문을 열어요.', photo:'', ex:true, createdAt:1 },
-  { id:'ex-cafe', name:'장유 호수 카페', cat:'cafe',  status:'want',  area:'김해 장유', lat:35.1902, lng:128.7920,
-    menu:'아메리카노 4,500원 · 호수뷰 창가 자리', rating:4, memo:'산책하고 들르기 좋은 자리. 주차는 건너편 공영주차장.', photo:'', ex:true, createdAt:2 },
-  { id:'ex-bun',  name:'내외동 시장 분식', cat:'bun', status:'again', area:'김해 내외동', lat:35.2370, lng:128.8660,
-    menu:'떡볶이 3,500원 · 김밥 3,000원', rating:4, memo:'어머니랑 장 보고 한 그릇. 순한 맛도 눌러 주세요.', photo:'', ex:true, createdAt:3 },
-  { id:'ex-han',  name:'삼계동 숯불갈비', cat:'han',  status:'want',  area:'김해 삼계동', lat:35.2530, lng:128.8720,
-    menu:'생갈비 1인분 15,000원 · 냉면 7,000원', rating:5, memo:'가족 모임에 좋을 것 같아요. 주말은 예약이 나아요.', photo:'', ex:true, createdAt:4 }
+/* 예전 버전(2026-12-10 첫 배포)이 처음 열 때 넣던 '예시' 맛집 4건.
+   앱에서는 완전히 빼고, 그때 폰에 저장된 예시만 1회성으로 지운다.
+   사용자가 직접 넣었거나 고친 맛집은 이름이 달라지므로 건드리지 않는다. */
+var LEGACY_SAMPLE = [
+  { id:'ex-guk',  name:'할머니 손맛 국밥' },
+  { id:'ex-cafe', name:'장유 호수 카페' },
+  { id:'ex-bun',  name:'내외동 시장 분식' },
+  { id:'ex-han',  name:'삼계동 숯불갈비' }
 ];
 
 /* ══════════ 말 (한/EN) ══════════ */
@@ -655,8 +648,6 @@ var T = {
     fit:'전체 보기', zoomIn:'확대', zoomOut:'축소', locate:'내 위치로',
     mapBadge:'내 맛집 {n}곳',
     noLocTitle:'위치를 아직 찍지 않은 맛집', noLocHint:'‘지도에 찍기’를 누르면 그 자리에 핀이 생겨요.', pickHere:'지도에 찍기',
-    exampleNote:'아래 {n}곳은 기능을 보여 주는 <b>예시</b>예요. 실제 단골집을 기록하고 예시는 지워 주세요.',
-    exClear:'예시 지우기', exTag:'예시',
     formNew:'맛집 기록', formEdit:'맛집 고치기',
     fName:'가게 이름 *', fNamePh:'예: 할머니 손맛 국밥',
     fCat:'음식 종류', fStatus:'상태',
@@ -687,7 +678,7 @@ var T = {
     toastNoGeo:'위치를 찾지 못했어요. 지도에서 찍어 주세요.', toastGeo:'내 위치를 찍었어요',
     toastGeoCenter:'내 위치로 지도를 옮겼어요', toastFit:'전체가 보이게 맞췄어요',
     toastSavedCard:'카드 이미지를 저장했어요', toastImgFail:'이미지를 만들지 못했어요',
-    toastExCleared:'예시 맛집을 지웠어요', toastShareFail:'공유하지 못해 글을 복사했어요',
+    toastShareFail:'공유하지 못해 글을 복사했어요',
     wxGimhae:'김해 날씨예요', wxMe:'내 위치 날씨예요', wxFail:'날씨를 못 가져왔어요',
     wxOff:'인터넷이 없어 날씨를 못 가져왔어요', wxNow:'날씨를 새로고침했어요',
     spaceFail:'저장 공간이 부족해요. 사진을 빼고 저장해 주세요.',
@@ -713,8 +704,6 @@ var T = {
     fit:'Fit all', zoomIn:'Zoom in', zoomOut:'Zoom out', locate:'My location',
     mapBadge:'{n} places',
     noLocTitle:'No location yet', noLocHint:'Tap “Pick on map” to drop its pin.', pickHere:'Pick on map',
-    exampleNote:'The {n} below are <b>examples</b> to show how it works. Add your own places and remove the examples.',
-    exClear:'Remove examples', exTag:'Example',
     formNew:'Add restaurant', formEdit:'Edit restaurant',
     fName:'Restaurant name *', fNamePh:'e.g. Grandma’s Soup House',
     fCat:'Type of food', fStatus:'Status',
@@ -745,7 +734,7 @@ var T = {
     toastNoGeo:'Could not find your location. Pick it on the map.', toastGeo:'Pinned your location',
     toastGeoCenter:'Moved the map to your location', toastFit:'Fit everything on screen',
     toastSavedCard:'Card image saved', toastImgFail:'Could not create the image',
-    toastExCleared:'Examples removed', toastShareFail:'Could not share, so the text was copied',
+    toastShareFail:'Could not share, so the text was copied',
     wxGimhae:'Gimhae weather', wxMe:'Weather at my location', wxFail:'Could not get the weather',
     wxOff:'No internet, so no weather', wxNow:'Weather refreshed',
     spaceFail:'Not enough storage. Try saving without the photo.',
@@ -785,17 +774,29 @@ function loadAll(){
   var raw = null;
   try{ raw = localStorage.getItem(LS_ITEMS); }catch(e){}
   if(raw === null){
-    items = SAMPLE.map(function(x){ return JSON.parse(JSON.stringify(x)); });
-    lsSet(LS_ITEMS, items);
+    items = [];                     /* 처음 열면 빈 상태에서 시작 (예시 없음) */
   }else{
     var v = lsGet(LS_ITEMS, []);
     items = Array.isArray(v) ? v : [];
   }
-  items = items.filter(function(x){ return x && x.id && x.name; }).map(function(x){
+  var before = items.length, dirty = false;
+  items = items.filter(function(x){
+    if(!x || !x.id || !x.name) return false;
+    for(var i=0;i<LEGACY_SAMPLE.length;i++){
+      var s = LEGACY_SAMPLE[i];
+      /* 이름까지 예전 예시 그대로일 때만 지운다 → 사용자가 고친 기록은 남는다 */
+      if(x.name === s.name && (x.ex === true || x.id === s.id)) return false;
+    }
+    return true;
+  });
+  if(items.length !== before) dirty = true;
+  items = items.map(function(x){
+    if(x.ex){ delete x.ex; dirty = true; }   /* 남아 있던 '예시' 표시도 지운다 */
     x.cat = catOf(x.cat).id; x.status = statusOf(x.status).id;
     x.rating = Math.max(0, Math.min(5, parseInt(x.rating, 10) || 0));
     return x;
   });
+  if(dirty) lsSet(LS_ITEMS, items);
   var p = lsGet(LS_PREFS, {});
   lang = (p && p.lang === 'en') ? 'en' : 'ko';
   big = !!(p && p.big);
@@ -1131,8 +1132,8 @@ function kakaoUrl(it){
 function cardHtml(it){
   var cat = catOf(it.cat), st = statusOf(it.status);
   var thumb = it.photo
-    ? '<span class="thumb"><img src="' + esc(it.photo) + '" alt="" loading="lazy" />' + (it.ex ? '<span class="ex">' + esc(t('exTag')) + '</span>' : '') + '</span>'
-    : '<span class="thumb" style="--pcs:' + cat.bg + '"><span aria-hidden="true">' + cat.emoji + '</span>' + (it.ex ? '<span class="ex">' + esc(t('exTag')) + '</span>' : '') + '</span>';
+    ? '<span class="thumb"><img src="' + esc(it.photo) + '" alt="" loading="lazy" /></span>'
+    : '<span class="thumb" style="--pcs:' + cat.bg + '"><span aria-hidden="true">' + cat.emoji + '</span></span>';
   return '<article class="card">'
     + '<button class="cbody" type="button" data-open="' + esc(it.id) + '" aria-label="' + esc(it.name + ' ' + t('detail')) + '">'
     +   thumb
@@ -1151,6 +1152,17 @@ function cardHtml(it){
     + '</div>'
     + '</article>';
 }
+/* 빈 상태: 기록이 하나도 없을 때 · 검색/필터에 걸린 게 없을 때 모두 같은 블록을 쓴다 */
+function fillEmpty(box, titleEl, subEl, btnEl, none, isFiltered){
+  if(box) box.hidden = !none;
+  if(!none || !titleEl || !subEl || !btnEl) return;
+  titleEl.textContent = isFiltered ? t('noMatchTitle') : t('emptyTitle');
+  subEl.textContent = isFiltered ? t('noMatchSub') : t('emptySub');
+  btnEl.innerHTML = isFiltered
+    ? '↺ <span>' + esc(t('clearFilter')) + '</span>'
+    : '＋ <span>' + esc(t('add')) + '</span>';
+  btnEl.setAttribute('data-mode', isFiltered ? 'clear' : 'add');
+}
 function renderCards(){
   var list = filtered();
   var html = list.map(cardHtml).join('');
@@ -1162,19 +1174,9 @@ function renderCards(){
   $('#nList').textContent = list.length;
 
   var has = items.length > 0, none = list.length === 0;
-  var empty = $('#emptyState');
-  empty.hidden = !none;
-  if(none){
-    var isFiltered = has && !!(filter.q || filter.status !== 'all' || filter.cat !== 'all');
-    $('#emptyTitle').textContent = isFiltered ? t('noMatchTitle') : t('emptyTitle');
-    $('#emptySub').textContent = isFiltered ? t('noMatchSub') : t('emptySub');
-    $('#emptyAdd').innerHTML = isFiltered
-      ? '↺ <span>' + esc(t('clearFilter')) + '</span>'
-      : '＋ <span>' + esc(t('add')) + '</span>';
-    $('#emptyAdd').setAttribute('data-mode', isFiltered ? 'clear' : 'add');
-  }
-  var anyEx = items.some(function(x){ return x.ex; });
-  $('#exampleNote').hidden = !anyEx || !items.length;
+  var isFiltered = has && !!(filter.q || filter.status !== 'all' || filter.cat !== 'all');
+  fillEmpty($('#emptyState'), $('#emptyTitle'), $('#emptySub'), $('#emptyAdd'), none, isFiltered);
+  fillEmpty($('#mapEmptyState'), $('#mapEmptyTitle'), $('#mapEmptySub'), $('#mapEmptyAdd'), none, isFiltered);
 
   /* 위치를 아직 안 찍은 맛집 → 지도에 찍기 도우미 */
   var noLoc = list.filter(function(x){ return typeof x.lat !== 'number' || typeof x.lng !== 'number'; });
@@ -1250,8 +1252,7 @@ function applyI18n(){
   $$('[data-i18n]').forEach(function(el){ var k = el.getAttribute('data-i18n'); if(k) el.textContent = t(k); });
   $$('[data-i18n-html]').forEach(function(el){
     var k = el.getAttribute('data-i18n-html'); if(!k) return;
-    var n = items.filter(function(x){ return x.ex; }).length;
-    el.innerHTML = fmt(t(k), { n:n });
+    el.innerHTML = t(k);
   });
   $$('[data-i18n-ph]').forEach(function(el){ var k = el.getAttribute('data-i18n-ph'); if(k) el.setAttribute('placeholder', t(k)); });
   var langBtn = $('#langBtn'); if(langBtn) langBtn.textContent = lang === 'ko' ? '🌐 한' : '🌐 EN';
@@ -1321,7 +1322,6 @@ function renderDetail(){
     + '<div class="dMeta">'
     +   '<span class="tag">' + cat.emoji + ' ' + esc(cat[lang]) + '</span>'
     +   '<span class="tag st ' + st.id + '">' + st.emoji + ' ' + esc(st[lang]) + '</span>'
-    +   (it.ex ? '<span class="tag">' + esc(t('exTag')) + '</span>' : '')
     + '</div>'
     + (it.rating ? '<div class="dRate">' + starsHtml(it.rating) + '<b>' + it.rating + ' / 5</b></div>' : '')
     + '<div class="irow"><span class="k">' + esc(t('dArea')) + '</span><span class="v">' + (it.area ? '📍 ' + esc(it.area) : '–') + '</span></div>'
@@ -1349,13 +1349,13 @@ function renderDetail(){
 /* ══════════ 기록/고치기 ══════════ */
 function blankDraft(){
   return { id:null, name:'', cat:'han', status:'again', area:'', lat:null, lng:null,
-           menu:'', rating:0, memo:'', photo:'', posLabel:'', ex:false, createdAt:null };
+           menu:'', rating:0, memo:'', photo:'', posLabel:'', createdAt:null };
 }
 function draftFromItem(it){
   return { id:it.id, name:it.name, cat:it.cat, status:it.status, area:it.area || '',
            lat:(typeof it.lat === 'number' ? it.lat : null), lng:(typeof it.lng === 'number' ? it.lng : null),
            menu:it.menu || '', rating:it.rating || 0, memo:it.memo || '', photo:it.photo || '',
-           posLabel:(typeof it.lat === 'number' ? 'saved' : ''), ex:!!it.ex, createdAt:it.createdAt || null };
+           posLabel:(typeof it.lat === 'number' ? 'saved' : ''), createdAt:it.createdAt || null };
 }
 function openForm(id){
   var it = id ? byId(id) : null;
@@ -1848,21 +1848,14 @@ function initEvents(){
   $('#todayCard').addEventListener('click', refreshWeather);
   $('#shareBtn').addEventListener('click', shareApp);
   $('#addBtn').addEventListener('click', function(){ openForm(null); });
-  $('#emptyAdd').addEventListener('click', function(){
-    if($('#emptyAdd').getAttribute('data-mode') === 'clear'){
-      filter = { q:'', status:'all', cat:'all' };
-      $('#q').value = ''; $('#qClear').hidden = true;
-      renderChips(); renderCards(); lastMapKey=''; drawMap(); fitIfMap();
-    } else openForm(null);
-  });
-  $('#exClear').addEventListener('click', function(){
-    var removed = items.filter(function(x){ return x.ex; });
-    if(!removed.length) return;
-    items = items.filter(function(x){ return !x.ex; });
-    saveItems(); renderUI();
-    toast(t('toastExCleared'), t('toastUndo'), function(){
-      items = items.concat(removed);
-      saveItems(); renderUI();
+  ['#emptyAdd','#mapEmptyAdd'].forEach(function(sel){
+    var b = $(sel); if(!b) return;
+    b.addEventListener('click', function(){
+      if(b.getAttribute('data-mode') === 'clear'){
+        filter = { q:'', status:'all', cat:'all' };
+        $('#q').value = ''; $('#qClear').hidden = true;
+        renderChips(); renderCards(); lastMapKey=''; drawMap(); fitIfMap();
+      } else openForm(null);
     });
   });
 
