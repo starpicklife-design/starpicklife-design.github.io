@@ -2090,7 +2090,7 @@ function gpsClean(n){
   if(!n) return '';
   if(GPS_PROV[n]) return GPS_PROV[n];
   if(/도$/.test(n)) return n;
-  n = n.replace(/(특별시|광역시|특별자치시|시|군|구)$/, '');
+  n = n.replace(/(특별시|광역시|특별자치시|시|군|구|읍|면)$/, '');
   return n.replace(/^\s+|\s+$/g, '');
 }
 /* 좌표에 가장 가까운 시·군 (75km 밖이면 모르는 곳으로 본다) */
@@ -2122,9 +2122,10 @@ function gpsRegionFor(names){
   return null;
 }
 function gpsNamesNominatim(j){
-  var a = (j && j.address) || {}, out = [], keys = ['city','county','municipality','town','village','borough','city_district','suburb','quarter'], i;
+  var a = (j && j.address) || {}, out = [], keys = ['city','county','municipality','borough','town','village','suburb','city_district','quarter'], i;
   for(i = 0; i < keys.length; i++){ if(a[keys[i]]) out.push(a[keys[i]]); }
   if(a.state) out.push(a.state);
+  if(a.province) out.push(a.province);
   if(!out.length && j && j.display_name) out.push(String(j.display_name).split(',')[0]);
   return out;
 }
