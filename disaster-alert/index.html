@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+<meta name="theme-color" content="#16324F" />
+<meta name="google" content="notranslate" />
+<!-- build: 2026-12-12 와글링 재난·지진 알리미 (Wagling Disaster & Quake Alert) v1 · 🏠 생활 탭 공개 배포
+     · 이 앱은 응급의료·구조 지시 앱이 아니라, 기상청·행정안전부 공식 안내로 바로 보내 드리는 안내 앱입니다.
+     · 🌋 실시간 지진: USGS(미국 지질조사국) 공개 API — 열쇠 없음·CORS 허용 확인(2026-12-12)
+     · 🌪️ 기상특보·재난속보: 내 지역 날씨는 Open-Meteo(열쇠 없음·CORS 허용), 국내 특보·재난문자는 공식 사이트 바로가기만
+     · 가짜 속보·추측 특보 데이터는 넣지 않았습니다. 공식 재난문자가 언제나 최우선입니다. -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="와글링 재난 알리미" />
+<meta name="description" content="와글링 재난·지진 알리미 — 한반도·주변과 세계 주요 지진을 실시간(USGS)으로 보고, 기상청 특보·국민재난안전포털 재난문자·대피소로 바로 이동하며, 지진·호우·태풍·화재·한파 행동요령과 119 긴급전화를 큰 글씨로 안내하는 무료 앱. 공식 재난문자가 최우선입니다." />
+<title>와글링 재난·지진 알리미 · 실시간 지진·기상특보</title>
+<style>
+:root{
+  --bg:#FFF9EF; --card:#FFFFFF; --ink:#1B2733; --ink2:#54677A; --ink3:#8595A5;
+  --navy:#16324F; --navy2:#0E2338; --navybg:#E9F0F7; --navyline:#C8D8E6;
+  --orange:#DF571D; --orange2:#B23F0F; --orangebg:#FDEEE4; --orangeline:#F5D1BC;
+  --green:#2C6B4F; --greenbg:#E9F4EE; --greenline:#C2DFCF;
+  --red:#B3261E; --redbg:#FCEBE9; --redline:#F3C9C4;
+  --gold:#8A6412; --goldbg:#FBF2D9; --goldline:#EBD9A9;
+  --line:#EADFCB; --soft:#FBF3E4;
+  --shadow:0 2px 10px rgba(70,50,20,.09);
+  --r:.9rem;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:18px;-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
+html.big{font-size:21.5px}
+html.big .brand h1{font-size:.82rem}
+html.big .brand .sub{font-size:.52rem}
+html.big .topbtns button{font-size:.6rem;padding:.26rem .36rem}
+html.big .tbtn{font-size:.56rem;padding:.2rem .36rem}
+html.big .today{font-size:.64rem}
+html.big .today .place{display:none}
+html.big .tab{font-size:.68rem}
+html.big .tab .tlabel{white-space:nowrap}
+html.big .secHead h2{font-size:.92rem}
+html[lang="en"] .tbtn{font-size:.6rem}
+html[lang="en"] .today{font-size:.62rem}
+html[lang="en"] .brand h1{font-size:.94rem}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Segoe UI",sans-serif;
+  line-height:1.45;padding-bottom:calc(1.2rem + env(safe-area-inset-bottom));word-break:keep-all;overflow-wrap:break-word}
+[hidden]{display:none !important}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+a{color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2E6B8A;outline-offset:2px}
+img{max-width:100%}
+h1,h2,h3,p{margin:0}
+
+/* ── 머리말 ─────────────────────────────── */
+.top{background:linear-gradient(158deg,#0E2338 0%,#16324F 55%,#1E4368 100%);color:#FFF7EC;
+  padding:calc(.42rem + env(safe-area-inset-top)) .55rem .52rem;box-shadow:0 3px 14px rgba(10,25,40,.28)}
+.brand{display:flex;align-items:center;gap:.42rem}
+.logo{width:1.8rem;height:1.8rem;border-radius:.46rem;flex:0 0 auto;display:block;box-shadow:0 1px 3px rgba(0,0,0,.32)}
+.btxt{flex:1 1 auto;min-width:0}
+.brand h1{margin:0;font-size:1rem;line-height:1.14;letter-spacing:-.03em;font-weight:900;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{margin:.12rem 0 0;font-size:.6rem;line-height:1.2;opacity:.9;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbtns{display:flex;gap:.24rem;flex:0 0 auto}
+.topbtns button{border:1px solid rgba(255,247,236,.5);background:rgba(255,255,255,.14);color:#FFF7EC;
+  border-radius:.6rem;padding:.3rem .42rem;font-size:.68rem;font-weight:900;line-height:1.1;min-height:2.3rem;white-space:nowrap}
+.topbtns button:active{transform:translateY(1px)}
+.todayRow{display:flex;align-items:stretch;gap:.28rem;margin-top:.42rem}
+.today{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.3rem;white-space:nowrap;overflow:hidden;padding:.2rem .5rem;
+  border-radius:.62rem;border:1px solid rgba(255,247,236,.24);background:rgba(255,255,255,.1);
+  color:#FFF7EC;font-size:.72rem;font-weight:800;line-height:1.2;min-height:2.2rem;text-align:left}
+.today:active{background:rgba(255,255,255,.18)}
+.today #todayDate{flex:0 0 auto}
+.today .wx{white-space:nowrap;font-weight:900;flex:0 0 auto}
+.today .wx.loading{opacity:.74}
+.today .place{font-size:.6rem;opacity:.8;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.today .dot{opacity:.55}
+.tbtn{flex:0 0 auto;border:1px solid rgba(255,247,236,.5);background:rgba(255,255,255,.14);color:#FFF7EC;
+  border-radius:.62rem;padding:.2rem .42rem;font-size:.64rem;font-weight:900;line-height:1.1;
+  min-height:2.2rem;white-space:nowrap;display:flex;align-items:center;gap:.16rem}
+.tbtn:active{transform:translateY(1px)}
+@media (max-width:359px){
+  html{font-size:17px}
+  .logo{display:none}
+  .brand h1{font-size:.94rem}
+  .tbtn{font-size:.6rem;padding:.2rem .34rem}
+}
+
+/* ── 공식 안내 띠 ─────────────────────────── */
+.notice{display:flex;gap:.4rem;align-items:flex-start;padding:.44rem .6rem;background:var(--orangebg);
+  border-bottom:2px solid var(--orangeline);color:#5B2A0F;font-size:.72rem;font-weight:800;line-height:1.38}
+.notice .ni{font-size:.95rem;line-height:1.1;flex:0 0 auto}
+.notice b{font-weight:900;color:#8F3208}
+.notice span.nsub{display:block;font-size:.64rem;font-weight:700;color:#7A4A2A;margin-top:.1rem}
+
+/* ── 탭 ─────────────────────────────────── */
+.tabs{position:sticky;top:0;z-index:30;display:flex;gap:.3rem;padding:.36rem .5rem;
+  background:rgba(255,249,239,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:.24rem;min-height:2.9rem;
+  border-radius:.8rem;border:1.5px solid var(--line);background:#FFFDF8;color:var(--ink2);
+  font-size:.78rem;font-weight:900;letter-spacing:-.03em;padding:0 .2rem}
+.tab .ico{font-size:1.02rem;line-height:1}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#FFF9EC;box-shadow:0 3px 10px rgba(14,35,56,.24)}
+@media (max-width:359px){ .tab{font-size:.72rem;gap:.16rem} .tab .ico{font-size:.94rem} }
+
+/* ── 공통 ───────────────────────────────── */
+.wrap{max-width:34rem;margin:0 auto;padding:.55rem .55rem 1.1rem}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:.62rem .66rem}
+.secHead{display:flex;align-items:center;gap:.4rem;margin:.1rem 0 .5rem}
+.secHead h2{flex:1 1 auto;min-width:0;font-size:1.02rem;font-weight:900;letter-spacing:-.03em;color:var(--navy);display:flex;align-items:center;gap:.3rem}
+.secHead .rbtn{flex:0 0 auto;border:1.5px solid var(--navyline);background:#fff;color:var(--navy);
+  border-radius:.62rem;padding:.26rem .5rem;font-size:.68rem;font-weight:900;min-height:2.3rem;white-space:nowrap}
+.secHead .rbtn:active{transform:translateY(1px)}
+.subline{margin:.1rem 0 .45rem;font-size:.72rem;font-weight:700;color:var(--ink2);line-height:1.4}
+.chips{display:flex;gap:.3rem;margin:0 0 .5rem;flex-wrap:wrap}
+.chip{min-height:2.5rem;padding:.24rem .6rem;border-radius:999px;border:1.5px solid var(--line);
+  background:#FFFDF8;color:var(--ink2);font-size:.76rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#FFF9EC}
+.spk{border:1.5px solid var(--navyline);background:var(--navybg);color:var(--navy);border-radius:.6rem;
+  min-height:2.2rem;min-width:2.2rem;font-size:.9rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 .4rem;gap:.2rem}
+.spk .st{font-size:.62rem;font-weight:900}
+
+/* ── 지진 요약 ───────────────────────────── */
+.qsum{border-radius:var(--r);border:1.5px solid var(--navyline);background:linear-gradient(160deg,#F3F8FC,#E7F0F8);
+  padding:.6rem .66rem;display:flex;gap:.5rem;align-items:center;box-shadow:var(--shadow)}
+.qsum .ql{flex:1 1 auto;min-width:0}
+.qsum .lab{font-size:.66rem;font-weight:900;color:var(--ink2);letter-spacing:.02em}
+.qsum .big{font-size:1.5rem;font-weight:900;color:var(--navy);line-height:1.1;letter-spacing:-.03em;margin-top:.06rem}
+.qsum .big .u{font-size:.72rem;font-weight:900;color:var(--ink2);margin-left:.2rem}
+.qsum .plc{font-size:.82rem;font-weight:800;color:var(--ink);margin-top:.16rem;line-height:1.3}
+.qsum .when{font-size:.7rem;font-weight:700;color:var(--ink2);margin-top:.12rem}
+.qstats{margin:.42rem 0 0;font-size:.7rem;font-weight:800;color:var(--ink2);line-height:1.45}
+.qstats b{color:var(--navy)}
+
+/* ── 지진 목록 ───────────────────────────── */
+.qlist{margin-top:.5rem;display:flex;flex-direction:column;gap:.42rem}
+.qrow{display:flex;gap:.5rem;align-items:flex-start;background:#fff;border:1.5px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow);padding:.5rem .55rem}
+.mag{flex:0 0 auto;width:3.1rem;border-radius:.62rem;padding:.3rem .1rem;text-align:center;color:#fff;
+  background:#6B7C8C;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:3.1rem}
+.mag b{font-size:1.16rem;font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.mag span{font-size:.54rem;font-weight:800;opacity:.92;margin-top:.06rem}
+.mag.m0{background:#5E7183}
+.mag.m1{background:#4E7F62}
+.mag.m2{background:#7E8A18}
+.mag.m3{background:#C08210}
+.mag.m4{background:#DE6B14}
+.mag.m5{background:#CE3E14}
+.mag.m6{background:#A81E1A}
+.qbody{flex:1 1 auto;min-width:0}
+.qplace{font-size:.84rem;font-weight:900;line-height:1.3;letter-spacing:-.01em}
+.qmeta{font-size:.7rem;font-weight:700;color:var(--ink2);margin-top:.1rem;line-height:1.35}
+.qacts{display:flex;gap:.3rem;align-items:center;margin-top:.32rem;flex-wrap:wrap}
+.qacts a{font-size:.68rem;font-weight:900;color:var(--navy);border:1.5px solid var(--navyline);
+  background:var(--navybg);border-radius:.55rem;padding:.3rem .48rem;text-decoration:none;min-height:2.2rem;display:inline-flex;align-items:center}
+.qacts .spk{min-height:2.2rem;font-size:.7rem;padding:0 .42rem}
+
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);background:#FFFDF8;padding:.9rem .7rem;text-align:center}
+.empty .e1{font-size:1.4rem}
+.empty b{display:block;font-size:.9rem;font-weight:900;margin-top:.2rem}
+.empty p{font-size:.72rem;font-weight:700;color:var(--ink2);margin-top:.18rem;line-height:1.45}
+.srcNote{margin:.55rem 0 0;font-size:.64rem;font-weight:700;color:var(--ink3);line-height:1.5}
+.srcNote a{color:var(--navy);font-weight:900}
+.loadBar{display:flex;align-items:center;gap:.34rem;font-size:.7rem;font-weight:800;color:var(--ink2);margin:.3rem 0 .1rem}
+.spin{width:.9rem;height:.9rem;border-radius:50%;border:2.5px solid var(--navyline);border-top-color:var(--navy);animation:sp .8s linear infinite;flex:0 0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.errCard{border:1.5px solid var(--orangeline);background:var(--orangebg);border-radius:var(--r);padding:.55rem .62rem;font-size:.74rem;font-weight:800;color:#7A3A14;line-height:1.45}
+.errCard button{margin-top:.4rem;border:1.5px solid var(--orange);background:#fff;color:var(--orange2);
+  border-radius:.55rem;padding:.34rem .6rem;font-size:.7rem;font-weight:900;min-height:2.3rem}
+
+/* ── 날씨 ─────────────────────────────────── */
+.wxcard{padding:.6rem .66rem}
+.wxTop{display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+.wxTop .selwrap{flex:1 1 auto;min-width:0;position:relative}
+.wxTop select{width:100%;appearance:none;-webkit-appearance:none;border:1.5px solid var(--navyline);background:#fff;
+  color:var(--navy);border-radius:.62rem;padding:.5rem 2rem .5rem .6rem;font-family:inherit;font-size:.82rem;font-weight:900;min-height:2.8rem}
+.wxTop .selwrap:after{content:"▾";position:absolute;right:.6rem;top:50%;transform:translateY(-50%);color:var(--navy);font-size:.9rem;pointer-events:none}
+.wxMain{display:flex;align-items:center;gap:.6rem}
+.wxMain .temp{font-size:2.05rem;font-weight:900;line-height:1;color:var(--navy);letter-spacing:-.04em;flex:0 0 auto}
+.wxMain .temp small{font-size:1rem;font-weight:900;color:var(--ink2)}
+.wxMain .wcol{flex:1 1 auto;min-width:0}
+.wxMain .desc{font-size:.9rem;font-weight:900}
+.wxMain .det{font-size:.7rem;font-weight:700;color:var(--ink2);margin-top:.1rem;line-height:1.4}
+.sigRow{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.5rem}
+.sig{display:inline-flex;align-items:center;gap:.22rem;border-radius:999px;padding:.24rem .5rem;font-size:.68rem;font-weight:900;line-height:1.3}
+.sig.warn{background:var(--orangebg);color:#8F3208;border:1.5px solid var(--orangeline)}
+.sig.note{background:var(--goldbg);color:var(--gold);border:1.5px solid var(--goldline)}
+.sig.ok{background:var(--greenbg);color:var(--green);border:1.5px solid var(--greenline)}
+.wxFoot{margin-top:.5rem;font-size:.63rem;font-weight:700;color:var(--ink3);line-height:1.45}
+.wxFoot b{color:var(--ink2)}
+.wxRow{margin-top:.42rem;font-size:.72rem;font-weight:800;color:var(--ink2);line-height:1.4}
+
+/* ── 공식 바로가기 ───────────────────────── */
+.h3{font-size:.92rem;font-weight:900;color:var(--navy);margin:.9rem 0 .42rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.28rem}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.linkBtn{display:flex;align-items:flex-start;gap:.36rem;text-decoration:none;background:#fff;
+  border:1.5px solid var(--line);border-radius:.85rem;box-shadow:var(--shadow);padding:.5rem .52rem;min-height:3.5rem}
+.linkBtn:active{transform:translateY(1px)}
+.linkBtn .le{font-size:1.14rem;line-height:1.1;flex:0 0 auto}
+.linkBtn .lt{min-width:0}
+.linkBtn .ln{display:block;font-size:.78rem;font-weight:900;line-height:1.25;letter-spacing:-.02em}
+.linkBtn .ls{display:block;font-size:.62rem;font-weight:700;color:var(--ink2);margin-top:.08rem;line-height:1.3}
+.linkBtn .go{color:var(--ink3);font-size:.68rem;font-weight:900}
+.honest{margin-top:.5rem;border:1.5px solid var(--navyline);background:var(--navybg);border-radius:var(--r);
+  padding:.55rem .62rem;font-size:.72rem;font-weight:800;color:#1D405E;line-height:1.5}
+.honest b{font-weight:900}
+
+/* ── 행동요령 ─────────────────────────────── */
+.gIntro{font-size:.74rem;font-weight:800;color:var(--ink2);line-height:1.45;margin:-.1rem 0 .5rem}
+.gList{display:flex;flex-direction:column;gap:.42rem}
+.gCard{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.gHead{display:flex;align-items:center;gap:.42rem;width:100%;text-align:left;padding:.55rem .6rem;min-height:3.1rem}
+.gHead .ge{font-size:1.2rem;line-height:1}
+.gHead .gt{flex:1 1 auto;font-size:.9rem;font-weight:900;letter-spacing:-.02em;min-width:0}
+.gHead .ga{flex:0 0 auto;font-size:.7rem;font-weight:900;color:var(--ink2);border:1.5px solid var(--line);
+  border-radius:.5rem;padding:.16rem .36rem;background:#FFFDF8}
+.gCard.on{border-color:var(--navyline)}
+.gCard.on .gHead{background:var(--navybg)}
+.gCard.on .gHead .gt{color:var(--navy)}
+.gBody{padding:.2rem .66rem .6rem;border-top:1px solid var(--line)}
+.gBody ol{margin:.4rem 0 0;padding-left:1.15rem}
+.gBody li{font-size:.8rem;font-weight:700;line-height:1.5;margin:.24rem 0}
+.gBody li b{font-weight:900;color:var(--orange2)}
+.gRead{margin-top:.5rem;display:inline-flex;align-items:center;gap:.24rem;border:1.5px solid var(--navyline);
+  background:var(--navybg);color:var(--navy);border-radius:.55rem;padding:.34rem .55rem;font-size:.7rem;font-weight:900;min-height:2.3rem}
+
+/* ── 긴급전화 ─────────────────────────────── */
+.callRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-top:.5rem}
+.callBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.06rem;text-decoration:none;
+  border-radius:.9rem;padding:.5rem .24rem;min-height:4.2rem;box-shadow:var(--shadow);border:2px solid transparent;color:#fff}
+.callBtn .ce{font-size:.9rem;line-height:1}
+.callBtn b{font-size:1.22rem;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.callBtn .cl{font-size:.58rem;font-weight:800;line-height:1.2;opacity:.95;text-align:center}
+.callBtn.c119{background:var(--orange)}
+.callBtn.c112{background:var(--navy)}
+.callBtn.c110{background:#5A6B7C}
+.callBtn:active{transform:translateY(1px)}
+.callNote{margin-top:.4rem;font-size:.7rem;font-weight:800;color:var(--ink2);line-height:1.45}
+.gpsRow{margin-top:.5rem;display:flex;gap:.36rem;flex-wrap:wrap}
+.gpsRow button{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:.6rem;
+  padding:.36rem .56rem;font-size:.7rem;font-weight:900;min-height:2.4rem}
+
+/* ── 바닥 ─────────────────────────────────── */
+.foot{max-width:34rem;margin:.7rem auto 0;padding:0 .62rem 1rem;font-size:.66rem;font-weight:700;color:var(--ink3);line-height:1.55;text-align:center}
+.foot b{color:var(--ink2)}
+
+/* ── 시트·토스트 ─────────────────────────── */
+.sheetwrap{position:fixed;inset:0;z-index:60;background:rgba(12,26,40,.5);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet{background:var(--card);width:100%;max-width:34rem;max-height:88vh;overflow:auto;border-radius:1.1rem 1.1rem 0 0;
+  padding:.7rem .75rem calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sheet .sh{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem}
+.sheet .sh h2{flex:1 1 auto;font-size:1rem;font-weight:900;color:var(--navy)}
+.sheet .sh .x{flex:0 0 auto;width:2.3rem;height:2.3rem;rounded:1rem;border:1.5px solid var(--line);border-radius:.6rem;background:#FFFDF8;font-size:.9rem;font-weight:900}
+.sheet p{font-size:.8rem;font-weight:700;line-height:1.5;margin:.3rem 0}
+.sheet ol{margin:.4rem 0 .2rem;padding-left:1.1rem}
+.sheet li{font-size:.8rem;font-weight:700;line-height:1.5;margin:.2rem 0}
+.sheet li b{font-weight:900;color:var(--navy)}
+.sheet .copyAddr{display:flex;gap:.3rem;margin:.5rem 0 .3rem}
+.sheet .copyAddr input{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);border-radius:.55rem;padding:.44rem .5rem;font-family:inherit;font-size:.72rem;font-weight:700;background:#FFFDF8;color:var(--ink2)}
+.sheet .copyAddr button{flex:0 0 auto;border:1.5px solid var(--navyline);background:var(--navybg);color:var(--navy);border-radius:.55rem;padding:.4rem .55rem;font-size:.7rem;font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:.3rem;width:100%;border-radius:.7rem;padding:.6rem .7rem;
+  font-size:.85rem;font-weight:900;min-height:3rem;margin-top:.5rem;border:1.5px solid var(--line);background:#FFFDF8;color:var(--ink)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#FFF9EC}
+.sheet .warn{margin-top:.4rem;font-size:.68rem;font-weight:700;color:var(--ink2);line-height:1.45}
+#toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translate(-50%,1.2rem);
+  z-index:80;background:#12283C;color:#FFF7EC;border-radius:.7rem;padding:.5rem .7rem;font-size:.76rem;font-weight:800;
+  max-width:min(92vw,26rem);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;display:flex;align-items:center;gap:.5rem;line-height:1.35}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:1.5px solid rgba(255,247,236,.4);background:rgba(255,255,255,.14);color:#FFF7EC;border-radius:.5rem;padding:.24rem .45rem;font-size:.7rem;font-weight:900}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="./icon-192.png" alt="" width="34" height="34" />
+    <div class="btxt">
+      <h1 data-k="appTitle">와글링 재난·지진 알리미</h1>
+      <p class="sub" data-k="appSub">지진·특보·대피 · 공식 안내 바로가기</p>
+    </div>
+    <div class="topbtns">
+      <button id="bigBtn" type="button" aria-pressed="false" data-k="bigBtn">가 크게</button>
+      <button id="langBtn" type="button" aria-label="한국어 / English">EN</button>
+    </div>
+  </div>
+  <div class="todayRow">
+    <button class="today" id="todayPill" type="button" title="날씨 새로고침">
+      <span id="todayDate">—</span><span class="dot">·</span><span id="todayWx" class="wx loading">…</span><span id="todayPlace" class="place"></span>
+    </button>
+    <button class="tbtn" id="installBtn" type="button">📲 <span data-k="install">설치</span></button>
+    <button class="tbtn" id="shareBtn" type="button">📤 <span data-k="share">공유</span></button>
+  </div>
+</header>
+
+<div class="notice" role="note">
+  <span class="ni" aria-hidden="true">⚠️</span>
+  <div>
+    <b data-k="noticeMain">공식 기상청·행정안전부 재난문자가 최우선입니다.</b>
+    <span class="nsub" data-k="noticeSub">위급 시 즉시 119에 연락하세요. 이 앱은 알림을 보내지 않습니다.</span>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="주요 화면">
+  <button class="tab on" id="tabQ" type="button" data-tab="quake"><span class="ico">🌋</span><span class="tlabel" data-k="tabQuake">실시간 지진</span></button>
+  <button class="tab" id="tabA" type="button" data-tab="alert"><span class="ico">🌪️</span><span class="tlabel" data-k="tabAlert">특보·속보</span></button>
+  <button class="tab" id="tabG" type="button" data-tab="guide"><span class="ico">🧭</span><span class="tlabel" data-k="tabGuide">대피·전화</span></button>
+</nav>
+
+<main>
+  <!-- ══════════ 1. 실시간 지진 ══════════ -->
+  <section class="wrap" id="viewQuake">
+    <div class="secHead">
+      <h2><span aria-hidden="true">🌋</span><span data-k="qTitle">실시간 지진</span></h2>
+      <button class="rbtn" id="qRefresh" type="button">🔄 <span data-k="refresh">새로고침</span></button>
+    </div>
+    <p class="subline" data-k="qSub">미국 지질조사국(USGS) 실시간 자료를 그대로 보여 드려요. 국내 소규모 지진은 기상청 발표가 기준입니다.</p>
+    <div class="chips" id="scopeChips">
+      <button class="chip on" type="button" data-scope="kr">🗺️ <span data-k="scopeKr">한반도·주변</span></button>
+      <button class="chip" type="button" data-scope="world">🌏 <span data-k="scopeWorld">전 세계 M5.0+</span></button>
+    </div>
+    <div id="qStatus"></div>
+    <div id="qSummary"></div>
+    <div class="qlist" id="qList"></div>
+    <p class="srcNote" id="qSrc"></p>
+  </section>
+
+  <!-- ══════════ 2. 기상특보·재난속보 ══════════ -->
+  <section class="wrap" id="viewAlert" hidden>
+    <div class="secHead">
+      <h2><span aria-hidden="true">🌪️</span><span data-k="aTitle">기상특보·재난속보</span></h2>
+    </div>
+    <p class="subline" data-k="aSub">내 지역 날씨는 실시간으로, 특보·재난문자·대피소는 공식 사이트에서 바로 확인하세요.</p>
+
+    <div class="card wxcard">
+      <div class="wxTop">
+        <div class="selwrap">
+          <select id="regionSel" aria-label="지역 선택"></select>
+        </div>
+        <button class="spk" id="wxRefresh" type="button" aria-label="날씨 새로고침">🔄</button>
+      </div>
+      <div id="wxBody"></div>
+    </div>
+
+    <h3 class="h3"><span aria-hidden="true">🏛️</span><span data-k="linksTitle">공식 사이트 바로가기</span></h3>
+    <div class="links" id="links"></div>
+    <div class="honest">
+      <b data-k="honestTitle">이 앱은 국내 특보·재난문자를 대신 표시하지 않습니다.</b>
+      <span data-k="honestBody"> 기상특보와 긴급재난문자는 기상청·행정안전부만 발표합니다. 위 버튼으로 공식 발표를 직접 확인해 주세요. 아래 날씨는 예보 자료(Open-Meteo)로, 공식 특보가 아닙니다.</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 대피·행동요령 & 긴급전화 ══════════ -->
+  <section class="wrap" id="viewGuide" hidden>
+    <div class="secHead">
+      <h2><span aria-hidden="true">🧭</span><span data-k="gTitle">대피·행동요령</span></h2>
+    </div>
+    <p class="gIntro" data-k="gIntro">재난마다 먼저 해야 할 일만 큰 글씨로 모았어요. 카드를 눌러 펼치고 🔊로 들을 수 있어요.</p>
+
+    <div class="card" id="callCard">
+      <div class="h3" style="margin:.1rem 0 0"><span aria-hidden="true">☎️</span><span data-k="callTitle">긴급전화 바로 연결</span></div>
+      <div class="callRow">
+        <a class="callBtn c119" href="tel:119"><span class="ce" aria-hidden="true">☎️</span><b>119</b><span class="cl" data-k="call119">화재·구조·구급</span></a>
+        <a class="callBtn c112" href="tel:112"><span class="ce" aria-hidden="true">☎️</span><b>112</b><span class="cl" data-k="call112">경찰</span></a>
+        <a class="callBtn c110" href="tel:110"><span class="ce" aria-hidden="true">☎️</span><b>110</b><span class="cl" data-k="call110">정부민원</span></a>
+      </div>
+      <p class="callNote" data-k="callNote">위급하면 망설이지 말고 119에 전화하세요. 전화하면 119가 발신 위치를 확인할 수 있습니다.</p>
+      <div class="gpsRow">
+        <button id="copyLoc" type="button" data-k="copyLoc">📍 내 위치 좌표 복사</button>
+      </div>
+    </div>
+
+    <h3 class="h3"><span aria-hidden="true">🚨</span><span data-k="gCards">상황별 행동요령</span></h3>
+    <div class="gList" id="guideList"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b data-k="footMain">공식 기상청·행정안전부 재난문자가 최우선입니다. 위급 시 즉시 119에 연락하세요.</b></p>
+  <p data-k="footSub" style="margin-top:.24rem">이 앱은 알림·경보를 보내지 않는 안내 앱입니다. 지진 자료 USGS · 날씨 Open-Meteo · 특보·재난문자는 각 기관 공식 사이트 · 무료 · 광고 없음 · 회원가입 없음.</p>
+</footer>
+
+<!-- 설치 안내 -->
+<div class="sheetwrap" id="sheetInstall" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <div class="sh">
+      <h2 id="instTitle">📲 <span data-k="installTitle">홈 화면에 설치</span></h2>
+      <button class="x" id="instClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="instBody"></div>
+    <button class="btn primary" id="instGo" type="button">📲 <span data-k="installGo">설치하기</span></button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" type="button" hidden></button></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var LS_LANG='wda_lang', LS_BIG='wda_big', LS_REGION='wda_region', LS_CUSTOM='wda_custom', LS_WX='wda_wx', LS_Q='wda_q_';
+
+/* ══════════ 언어·설정 ══════════ */
+var lang = 'ko', big = false;
+try{ lang = localStorage.getItem(LS_LANG) === 'en' ? 'en' : 'ko'; }catch(e){}
+try{ big = localStorage.getItem(LS_BIG) === '1'; }catch(e){}
+
+var T = {
+  ko:{
+    appTitle:'와글링 재난·지진 알리미',
+    appSub:'지진·특보·대피 · 공식 안내 바로가기',
+    install:'설치', share:'공유', bigBtn:'가 크게',
+    noticeMain:'공식 기상청·행정안전부 재난문자가 최우선입니다.',
+    noticeSub:'위급 시 즉시 119에 연락하세요. 이 앱은 알림을 보내지 않습니다.',
+    tabQuake:'실시간 지진', tabAlert:'특보·속보', tabGuide:'대피·전화',
+    qTitle:'실시간 지진', refresh:'새로고침',
+    qSub:'미국 지질조사국(USGS) 실시간 자료를 그대로 보여 드려요. 국내 소규모 지진은 기상청 발표가 기준입니다.',
+    scopeKr:'한반도·주변', scopeWorld:'전 세계 M5.0+',
+    qLatest:'가장 최근 지진', qLatestWorld:'가장 최근 세계 지진', mag:'규모',
+    qNoneTitle:'최근에 잡힌 지진이 없어요',
+    qNoneBody:'이 범위에서 최근 기록이 없습니다. 공식 국내 지진 정보는 기상청에서 확인해 주세요.',
+    qLoading:'지진 자료를 불러오는 중…',
+    qFail:'지진 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+    qRetry:'다시 시도', qCached:'지난번에 불러온 자료입니다.',
+    qUpdated:'USGS 실시간 · {t} 기준', qUpdatedCache:'지난 자료 · {t} 기준',
+    qCount:'최근 {n}건', qAbove:'규모 3.0 이상 {n}건', qNearest:'가장 가까운 곳 {n}km',
+    qOpen:'USGS 원문', qRead:'읽기',
+    qSrc:'출처: USGS(미국 지질조사국) 실시간 지진 자료 · 깊이·위치는 USGS 발표 그대로입니다. 국내 지진 공식 발표는 <a href="https://www.weather.go.kr/w/eqk-vol/main.do" target="_blank" rel="noopener">기상청 지진정보</a>를 보세요.',
+    aTitle:'기상특보·재난속보',
+    aSub:'내 지역 날씨는 실시간으로, 특보·재난문자·대피소는 공식 사이트에서 바로 확인하세요.',
+    linksTitle:'공식 사이트 바로가기',
+    honestTitle:'이 앱은 국내 특보·재난문자를 대신 표시하지 않습니다.',
+    honestBody:' 기상특보와 긴급재난문자는 기상청·행정안전부만 발표합니다. 위 버튼으로 공식 발표를 직접 확인해 주세요. 아래 날씨는 예보 자료(Open-Meteo)로, 공식 특보가 아닙니다.',
+    wxNow:'지금 날씨', wxFeels:'체감', wxWind:'바람', wxRain:'강수', wxGust:'돌풍',
+    wxRain6:'앞으로 6시간 비 올 확률 최대 {n}%',
+    wxSignalNone:'예보상 눈·비·강풍 신호가 크지 않아요 (참고용)',
+    wxFoot:'<b>Open-Meteo 예보</b> · {t} 기준 · 참고용이며 공식 특보가 아닙니다.',
+    wxLoading:'날씨를 불러오는 중…', wxFail:'날씨를 불러오지 못했어요.', wxOff:'인터넷이 끊겨 있어요.',
+    wxUpdated:'날씨를 새로 불러왔어요', myLoc:'📍 현재 위치 사용',
+    gTitle:'대피·행동요령', gIntro:'재난마다 먼저 해야 할 일만 큰 글씨로 모았어요. 카드를 눌러 펼치고 🔊로 들을 수 있어요.',
+    callTitle:'긴급전화 바로 연결', call119:'화재·구조·구급', call112:'경찰', call110:'정부민원',
+    callNote:'위급하면 망설이지 말고 119에 전화하세요. 전화하면 119가 발신 위치를 확인할 수 있습니다. (휴대전화 문자 119 신고도 가능)',
+    copyLoc:'📍 내 위치 좌표 복사', locCopied:'내 위치 좌표를 복사했어요', locFail:'위치를 가져오지 못했어요',
+    gCards:'상황별 행동요령', gOpen:'펼치기', gClose:'접기', gRead:'들어 보기',
+    footMain:'공식 기상청·행정안전부 재난문자가 최우선입니다. 위급 시 즉시 119에 연락하세요.',
+    footSub:'이 앱은 알림·경보를 보내지 않는 안내 앱입니다. 지진 자료 USGS · 날씨 Open-Meteo · 특보·재난문자는 각 기관 공식 사이트 · 무료 · 광고 없음 · 회원가입 없음.',
+    installTitle:'홈 화면에 설치', installGo:'설치하기',
+    toastCopied:'복사했어요', toastCopyFail:'복사하지 못했어요',
+    toastShareFail:'공유창을 열지 못해 주소를 복사했어요',
+    toastFresh:'새로 불러왔어요 · {t}', toastFail:'불러오지 못했어요',
+    toastInstalled:'설치했어요! 홈 화면에서 열어 보세요', toastAlready:'이미 홈 화면에 설치되어 있어요',
+    noSpeech:'이 브라우저에서는 읽어 주기를 쓸 수 없어요',
+    now:'방금', minAgo:'{n}분 전', hourAgo:'{n}시간 전', yesterday:'어제', dayAgo:'{n}일 전',
+    depth:'깊이 {n}km', depthUnknown:'깊이 정보 없음', distFrom:'{p}에서 약 {n}km',
+    kst:'한국시간(KST)'
+  },
+  en:{
+    appTitle:'Wagling Disaster Alert',
+    appSub:'Quakes · alerts · safety steps',
+    install:'Install', share:'Share', bigBtn:'A+',
+    noticeMain:'Official KMA and MOIS emergency alerts always come first.',
+    noticeSub:'In an emergency call 119. This app does not send alerts.',
+    tabQuake:'Earthquakes', tabAlert:'Alerts', tabGuide:'Safety',
+    qTitle:'Live earthquakes', refresh:'Refresh',
+    qSub:'Live data from the USGS, shown as published. For small quakes in Korea, the KMA is the official source.',
+    scopeKr:'Korea & nearby', scopeWorld:'World M5.0+',
+    qLatest:'Latest earthquake', qLatestWorld:'Latest world earthquake', mag:'Mag',
+    qNoneTitle:'No recent earthquakes found',
+    qNoneBody:'No records in this range. Check the KMA for official Korean earthquake information.',
+    qLoading:'Loading earthquake data…',
+    qFail:'Could not load earthquake data. Check your connection and try again.',
+    qRetry:'Try again', qCached:'Showing the last data loaded.',
+    qUpdated:'USGS live · as of {t}', qUpdatedCache:'Cached · as of {t}',
+    qCount:'{n} recent', qAbove:'{n} at M3.0 or above', qNearest:'Nearest {n}km',
+    qOpen:'USGS page', qRead:'Read',
+    qSrc:'Source: USGS live earthquake data · depth and location exactly as published. For official Korean earthquake bulletins see <a href="https://www.weather.go.kr/w/eqk-vol/main.do" target="_blank" rel="noopener">KMA earthquake info</a>.',
+    aTitle:'Weather alerts & news',
+    aSub:'Your local weather live; warnings, emergency texts and shelters via official sites.',
+    linksTitle:'Official sites',
+    honestTitle:'This app does not display Korean official warnings itself.',
+    honestBody:' Weather warnings and emergency texts are issued only by the KMA and MOIS. Use the buttons above to read the official notices. The weather below is forecast data (Open-Meteo), not an official warning.',
+    wxNow:'Now', wxFeels:'Feels', wxWind:'Wind', wxRain:'Rain', wxGust:'Gusts',
+    wxRain6:'Rain chance up to {n}% in the next 6 hours',
+    wxSignalNone:'No strong rain, snow or wind signal in the forecast (reference only)',
+    wxFoot:'<b>Open-Meteo forecast</b> · as of {t} · reference only, not an official warning.',
+    wxLoading:'Loading weather…', wxFail:'Could not load weather.', wxOff:'You are offline.',
+    wxUpdated:'Weather refreshed', myLoc:'📍 Use my location',
+    gTitle:'Safety steps', gIntro:'Only the first things to do, in big letters. Tap a card and listen with 🔊.',
+    callTitle:'Emergency calls', call119:'Fire · rescue · EMS', call112:'Police', call110:'Gov. service',
+    callNote:'In an emergency call 119 without hesitating. Calling lets 119 locate you. (Text to 119 is also possible in Korea.)',
+    copyLoc:'📍 Copy my coordinates', locCopied:'Coordinates copied', locFail:'Could not get your location',
+    gCards:'Safety steps by situation', gOpen:'Open', gClose:'Close', gRead:'Listen',
+    footMain:'Official KMA and MOIS emergency alerts always come first. In an emergency call 119.',
+    footSub:'This is an information app; it does not send alerts. Earthquake data USGS · weather Open-Meteo · warnings and emergency texts via each agency’s official site · free · no ads · no sign-up.',
+    installTitle:'Add to Home Screen', installGo:'Install',
+    toastCopied:'Copied', toastCopyFail:'Could not copy',
+    toastShareFail:'Could not open sharing, so the address was copied',
+    toastFresh:'Refreshed · {t}', toastFail:'Could not load',
+    toastInstalled:'Installed! Open it from your Home Screen', toastAlready:'Already installed',
+    noSpeech:'Reading aloud is not available in this browser',
+    now:'just now', minAgo:'{n}m ago', hourAgo:'{n}h ago', yesterday:'yesterday', dayAgo:'{n}d ago',
+    depth:'Depth {n}km', depthUnknown:'Depth unknown', distFrom:'{n}km from {p}',
+    kst:'Korea time (KST)'
+  }
+};
+function t(k){ var d = T[lang] || T.ko; return (d[k] !== undefined) ? d[k] : (T.ko[k] !== undefined ? T.ko[k] : k); }
+function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return (o && o[k] !== undefined) ? o[k] : ''; }); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+/* ══════════ 지역 ══════════ */
+var REGIONS = [
+  { id:'gimhae', ko:'김해', en:'Gimhae', lat:35.2342, lng:128.8894 },
+  { id:'seoul',  ko:'서울', en:'Seoul', lat:37.5665, lng:126.9780 },
+  { id:'busan',  ko:'부산', en:'Busan', lat:35.1796, lng:129.0756 },
+  { id:'daegu',  ko:'대구', en:'Daegu', lat:35.8714, lng:128.6014 },
+  { id:'incheon',ko:'인천', en:'Incheon', lat:37.4563, lng:126.7052 },
+  { id:'gwangju',ko:'광주', en:'Gwangju', lat:35.1595, lng:126.8526 },
+  { id:'daejeon',ko:'대전', en:'Daejeon', lat:36.3504, lng:127.3845 },
+  { id:'ulsan',  ko:'울산', en:'Ulsan', lat:35.5384, lng:129.3114 },
+  { id:'sejong', ko:'세종', en:'Sejong', lat:36.4800, lng:127.2890 },
+  { id:'suwon',  ko:'경기 수원', en:'Suwon, Gyeonggi', lat:37.2636, lng:127.0286 },
+  { id:'chuncheon', ko:'강원 춘천', en:'Chuncheon, Gangwon', lat:37.8813, lng:127.7300 },
+  { id:'cheongju', ko:'충북 청주', en:'Cheongju, Chungbuk', lat:36.6424, lng:127.4890 },
+  { id:'hongseong', ko:'충남 홍성', en:'Hongseong, Chungnam', lat:36.6010, lng:126.6600 },
+  { id:'jeonju', ko:'전북 전주', en:'Jeonju, Jeonbuk', lat:35.8242, lng:127.1480 },
+  { id:'muan',   ko:'전남 무안', en:'Muan, Jeonnam', lat:34.9904, lng:126.4817 },
+  { id:'andong', ko:'경북 안동', en:'Andong, Gyeongbuk', lat:36.5684, lng:128.7294 },
+  { id:'changwon', ko:'경남 창원', en:'Changwon, Gyeongnam', lat:35.2278, lng:128.6817 },
+  { id:'jeju',   ko:'제주', en:'Jeju', lat:33.4996, lng:126.5312 }
+];
+var region = { id:'gimhae', ko:'김해', en:'Gimhae', lat:35.2342, lng:128.8894, custom:false };
+function regionName(){ return lang === 'ko' ? region.ko : region.en; }
+function findRegion(id){
+  for(var i = 0; i < REGIONS.length; i++){ if(REGIONS[i].id === id) return REGIONS[i]; }
+  return null;
+}
+function loadRegion(){
+  var id = null;
+  try{ id = localStorage.getItem(LS_REGION); }catch(e){}
+  if(id === 'custom'){
+    var c = lsGet(LS_CUSTOM, null);
+    if(c && typeof c.lat === 'number'){
+      region = { id:'custom', ko:c.ko || '현재 위치', en:'My location', lat:c.lat, lng:c.lng, custom:true };
+      return;
+    }
+  }
+  var r = findRegion(id) || findRegion('gimhae');
+  region = { id:r.id, ko:r.ko, en:r.en, lat:r.lat, lng:r.lng, custom:false };
+}
+function setRegion(r){
+  region = r;
+  try{ localStorage.setItem(LS_REGION, r.id); }catch(e){}
+  if(r.custom) lsSet(LS_CUSTOM, { lat:r.lat, lng:r.lng, ko:r.ko });
+  renderRegionSelect();
+  renderDate();
+  wx = { data:null, at:0, busy:false, seq:wx.seq + 1 };
+  loadWeather(true);
+  renderQuakes();
+}
+
+/* ══════════ 시간(KST) ══════════ */
+var KO_DOW = ['일','월','화','수','목','금','토'];
+var EN_DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var EN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function kst(ts){ var d = new Date((ts == null ? Date.now() : ts) + 9 * 3600000);
+  return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), w:d.getUTCDay(), h:d.getUTCHours(), mi:d.getUTCMinutes() }; }
+function fmtWhen(ts, short){
+  var k = kst(ts);
+  if(lang === 'ko'){
+    return (short ? '' : k.m + '월 ') + (short ? '' : k.d + '일 ') + '(' + KO_DOW[k.w] + ') ' + pad2(k.h) + ':' + pad2(k.mi);
+  }
+  return (short ? '' : EN_MON[k.m - 1] + ' ') + (short ? '' : k.d + ' ') + '(' + EN_DOW[k.w] + ') ' + pad2(k.h) + ':' + pad2(k.mi);
+}
+function fmtClock(ts){ var k = kst(ts); return pad2(k.h) + ':' + pad2(k.mi); }
+function fmtRel(ts){
+  var diff = Date.now() - ts;
+  if(diff < 0) diff = 0;
+  var mi = Math.floor(diff / 60000);
+  if(mi < 1) return t('now');
+  if(mi < 60) return fmt(t('minAgo'), { n:mi });
+  var h = Math.floor(mi / 60);
+  if(h < 24) return fmt(t('hourAgo'), { n:h });
+  var d = Math.floor(h / 24);
+  if(d === 1) return t('yesterday');
+  return fmt(t('dayAgo'), { n:d });
+}
+function fmtSpeechTime(ts){
+  var k = kst(ts);
+  if(lang === 'ko'){
+    var ap = k.h < 12 ? '오전' : '오후';
+    var h12 = k.h % 12; if(h12 === 0) h12 = 12;
+    return k.m + '월 ' + k.d + '일 ' + ap + ' ' + h12 + '시 ' + k.mi + '분';
+  }
+  var ap2 = k.h < 12 ? 'AM' : 'PM';
+  var h2 = k.h % 12; if(h2 === 0) h2 = 12;
+  return EN_MON[k.m - 1] + ' ' + k.d + ' at ' + h2 + ':' + pad2(k.mi) + ' ' + ap2 + ' KST';
+}
+function renderDate(){
+  var k = kst();
+  $('#todayDate').textContent = lang === 'ko'
+    ? (k.m + '월 ' + k.d + '일 (' + KO_DOW[k.w] + ')')
+    : (EN_MON[k.m - 1] + ' ' + k.d + ' (' + EN_DOW[k.w] + ')');
+}
+
+/* ══════════ 날씨 (Open-Meteo · 열쇠 없음) ══════════ */
+var WMO = {0:['☀️','맑음','Clear'],1:['🌤️','대체로 맑음','Mostly clear'],2:['⛅','조금 흐림','Partly cloudy'],3:['☁️','흐림','Cloudy'],
+  45:['🌫️','안개','Fog'],48:['🌫️','안개','Fog'],51:['🌦️','이슬비','Drizzle'],53:['🌦️','이슬비','Drizzle'],55:['🌦️','이슬비','Drizzle'],
+  56:['🌧️','언 이슬비','Freezing drizzle'],57:['🌧️','언 이슬비','Freezing drizzle'],
+  61:['🌧️','비','Rain'],63:['🌧️','비','Rain'],65:['🌧️','강한 비','Heavy rain'],66:['🌧️','언 비','Freezing rain'],67:['🌧️','언 비','Freezing rain'],
+  71:['🌨️','눈','Snow'],73:['🌨️','눈','Snow'],75:['❄️','많은 눈','Heavy snow'],77:['🌨️','눈','Snow'],
+  80:['🌦️','소나기','Showers'],81:['🌦️','소나기','Showers'],82:['⛈️','강한 소나기','Heavy showers'],
+  85:['🌨️','눈 소나기','Snow showers'],86:['❄️','많은 눈','Heavy snow'],
+  95:['⛈️','천둥·번개','Thunderstorm'],96:['⛈️','천둥·우박','Thunder & hail'],99:['⛈️','천둥·우박','Thunder & hail']};
+var wx = { data:null, at:0, busy:false, seq:0 };
+function wxCacheKey(){ return LS_WX + '_' + region.id + '_' + Math.round(region.lat * 100) + '_' + Math.round(region.lng * 100); }
+function loadWxCache(){
+  var j = lsGet(wxCacheKey(), null);
+  if(!j || typeof j.at !== 'number' || !j.cur) return;
+  if(Date.now() - j.at > 3 * 60 * 60 * 1000) return;
+  wx = { data:j, at:j.at, busy:wx.busy, seq:wx.seq };
+}
+function fetchWeather(manual){
+  if(!window.fetch || navigator.onLine === false){ if(manual) toast(t('wxOff')); renderWx(); return; }
+  if(wx.busy) return;
+  wx.busy = true;
+  var seq = ++wx.seq;
+  var ctl = window.AbortController ? new AbortController() : null;
+  var to = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 12000) : null;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + region.lat + '&longitude=' + region.lng
+    + '&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m'
+    + '&hourly=precipitation_probability,precipitation&forecast_days=2&timezone=Asia%2FSeoul';
+  fetch(url, ctl ? { cache:'no-store', signal:ctl.signal } : { cache:'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(to) clearTimeout(to);
+      wx.busy = false;
+      if(seq !== wx.seq) return;
+      if(!j || !j.current || typeof j.current.temperature_2m !== 'number'){ renderWx(); return; }
+      var cur = j.current, h = j.hourly || {};
+      var times = h.time || [], pr = h.precipitation_probability || [], pp = h.precipitation || [];
+      var nowIso = cur.time || '';
+      var idx = -1;
+      for(var i = 0; i < times.length; i++){ if(times[i] >= nowIso){ idx = i; break; } }
+      var prob6 = 0, sum6 = 0;
+      if(idx >= 0){
+        for(var k = idx; k < Math.min(idx + 6, times.length); k++){
+          if(typeof pr[k] === 'number' && pr[k] > prob6) prob6 = pr[k];
+          if(typeof pp[k] === 'number') sum6 += pp[k];
+        }
+      }
+      var rec = { at:Date.now(), cur:{ t:cur.temperature_2m, feels:cur.apparent_temperature, code:cur.weather_code,
+        wind:cur.wind_speed_10m, gust:cur.wind_gusts_10m, rain:cur.precipitation, time:cur.time }, prob6:prob6, sum6:Math.round(sum6 * 10) / 10 };
+      wx = { data:rec, at:rec.at, busy:false, seq:wx.seq };
+      lsSet(wxCacheKey(), rec);
+      renderWx(); renderDateWeather();
+      if(manual) toast(fmt(t('wxUpdated'), {}));
+    })
+    .catch(function(){ if(to) clearTimeout(to); wx.busy = false; renderWx(); });
+}
+function wxSignals(d){
+  var out = [], c = d.cur;
+  var code = c.code || 0, temp = c.t, wind = c.wind || 0, gust = c.gust || 0;
+  if(code >= 95) out.push({ lv:'warn', e:'⛈️', ko:'천둥·번개 예보', en:'Thunderstorms forecast' });
+  else if(code === 65 || code === 82) out.push({ lv:'warn', e:'🌧️', ko:'강한 비 예보', en:'Heavy rain forecast' });
+  else if([66,67].indexOf(code) >= 0) out.push({ lv:'warn', e:'🌧️', ko:'언 비 예보', en:'Freezing rain forecast' });
+  else if([71,73,75,77,85,86].indexOf(code) >= 0) out.push({ lv:'warn', e:'❄️', ko:'눈 예보', en:'Snow forecast' });
+  if(gust >= 55 || wind >= 40) out.push({ lv:'warn', e:'💨', ko:'강한 바람', en:'Strong wind' });
+  else if(wind >= 25) out.push({ lv:'note', e:'🍃', ko:'바람이 조금 강해요', en:'Fairly windy' });
+  if(temp <= -10) out.push({ lv:'warn', e:'🥶', ko:'한파 수준의 추위', en:'Severe cold' });
+  else if(temp >= 33) out.push({ lv:'warn', e:'🥵', ko:'폭염 수준의 더위', en:'Extreme heat' });
+  if(d.prob6 >= 60) out.push({ lv:'note', e:'☔', ko:'6시간 안에 비 올 가능성 ' + Math.round(d.prob6) + '%', en:'Rain likely (' + Math.round(d.prob6) + '%) within 6 hours' });
+  return out;
+}
+function renderWx(){
+  var box = $('#wxBody'); if(!box) return;
+  if(!wx.data){
+    box.innerHTML = '<div class="loadBar"><span class="spin"></span>' + esc(t('wxLoading')) + '</div>';
+    return;
+  }
+  var d = wx.data, c = d.cur, m = WMO[c.code] || ['🌡️','날씨','Weather'];
+  var sig = wxSignals(d);
+  var feels = (typeof c.feels === 'number') ? c.feels : c.t;
+  var wind = (typeof c.wind === 'number') ? c.wind : 0;
+  var rain = (typeof c.rain === 'number') ? c.rain : 0;
+  var html = '<div class="wxMain"><div class="temp">' + Math.round(c.t) + '<small>°C</small></div>'
+    + '<div class="wcol"><div class="desc">' + m[0] + ' ' + esc(lang === 'ko' ? m[1] : m[2]) + '</div>'
+    + '<div class="det">' + esc(t('wxFeels')) + ' ' + Math.round(feels) + '° · ' + esc(t('wxWind')) + ' ' + Math.round(wind) + 'km/h'
+    + ' · ' + esc(t('wxRain')) + ' ' + (Math.round(rain * 10) / 10) + 'mm</div></div></div>';
+  if(d.prob6 > 0){
+    html += '<div class="wxRow">☔ ' + esc(fmt(t('wxRain6'), { n:Math.round(d.prob6) })) + '</div>';
+  }
+  html += '<div class="sigRow">';
+  if(!sig.length){
+    html += '<span class="sig ok">✅ ' + esc(t('wxSignalNone')) + '</span>';
+  } else {
+    sig.forEach(function(s){
+      html += '<span class="sig ' + s.lv + '">' + s.e + ' ' + esc(lang === 'ko' ? s.ko : s.en) + '</span>';
+    });
+  }
+  html += '</div>';
+  html += '<div class="wxFoot">' + fmt(t('wxFoot'), { t:fmtClock(wx.at) }) + ' · 📍 ' + esc(regionName()) + '</div>';
+  box.innerHTML = html;
+}
+function renderDateWeather(){
+  var el = $('#todayWx'), pl = $('#todayPlace');
+  if(!el) return;
+  if(wx.data){
+    var m = WMO[wx.data.cur.code] || ['🌡️','날씨','Weather'];
+    el.textContent = m[0] + ' ' + Math.round(wx.data.cur.t) + '°';
+    el.className = 'wx';
+  } else { el.textContent = '…'; el.className = 'wx loading'; }
+  if(pl) pl.textContent = regionName();
+}
+function loadWeather(manual){
+  loadWxCache();
+  renderWx(); renderDateWeather();
+  if(!wx.at || Date.now() - wx.at > 20 * 60 * 1000) fetchWeather(manual);
+}
+function renderRegionSelect(){
+  var sel = $('#regionSel'); if(!sel) return;
+  var html = '';
+  REGIONS.forEach(function(r){
+    html += '<option value="' + r.id + '">' + esc('📍 ' + (lang === 'ko' ? r.ko : r.en)) + '</option>';
+  });
+  if(region.custom){
+    html += '<option value="custom">' + esc('📍 ' + (lang === 'ko' ? region.ko : region.en)) + '</option>';
+  }
+  html += '<option value="__gps">' + esc(t('myLoc')) + '</option>';
+  sel.innerHTML = html;
+  sel.value = region.id;
+}
+
+/* ══════════ 지진 (USGS · 열쇠 없음·CORS 허용 확인) ══════════ */
+var Q_URL = {
+  kr: 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=31&maxlatitude=44&minlongitude=122&maxlongitude=133&limit=20&orderby=time',
+  world: 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=5&limit=20&orderby=time'
+};
+var Q = { kr:null, world:null };
+var scope = 'kr';
+function qCacheKey(s){ return LS_Q + s; }
+function qCacheLoad(s){
+  var j = lsGet(qCacheKey(s), null);
+  if(!j || typeof j.at !== 'number' || !Array.isArray(j.list)) return null;
+  if(Date.now() - j.at > 24 * 60 * 60 * 1000) return null;
+  return j;
+}
+function haversineKm(lat1, lng1, lat2, lng2){
+  var R = 6371, toR = Math.PI / 180;
+  var dLat = (lat2 - lat1) * toR, dLng = (lng2 - lng1) * toR;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+        + Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function mapFeatures(features){
+  var out = [];
+  (features || []).forEach(function(f){
+    var p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [];
+    if(typeof p.time !== 'number') return;
+    out.push({
+      id: p.code || p.ids || '',
+      mag: (typeof p.mag === 'number') ? p.mag : null,
+      place: p.place || '',
+      time: p.time,
+      depth: (typeof c[2] === 'number') ? c[2] : null,
+      lat: (typeof c[1] === 'number') ? c[1] : null,
+      lng: (typeof c[0] === 'number') ? c[0] : null,
+      url: p.url || ''
+    });
+  });
+  out.sort(function(a, b){ return b.time - a.time; });
+  return out;
+}
+function fetchQuakes(s, manual){
+  s = s || scope;
+  if(Q[s] && Q[s].busy) return;
+  if(!Q[s]){
+    var c0 = qCacheLoad(s);
+    Q[s] = c0 ? { list:c0.list, at:c0.at, busy:false, ok:false, err:false, cached:true }
+              : { list:[], at:0, busy:false, ok:false, err:false, cached:false };
+  }
+  Q[s].busy = true;
+  renderQuakes();
+  var seq = Q[s].seq = (Q[s].seq || 0) + 1;
+  var ctl = window.AbortController ? new AbortController() : null;
+  var to = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 14000) : null;
+  if(navigator.onLine === false){
+    Q[s].busy = false;
+    var c1 = qCacheLoad(s);
+    if(c1){ Q[s] = { list:c1.list, at:c1.at, busy:false, ok:false, err:true, cached:true, seq:seq }; }
+    else { Q[s].err = true; Q[s].ok = false; }
+    renderQuakes();
+    if(manual) toast(t('toastFail'));
+    return;
+  }
+  fetch(Q_URL[s], ctl ? { cache:'no-store', signal:ctl.signal } : { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      if(to) clearTimeout(to);
+      if(seq !== Q[s].seq) return;
+      var list = mapFeatures(j && j.features);
+      Q[s] = { list:list, at:Date.now(), busy:false, ok:true, err:false, cached:false, seq:seq };
+      lsSet(qCacheKey(s), { at:Q[s].at, list:list });
+      renderQuakes();
+      if(manual) toast(fmt(t('toastFresh'), { t:fmtClock(Q[s].at) }));
+    })
+    .catch(function(){
+      if(to) clearTimeout(to);
+      if(seq !== Q[s].seq) return;
+      var c = qCacheLoad(s);
+      Q[s] = { list:(c ? c.list : (Q[s] ? Q[s].list : [])), at:(c ? c.at : (Q[s] ? Q[s].at : 0)),
+               busy:false, ok:false, err:true, cached:!!c, seq:seq };
+      renderQuakes();
+      if(manual) toast(t('toastFail'));
+    });
+}
+function magClass(m){
+  if(m == null) return 'm0';
+  if(m < 2) return 'm1';
+  if(m < 3) return 'm2';
+  if(m < 4) return 'm3';
+  if(m < 5) return 'm4';
+  if(m < 6) return 'm5';
+  return 'm6';
+}
+function prep(q){
+  var o = {};
+  for(var k in q){ if(Object.prototype.hasOwnProperty.call(q, k)) o[k] = q[k]; }
+  o.dist = (q.lat != null && q.lng != null) ? haversineKm(region.lat, region.lng, q.lat, q.lng) : null;
+  return o;
+}
+function latestText(q){
+  var s = (lang=='ko' ? '규모 ' : 'Magnitude ') + (q.mag == null ? '?' : q.mag.toFixed(1)) + ' ' + (lang=='ko' ? '지진' : 'earthquake') + '. ';
+  s += fmtSpeechTime(q.time) + '. ';
+  if(q.depth != null) s += (lang=='ko' ? '깊이 ' + Math.round(q.depth) + '킬로미터. ' : 'Depth ' + Math.round(q.depth) + ' kilometers. ');
+  if(q.dist != null && q.dist < 1500) s += (lang=='ko' ? regionName() + '에서 약 ' + Math.round(q.dist) + '킬로미터. ' : Math.round(q.dist) + ' kilometers from ' + regionName() + '. ');
+  s += (lang=='ko' ? '위치는 ' : 'Location: ') + (q.place || '') + '.';
+  return s;
+}
+function renderQStatus(){
+  var st = Q[scope] || {};
+  var box = $('#qStatus');
+  if(st.busy){
+    box.innerHTML = '<div class="loadBar"><span class="spin"></span>' + esc(t('qLoading')) + '</div>';
+    return;
+  }
+  if(st.err && !(st.list && st.list.length)){
+    box.innerHTML = '<div class="errCard">' + esc(t('qFail')) + '<br><button type="button" id="qRetry">↻ ' + esc(t('qRetry')) + '</button></div>';
+    var b = $('#qRetry'); if(b) b.onclick = function(){ Q[scope] = null; fetchQuakes(scope, true); };
+    return;
+  }
+  if(st.cached || (st.err && st.list && st.list.length)){
+    box.innerHTML = '<div class="errCard" style="background:#FBF2D9;border-color:#EBD9A9;color:#6B4E0A">' + esc(t('qCached')) + ' <b>' + esc(fmtClock(st.at)) + '</b>'
+      + '<br><button type="button" id="qRetry" style="border-color:#C9A646;color:#6B4E0A">↻ ' + esc(t('qRetry')) + '</button></div>';
+    var b2 = $('#qRetry'); if(b2) b2.onclick = function(){ fetchQuakes(scope, true); };
+    return;
+  }
+  box.innerHTML = '';
+}
+function renderQuakes(){
+  renderQStatus();
+  var st = Q[scope] || { list:[] };
+  var list = (st.list || []).map(prep);
+  var sum = $('#qSummary'), box = $('#qList'), src = $('#qSrc');
+
+  if(st.busy && !list.length){
+    sum.innerHTML = '';
+    box.innerHTML = '';
+  } else if(!list.length){
+    sum.innerHTML = '';
+    box.innerHTML = '<div class="empty"><div class="e1">🌏</div><b>' + esc(t('qNoneTitle')) + '</b><p>' + esc(t('qNoneBody')) + '</p></div>';
+  } else {
+    var top = list[0];
+    var mcls = magClass(top.mag);
+    var mtxt = top.mag == null ? '?' : top.mag.toFixed(1);
+    var distTxt = (top.dist != null) ? ' · ' + esc(fmt(t('distFrom'), { p:regionName(), n:Math.round(top.dist) })) : '';
+    sum.innerHTML = '<div class="qsum"><div class="ql">'
+      + '<div class="lab">' + esc(scope === 'kr' ? t('qLatest') : t('qLatestWorld')) + '</div>'
+      + '<div class="big">' + esc(lang === 'ko' ? '규모 ' : 'M') + ' ' + esc(mtxt) + '<span class="u">' + esc(relTop(top.time)) + '</span></div>'
+      + '<div class="plc">' + esc(top.place || '—') + '</div>'
+      + '<div class="when">' + esc(fmtWhen(top.time)) + ' KST' + distTxt + '</div></div>'
+      + '<button class="spk" type="button" data-say="' + esc(encodeURIComponent(latestText(top))) + '" aria-label="' + esc(t('qRead')) + '">🔊</button></div>';
+    var above3 = list.filter(function(q){ return q.mag != null && q.mag >= 3; }).length;
+    var nearest = null;
+    list.forEach(function(q){ if(q.dist != null && (nearest == null || q.dist < nearest)) nearest = q.dist; });
+    var stat = esc(fmt(t('qCount'), { n:list.length }));
+    if(above3) stat += ' · ' + esc(fmt(t('qAbove'), { n:above3 }));
+    if(nearest != null) stat += ' · ' + esc(fmt(t('qNearest'), { n:Math.round(nearest) }));
+    var upd = (st.at ? (st.cached ? fmt(t('qUpdatedCache'), { t:fmtClock(st.at) }) : fmt(t('qUpdated'), { t:fmtClock(st.at) })) : '');
+    sum.innerHTML += '<div class="qstats">' + stat + (upd ? '<br>' + esc(upd) : '') + '</div>';
+    if(Date.now() - top.time > 3 * 86400000){
+      sum.innerHTML += '<div class="qstats" style="font-weight:700;color:#8A6412;margin-top:.22rem">' + esc(lang === 'ko'
+        ? '이 범위에서는 최근 사흘 동안 새로 잡힌 지진이 없어요. (마지막 기록 ' + fmtRel(top.time) + ')'
+        : 'No new earthquakes in this range for three days. (Last record ' + fmtRel(top.time) + ')') + '</div>';
+    }
+
+    box.innerHTML = list.map(function(q, i){
+      var mc = magClass(q.mag);
+      var ms = q.mag == null ? '?' : q.mag.toFixed(1);
+      var meta = esc(fmtWhen(q.time)) + ' KST · ' + esc(q.depth != null ? fmt(t('depth'), { n:Math.round(q.depth) }) : t('depthUnknown'));
+      var d2 = (q.dist != null) ? '<br>📍 ' + esc(fmt(t('distFrom'), { p:regionName(), n:Math.round(q.dist) })) : '';
+      var say = encodeURIComponent(latestText(q));
+      return '<article class="qrow">'
+        + '<div class="mag ' + mc + '"><b>' + esc(ms) + '</b><span>' + esc(t('mag')) + '</span></div>'
+        + '<div class="qbody"><div class="qplace">' + esc(q.place || '—') + '</div>'
+        + '<div class="qmeta">' + meta + d2 + '</div>'
+        + '<div class="qacts">'
+        + (q.url ? '<a href="' + esc(q.url) + '" target="_blank" rel="noopener">USGS ↗</a>' : '')
+        + '<button class="spk" type="button" data-say="' + say + '">🔊 ' + esc(t('qRead')) + '</button>'
+        + '</div></div></article>';
+    }).join('');
+  }
+  if(src) src.innerHTML = t('qSrc');
+}
+function relTop(ts){
+  var r = fmtRel(ts);
+  return ' · ' + r;
+}
+
+/* ══════════ 공식 바로가기 ══════════ */
+var LINKS = [
+  { emoji:'🌪️', ko:'기상청 기상특보', en:'KMA weather alerts', sko:'특보 발표현황', sen:'Warning status', url:'https://www.weather.go.kr/w/special-report/status.do' },
+  { emoji:'🌋', ko:'기상청 지진정보', en:'KMA earthquakes', sko:'국내 지진·화산', sen:'Korea quakes', url:'https://www.weather.go.kr/w/eqk-vol/main.do' },
+  { emoji:'📢', ko:'국민재난안전포털', en:'Safety Korea', sko:'재난문자·대피소', sen:'Alerts & shelters', url:'https://www.safekorea.go.kr/' },
+  { emoji:'🔥', ko:'산림청', en:'Forest Service', sko:'산불 정보', sen:'Wildfires', url:'https://www.forest.go.kr/' },
+  { emoji:'📺', ko:'KBS 뉴스', en:'KBS News', sko:'재난 속보', sen:'Breaking news', url:'https://news.kbs.co.kr/' },
+  { emoji:'📰', ko:'연합뉴스', en:'Yonhap News', sko:'속보', sen:'Breaking news', url:'https://www.yna.co.kr/' },
+  { emoji:'🌤️', ko:'기상청 날씨누리', en:'KMA Weather', sko:'레이더·예보', sen:'Radar & forecast', url:'https://www.weather.go.kr/w/index.do' },
+  { emoji:'🚒', ko:'소방청', en:'Fire Agency', sko:'119 안전신고', sen:'119 safety', url:'https://www.119.go.kr/' }
+];
+function renderLinks(){
+  var box = $('#links'); if(!box) return;
+  box.innerHTML = LINKS.map(function(l){
+    return '<a class="linkBtn" href="' + esc(l.url) + '" target="_blank" rel="noopener">'
+      + '<span class="le" aria-hidden="true">' + l.emoji + '</span>'
+      + '<span class="lt"><span class="ln">' + esc(lang === 'ko' ? l.ko : l.en) + '</span>'
+      + '<span class="ls">' + esc(lang === 'ko' ? l.sko : l.sen) + ' ↗</span></span></a>';
+  }).join('');
+}
+
+/* ══════════ 행동요령 ══════════ */
+var GUIDES = [
+  { id:'quake', emoji:'🌋', ko:'지진이 났을 때', en:'During an earthquake', steps:{
+    ko:['흔들리면 <b>탁자 밑으로 들어가</b> 머리를 감싸고 보호하세요.','창문·유리·높은 가구에서 떨어지세요. 불을 끄려다 다치지 말고 생명이 먼저입니다.','밖으로 나갈 때는 <b>엘리베이터 대신 계단</b>을 쓰고 건물 밖 넓은 곳으로 가세요.','흔들림이 멈추면 가스·전기 상태를 확인하고 <b>공식 재난문자·라디오</b>를 보세요.','바닷가에 있다면 <b>지진해일</b>에 대비해 즉시 높은 곳으로 이동하세요.'],
+    en:['Get under a table and protect your head.','Stay away from windows, glass and tall furniture. Life comes before switching things off.','Use the <b>stairs, not the elevator</b>, and move to an open area outside.','After the shaking stops, check gas and power and follow <b>official alerts or radio</b>.','On the coast, move to higher ground immediately for a possible tsunami.']
+  }},
+  { id:'rain', emoji:'🌧️', ko:'호우·홍수가 났을 때', en:'Heavy rain & floods', steps:{
+    ko:['하천변·지하차도·지하주차장에는 <b>들어가지 마세요</b>.','물이 차오르는 도로에서는 차를 버리고 <b>높은 곳으로</b> 걸어서 이동하세요.','산사태 위험 지역은 마을 방송·대피 안내를 <b>바로 따르세요</b>.','집에 물이 들어오면 전기 차단기를 내리고, 젖은 콘센트를 만지지 마세요.','고립되면 <b>119</b>에 신고하고, 문·창문을 닫아 물을 막으며 구조를 기다리세요.'],
+    en:['Do not enter stream banks, underpasses or underground car parks.','If water rises on the road, leave the car and walk to <b>higher ground</b>.','In landslide-risk areas, follow village broadcasts and evacuation orders <b>right away</b>.','If water enters your home, switch off the main breaker and never touch wet outlets.','If cut off, call <b>119</b>, close doors and windows, and wait for rescue.']
+  }},
+  { id:'typhoon', emoji:'🌀', ko:'태풍이 올 때', en:'When a typhoon comes', steps:{
+    ko:['가능하면 <b>외출하지 말고</b> 집에 머무르세요.','창문·간판·화분을 단단히 고정하고, 창가에서 떨어지세요.','정전에 대비해 <b>손전등·보조배터리·물</b>을 준비하세요.','바닷가·방파제·하천에는 <b>절대 가지 마세요</b>.','대피 안내가 나오면 늦지 않게 지정 대피소로 이동하세요.'],
+    en:['Stay home and <b>avoid going out</b> if you can.','Secure windows, signs and plant pots, and keep away from windows.','Prepare a <b>flashlight, power bank and water</b> for outages.','<b>Never</b> go to the shore, breakwater or streams.','If an evacuation order comes, move to the designated shelter without delay.']
+  }},
+  { id:'fire', emoji:'🔥', ko:'불이 났을 때', en:'When there is a fire', steps:{
+    ko:['큰 소리로 <b>"불이야"</b>를 외치고 즉시 <b>119</b>에 신고하세요.','젖은 수건으로 코와 입을 막고 <b>낮은 자세로</b> 이동하세요.','<b>엘리베이터는 절대 타지 말고</b> 계단으로 내려가세요.','문손잡이가 뜨거우면 문을 열지 말고 다른 출구를 찾으세요.','불을 끄려다 다치지 마세요. 대피가 먼저입니다.'],
+    en:['Shout <b>"Fire!"</b> and call <b>119</b> immediately.','Cover your nose and mouth with a wet cloth and move <b>low to the floor</b>.','<b>Never use the elevator</b> — take the stairs down.','If a door handle is hot, do not open it; find another exit.','Do not get hurt trying to fight the fire. Getting out comes first.']
+  }},
+  { id:'cold', emoji:'🥶', ko:'한파·폭설일 때', en:'Cold waves & heavy snow', steps:{
+    ko:['어르신·이웃의 <b>안부를 확인</b>해 주세요.','수도관이 얼지 않게 물을 조금씩 틀어 두세요.','전기장판·난로는 <b>과열·화재</b>에 주의하고, 잠들 때는 끄세요.','빙판길에서는 짧은 보폭으로 천천히 걷고, 장시간 야외 활동을 피하세요.','가스·연탄 난방을 쓰면 <b>일산화탄소</b>에 주의하고 환기하세요.'],
+    en:['Check on <b>elderly neighbours</b>.','Let taps drip a little so pipes do not freeze.','Watch electric blankets and heaters for <b>overheating or fire</b>, and switch them off before sleep.','On icy roads take short, slow steps and avoid long periods outside.','With gas or coal heating, watch for <b>carbon monoxide</b> and ventilate.']
+  }},
+  { id:'power', emoji:'🔌', ko:'정전·통신이 끊겼을 때', en:'Power or network outages', steps:{
+    ko:['손전등을 쓰고 <b>촛불은 불조심</b>하세요.','냉장고 문은 <b>꼭 닫아</b> 두고 음식이 상하지 않게 하세요.','라디오·공식 재난문자로 상황을 확인하세요.','엘리베이터에 갇히면 <b>비상벨을 누르고 119</b>에 알리세요.','휴대전화 배터리를 아끼고, 이웃과 서로 상황을 나누세요.'],
+    en:['Use a flashlight; <b>be careful with candles</b>.','Keep the fridge <b>closed</b> so food does not spoil.','Check the situation with radio and official emergency texts.','If stuck in a lift, press the <b>emergency bell and call 119</b>.','Save phone battery and check on neighbours.']
+  }}
+];
+var openGuide = 'quake';
+function renderGuides(){
+  var box = $('#guideList'); if(!box) return;
+  box.innerHTML = GUIDES.map(function(g){
+    var on = (openGuide === g.id);
+    var steps = (lang === 'ko' ? g.steps.ko : g.steps.en);
+    var say = encodeURIComponent((lang === 'ko' ? g.ko + '. ' : g.en + '. ')
+      + steps.map(function(s){ return String(s).replace(/<[^>]*>/g, ''); }).join(' '));
+    var body = '<div class="gBody"><ol>' + steps.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>'
+      + '<button class="gRead" type="button" data-say="' + say + '">🔊 ' + esc(t('gRead')) + '</button></div>';
+    return '<div class="gCard' + (on ? ' on' : '') + '">'
+      + '<button class="gHead" type="button" data-g="' + g.id + '" aria-expanded="' + (on ? 'true' : 'false') + '">'
+      + '<span class="ge" aria-hidden="true">' + g.emoji + '</span>'
+      + '<span class="gt">' + esc(lang === 'ko' ? g.ko : g.en) + '</span>'
+      + '<span class="ga">' + esc(on ? t('gClose') : t('gOpen')) + '</span></button>'
+      + (on ? body : '') + '</div>';
+  }).join('');
+}
+
+/* ══════════ 읽어 주기 ══════════ */
+var SPEAK_OK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+function pickVoice(lc){
+  try{
+    var vs = window.speechSynthesis.getVoices() || [];
+    for(var i = 0; i < vs.length; i++){ if((vs[i].lang || '').replace('_','-').toLowerCase().indexOf(lc.toLowerCase()) === 0) return vs[i]; }
+  }catch(e){}
+  return null;
+}
+function stopSpeak(){ try{ if(SPEAK_OK) window.speechSynthesis.cancel(); }catch(e){} }
+function speak(text){
+  if(!SPEAK_OK || !text){ toast(t('noSpeech')); return; }
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = (lang === 'ko') ? 'ko-KR' : 'en-US';
+    u.rate = 0.94; u.pitch = 1;
+    var v = pickVoice(u.lang); if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast(t('noSpeech')); }
+}
+if(SPEAK_OK){
+  try{ window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){}
+}
+
+/* ══════════ 탭·뒤로가기 ══════════ */
+var TABS = ['quake', 'alert', 'guide'];
+var curTab = 'quake';
+function setTab(tab, push){
+  if(TABS.indexOf(tab) < 0) tab = 'quake';
+  curTab = tab;
+  TABS.forEach(function(tb){
+    var v = $('#view' + tb.charAt(0).toUpperCase() + tb.slice(1)); if(v) v.hidden = (tb !== tab);
+    var b = $('#tab' + tb.charAt(0).toUpperCase()); if(b) b.classList.toggle('on', tb === tab);
+  });
+  if(push){
+    try{ history.pushState({ wda:1, tab:tab }, '', location.href); }catch(e){}
+  }
+  window.scrollTo(0, 0);
+  stopSpeak();
+  if(tab === 'quake' && (!Q[scope] || Date.now() - (Q[scope].at || 0) > 180000)) fetchQuakes(scope);
+  if(tab === 'alert') loadWeather(false);
+}
+
+/* ══════════ 설치·공유 ══════════ */
+function isStandalone(){
+  try{ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }catch(e){ return false; }
+}
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){ if(e && e.preventDefault) e.preventDefault(); deferredPrompt = e; });
+function uaKind(){
+  var ua = navigator.userAgent || '';
+  if(/KAKAOTALK/i.test(ua)) return 'kakao';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  return 'chrome';
+}
+var SHARE_URL = location.href.split('#')[0];
+function installBodyHtml(){
+  var url = SHARE_URL;
+  var k = uaKind();
+  if(k === 'kakao'){
+    return '<p>' + (lang === 'ko' ? '카톡 안에서는 앱 설치가 열리지 않아요. 아래 방법으로 크롬에서 열어 주세요.' : 'KakaoTalk’s in-app browser cannot install apps. Please open this in Chrome.') + '</p>'
+      + '<ol><li>' + (lang === 'ko' ? '오른쪽 위 <b>메뉴</b>를 눌러요' : 'Tap the <b>menu</b> at the top right') + '</li>'
+      + '<li>' + (lang === 'ko' ? '<b>다른 브라우저로 열기</b> → <b>크롬</b>' : '<b>Open in browser</b> → <b>Chrome</b>') + '</li>'
+      + '<li>' + (lang === 'ko' ? '크롬에서 <b>📲 설치</b>를 다시 눌러요' : 'Tap <b>📲 Install</b> again in Chrome') + '</li></ol>'
+      + '<div class="copyAddr"><input id="addrCopy" type="text" readonly value="' + esc(url) + '" /><button type="button" id="addrCopyBtn">📋 ' + (lang === 'ko' ? '주소 복사' : 'Copy') + '</button></div>'
+      + '<div class="warn">' + (lang === 'ko' ? '복사한 주소를 크롬 주소창에 붙여넣으면 바로 열려요.' : 'Paste the copied address into Chrome’s address bar.') + '</div>';
+  }
+  if(k === 'ios'){
+    return '<p>' + (lang === 'ko' ? '아이폰 사파리에서 홈 화면에 추가하는 방법이에요.' : 'Add to the Home Screen in iPhone Safari.') + '</p>'
+      + '<ol><li>' + (lang === 'ko' ? '아래 <b>공유</b> 버튼을 눌러요' : 'Tap the <b>Share</b> button') + '</li>'
+      + '<li>' + (lang === 'ko' ? '<b>홈 화면에 추가</b>를 골라요' : 'Choose <b>Add to Home Screen</b>') + '</li>'
+      + '<li>' + (lang === 'ko' ? '<b>추가</b>를 눌러요' : 'Tap <b>Add</b>') + '</li></ol>';
+  }
+  return '<p>' + (lang === 'ko' ? '홈 화면에 두고 앱처럼 열 수 있어요. 인터넷이 없을 때도 앱 화면과 행동요령은 열립니다.' : 'Keep it on your Home Screen and open it like an app. The screen and safety steps open even offline.') + '</p>'
+    + '<ol><li>' + (lang === 'ko' ? '브라우저 <b>오른쪽 위 메뉴</b>를 열어요' : 'Open the browser <b>menu</b> (top right)') + '</li>'
+    + '<li>' + (lang === 'ko' ? '<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요' : 'Tap <b>Install app</b> or <b>Add to Home screen</b>') + '</li>'
+    + '<li>' + (lang === 'ko' ? '설치를 누르면 끝!' : 'Tap Install — done!') + '</li></ol>';
+}
+function openInstall(){
+  $('#instBody').innerHTML = installBodyHtml();
+  var b = $('#addrCopyBtn');
+  if(b) b.addEventListener('click', function(){
+    var inp = $('#addrCopy'); if(!inp) return;
+    try{ inp.select(); }catch(e){}
+    copyText(inp.value, function(){ toast(t('toastCopied')); }, function(){ toast(t('toastCopyFail')); });
+  });
+  $('#sheetInstall').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try{ history.pushState({ wda:1, tab:curTab, sheet:'install' }, '', location.href); }catch(e){}
+}
+function closeInstall(fromPop){
+  $('#sheetInstall').hidden = true;
+  document.body.style.overflow = '';
+  if(!fromPop){ try{ if(history.state && history.state.sheet === 'install') history.back(); }catch(e){} }
+}
+function shareApp(){
+  var payload = { title:t('appTitle'), text:(lang === 'ko'
+      ? '와글링 재난·지진 알리미 — 실시간 지진(USGS)·기상특보·재난문자 공식 바로가기, 지진·호우·태풍·화재 행동요령과 119. 무료·광고 없음.'
+      : 'Wagling Disaster & Quake Alert — live earthquakes (USGS), official weather alert links, safety steps and 119. Free, no ads.'), url:SHARE_URL };
+  var usable = true;
+  try{ if(navigator.canShare && !navigator.canShare(payload)) usable = false; }catch(e){}
+  if(navigator.share && usable){
+    try{ navigator.share(payload).then(function(){}, function(err){
+      if(err && err.name === 'AbortError') return;
+      copyText(payload.text + '\n' + payload.url, function(){ toast(t('toastCopied')); }, function(){ toast(t('toastFail')); });
+    }); return; }catch(e){}
+  }
+  copyText(payload.text + '\n' + payload.url, function(){ toast(t('toastCopied')); }, function(){ toast(t('toastShareFail')); });
+}
+function copyText(txt, ok, fail){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var done = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(done) ok(); else fail();
+    }catch(e){ fail(); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok, fallback);
+  } else fallback();
+}
+
+/* ══════════ 토스트 ══════════ */
+var toastTimer = null;
+function toast(msg){
+  var box = $('#toast'), m = $('#toastMsg'), b = $('#toastAct');
+  m.textContent = msg;
+  b.hidden = true;
+  box.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ box.classList.remove('on'); }, 2600);
+}
+
+/* ══════════ 지역 좌표 복사 ══════════ */
+function copyMyLocation(){
+  if(!navigator.geolocation){ toast(t('locFail')); return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c = pos && pos.coords;
+    if(!c){ toast(t('locFail')); return; }
+    var txt = c.latitude.toFixed(5) + ', ' + c.longitude.toFixed(5);
+    copyText(txt, function(){ toast(t('locCopied') + ' · ' + txt); }, function(){ toast(t('toastCopyFail')); });
+  }, function(){ toast(t('locFail')); }, { enableHighAccuracy:true, timeout:9000, maximumAge:60000 });
+}
+function useMyLocation(){
+  var sel = $('#regionSel');
+  if(!navigator.geolocation){ toast(t('locFail')); if(sel) sel.value = region.id; return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c = pos && pos.coords;
+    if(!c){ toast(t('locFail')); if(sel) sel.value = region.id; return; }
+    var r = { id:'custom', ko:'현재 위치', en:'My location', lat:Math.round(c.latitude * 1e4) / 1e4, lng:Math.round(c.longitude * 1e4) / 1e4, custom:true };
+    setRegion(r);
+    toast(t('locCopied') + ' · ' + r.lat + ', ' + r.lng);
+  }, function(){ toast(t('locFail')); if(sel) sel.value = region.id; }, { enableHighAccuracy:false, timeout:9000, maximumAge:300000 });
+}
+
+/* ══════════ 정적 글자 ══════════ */
+function applyI18n(){
+  $$('[data-k]').forEach(function(el){ el.textContent = t(el.getAttribute('data-k')); });
+  document.documentElement.lang = lang;
+  document.title = (lang === 'ko') ? '와글링 재난·지진 알리미 · 실시간 지진·기상특보' : 'Wagling Disaster & Quake Alert · live quakes & alerts';
+  $('#langBtn').textContent = (lang === 'ko') ? 'EN' : '한';
+  $('#bigBtn').setAttribute('aria-pressed', big ? 'true' : 'false');
+  var inst = $('#instTitle');
+  if(inst) inst.innerHTML = '📲 <span>' + esc(t('installTitle')) + '</span>';
+}
+
+/* ══════════ 이벤트 ══════════ */
+function initEvents(){
+  $$('.tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      var tab = b.getAttribute('data-tab');
+      if(tab === curTab) return;
+      setTab(tab, true);
+    });
+  });
+  $('#scopeChips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-scope]'); if(!b) return;
+    var s = b.getAttribute('data-scope');
+    if(s === scope) return;
+    scope = s;
+    $$('#scopeChips .chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-scope') === s); });
+    if(Q[s]){ renderQuakes(); if(Date.now() - (Q[s].at || 0) > 180000) fetchQuakes(s); }
+    else { fetchQuakes(s); }
+  });
+  $('#qRefresh').addEventListener('click', function(){ fetchQuakes(scope, true); });
+  $('#qList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-say]'); if(!b) return;
+    speak(decodeURIComponent(b.getAttribute('data-say')));
+  });
+  $('#qSummary').addEventListener('click', function(e){
+    var b = e.target.closest('[data-say]'); if(!b) return;
+    speak(decodeURIComponent(b.getAttribute('data-say')));
+  });
+  $('#bigBtn').addEventListener('click', function(){
+    big = !big;
+    document.documentElement.classList.toggle('big', big);
+    try{ localStorage.setItem(LS_BIG, big ? '1' : '0'); }catch(e){}
+    $('#bigBtn').setAttribute('aria-pressed', big ? 'true' : 'false');
+  });
+  $('#langBtn').addEventListener('click', function(){
+    lang = (lang === 'ko') ? 'en' : 'ko';
+    try{ localStorage.setItem(LS_LANG, lang); }catch(e){}
+    stopSpeak();
+    renderAll();
+  });
+  $('#todayPill').addEventListener('click', function(){ if(curTab !== 'alert') setTab('alert', true); loadWeather(true); });
+  $('#installBtn').addEventListener('click', function(){
+    if(isStandalone()){ toast(t('toastAlready')); return; }
+    if(deferredPrompt){
+      var d = deferredPrompt; deferredPrompt = null;
+      try{
+        d.prompt();
+        if(d.userChoice && d.userChoice.then) d.userChoice.then(function(){}, function(){});
+        return;
+      }catch(e){}
+    }
+    openInstall();
+  });
+  $('#instGo').addEventListener('click', function(){
+    if(deferredPrompt){
+      var d = deferredPrompt; deferredPrompt = null;
+      try{ d.prompt(); }catch(e){}
+      return;
+    }
+    openInstall();
+  });
+  $('#instClose').addEventListener('click', function(){ closeInstall(false); });
+  $('#sheetInstall').addEventListener('click', function(e){ if(e.target === this) closeInstall(false); });
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    toast(t('toastInstalled'));
+  });
+  $('#shareBtn').addEventListener('click', shareApp);
+
+  $('#regionSel').addEventListener('change', function(){
+    var v = this.value;
+    if(v === '__gps'){ useMyLocation(); return; }
+    if(v === 'custom'){
+      var c = lsGet(LS_CUSTOM, null);
+      if(c){ setRegion({ id:'custom', ko:c.ko || '현재 위치', en:'My location', lat:c.lat, lng:c.lng, custom:true }); }
+      return;
+    }
+    var r = findRegion(v);
+    if(r) setRegion({ id:r.id, ko:r.ko, en:r.en, lat:r.lat, lng:r.lng, custom:false });
+  });
+  $('#wxRefresh').addEventListener('click', function(){
+    wx.busy = false;
+    fetchWeather(true);
+  });
+  $('#guideList').addEventListener('click', function(e){
+    var sayBtn = e.target.closest('[data-say]');
+    if(sayBtn){ speak(decodeURIComponent(sayBtn.getAttribute('data-say'))); return; }
+    var h = e.target.closest('[data-g]');
+    if(!h) return;
+    var id = h.getAttribute('data-g');
+    openGuide = (openGuide === id) ? null : id;
+    renderGuides();
+  });
+  $('#copyLoc').addEventListener('click', copyMyLocation);
+
+  window.addEventListener('popstate', function(ev){
+    if(!$('#sheetInstall').hidden){ closeInstall(true); return; }
+    var st = ev.state && ev.state.tab;
+    if(st && TABS.indexOf(st) >= 0){ setTab(st, false); }
+    else { setTab('quake', false); }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) stopSpeak();
+    else if(curTab === 'quake' && (!Q[scope] || Date.now() - (Q[scope].at || 0) > 180000)) fetchQuakes(scope);
+  });
+}
+
+/* ══════════ 전체 그리기 ══════════ */
+function renderAll(){
+  applyI18n();
+  renderDate();
+  renderDateWeather();
+  renderRegionSelect();
+  renderWx();
+  renderQuakes();
+  renderLinks();
+  renderGuides();
+}
+
+/* ══════════ 시작 ══════════ */
+function boot(){
+  loadRegion();
+  document.documentElement.classList.toggle('big', big);
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+  try{ history.replaceState({ wda:1, tab:'quake' }, '', location.href); }catch(e){}
+  initEvents();
+  renderAll();
+  loadWeather(false);
+  fetchQuakes('kr');
+  setInterval(function(){
+    if(document.hidden) return;
+    if(curTab === 'quake') fetchQuakes(scope);
+  }, 300000);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+})();
+</script>
+</body>
+</html>
