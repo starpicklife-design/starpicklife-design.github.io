@@ -6,9 +6,11 @@
    - v4 (2026-11-28): 지역 16·명소 53 · 내 여행지 추가/수정 · 여러 권 책장·폰 앨범 · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄
    - v5 (2026-12-12): 내 여행지 추가 — 장소 이름에 지역명이 들어가면 지역 자동 지정, 사진 찍기·앨범 고르기 버튼
    - v6 (2026-12-12): 내 여행지 추가 — 📍 내 위치 버튼(현재 위치로 지역 지정 · 역지오코딩 + 시·군 최근접 대비)
-   - v7 (2026-12-12): 이름 변경 — 와글링 한국여행 → 와글링 여행기록 (주소 /tour/·저장된 기록 그대로) */
+   - v7 (2026-12-12): 이름 변경 — 와글링 한국여행 → 와글링 여행기록 (주소 /tour/·저장된 기록 그대로)
+   - v8 (2026-12-12): 🔍 사진 속 글자 읽기(사진을 넣으면 장소 이름·지역 자동, Tesseract.js CDN) · 📒 내 여행기록(최신순 모아 보기)
+     → jsdelivr·tessdata 같은 바깥 CDN 요청은 서비스워커가 가로채지 않고 그대로 네트워크로 보냅니다. */
 
-const CACHE = 'wagle-korea-travel-v7';
+const CACHE = 'wagle-korea-travel-v8';
 const SHELL = [
   './',
   './index.html',
@@ -41,7 +43,11 @@ self.addEventListener('fetch', (event) => {
 
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return; /* 외부 요청은 그대로 통과 */
+
+  /* 다른 사이트(cdn.jsdelivr.net의 Tesseract.js, tessdata.projectnaptha.com의 한글 학습데이터,
+     지도·날씨 등) 요청은 가로채지 않고 브라우저가 그대로 가져가게 둔다.
+     → 캐시에 섞이지 않고, OCR 라이브러리를 못 받아도 앱 자체는 그대로 열린다. */
+  if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
@@ -64,14 +70,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (/\.(png|svg|webp|jpe?g|webmanifest|ico|json)$/i.test(url.pathname)) {
+  if (/\.(png|svg|webp|jpe?g|webmanifest|ico|json|js)$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(req);
       if (hit) return hit;
-      const res = await fetch(req);
-      if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-      return res;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      } catch (e) {
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
     })());
   }
 });

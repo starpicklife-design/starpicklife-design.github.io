@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0F4C42" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-12 와글링 여행기록 (Wagling Travel Log) v7 · 이름 변경: 와글링 한국여행 → 와글링 여행기록(주소 /tour/ 그대로) · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📍 내 위치로 지역 지정, 📷 사진 찍기 버튼) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
+<!-- build: 2026-12-12 와글링 여행기록 (Wagling Travel Log) v8 · 이름 변경: 와글링 한국여행 → 와글링 여행기록(주소 /tour/ 그대로) · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📍 내 위치로 지역 지정, 📷 사진 찍기, 🔍 사진 속 글자 읽어 장소 이름·지역 자동) · 📒 내 여행기록(최신순 모아 보기/수정/인쇄) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -300,6 +300,56 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
   min-height:3.05rem;font-size:1rem;font-weight:900;color:#6B3D06;box-shadow:0 2px 6px rgba(120,80,20,.10)}
 .addbtn:active{transform:translateY(1px)}
 
+/* ── 📒 내 여행기록 버튼 · 기록 카드 ── */
+.recbtn{display:flex;align-items:center;justify-content:center;gap:.4rem;width:calc(100% - 1.4rem);margin:.55rem .7rem 0;
+  background:linear-gradient(180deg,#EDF7F2,#D8EDE3);border:2px solid #A6CCBA;border-radius:.9rem;
+  min-height:3.05rem;font-size:1rem;font-weight:900;color:#0F4C42;box-shadow:0 2px 6px rgba(15,76,66,.08)}
+.recbtn:active{transform:translateY(1px)}
+.recbtn b{background:#0F4C42;color:#FFF6E2;border-radius:.62rem;padding:.06rem .46rem;font-size:.86rem;font-weight:900}
+.recrow{display:flex;gap:.6rem;background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.55rem;
+  margin-bottom:.6rem;align-items:center;width:100%;text-align:left}
+.recrow.just{border-color:#0F4C42;background:#F3FAF6;box-shadow:0 0 0 2px rgba(15,76,66,.14)}
+.recrow .th{width:5.2rem;height:3.9rem;border-radius:.7rem;overflow:hidden;flex:0 0 auto;background:#F7EEDD;
+  display:grid;place-items:center;border:1.5px dashed #E0CDB0}
+.recrow .th img{width:100%;height:100%;object-fit:cover;border:0}
+.recrow .th .thnone{font-size:1.45rem;opacity:.55;line-height:1}
+.recrow .fx{flex:1 1 auto;min-width:0}
+.recrow .fn{display:block;font-size:1.02rem;font-weight:900;line-height:1.3}
+.recrow .fn .new{display:inline-block;margin-left:.3rem;vertical-align:middle;background:#0F4C42;color:#FFF6E2;
+  border-radius:.5rem;padding:.02rem .34rem;font-size:.68rem;font-weight:900}
+.recrow .fr .new{display:inline-block;margin-right:.15rem;background:#0F4C42;color:#FFF6E2;
+  border-radius:.5rem;padding:.02rem .34rem;font-size:.68rem;font-weight:900}
+.recrow .fr{display:block;font-size:.8rem;color:#2F5449;font-weight:800;margin-top:.12rem}
+.recrow .fm{display:block;font-size:.86rem;color:#6B5847;margin-top:.24rem;word-break:keep-all;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.recrow .x{flex:0 0 auto;background:#F7EEDD;border:1px solid #E7D6BA;border-radius:.6rem;padding:.34rem .5rem;font-size:.86rem;font-weight:900}
+.rechint{font-size:.8rem;color:#7A6349;margin:.2rem .7rem .1rem;line-height:1.45}
+
+/* ── 🔍 사진 속 글자 읽기 ── */
+.ocrbox{margin-top:.45rem}
+.ocrbtn{display:flex;align-items:center;justify-content:center;gap:.35rem;width:100%;min-height:2.8rem;
+  background:#F3F8FB;border:2px dashed #A9C4D6;border-radius:.8rem;font-family:inherit;font-size:.9rem;
+  font-weight:900;color:#1F4A63;padding:.3rem .5rem}
+.ocrbtn:active{background:#E7F1F7}
+.ocrbtn[disabled]{opacity:.6}
+.ocrmsg{font-size:.78rem;font-weight:800;line-height:1.45;color:#1F4A63;background:#F3F8FB;border:1px solid #C9DCE8;
+  border-radius:.65rem;padding:.42rem .55rem;margin:.4rem 0 0;word-break:keep-all}
+.modal .box .ocrmsg{font-size:.78rem;font-weight:800;line-height:1.45;color:#1F4A63;margin:.4rem 0 0}
+.modal .box .ocrmsg.ok{color:#0F4C42}
+.modal .box .ocrmsg.no{color:#8A3B24}
+.ocrmsg.ok{color:#0F4C42;background:#EFF8F3;border-color:#BCDBCC}
+.ocrmsg.no{color:#8A3B24;background:#FFF6F2;border-color:#EDCFC0}
+.ocrchips{display:flex;flex-wrap:wrap;gap:.32rem;margin-top:.4rem}
+.ocrchips .olb{font-size:.76rem;font-weight:900;color:#1F4A63;align-self:center;margin-right:.1rem}
+.ocrc{display:inline-flex;align-items:center;gap:.22rem;max-width:100%;background:#FFFDF8;border:2px solid #DCC9A8;
+  border-radius:2rem;padding:.3rem .6rem;font-family:inherit;font-size:.82rem;font-weight:800;color:#3B2A1E;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocrc.on{background:#0F4C42;border-color:#0F4C42;color:#FFF6E2}
+.ocrc .tx{overflow:hidden;text-overflow:ellipsis;max-width:11rem}
+/* 사진 칸(.fld) 안의 라벨 규칙을 덮어쓰지 않게 */
+.modal .box .ocrbox .ocrc .tx,.modal .box .ocrbox .ocrc.on .tx{display:inline;margin:0;font-size:inherit;font-weight:inherit;color:inherit}
+.modal .box .ocrbox .olb{display:inline;margin:0;font-size:.76rem;font-weight:900;color:#1F4A63}
+
 /* ── 하트: 흰 원 위에서도 또렷한 선 하트 ── */
 .heart{background:#FFFDF7;border:2px solid #C9A878;color:#8C2F1A;font-weight:900;font-size:1.5rem}
 .heart.on{background:#FFE9EC;border-color:#D9838C;color:#C0233A}
@@ -537,6 +587,7 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
       <div class="intro" id="intro"></div>
       <div class="chips" id="chips" role="tablist" aria-label="지역"></div>
       <button type="button" class="chipmore" id="chipsMore" aria-expanded="false" hidden></button>
+      <button type="button" class="recbtn" id="recBtn">📒 <span id="recBtnLb">내 여행기록</span> <b id="recBtnN">0</b></button>
       <button type="button" class="addbtn" id="addBtn">➕ <span id="addLbl">내 여행지 추가</span></button>
       <div class="secbar"><h2 id="listTitle">지역별 명소</h2><span class="cnt" id="listCnt"></span></div>
       <div class="list" id="list"></div>
@@ -561,7 +612,18 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
     </div>
   </section>
 
-  <!-- ③ 손짓 카드 -->
+  <!-- ③ 📒 내 여행기록 -->
+  <section id="view-mine" hidden>
+    <div class="wrap">
+      <div class="secbar"><h2 id="recTitle">📒 내 여행기록</h2><span class="cnt" id="recCnt">0</span></div>
+      <p class="rechint" id="recHint">사진·메모를 남긴 곳과 내가 추가한 곳이 최신순으로 모여요.</p>
+      <button type="button" class="addbtn" id="recAddBtn">➕ <span id="recAddLbl">내 여행지 추가</span></button>
+      <div class="printbar" id="recPrintBar"><button type="button" class="bigbtn" id="recPrintBtn">🖨️ <span id="recPrintLbl">내 기록 인쇄</span></button></div>
+      <div class="list" id="recList"></div>
+    </div>
+  </section>
+
+  <!-- ④ 손짓 카드 -->
   <section id="view-card" hidden>
     <div class="wrap">
       <div class="intro" id="cardIntro"></div>
@@ -579,6 +641,7 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
   <div class="wrap">
     <button type="button" class="tab" data-tab="list" role="tab" aria-selected="true" aria-controls="view-list"><span class="ti" aria-hidden="true">🗺️</span><span class="tl" data-t="tabList">관광지</span></button>
     <button type="button" class="tab" data-tab="fav" role="tab" aria-selected="false" aria-controls="view-fav"><span class="ti" aria-hidden="true">❤️</span><span class="tl" data-t="tabFav">찜</span><span class="badge" id="favBadge" hidden></span></button>
+    <button type="button" class="tab" data-tab="mine" role="tab" aria-selected="false" aria-controls="view-mine"><span class="ti" aria-hidden="true">📒</span><span class="tl" data-t="tabMine">내 기록</span><span class="badge" id="recBadge" hidden></span></button>
     <button type="button" class="tab" data-tab="card" role="tab" aria-selected="false" aria-controls="view-card"><span class="ti" aria-hidden="true">💬</span><span class="tl" data-t="tabCard">손짓 카드</span></button>
   </div>
 </nav>
@@ -623,7 +686,12 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
         <button type="button" class="phbtn" id="mShotBtn">📷 <span id="mShotTx">사진 찍기</span></button>
         <button type="button" class="phbtn" id="mPhotoBtn">🖼️ <span id="mPhotoTx">앨범에서 고르기</span></button>
       </div>
-      <span class="mph" id="mPhotoPrev"></span></div>
+      <span class="mph" id="mPhotoPrev"></span>
+      <div class="ocrbox">
+        <button type="button" class="ocrbtn" id="mOcrBtn">🔍 <span id="mOcrTx">사진에서 글자 읽기</span></button>
+        <p class="ocrmsg" id="mOcrMsg" hidden></p>
+        <div class="ocrchips" id="mOcrChips" hidden></div>
+      </div></div>
     <p class="fhint" id="mHint"></p>
     <div class="fbtns"><button type="button" class="save" id="mSave">저장</button>
       <button type="button" class="cancel" id="mCancel">취소</button></div>
@@ -1337,7 +1405,7 @@ var PHRASES = [
 var T = {
  ko:{ app:'와글링 여행기록', tag:'관광지 53곳 · 가는 법·입장료·먹거리', tagFmt:'관광지 {n}곳 · 가는 법·입장료·먹거리',
   intro:'전국 <b>{r}개 지역·{n}곳</b> 명소. 지역을 고르고 ❤️로 담아 두세요. <b>➕ 내 여행지 추가</b>로 나만의 곳도 넣고, 사진·메모를 채우면 <b>책처럼 앨범 인쇄</b>와 <b>📖 폰 앨범</b>이 됩니다. 사진은 이 폰에만 저장돼요.',
-  install:'설치', share:'공유', listTitle:'지역별 명소', tabList:'관광지', tabFav:'찜', tabCard:'손짓 카드',
+  install:'설치', share:'공유', listTitle:'지역별 명소', tabList:'관광지', tabFav:'찜', tabCard:'손짓 카드', tabMine:'내 기록',
   favTitle:'찜한 곳', favEmpty:'아직 찜한 곳이 없어요.<br>관광지 목록에서 ❤️를 눌러 담아 보세요.', favEmptyGo:'관광지 보러 가기',
   cardIntro:'말이 안 통할 때는 <b>큰 글씨 화면을 그대로 보여 주세요</b>. 카드를 누르면 화면 가득 크게 뜨고, 🔊로 한국어 소리도 들려줄 수 있어요.',
   cardTitle:'여행 중 바로 쓰는 카드', tapBig:'크게 보기', speak:'읽어 주기',
@@ -1364,6 +1432,13 @@ var T = {
   fNewRegionOpt:'➕ 새 지역 직접 입력', fIntro:'한 줄 소개·메모', fIntroPh:'무엇이 좋았는지, 언제 갈지…',
   fPhoto:'사진(선택)', fPhotoPick:'사진 넣기', fPhotoChange:'사진 바꾸기',
   fPhotoShot:'사진 찍기', fPhotoAlbum:'앨범에서 고르기', fRgAuto:'📍 자동 지정: {r}', fRgAutoNew:'📍 자동 지정: {r} · 새 지역으로 추가',
+  ocrBtn:'사진에서 글자 읽기', ocrWait:'사진 속 글자를 읽고 있어요…', ocrWaitPct:'사진 속 글자를 읽고 있어요… {p}%',
+  ocrFound:'사진에서 글자를 찾았어요 — 장소 이름에 넣었어요', ocrFoundPick:'사진에서 글자를 찾았어요 — 아래 후보에서 골라 보세요',
+  ocrNone:'사진에서 글자를 찾지 못했어요', ocrCands:'🏷️ 후보', ocrFail:'글자를 읽지 못했어요. 인터넷을 확인하고 다시 눌러 보세요.',
+  ocrNeed:'먼저 사진을 넣어 주세요.', recBtnLb:'내 여행기록', recTitle:'📒 내 여행기록', recCnt:'{n}개',
+  recHint:'사진·메모를 남긴 곳과 내가 추가한 곳이 최신순으로 모여요. 카드를 누르면 자세히 보고 고칠 수 있어요.',
+  recEmpty:'아직 저장한 여행기록이 없어요.<br>아래 <b>➕ 내 여행지 추가</b>로 오늘 다녀온 곳을 남겨 보세요!',
+  recAdd:'내 여행지 추가', recPrint:'내 기록 인쇄', recJust:'방금 저장', recNoDate:'기록', recSee:'📒 내 여행기록 보기',
   fGpsBtn:'내 위치', fGpsBusy:'위치 찾는 중…', fGpsGps:'📍 현재 위치로 지정: {r}', fGpsGpsNew:'📍 현재 위치로 지정: {r} · 새 지역으로 추가',
   fGpsDenied:'위치 권한이 꺼져 있어요. 주소창 옆 자물쇠에서 위치를 허용해 주세요.', fGpsTimeout:'위치를 찾는 데 시간이 걸려요. 창가나 바깥에서 다시 눌러 주세요.',
   fGpsUnavail:'지금은 위치를 찾을 수 없어요. 잠시 뒤 다시 눌러 주세요.', fGpsNoGeo:'이 브라우저에서는 위치를 쓸 수 없어요. 지역을 직접 골라 주세요.',
@@ -1391,7 +1466,7 @@ var T = {
   wxNow:'현위치 날씨로 새로 불러왔어요.', wxGimhae:'김해 날씨로 보여 드려요.', todayAria:'오늘 날짜와 날씨 — 누르면 현위치 날씨로 새로고침'},
  en:{ app:'Wagling Travel Log', tag:'53 places · how to get there', tagFmt:'{n} places · how to get there',
   intro:'<b>{r} regions, {n} places</b> across Korea. Pick a region, tap ❤️ to save, and add your own spots with <b>➕ Add a place</b>. Fill in photos and notes, then read it as a <b>📖 phone album</b> or print it as a <b>travel book</b>. Photos stay on this phone only.',
-  install:'Install', share:'Share', listTitle:'Places by region', tabList:'Places', tabFav:'Saved', tabCard:'Hand cards',
+  install:'Install', share:'Share', listTitle:'Places by region', tabList:'Places', tabFav:'Saved', tabCard:'Hand cards', tabMine:'My log',
   favTitle:'Saved places', favEmpty:'Nothing saved yet.<br>Tap ❤️ on a place to keep it here.', favEmptyGo:'See places',
   cardIntro:'When words fail, <b>show the big screen</b>. Tap a card to fill the screen, and 🔊 speaks the Korean for you.',
   cardTitle:'Use these on the road', tapBig:'Show big', speak:'Listen',
@@ -1418,6 +1493,13 @@ var T = {
   fNewRegionOpt:'➕ Type a new region', fIntro:'One-line intro / note', fIntroPh:'What you liked, when to go…',
   fPhoto:'Photo (optional)', fPhotoPick:'Add a photo', fPhotoChange:'Change photo',
   fPhotoShot:'Take photo', fPhotoAlbum:'From album', fRgAuto:'📍 Auto-picked: {r}', fRgAutoNew:'📍 Auto-picked: {r} · new region',
+  ocrBtn:'Read text in the photo', ocrWait:'Reading the text in your photo…', ocrWaitPct:'Reading the text in your photo… {p}%',
+  ocrFound:'Found text — filled it into the place name', ocrFoundPick:'Found text — pick the right line below',
+  ocrNone:'No readable text in that photo', ocrFail:'Could not read the text. Check the internet and tap again.',
+  ocrNeed:'Add a photo first.', recBtnLb:'My travel log', recTitle:'📒 My travel log', recCnt:'{n}',
+  recHint:'Places with a photo or note, and places you added, newest first. Tap one to see and edit it.',
+  recEmpty:'No travel records yet.<br>Tap <b>➕ Add a place</b> below and save the spot you visited today!',
+  recAdd:'Add a place', recPrint:'Print my records', recJust:'just saved', recNoDate:'record', recSee:'📒 Open my travel log',
   fGpsBtn:'My location', fGpsBusy:'Finding location…', fGpsGps:'📍 Set from my location: {r}', fGpsGpsNew:'📍 Set from my location: {r} · new region',
   fGpsDenied:'Location is not allowed. Allow location from the lock icon in the address bar.', fGpsTimeout:'Finding your location is taking a while. Try again near a window or outside.',
   fGpsUnavail:'Your location is not available now. Please try again shortly.', fGpsNoGeo:'This browser cannot use location. Please pick a region yourself.',
@@ -1447,7 +1529,8 @@ var T = {
 
 /* ── 저장·상태 ── */
 var LS_FAV='wagle-korea-travel:favs', LS_NOTE='wagle-korea-travel:notes', LS_LANG='wagle-korea-travel:lang', LS_PHOTO='wagle-korea-travel:photos',
-    LS_MINE='wagle-korea-travel:mine', LS_BOOK='wagle-korea-travel:book', LS_BOOKS='wagle-korea-travel:books', LS_WX='wagle-korea-travel:wx';
+    LS_MINE='wagle-korea-travel:mine', LS_BOOK='wagle-korea-travel:book', LS_BOOKS='wagle-korea-travel:books', LS_WX='wagle-korea-travel:wx',
+    LS_TS='wagle-korea-travel:stamps';
 function lsGet(k, d){ try{ var v=localStorage.getItem(k); return v? JSON.parse(v): d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function detectLang(){
@@ -1460,6 +1543,9 @@ var lang = detectLang(), li = lang === 'ko' ? 0 : 1;
 var favs = lsGet(LS_FAV, []); if(!Array.isArray(favs)) favs = [];
 var notes = lsGet(LS_NOTE, {}); if(!notes || typeof notes !== 'object') notes = {};
 var photos = lsGet(LS_PHOTO, {}); if(!photos || typeof photos !== 'object' || Object.prototype.toString.call(photos) === '[object Array]') photos = {};
+/* 기록을 남긴 시각(사진·메모를 저장한 때) — 내 여행기록을 최신순으로 보는 데만 쓴다 */
+var stamps = lsGet(LS_TS, {}); if(!stamps || typeof stamps !== 'object' || Object.prototype.toString.call(stamps) === '[object Array]') stamps = {};
+function stampNow(id){ if(!id) return; stamps[id] = Date.now(); lsSet(LS_TS, stamps); }
 var mine = lsGet(LS_MINE, null);
 if(!mine || typeof mine !== 'object' || !Array.isArray(mine.regions) || !Array.isArray(mine.spots)) mine = {regions:[], spots:[]};
 var book = lsGet(LS_BOOK, null); if(!book || typeof book !== 'object') book = {};
@@ -1607,6 +1693,7 @@ function onPhotoChosen(){
       toast(t('photoFull')); renderAll(); return;
     }
     lastDel = null;
+    stampNow(id);
     renderAll();
     toast(t('photoSaved'));
   });
@@ -2005,9 +2092,7 @@ function showRgHint(r, gps){
   var key = r.type === 'new' ? (gps ? 'fGpsGpsNew' : 'fRgAutoNew') : (gps ? 'fGpsGps' : 'fRgAuto');
   el.textContent = t(key).replace('{r}', r.label || r.name);
 }
-function autoFillRegion(){
-  if(mineRgManual) return;
-  var r = autoRegionOf($('#mNm').value);
+function applyAutoRegion(r){
   if(!r) return;
   if(r.type === 'new'){
     $('#mRg').value = '__new';
@@ -2019,6 +2104,10 @@ function autoFillRegion(){
     $('#mNewRg').value = '';
   }
   showRgHint(r);
+}
+function autoFillRegion(){
+  if(mineRgManual) return;
+  applyAutoRegion(autoRegionOf($('#mNm').value));
 }
 
 /* ══════════ 📍 내 위치로 지역 지정 ══════════ */
@@ -2245,6 +2334,7 @@ function renderMineFormLabels(){
   $('#mDelLb').textContent = t('fDel');
   $('#mHint').textContent = t('fHint');
   $('#mPhotoTx').textContent = t('fPhotoAlbum');
+  if($('#mOcrTx')) $('#mOcrTx').textContent = t('ocrBtn');
   if($('#mShotTx')) $('#mShotTx').textContent = t('fPhotoShot');
   if($('#mGpsTx')) $('#mGpsTx').textContent = gpsBusy ? t('fGpsBusy') : t('fGpsBtn');
 }
@@ -2261,13 +2351,15 @@ function openMine(id){
   gpsBusy = false; gpsBtnBusy(false); gpsMsg(null);
   $('#mIntro').value = sp ? (sp.charm || '') : '';
   mineDraftPhoto = (sp && photos[sp.id]) ? photos[sp.id] : null;
+  mineDraftFile = null; ocrSeq++; ocrBusy = false; ocrCands = []; ocrLastText = '';
+  ocrShow(null); renderOcrChips(''); if($('#mOcrBtn')) $('#mOcrBtn').disabled = false;
   $('#mPhotoPrev').innerHTML = mineDraftPhoto ? '<img src="'+mineDraftPhoto+'" alt="">' : '';
   $('#mDel').hidden = !id;
   renderMineFormLabels();
   $('#mineModal').hidden = false;
   setTimeout(function(){ try{ $('#mNm').focus(); }catch(e){} }, 80);
 }
-function closeMine(){ $('#mineModal').hidden = true; mineEditId = null; mineDraftPhoto = null; }
+function closeMine(){ $('#mineModal').hidden = true; mineEditId = null; mineDraftPhoto = null; mineDraftFile = null; ocrSeq++; ocrBusy = false; ocrCands = []; ocrShow(null); renderOcrChips(''); }
 var minePhotoInput = null, mineShotInput = null;
 function minePhotoField(useCamera){
   var el = document.createElement('input');
@@ -2278,11 +2370,13 @@ function minePhotoField(useCamera){
     var f = el.files && el.files[0];
     if(!f) return;
     if(f.type && f.type.indexOf('image/') !== 0){ toast(t('photoErr')); return; }
+    mineDraftFile = f;
     compressPhoto(f, function(d){
       if(!d){ toast(t('photoErr')); return; }
       mineDraftPhoto = d;
       $('#mPhotoPrev').innerHTML = '<img src="'+d+'" alt="">';
       renderMineFormLabels();
+      ocrStart(f);            /* 사진이 들어오면 글자를 백그라운드로 읽어 장소 이름·지역을 채운다 */
     });
   });
   document.body.appendChild(el);
@@ -2300,6 +2394,169 @@ function openMinePhoto(useCamera){
   try{ el.value = ''; }catch(e){}
   el.click();
 }
+/* ══════════ 🔍 사진 속 글자 읽기 → 장소 이름·지역 자동 ══════════ */
+/* 서버·API 키 없이 폰 안에서만 도는 Tesseract.js v5(한+영, tessdata_fast).
+   사진은 기기 밖으로 나가지 않고, 읽어 낸 글자로 장소 이름 칸과 지역만 채웁니다. */
+var OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+var ocrLibLoading = false, ocrLibWait = [], ocrWk = null, ocrWkLoading = false, ocrWkWait = [];
+var ocrSeq = 0, ocrCurSeq = 0, ocrBusy = false, ocrCands = [], ocrLastText = '';
+var mineDraftFile = null;
+
+function ocrShow(html, cls){
+  var el = $('#mOcrMsg'); if(!el) return;
+  if(!html){ el.hidden = true; el.innerHTML = ''; el.className = 'ocrmsg'; return; }
+  el.hidden = false; el.className = 'ocrmsg' + (cls ? ' ' + cls : ''); el.innerHTML = html;
+  try{ if(el.getBoundingClientRect().bottom > window.innerHeight || el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'nearest'}); }catch(e){}
+}
+function ocrLib(cb){
+  if(window.Tesseract) return cb(null);
+  ocrLibWait.push(cb);
+  if(ocrLibLoading) return;
+  ocrLibLoading = true;
+  var done = function(err){ ocrLibLoading = false; var w = ocrLibWait.slice(); ocrLibWait = []; w.forEach(function(f){ try{ f(err); }catch(e){} }); };
+  var s = document.createElement('script');
+  s.src = OCR_JS; s.async = true;
+  s.onload = function(){ done(null); };
+  s.onerror = function(){ done(new Error('lib')); };
+  document.head.appendChild(s);
+}
+function ocrWorker(cb){
+  if(ocrWk) return cb(null, ocrWk);
+  ocrWkWait.push(cb);
+  if(ocrWkLoading) return;
+  ocrWkLoading = true;
+  var done = function(err, wk){ ocrWkLoading = false; if(!err) ocrWk = wk;
+    var w = ocrWkWait.slice(); ocrWkWait = []; w.forEach(function(f){ try{ f(err, wk); }catch(e){} }); };
+  ocrLib(function(err){
+    if(err) return done(err);
+    try{
+      window.Tesseract.createWorker('kor+eng', 1, {
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+        langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast',
+        gzip: true,
+        workerBlobURL: true,
+        logger: function(m){
+          if(!m) return;
+          if(ocrCurSeq !== ocrSeq || !ocrBusy) return;
+          if(m.status === 'recognizing text'){
+            ocrShow(esc(tf('ocrWaitPct', {p: Math.round((m.progress || 0) * 100)})), '');
+          }
+        }
+      }).then(function(wk){ done(null, wk); }, function(e){ done(e || new Error('worker')); });
+    }catch(e){ done(e); }
+  });
+}
+/* 사진을 글자 읽기 좋게 (가로 1500px까지 · 회색조 · 명암 펼치기) — 저장용 사진(720px)과 따로 */
+function ocrPrep(src, cb){
+  var url = null, done = false;
+  function finish(c){ if(done) return; done = true; try{ if(url) URL.revokeObjectURL(url); }catch(e){} cb(c || null); }
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var MW = 1500, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if(!iw || !ih) return finish(null);
+      var sc = Math.min(1, MW / iw), w = Math.max(1, Math.round(iw * sc)), h = Math.max(1, Math.round(ih * sc));
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      if('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      try{
+        var id = ctx.getImageData(0, 0, w, h), d = id.data, i, hist = new Uint32Array(256), g;
+        for(i = 0; i < d.length; i += 4){ g = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0; d[i] = d[i+1] = d[i+2] = g; hist[g]++; }
+        var tot = w * h, acc = 0, lo = 0, hi = 255, seenHi = false;
+        for(i = 0; i < 256; i++){ acc += hist[i]; if(!lo && acc > tot * 0.02) lo = i; if(acc <= tot * 0.98) hi = i; }
+        if(hi - lo < 30){ lo = 0; hi = 255; }
+        var mul = 255 / ((hi - lo) || 1);
+        for(i = 0; i < d.length; i += 4){ var v = (d[i] - lo) * mul; d[i] = d[i+1] = d[i+2] = v < 0 ? 0 : (v > 255 ? 255 : v); }
+        ctx.putImageData(id, 0, 0);
+      }catch(e){}
+      finish(c);
+    }catch(e){ finish(null); }
+  };
+  img.onerror = function(){ finish(null); };
+  if(typeof src === 'string') img.src = src;
+  else { try{ url = URL.createObjectURL(src); }catch(e){ return finish(null); } img.src = url; }
+}
+/* 읽은 글자에서 장소 이름 후보 줄 뽑기 (잡음·특수문자만 있는 줄은 버림) */
+function ocrClean(l){
+  return String(l || '').replace(/[|_~`^<>«»*=+\\\/\[\]{}()#@$%&"'’“”:;!?]/g, ' ')
+    .replace(/\s+/g, ' ').replace(/^[\-\s.·•:]+|[\-\s.·•:]+$/g, '').trim();
+}
+function ocrCandsFrom(text){
+  var lines = String(text || '').replace(/\r/g, '').split('\n'), out = [], seen = {}, i, s;
+  for(i = 0; i < lines.length; i++){
+    s = ocrClean(lines[i]);
+    if(s.length < 2 || s.length > 30) continue;
+    var kor = (s.match(/[가-힣]/g) || []).length, alp = (s.match(/[a-zA-Z]/g) || []).length;
+    var dig = (s.match(/[0-9]/g) || []).length, junk = (s.match(/[^가-힣a-zA-Z0-9\s]/g) || []).length;
+    if(kor + alp < 2) continue;
+    if(junk > (kor + alp) * 0.5) continue;
+    var key = s.replace(/\s/g, '').toLowerCase();
+    if(seen[key]) continue; seen[key] = 1;
+    var sc = kor * 2.2 + alp * 1.0 + dig * 0.2 - Math.max(0, s.length - 16) * 0.7 + (i === 0 ? 1.2 : 0);
+    if(autoRegionOf(s)) sc += 6;
+    out.push({tx: s, sc: sc, i: i});
+  }
+  out.sort(function(a, b){ return (b.sc - a.sc) || (a.i - b.i); });
+  return out.map(function(o){ return o.tx; }).slice(0, 4);
+}
+function renderOcrChips(sel){
+  var box = $('#mOcrChips'); if(!box) return;
+  if(!ocrCands.length){ box.hidden = true; box.innerHTML = ''; return; }
+  var html = '<span class="olb">' + esc(t('ocrCands')) + '</span>';
+  ocrCands.forEach(function(c){
+    var on = (c === sel);
+    html += '<button type="button" class="ocrc' + (on ? ' on' : '') + '" data-ocrpick="' + esc(c) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+      + '<span class="tx">🏷️ ' + esc(c) + '</span></button>';
+  });
+  box.innerHTML = html; box.hidden = false;
+}
+function ocrFail(seq){
+  if(seq !== ocrSeq) return;
+  ocrBusy = false; if($('#mOcrBtn')) $('#mOcrBtn').disabled = false;
+  ocrShow(esc(t('ocrFail')), 'no');
+}
+function ocrApply(text, seq){
+  if(seq !== ocrSeq) return;
+  if(!$('#mineModal') || $('#mineModal').hidden) return;
+  ocrLastText = text || '';
+  ocrCands = ocrCandsFrom(ocrLastText);
+  var nm = $('#mNm'), filled = false, best = ocrCands[0] || '';
+  if(best && !String(nm.value || '').replace(/\s/g, '')){ nm.value = best; filled = true; }
+  if(!mineRgManual){
+    var r = autoRegionOf(ocrLastText) || autoRegionOf(nm.value);
+    if(r) applyAutoRegion(r);
+  }
+  renderOcrChips(nm.value);
+  if(!ocrCands.length) ocrShow(esc(t('ocrNone')), 'no');
+  else ocrShow(esc(t(filled ? 'ocrFound' : 'ocrFoundPick')), 'ok');
+}
+function ocrStart(src){
+  ocrSeq++; var seq = ocrSeq; ocrCurSeq = seq;
+  ocrCands = []; renderOcrChips(''); ocrLastText = '';
+  if(!src){ ocrShow(esc(t('ocrNeed')), 'no'); return; }
+  ocrBusy = true;
+  var btn = $('#mOcrBtn'); if(btn) btn.disabled = true;
+  ocrShow(esc(t('ocrWait')), '');
+  setTimeout(function(){ if(seq === ocrSeq && ocrBusy) ocrFail(seq); }, 150000);   /* 2분 30초 넘으면 조용히 실패 */
+  ocrPrep(src, function(canvas){
+    if(seq !== ocrSeq) return;
+    if(!canvas) return ocrFail(seq);
+    ocrWorker(function(err, wk){
+      if(seq !== ocrSeq) return;
+      if(err || !wk) return ocrFail(seq);
+      try{
+        wk.recognize(canvas).then(function(res){
+          ocrBusy = false; if(btn) btn.disabled = false;
+          if(seq !== ocrSeq) return;
+          ocrApply((res && res.data && res.data.text) || '', seq);
+        }, function(){ ocrFail(seq); });
+      }catch(e){ ocrFail(seq); }
+    });
+  });
+}
+
 function saveMineForm(){
   var nm = $('#mNm').value.replace(/^\s+|\s+$/g,'');
   if(!nm){ toast(t('fNameReq')); try{ $('#mNm').focus(); }catch(e){} return; }
@@ -2315,13 +2572,15 @@ function saveMineForm(){
   var intro = $('#mIntro').value.replace(/^\s+|\s+$/g,'');
   var editing = !!mineEditId, id = mineEditId, i;
   if(editing){
-    for(i=0;i<mine.spots.length;i++){ if(mine.spots[i].id===id){ mine.spots[i].nm=[nm,nm]; mine.spots[i].charm=intro; mine.spots[i].rg=rgId; break; } }
+    for(i=0;i<mine.spots.length;i++){ if(mine.spots[i].id===id){ mine.spots[i].nm=[nm,nm]; mine.spots[i].charm=intro; mine.spots[i].rg=rgId;
+      if(!mine.spots[i].ts) mine.spots[i].ts = Date.now(); break; } }
   } else {
     id = 'us' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
     if(rgSel === '__new' && !rgDup) mine.regions.push({id:rgId, ic:'📍', ko:newName, en:newName, mine:true});
-    mine.spots.push({id:id, rg:rgId, nm:[nm,nm], charm:intro});
+    mine.spots.push({id:id, rg:rgId, nm:[nm,nm], charm:intro, ts:Date.now()});
   }
   if(!lsSaveMine(mine)){ toast(t('photoFull')); return; }
+  stampNow(id);
   if(mineDraftPhoto){
     var before = photos[id];
     photos[id] = mineDraftPhoto;
@@ -2329,11 +2588,11 @@ function saveMineForm(){
   }
   closeMine();
   chipsOpen = (rgSel === '__new');
-  st = {tab:'list', rg:rgId, id:null};
-  renderAll();
+  recJustSaved = id;
+  nav({tab:'mine', id:null});   /* 저장하면 바로 📒 내 여행기록에서 방금 남긴 기록을 보여 준다 */
   try{
-    var card = document.querySelector('#list .spot[data-id="'+id+'"]');
-    if(card && card.scrollIntoView) card.scrollIntoView({block:'center'});
+    var row = document.querySelector('#recList .recrow[data-id="'+id+'"]');
+    if(row && row.scrollIntoView) row.scrollIntoView({block:'center'});
     else window.scrollTo(0,0);
   }catch(e){}
   toast(editing ? t('mineUpdated') : t('mineSaved'));
@@ -2351,6 +2610,8 @@ function deleteMineSpot(id){
   }
   lsSaveMine(mine);
   if(photos[id]){ delete photos[id]; lsSave(LS_PHOTO, photos); }
+  if(stamps[id]){ delete stamps[id]; lsSet(LS_TS, stamps); }
+  if(recJustSaved === id) recJustSaved = '';
   if(notes[id]){ delete notes[id]; lsSet(LS_NOTE, notes); }
   var fi = favs.indexOf(id); if(fi >= 0){ favs.splice(fi,1); lsSet(LS_FAV, favs); }
   st = {tab:'list', rg:(st.rg===rg ? 'all' : st.rg), id:null};
@@ -2495,6 +2756,15 @@ function renderHeader(){
   $('#printLbl2').textContent = t('printAlbum2');
   $('#printHint').innerHTML = t('printHint');
   $('#addLbl').textContent = t('add');
+  $('#recBtnLb').textContent = t('recBtnLb');
+  $('#recTitle').textContent = t('recTitle');
+  $('#recHint').textContent = t('recHint');
+  $('#recAddLbl').textContent = t('recAdd');
+  $('#recPrintLbl').textContent = t('recPrint');
+  var rc = recCount();
+  $('#recBtnN').textContent = rc;
+  var rb = $('#recBadge');
+  if(rc){ rb.hidden = false; rb.textContent = rc; } else rb.hidden = true;
   $('#albumLbl').textContent = t('albumBtn');
   $('#albumTitle').textContent = t('albumTitle');
   $('#albumPrevLb').textContent = t('albumPrev');
@@ -2605,6 +2875,57 @@ function renderFav(){
   $('#favList').innerHTML = html;
 }
 
+/* ══════════ 📒 내 여행기록 (최신순) ══════════ */
+/* 사진·메모를 남긴 곳과 내가 직접 추가한 곳을 한곳에 모아, 기록을 남긴 날(최신)순으로 보여 준다. */
+var recJustSaved = '';
+function recEntries(){
+  var list = [], tsMap = {}, i;
+  for(i = 0; i < mine.spots.length; i++){
+    var u = mine.spots[i];
+    tsMap[u.id] = (typeof u.ts === 'number') ? u.ts : 0;
+  }
+  allSpots().forEach(function(s){
+    var ph = photos[s.id] || '', hasNt = hasNote(s.id), nt = hasNt ? notes[s.id] : '';
+    if(!s.mine && !ph && !hasNt) return;
+    var ts = tsMap[s.id] || stamps[s.id] || 0;
+    list.push({s: s, ts: ts, ph: ph, note: nt});
+  });
+  list.sort(function(a, b){ return b.ts - a.ts; });
+  return list;
+}
+function recDate(ts){
+  if(!ts || ts < 1500000000000) return '';
+  var d = new Date(ts);
+  return lang === 'ko' ? (d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.') : ((d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear());
+}
+function recRowHTML(e){
+  var s = e.s, r = regionById(s.rg), dt = recDate(e.ts), just = (recJustSaved === s.id);
+  return '<div class="recrow' + (just ? ' just' : '') + '" role="button" tabindex="0" data-id="' + s.id + '">'
+    + '<span class="th">' + (e.ph ? '<img src="' + e.ph + '" alt="">' : '<span class="thnone" aria-hidden="true">📷</span>') + '</span>'
+    + '<span class="fx"><span class="fn">' + esc(s.nm[li]) + '</span>'
+    + '<span class="fr">' + (just ? '<b class="new">' + esc(t('recJust')) + '</b> ' : '') + r.ic + ' ' + esc(r[lang]) + (dt ? ' · 🗓 ' + esc(dt) : '') + '</span>'
+    + (e.note ? '<span class="fm">📝 ' + esc(e.note) + '</span>' : '')
+    + '</span>'
+    + (s.mine ? '<button type="button" class="x" data-editmine="' + s.id + '" aria-label="' + esc(t('mineEdit')) + '">✏️</button>'
+              : '<span class="x" aria-hidden="true">›</span>')
+    + '</div>';
+}
+function recCount(){ return recEntries().length; }
+function renderRecords(){
+  var list = recEntries();
+  $('#recCnt').textContent = tf('recCnt', {n: list.length});
+  var badge = $('#recBadge');
+  if(list.length){ badge.hidden = false; badge.textContent = list.length; } else badge.hidden = true;
+  $('#recBtnN').textContent = list.length;
+  if($('#recPrintBar')) $('#recPrintBar').hidden = !list.length;
+  if(!list.length){
+    $('#recList').innerHTML = '<div class="empty">' + t('recEmpty') + '<br><br>'
+      + '<button type="button" class="bigbtn" id="recAddBtn2" style="width:100%">➕ ' + esc(t('recAdd')) + '</button></div>';
+    return;
+  }
+  $('#recList').innerHTML = list.map(recRowHTML).join('');
+}
+
 function renderPhrases(){
   var html = '';
   PHRASES.forEach(function(p, i){
@@ -2673,11 +2994,13 @@ function renderAll(){
   var isSpot = !!st.id && st.tab === 'list';
   $('#view-list').hidden = !(st.tab === 'list' && !isSpot);
   $('#view-fav').hidden = !(st.tab === 'fav' && !isSpot);
+  $('#view-mine').hidden = !(st.tab === 'mine' && !isSpot);
   $('#view-card').hidden = !(st.tab === 'card' && !isSpot);
   $('#view-spot').hidden = !isSpot;
   renderTabs();
   if(st.tab === 'list' && !isSpot) { renderChips(); renderList(); }
   if(st.tab === 'fav'){ renderBook(); renderFav(); }
+  if(st.tab === 'mine') renderRecords();
   if(st.tab === 'card') renderPhrases();
   if(isSpot) renderDetail();
 }
@@ -2689,6 +3012,7 @@ function replaceState(){ try{ history.replaceState({wg:1, st:code()}, '', locati
 function nav(patch){
   if(st.tab === 'list' && !st.id) listScroll = window.scrollY || 0;
   Object.assign(st, patch);
+  if(st.tab !== 'mine') recJustSaved = '';
   renderAll(); pushState();
   if(st.id || st.tab !== 'list'){ window.scrollTo(0, 0); }
 }
@@ -2701,6 +3025,7 @@ window.addEventListener('popstate', function(ev){
   if(shelfOn){ hideShelf(); document.body.style.overflow = ''; }
   if(raw){ try{ st = JSON.parse(raw); }catch(e){ st = {tab:'list', rg:'all', id:null}; } }
   else { st = {tab:'list', rg:'all', id:null}; }
+  if(st.tab !== 'mine') recJustSaved = '';
   renderAll();
   if(prev.id && !st.id && st.tab === 'list'){ setTimeout(function(){ window.scrollTo(0, listScroll || 0); }, 0); }
   else window.scrollTo(0, 0);
@@ -2753,7 +3078,7 @@ document.addEventListener('click', function(ev){
   if(pb){ ev.preventDefault(); ev.stopPropagation(); openPhotoPicker(pb.getAttribute('data-photo')); return; }
   var dph = closest('[data-delphoto]');
   if(dph){ ev.preventDefault(); ev.stopPropagation(); delPhoto(dph.getAttribute('data-delphoto')); return; }
-  var addb = closest('#addBtn');
+  var addb = closest('#addBtn, #recAddBtn, #recAddBtn2');
   if(addb){ ev.preventDefault(); openMine(null); return; }
   var cm = closest('#chipsMore');
   if(cm){ chipsOpen = !chipsOpen; renderChips(); return; }
@@ -2812,7 +3137,7 @@ document.addEventListener('click', function(ev){
   if(sp){ speak(sp.getAttribute('data-speak')); return; }
   var act = closest('[data-act]');
   if(act){ if(act.getAttribute('data-act') === 'back') goBack(); return; }
-  var card = closest('.spot[data-id], .favrow[data-id]');
+  var card = closest('.spot[data-id], .favrow[data-id], .recrow[data-id]');
   if(card && !closest('a')){
     var cid = card.getAttribute('data-id');
     nav({tab: 'list', id: cid});
@@ -2824,7 +3149,7 @@ document.addEventListener('click', function(ev){
 document.addEventListener('keydown', function(ev){
   if(ev.key === 'Enter'){
     var el = ev.target;
-    if(el && el.matches && el.matches('.spot[data-id], .favrow[data-id]')){
+    if(el && el.matches && el.matches('.spot[data-id], .favrow[data-id], .recrow[data-id]')){
       nav({tab:'list', id: el.getAttribute('data-id')});
     }
   }
@@ -2852,6 +3177,7 @@ document.addEventListener('input', function(ev){
     notes[id] = v;
     if(!v) delete notes[id];
     lsSet(LS_NOTE, notes);
+    if(v) stampNow(id);
     var hint = $('#memoHint');
     if(hint){ hint.textContent = t('noteSaved'); clearTimeout(speak._mt);
       speak._mt = setTimeout(function(){ if($('#memoHint')) $('#memoHint').textContent = t('memoHint'); }, 1400); }
@@ -2911,6 +3237,8 @@ function copyShare(p){
 }
 $('#shareBtn').addEventListener('click', shareApp);
 $('#printTop').addEventListener('click', openPrintAsk);
+$('#recBtn').addEventListener('click', function(){ if(st.tab === 'mine' && !st.id){ window.scrollTo(0,0); return; } nav({tab:'mine', id:null}); });
+$('#recPrintBtn').addEventListener('click', function(){ printAlbum('mine'); });
 $('#printBtn').addEventListener('click', openPrintAsk);
 window.addEventListener('beforeprint', function(){
   if(lastPrint) buildPrintBook(lastPrint.list, lastPrint.info);
@@ -2933,6 +3261,18 @@ $('#mCancel').addEventListener('click', closeMine);
 $('#mPhotoBtn').addEventListener('click', function(){ openMinePhoto(false); });
 $('#mShotBtn').addEventListener('click', function(){ openMinePhoto(true); });
 $('#mGpsBtn').addEventListener('click', gpsLocate);
+$('#mOcrBtn').addEventListener('click', function(){
+  if(ocrBusy) return;
+  ocrStart(mineDraftFile || mineDraftPhoto || null);
+});
+$('#mOcrChips').addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('[data-ocrpick]') : null;
+  if(!b) return;
+  var v = b.getAttribute('data-ocrpick') || '';
+  $('#mNm').value = v;
+  if(!mineRgManual){ var r = autoRegionOf(v) || autoRegionOf(ocrLastText); if(r) applyAutoRegion(r); }
+  renderOcrChips(v);
+});
 $('#mNm').addEventListener('input', autoFillRegion);
 $('#mRg').addEventListener('change', function(){
   mineRgManual = true; showRgHint(null);
