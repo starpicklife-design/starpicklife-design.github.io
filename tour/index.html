@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0F4C42" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-11-28 와글링 한국여행 (Wagling Korea Travel) v4 · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정 · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
+<!-- build: 2026-12-12 와글링 한국여행 (Wagling Korea Travel) v5 · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📷 사진 찍기 버튼) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -328,6 +328,13 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
   border-radius:.85rem;min-height:2.9rem;font-size:.95rem;font-weight:900}
 .modal .box .mph{display:block;margin-top:.35rem;font-size:.78rem;font-weight:800;color:#2F5449}
 .modal .box .mph img{width:100%;max-height:8rem;object-fit:cover;border-radius:.6rem;border:1px solid #E7D6BA}
+/* 사진 — 찍기·앨범 고르기 두 버튼 */
+.phrow{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.1rem}
+.phrow .phbtn{min-height:2.95rem;font-size:.84rem;padding:.35rem .2rem;white-space:nowrap;gap:.22rem}
+@media (max-width:389px){ .phrow .phbtn{font-size:.8rem} }
+.modal .box .phrow .phbtn span{display:inline;margin:0;font-size:inherit;font-weight:inherit;color:inherit}
+#mRgHint{margin-top:.2rem;font-weight:800;color:#0F4C42}
+@media (max-width:349px){ .phrow{grid-template-columns:1fr} }
 .modal .box .pchoose{display:flex;align-items:center;gap:.4rem;width:100%;margin-top:.5rem;background:#FFFDF8;border:2px solid #DCC9A8;
   border-radius:.85rem;padding:.6rem .7rem;font-size:.98rem;font-weight:900;color:#3B2A1E;text-align:left;min-height:3.2rem}
 .modal .box .pchoose b{margin-left:auto;font-size:.8rem;font-weight:900;color:#7A5C33;background:#F6EAD3;border-radius:.6rem;padding:.1rem .4rem;white-space:nowrap}
@@ -596,10 +603,14 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
     <h2 id="mineTitle">내 여행지 추가</h2>
     <label class="fld"><span id="mNmLb">장소 이름</span><input type="text" id="mNm" maxlength="40" autocomplete="off" /></label>
     <label class="fld"><span id="mRgLb">지역</span><select id="mRg"></select></label>
+    <p class="fhint" id="mRgHint" hidden></p>
     <label class="fld" id="mNewRgWrap" hidden><span id="mNewRgLb">새 지역 이름</span><input type="text" id="mNewRg" maxlength="20" autocomplete="off" /></label>
     <label class="fld"><span id="mIntroLb">한 줄 소개·메모</span><textarea id="mIntro" maxlength="200"></textarea></label>
     <div class="fld"><span id="mPhotoLb">사진</span>
-      <button type="button" class="phbtn" id="mPhotoBtn">📷 <span id="mPhotoTx">사진 넣기</span></button>
+      <div class="phrow">
+        <button type="button" class="phbtn" id="mShotBtn">📷 <span id="mShotTx">사진 찍기</span></button>
+        <button type="button" class="phbtn" id="mPhotoBtn">🖼️ <span id="mPhotoTx">앨범에서 고르기</span></button>
+      </div>
       <span class="mph" id="mPhotoPrev"></span></div>
     <p class="fhint" id="mHint"></p>
     <div class="fbtns"><button type="button" class="save" id="mSave">저장</button>
@@ -1340,6 +1351,7 @@ var T = {
   fName:'장소 이름', fNamePh:'예: 성심당 본점', fRegion:'지역', fNewRegion:'새 지역 이름', fNewRegionPh:'예: 군산',
   fNewRegionOpt:'➕ 새 지역 직접 입력', fIntro:'한 줄 소개·메모', fIntroPh:'무엇이 좋았는지, 언제 갈지…',
   fPhoto:'사진(선택)', fPhotoPick:'사진 넣기', fPhotoChange:'사진 바꾸기',
+  fPhotoShot:'사진 찍기', fPhotoAlbum:'앨범에서 고르기', fRgAuto:'📍 자동 지정: {r}', fRgAutoNew:'📍 자동 지정: {r} · 새 지역으로 추가',
   fSave:'저장', fCancel:'취소', fDel:'이 여행지 지우기', fHint:'이 폰에만 저장돼요. 넣은 사진은 폰 앨범과 인쇄 책자에도 들어가요.',
   fNameReq:'장소 이름을 적어 주세요.', fRgReq:'새 지역 이름을 적어 주세요.', mineSaved:'내 여행지에 담았어요', mineUpdated:'수정했어요', mineDeleted:'지웠어요',
   mineTag:'내 여행지', mineIntro:'내가 직접 추가한 여행지예요.', mineEdit:'✏️ 수정', mineDel:'🗑️ 지우기',
@@ -1389,6 +1401,7 @@ var T = {
   fName:'Place name', fNamePh:'e.g. Sungsimdang main store', fRegion:'Region', fNewRegion:'New region name', fNewRegionPh:'e.g. Gunsan',
   fNewRegionOpt:'➕ Type a new region', fIntro:'One-line intro / note', fIntroPh:'What you liked, when to go…',
   fPhoto:'Photo (optional)', fPhotoPick:'Add a photo', fPhotoChange:'Change photo',
+  fPhotoShot:'Take photo', fPhotoAlbum:'From album', fRgAuto:'📍 Auto-picked: {r}', fRgAutoNew:'📍 Auto-picked: {r} · new region',
   fSave:'Save', fCancel:'Cancel', fDel:'Delete this place', fHint:'Saved on this phone only. The photo also goes into your phone album and the printed book.',
   fNameReq:'Please enter a place name.', fRgReq:'Please enter the new region name.', mineSaved:'Added to my places', mineUpdated:'Updated', mineDeleted:'Deleted',
   mineTag:'My place', mineIntro:'A place I added myself.', mineEdit:'✏️ Edit', mineDel:'🗑️ Delete',
@@ -1896,6 +1909,97 @@ function deleteBookDraft(){
 }
 
 /* ══════════ 내 여행지 추가·수정 ══════════ */
+/* ══════════ 장소 이름 → 지역 자동 지정 ══════════ */
+/* 지역 칩 이름에 들어 있는 말(경주·여수·순천·속초…)은 그 지역으로,
+   칩에 없는 시·군은 그 이름 그대로 새 지역으로 골라 줍니다. */
+var mineRgManual = false;
+/* 칩 이름에 없는 시·군 — 그 이름 그대로 새 지역을 만든다 */
+var RG_MORE = ('창원,진주,사천,밀양,함안,창녕,남해,하동,산청,함양,합천,의령,'
+  + '포항,구미,김천,영주,상주,문경,경산,군위,의성,청송,영양,영덕,청도,고령,성주,칠곡,예천,봉화,울진,울릉,'
+  + '원주,태백,삼척,홍천,횡성,영월,평창,정선,철원,화천,양구,인제,양양,'
+  + '군산,익산,정읍,남원,김제,완주,진안,무주,임실,순창,고창,부안,'
+  + '목포,나주,광양,담양,곡성,구례,고흥,보성,화순,장흥,강진,해남,영암,무안,함평,영광,장성,완도,진도,신안,'
+  + '광주').split(',');
+/* 도 이름만 적었을 때 — 그 도를 대표하는 칩 */
+var RG_PROV = {'경기':'gg','경기도':'gg','강원':'cc','강원도':'cc','충청':'dj','충청도':'dj','충북':'dj','충남':'dj',
+  '전북':'jeonju','전라북도':'jeonju','전남':'ys','전라남도':'ys','경북':'gyeongju','경상북도':'gyeongju',
+  '경남':'gimhae','경상남도':'gimhae','제주도':'jeju'};
+/* 칩이 도를 함께 담은 경우(수원 경기·대전 충청 등) — 그 칩으로 */
+var RG_ALIAS = {'성남':'gg','용인':'gg','고양':'gg','부천':'gg','안양':'gg','안산':'gg','화성':'gg','평택':'gg',
+  '의정부':'gg','파주':'gg','김포':'gg','광명':'gg','군포':'gg','오산':'gg','이천':'gg','양주':'gg','안성':'gg',
+  '구리':'gg','포천':'gg','여주':'gg','동두천':'gg','과천':'gg','하남':'gg','남양주':'gg','시흥':'gg','의왕':'gg',
+  '연천':'gg','가평':'gg','양평':'gg',
+  '청주':'dj','충주':'dj','제천':'dj','천안':'dj','아산':'dj','서산':'dj','논산':'dj','당진':'dj','보령':'dj',
+  '계룡':'dj','금산':'dj','서천':'dj','청양':'dj','홍성':'dj','예산':'dj','태안':'dj','보은':'dj','옥천':'dj',
+  '영동':'dj','진천':'dj','괴산':'dj','단양':'dj','증평':'dj','세종':'dj',
+  '서귀포':'jeju','강화':'incheon','옹진':'incheon'};
+function rgLabelWords(){
+  var out = [];
+  allRegions().forEach(function(r){
+    if(r.id === 'all') return;
+    [r.ko, r.en].concat((r.ko || '').split(/\s+/)).forEach(function(w){
+      w = (w || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+      if(w.length < 2) return;
+      out.push({w:w, id:r.id, label:(r[lang] || r.ko)});
+    });
+  });
+  return out;
+}
+function pickWord(s, list){
+  var best = null, i, w;
+  for(i = 0; i < list.length; i++){
+    w = list[i].w;
+    if(w && s.indexOf(w) >= 0 && (!best || w.length > best.w.length)) best = list[i];
+  }
+  return best;
+}
+function rgById(id){
+  var rs = allRegions(), i;
+  for(i = 0; i < rs.length; i++){ if(rs[i].id === id) return rs[i]; }
+  return null;
+}
+function autoRegionOf(text){
+  var s = (text || '').toLowerCase(), hit, list, i;
+  if(!s) return null;
+  hit = pickWord(s, rgLabelWords());
+  if(hit) return {type:'rg', id:hit.id, label:hit.label};
+  list = [];
+  for(i in RG_ALIAS) list.push({w:i, id:RG_ALIAS[i]});
+  hit = pickWord(s, list);
+  if(hit){ var a = rgById(hit.id); return {type:'rg', id:hit.id, label:a ? (a[lang] || a.ko) : hit.id}; }
+  list = [];
+  for(i = 0; i < RG_MORE.length; i++){ if(RG_MORE[i]) list.push({w:RG_MORE[i], name:RG_MORE[i]}); }
+  hit = pickWord(s, list);
+  if(hit) return {type:'new', name:hit.name};
+  list = [];
+  for(i in RG_PROV) list.push({w:i, id:RG_PROV[i]});
+  hit = pickWord(s, list);
+  if(hit){ var p = rgById(hit.id); return {type:'rg', id:hit.id, label:p ? (p[lang] || p.ko) : hit.id}; }
+  return null;
+}
+function showRgHint(r){
+  var el = $('#mRgHint');
+  if(!el) return;
+  if(!r){ el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = (r.type === 'new' ? t('fRgAutoNew') : t('fRgAuto')).replace('{r}', r.label || r.name);
+}
+function autoFillRegion(){
+  if(mineRgManual) return;
+  var r = autoRegionOf($('#mNm').value);
+  if(!r) return;
+  if(r.type === 'new'){
+    $('#mRg').value = '__new';
+    $('#mNewRgWrap').hidden = false;
+    $('#mNewRg').value = r.name;
+  } else {
+    $('#mRg').value = r.id;
+    $('#mNewRgWrap').hidden = true;
+    $('#mNewRg').value = '';
+  }
+  showRgHint(r);
+}
+
 function mineRegionOptions(sel){
   var html = '';
   allRegions().forEach(function(r){
@@ -1919,10 +2023,11 @@ function renderMineFormLabels(){
   $('#mCancel').textContent = t('fCancel');
   $('#mDelLb').textContent = t('fDel');
   $('#mHint').textContent = t('fHint');
-  if(mineDraftPhoto) $('#mPhotoTx').textContent = t('fPhotoChange'); else $('#mPhotoTx').textContent = t('fPhotoPick');
+  $('#mPhotoTx').textContent = t('fPhotoAlbum');
+  if($('#mShotTx')) $('#mShotTx').textContent = t('fPhotoShot');
 }
 function openMine(id){
-  mineEditId = id || null; mineDraftPhoto = null;
+  mineEditId = id || null; mineDraftPhoto = null; mineRgManual = false;
   var sp = null, i;
   if(id){ for(i=0;i<mine.spots.length;i++){ if(mine.spots[i].id===id){ sp = mine.spots[i]; break; } } }
   $('#mineTitle').textContent = id ? t('editTitle') : t('addTitle');
@@ -1930,6 +2035,7 @@ function openMine(id){
   var sel = sp ? sp.rg : (st.rg !== 'all' ? st.rg : (mine.regions[0] ? mine.regions[0].id : 'seoul'));
   $('#mRg').innerHTML = mineRegionOptions(sel);
   $('#mNewRgWrap').hidden = true; $('#mNewRg').value = '';
+  showRgHint(null);
   $('#mIntro').value = sp ? (sp.charm || '') : '';
   mineDraftPhoto = (sp && photos[sp.id]) ? photos[sp.id] : null;
   $('#mPhotoPrev').innerHTML = mineDraftPhoto ? '<img src="'+mineDraftPhoto+'" alt="">' : '';
@@ -1939,36 +2045,49 @@ function openMine(id){
   setTimeout(function(){ try{ $('#mNm').focus(); }catch(e){} }, 80);
 }
 function closeMine(){ $('#mineModal').hidden = true; mineEditId = null; mineDraftPhoto = null; }
-var minePhotoInput = null;
-function openMinePhoto(){
-  if(!minePhotoInput){
-    minePhotoInput = document.createElement('input');
-    minePhotoInput.type = 'file'; minePhotoInput.accept = 'image/*';
-    minePhotoInput.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
-    minePhotoInput.addEventListener('change', function(){
-      var f = minePhotoInput.files && minePhotoInput.files[0];
-      if(!f) return;
-      if(f.type && f.type.indexOf('image/') !== 0){ toast(t('photoErr')); return; }
-      compressPhoto(f, function(d){
-        if(!d){ toast(t('photoErr')); return; }
-        mineDraftPhoto = d;
-        $('#mPhotoPrev').innerHTML = '<img src="'+d+'" alt="">';
-        $('#mPhotoTx').textContent = t('fPhotoChange');
-      });
+var minePhotoInput = null, mineShotInput = null;
+function minePhotoField(useCamera){
+  var el = document.createElement('input');
+  el.type = 'file'; el.accept = 'image/*';
+  if(useCamera) el.setAttribute('capture', 'environment');
+  el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  el.addEventListener('change', function(){
+    var f = el.files && el.files[0];
+    if(!f) return;
+    if(f.type && f.type.indexOf('image/') !== 0){ toast(t('photoErr')); return; }
+    compressPhoto(f, function(d){
+      if(!d){ toast(t('photoErr')); return; }
+      mineDraftPhoto = d;
+      $('#mPhotoPrev').innerHTML = '<img src="'+d+'" alt="">';
+      renderMineFormLabels();
     });
-    document.body.appendChild(minePhotoInput);
+  });
+  document.body.appendChild(el);
+  return el;
+}
+function openMinePhoto(useCamera){
+  var el;
+  if(useCamera){
+    if(!mineShotInput) mineShotInput = minePhotoField(true);
+    el = mineShotInput;
+  } else {
+    if(!minePhotoInput) minePhotoInput = minePhotoField(false);
+    el = minePhotoInput;
   }
-  try{ minePhotoInput.value = ''; }catch(e){}
-  minePhotoInput.click();
+  try{ el.value = ''; }catch(e){}
+  el.click();
 }
 function saveMineForm(){
   var nm = $('#mNm').value.replace(/^\s+|\s+$/g,'');
   if(!nm){ toast(t('fNameReq')); try{ $('#mNm').focus(); }catch(e){} return; }
-  var rgSel = $('#mRg').value, newName = '', rgId = rgSel;
+  var rgSel = $('#mRg').value, newName = '', rgId = rgSel, rgDup = false, k;
   if(rgSel === '__new'){
     newName = $('#mNewRg').value.replace(/^\s+|\s+$/g,'');
     if(!newName){ toast(t('fRgReq')); try{ $('#mNewRg').focus(); }catch(e){} return; }
-    rgId = 'ur' + Date.now().toString(36);
+    for(k=0;k<mine.regions.length;k++){   /* 같은 이름의 지역이 있으면 그 칩에 담기 */
+      if((mine.regions[k].ko || '').toLowerCase() === newName.toLowerCase()){ rgId = mine.regions[k].id; rgDup = true; break; }
+    }
+    if(!rgDup) rgId = 'ur' + Date.now().toString(36);
   }
   var intro = $('#mIntro').value.replace(/^\s+|\s+$/g,'');
   var editing = !!mineEditId, id = mineEditId, i;
@@ -1976,7 +2095,7 @@ function saveMineForm(){
     for(i=0;i<mine.spots.length;i++){ if(mine.spots[i].id===id){ mine.spots[i].nm=[nm,nm]; mine.spots[i].charm=intro; mine.spots[i].rg=rgId; break; } }
   } else {
     id = 'us' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-    if(rgSel === '__new') mine.regions.push({id:rgId, ic:'📍', ko:newName, en:newName, mine:true});
+    if(rgSel === '__new' && !rgDup) mine.regions.push({id:rgId, ic:'📍', ko:newName, en:newName, mine:true});
     mine.spots.push({id:id, rg:rgId, nm:[nm,nm], charm:intro});
   }
   if(!lsSaveMine(mine)){ toast(t('photoFull')); return; }
@@ -2588,8 +2707,15 @@ $('#todayCard').addEventListener('click', refreshWeather);
 /* 내 여행지 추가·수정 모달 */
 $('#mSave').addEventListener('click', saveMineForm);
 $('#mCancel').addEventListener('click', closeMine);
-$('#mPhotoBtn').addEventListener('click', openMinePhoto);
-$('#mRg').addEventListener('change', function(){ $('#mNewRgWrap').hidden = $('#mRg').value !== '__new'; if($('#mRg').value === '__new'){ try{ $('#mNewRg').focus(); }catch(e){} } });
+$('#mPhotoBtn').addEventListener('click', function(){ openMinePhoto(false); });
+$('#mShotBtn').addEventListener('click', function(){ openMinePhoto(true); });
+$('#mNm').addEventListener('input', autoFillRegion);
+$('#mRg').addEventListener('change', function(){
+  mineRgManual = true; showRgHint(null);
+  $('#mNewRgWrap').hidden = $('#mRg').value !== '__new';
+  if($('#mRg').value === '__new'){ try{ $('#mNewRg').focus(); }catch(e){} }
+});
+$('#mNewRg').addEventListener('input', function(){ mineRgManual = true; showRgHint(null); });
 $('#mDel').addEventListener('click', function(){ if(mineEditId) deleteMineSpot(mineEditId); });
 $('#mineModal').addEventListener('click', function(e){ if(e.target === $('#mineModal')) closeMine(); });
 
