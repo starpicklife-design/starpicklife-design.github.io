@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0F4C42" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-12 와글링 한국여행 (Wagling Korea Travel) v5 · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📷 사진 찍기 버튼) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
+<!-- build: 2026-12-12 와글링 한국여행 (Wagling Korea Travel) v6 · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📍 내 위치로 지역 지정, 📷 사진 찍기 버튼) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -334,6 +334,16 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 @media (max-width:389px){ .phrow .phbtn{font-size:.8rem} }
 .modal .box .phrow .phbtn span{display:inline;margin:0;font-size:inherit;font-weight:inherit;color:inherit}
 #mRgHint{margin-top:.2rem;font-weight:800;color:#0F4C42}
+/* 📍 내 위치 — 지역을 현재 위치로 지정 */
+.gpsrow{display:flex;margin-top:.42rem}
+.gpsbtn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.9rem;
+  background:#EAF5F0;border:2px solid #BCDBCC;border-radius:.8rem;padding:.35rem .6rem;
+  font-family:inherit;font-size:.92rem;font-weight:900;color:#0F4C42;white-space:nowrap}
+.gpsbtn:active{background:#DCEEE6}
+.gpsbtn[disabled]{opacity:.6}
+.gpsmsg{font-size:.76rem;font-weight:800;line-height:1.45;color:#8A3B24;background:#FFF6F2;
+  border:1px solid #EDCFC0;border-radius:.65rem;padding:.4rem .55rem;margin:.4rem 0 0;word-break:keep-all}
+@media (max-width:349px){ .gpsbtn{font-size:.86rem} }
 @media (max-width:349px){ .phrow{grid-template-columns:1fr} }
 .modal .box .pchoose{display:flex;align-items:center;gap:.4rem;width:100%;margin-top:.5rem;background:#FFFDF8;border:2px solid #DCC9A8;
   border-radius:.85rem;padding:.6rem .7rem;font-size:.98rem;font-weight:900;color:#3B2A1E;text-align:left;min-height:3.2rem}
@@ -603,6 +613,8 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
     <h2 id="mineTitle">내 여행지 추가</h2>
     <label class="fld"><span id="mNmLb">장소 이름</span><input type="text" id="mNm" maxlength="40" autocomplete="off" /></label>
     <label class="fld"><span id="mRgLb">지역</span><select id="mRg"></select></label>
+    <div class="gpsrow"><button type="button" class="gpsbtn" id="mGpsBtn">📍 <span id="mGpsTx">내 위치</span></button></div>
+    <p class="gpsmsg" id="mGpsMsg" hidden></p>
     <p class="fhint" id="mRgHint" hidden></p>
     <label class="fld" id="mNewRgWrap" hidden><span id="mNewRgLb">새 지역 이름</span><input type="text" id="mNewRg" maxlength="20" autocomplete="off" /></label>
     <label class="fld"><span id="mIntroLb">한 줄 소개·메모</span><textarea id="mIntro" maxlength="200"></textarea></label>
@@ -1352,6 +1364,10 @@ var T = {
   fNewRegionOpt:'➕ 새 지역 직접 입력', fIntro:'한 줄 소개·메모', fIntroPh:'무엇이 좋았는지, 언제 갈지…',
   fPhoto:'사진(선택)', fPhotoPick:'사진 넣기', fPhotoChange:'사진 바꾸기',
   fPhotoShot:'사진 찍기', fPhotoAlbum:'앨범에서 고르기', fRgAuto:'📍 자동 지정: {r}', fRgAutoNew:'📍 자동 지정: {r} · 새 지역으로 추가',
+  fGpsBtn:'내 위치', fGpsBusy:'위치 찾는 중…', fGpsGps:'📍 현재 위치로 지정: {r}', fGpsGpsNew:'📍 현재 위치로 지정: {r} · 새 지역으로 추가',
+  fGpsDenied:'위치 권한이 꺼져 있어요. 주소창 옆 자물쇠에서 위치를 허용해 주세요.', fGpsTimeout:'위치를 찾는 데 시간이 걸려요. 창가나 바깥에서 다시 눌러 주세요.',
+  fGpsUnavail:'지금은 위치를 찾을 수 없어요. 잠시 뒤 다시 눌러 주세요.', fGpsNoGeo:'이 브라우저에서는 위치를 쓸 수 없어요. 지역을 직접 골라 주세요.',
+  fGpsUnknown:'위치로 지역을 찾지 못했어요. 지역을 직접 골라 주세요.',
   fSave:'저장', fCancel:'취소', fDel:'이 여행지 지우기', fHint:'이 폰에만 저장돼요. 넣은 사진은 폰 앨범과 인쇄 책자에도 들어가요.',
   fNameReq:'장소 이름을 적어 주세요.', fRgReq:'새 지역 이름을 적어 주세요.', mineSaved:'내 여행지에 담았어요', mineUpdated:'수정했어요', mineDeleted:'지웠어요',
   mineTag:'내 여행지', mineIntro:'내가 직접 추가한 여행지예요.', mineEdit:'✏️ 수정', mineDel:'🗑️ 지우기',
@@ -1402,6 +1418,10 @@ var T = {
   fNewRegionOpt:'➕ Type a new region', fIntro:'One-line intro / note', fIntroPh:'What you liked, when to go…',
   fPhoto:'Photo (optional)', fPhotoPick:'Add a photo', fPhotoChange:'Change photo',
   fPhotoShot:'Take photo', fPhotoAlbum:'From album', fRgAuto:'📍 Auto-picked: {r}', fRgAutoNew:'📍 Auto-picked: {r} · new region',
+  fGpsBtn:'My location', fGpsBusy:'Finding location…', fGpsGps:'📍 Set from my location: {r}', fGpsGpsNew:'📍 Set from my location: {r} · new region',
+  fGpsDenied:'Location is not allowed. Allow location from the lock icon in the address bar.', fGpsTimeout:'Finding your location is taking a while. Try again near a window or outside.',
+  fGpsUnavail:'Your location is not available now. Please try again shortly.', fGpsNoGeo:'This browser cannot use location. Please pick a region yourself.',
+  fGpsUnknown:'Could not tell the region from your location. Please pick a region yourself.',
   fSave:'Save', fCancel:'Cancel', fDel:'Delete this place', fHint:'Saved on this phone only. The photo also goes into your phone album and the printed book.',
   fNameReq:'Please enter a place name.', fRgReq:'Please enter the new region name.', mineSaved:'Added to my places', mineUpdated:'Updated', mineDeleted:'Deleted',
   mineTag:'My place', mineIntro:'A place I added myself.', mineEdit:'✏️ Edit', mineDel:'🗑️ Delete',
@@ -1977,12 +1997,13 @@ function autoRegionOf(text){
   if(hit){ var p = rgById(hit.id); return {type:'rg', id:hit.id, label:p ? (p[lang] || p.ko) : hit.id}; }
   return null;
 }
-function showRgHint(r){
+function showRgHint(r, gps){
   var el = $('#mRgHint');
   if(!el) return;
   if(!r){ el.hidden = true; el.textContent = ''; return; }
   el.hidden = false;
-  el.textContent = (r.type === 'new' ? t('fRgAutoNew') : t('fRgAuto')).replace('{r}', r.label || r.name);
+  var key = r.type === 'new' ? (gps ? 'fGpsGpsNew' : 'fRgAutoNew') : (gps ? 'fGpsGps' : 'fRgAuto');
+  el.textContent = t(key).replace('{r}', r.label || r.name);
 }
 function autoFillRegion(){
   if(mineRgManual) return;
@@ -1998,6 +2019,205 @@ function autoFillRegion(){
     $('#mNewRg').value = '';
   }
   showRgHint(r);
+}
+
+/* ══════════ 📍 내 위치로 지역 지정 ══════════ */
+/* 폰의 위치를 받아 시·군·구를 알아낸 뒤, 위의 자동 지정 4단계(지역 칩 → 도시 별칭 → 시·군 → 도)를
+   그대로 태워 지역을 고릅니다. 인터넷 역지오코딩이 막히면 아래 시·군 좌표에서 가장 가까운 곳으로 찾습니다.
+   위치는 그 자리에서 지역 이름을 알아내는 데만 쓰고 저장하지 않습니다. */
+var gpsBusy = false, gpsPlaceList = null;
+/* 주요 시·군·구 청사 좌표 (이름,위도,경도) — 역지오코딩이 안 될 때 최근접 대비 */
+var GPS_PLACES = ('서울,37.5665,126.9780|부산,35.1796,129.0756|대구,35.8714,128.6014|인천,37.4563,126.7052|'
+  + '광주,35.1595,126.8526|대전,36.3504,127.3845|울산,35.5384,129.3114|세종,36.4800,127.2890|'
+  + '수원,37.2636,127.0286|성남,37.4201,127.1265|고양,37.6584,126.8320|용인,37.2411,127.1776|'
+  + '부천,37.5035,126.7660|안산,37.3219,126.8309|안양,37.3943,126.9568|남양주,37.6360,127.2165|'
+  + '화성,37.1995,126.8312|평택,36.9921,127.1129|의정부,37.7381,127.0337|파주,37.7599,126.7800|'
+  + '시흥,37.3800,126.8029|김포,37.6153,126.7156|광명,37.4786,126.8644|군포,37.3617,126.9352|'
+  + '하남,37.5393,127.2148|오산,37.1522,127.0706|이천,37.2723,127.4350|양주,37.7853,127.0458|'
+  + '구리,37.5943,127.1296|포천,37.8949,127.2003|여주,37.2984,127.6371|동두천,37.9034,127.0606|'
+  + '과천,37.4292,126.9876|안성,37.0078,127.2797|의왕,37.3448,126.9685|강화,37.7472,126.4877|'
+  + '양평,37.4917,127.4874|가평,37.8315,127.5107|연천,38.0966,127.0749|옹진,37.4467,126.6368|'
+  + '춘천,37.8813,127.7300|원주,37.3422,127.9202|강릉,37.7519,128.8761|속초,38.2070,128.5918|'
+  + '동해,37.5247,129.1143|태백,37.1640,128.9856|삼척,37.4499,129.1653|홍천,37.6970,127.8885|'
+  + '횡성,37.4917,127.9850|영월,37.1836,128.4615|평창,37.3705,128.3900|정선,37.3806,128.6608|'
+  + '철원,38.1465,127.3133|화천,38.1062,127.7082|양구,38.1099,127.9898|인제,38.0697,128.1706|'
+  + '양양,38.0755,128.6190|고성,38.3800,128.4678|'
+  + '청주,36.6424,127.4890|충주,36.9910,127.9259|제천,37.1326,128.1910|천안,36.8151,127.1139|'
+  + '공주,36.4465,127.1190|보령,36.3334,126.6128|아산,36.7898,127.0018|서산,36.7848,126.4503|'
+  + '논산,36.1868,127.0986|계룡,36.2744,127.2486|당진,36.8898,126.6458|금산,36.1089,127.4882|'
+  + '부여,36.2757,126.9098|서천,36.0803,126.6916|청양,36.4592,126.8022|홍성,36.6014,126.6608|'
+  + '예산,36.6800,126.8450|태안,36.7456,126.2979|보은,36.4895,127.7294|옥천,36.3064,127.5714|'
+  + '영동,36.1750,127.7763|증평,36.7853,127.5815|진천,36.8550,127.4355|괴산,36.8152,127.7867|'
+  + '음성,36.9400,127.6900|단양,36.9845,128.3655|'
+  + '전주,35.8242,127.1480|군산,35.9676,126.7369|익산,35.9483,126.9576|정읍,35.5699,126.8560|'
+  + '남원,35.4164,127.3905|김제,35.8036,126.8809|완주,35.9048,127.1620|진안,35.7918,127.4248|'
+  + '무주,36.0068,127.6608|장수,35.6473,127.5212|임실,35.6178,127.2890|순창,35.3745,127.1375|'
+  + '고창,35.4358,126.7020|부안,35.7317,126.7331|목포,34.8118,126.3922|여수,34.7604,127.6622|'
+  + '순천,34.9506,127.4872|나주,35.0160,126.7108|광양,34.9407,127.6958|담양,35.3211,126.9882|'
+  + '곡성,35.2820,127.2920|구례,35.2025,127.4628|고흥,34.6110,127.2849|보성,34.7715,127.0800|'
+  + '화순,35.0645,126.9865|장흥,34.6816,126.9070|강진,34.6421,126.7672|해남,34.5736,126.5990|'
+  + '영암,34.8000,126.6968|무안,34.9903,126.4815|함평,35.0659,126.5167|영광,35.2772,126.5120|'
+  + '장성,35.3017,126.7849|완도,34.3110,126.7550|진도,34.4868,126.2635|신안,34.8265,126.1081|'
+  + '포항,36.0190,129.3435|경주,35.8562,129.2247|김천,36.1398,128.1136|안동,36.5684,128.7294|'
+  + '구미,36.1195,128.3446|영주,36.8057,128.6240|영천,35.9733,128.9386|상주,36.4109,128.1590|'
+  + '문경,36.5866,128.1868|경산,35.8251,128.7415|군위,36.2429,128.5727|의성,36.3526,128.6970|'
+  + '청송,36.4362,129.0570|영양,36.6668,129.1125|영덕,36.4150,129.3655|청도,35.6473,128.7340|'
+  + '고령,35.7260,128.2630|성주,35.9192,128.2830|칠곡,35.9955,128.4010|예천,36.6576,128.4528|'
+  + '봉화,36.8931,128.7325|울진,36.9931,129.4005|울릉,37.4844,130.9057|'
+  + '창원,35.2280,128.6811|진주,35.1800,128.1076|통영,34.8544,128.4330|사천,35.0036,128.0642|'
+  + '김해,35.2285,128.8894|밀양,35.5038,128.7466|거제,34.8806,128.6211|양산,35.3350,129.0373|'
+  + '의령,35.3222,128.2617|함안,35.2724,128.4065|창녕,35.5446,128.4921|고성,34.9730,128.3225|'
+  + '남해,34.8375,127.8925|하동,35.0672,127.7513|산청,35.4154,127.8734|함양,35.5204,127.7252|'
+  + '거창,35.6866,127.9095|합천,35.5666,128.1658|제주,33.4996,126.5312|서귀포,33.2541,126.5600');
+/* 도·광역시 이름이 들어오면 대표 이름으로 */
+var GPS_PROV = {'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주',
+  '대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','강원특별자치도':'강원',
+  '충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북',
+  '경상남도':'경남','제주특별자치도':'제주','제주도':'제주'};
+function gpsPlaces(){
+  if(gpsPlaceList) return gpsPlaceList;
+  var a = GPS_PLACES.split('|'), out = [], i, p;
+  for(i = 0; i < a.length; i++){
+    p = a[i].split(',');
+    if(p.length === 3) out.push({n:p[0], la:parseFloat(p[1]), lo:parseFloat(p[2])});
+  }
+  gpsPlaceList = out;
+  return out;
+}
+/* '김해시' → '김해', '경상남도' → '경남' */
+function gpsClean(n){
+  n = String(n || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  if(!n) return '';
+  if(GPS_PROV[n]) return GPS_PROV[n];
+  if(/도$/.test(n)) return n;
+  n = n.replace(/(특별시|광역시|특별자치시|시|군|구)$/, '');
+  return n.replace(/^\s+|\s+$/g, '');
+}
+/* 좌표에 가장 가까운 시·군 (75km 밖이면 모르는 곳으로 본다) */
+function gpsNearest(lat, lon){
+  var list = gpsPlaces(), best = null, bd = 1e9, i, dy, dx, d;
+  for(i = 0; i < list.length; i++){
+    dy = (lat - list[i].la) * 111;
+    dx  = (lon - list[i].lo) * 88;
+    d = Math.sqrt(dy * dy + dx * dx);
+    if(d < bd){ bd = d; best = list[i]; }
+  }
+  if(!best || bd > 75) return null;
+  return best.n;
+}
+/* 주소 이름 목록 → 지역 (앞에서부터 기존 판단 로직을 태운다) */
+function gpsRegionFor(names){
+  var i, raw, n, r, firstNew = '';
+  names = names || [];
+  for(i = 0; i < names.length; i++){
+    raw = String(names[i] || '').replace(/^\s+|\s+$/g, '');
+    if(!raw) continue;
+    n = gpsClean(raw);
+    if(n.length < 2) continue;
+    r = autoRegionOf(n) || (n !== raw ? autoRegionOf(raw) : null);
+    if(r) return r;
+    if(!firstNew && !/도$/.test(n)) firstNew = n;
+  }
+  if(firstNew) return {type:'new', name:firstNew};
+  return null;
+}
+function gpsNamesNominatim(j){
+  var a = (j && j.address) || {}, out = [], keys = ['city','county','municipality','town','village','borough','city_district','suburb','quarter'], i;
+  for(i = 0; i < keys.length; i++){ if(a[keys[i]]) out.push(a[keys[i]]); }
+  if(a.state) out.push(a.state);
+  if(!out.length && j && j.display_name) out.push(String(j.display_name).split(',')[0]);
+  return out;
+}
+function gpsNamesBDC(j){
+  if(!j) return [];
+  var out = [j.city, j.locality, j.cityDistrict, j.principalSubdivision], li = j.localityInfo || {};
+  var ad = li.administrative || [], i, nm;
+  for(i = 0; i < ad.length; i++){
+    nm = ad[i] && ad[i].name;
+    if(nm && !/대한민국|한국|South Korea|Korea/i.test(nm)) out.push(nm);
+  }
+  return out;
+}
+function gpsFetch(url, ms){
+  return new Promise(function(resolve){
+    if(!window.fetch || navigator.onLine === false) return resolve(null);
+    var ctl = window.AbortController ? new AbortController() : null, to = null, done = false;
+    function fin(v){ if(done) return; done = true; if(to) clearTimeout(to); resolve(v); }
+    if(ctl) to = setTimeout(function(){ try{ ctl.abort(); }catch(e){} fin(null); }, ms);
+    fetch(url, ctl ? {cache:'no-store', signal:ctl.signal} : {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ fin(j); })
+      .catch(function(){ fin(null); });
+  });
+}
+/* 좌표 → 주소 이름 (Nominatim 한국어, 안 되면 BigDataCloud 한국어) */
+function gpsReverse(lat, lon){
+  var u1 = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=ko&lat=' + lat + '&lon=' + lon;
+  var u2 = 'https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=ko&latitude=' + lat + '&longitude=' + lon;
+  return gpsFetch(u1, 6500).then(function(j){
+    var n = gpsNamesNominatim(j);
+    if(gpsRegionFor(n)) return n;
+    return gpsFetch(u2, 6000).then(function(k){
+      var m = gpsNamesBDC(k);
+      for(var i = 0; i < m.length; i++){ if(m[i]) n.push(m[i]); }
+      return n;
+    });
+  }).catch(function(){ return []; });
+}
+function gpsMsg(key){
+  var el = $('#mGpsMsg');
+  if(!el) return;
+  if(!key){ el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = t(key);
+}
+function gpsBtnBusy(on){
+  var b = $('#mGpsBtn'), tx = $('#mGpsTx');
+  if(!b) return;
+  b.disabled = !!on;
+  if(on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+  if(tx) tx.textContent = on ? t('fGpsBusy') : t('fGpsBtn');
+}
+function gpsApply(r){
+  if(r.type === 'new'){
+    $('#mRg').value = '__new';
+    $('#mNewRgWrap').hidden = false;
+    $('#mNewRg').value = r.name;
+  } else {
+    $('#mRg').value = r.id;
+    $('#mNewRgWrap').hidden = true;
+    $('#mNewRg').value = '';
+  }
+  showRgHint(r, true);
+  gpsMsg(null);
+}
+function gpsLocate(){
+  if(gpsBusy) return;
+  gpsMsg(null);
+  if(!navigator.geolocation){ gpsMsg('fGpsNoGeo'); return; }
+  gpsBusy = true; gpsBtnBusy(true);
+  function done(){ gpsBusy = false; gpsBtnBusy(false); }
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var c = pos && pos.coords;
+      if(!c){ gpsMsg('fGpsUnknown'); done(); return; }
+      var lat = c.latitude, lon = c.longitude;
+      gpsReverse(lat, lon).then(function(names){
+        var r = gpsRegionFor(names);
+        if(!r){
+          var near = gpsNearest(lat, lon);
+          r = near ? (autoRegionOf(near) || {type:'new', name:near}) : null;
+        }
+        if(!r){ gpsMsg('fGpsUnknown'); done(); return; }
+        gpsApply(r); done();
+      }).catch(function(){ gpsMsg('fGpsUnknown'); done(); });
+    }, function(err){
+      var k = 'fGpsUnavail';
+      if(err && err.code === 1) k = 'fGpsDenied';
+      else if(err && err.code === 3) k = 'fGpsTimeout';
+      gpsMsg(k); done();
+    }, {enableHighAccuracy:false, timeout:12000, maximumAge:0});
+  }catch(e){ gpsMsg('fGpsUnavail'); done(); }
 }
 
 function mineRegionOptions(sel){
@@ -2025,6 +2245,7 @@ function renderMineFormLabels(){
   $('#mHint').textContent = t('fHint');
   $('#mPhotoTx').textContent = t('fPhotoAlbum');
   if($('#mShotTx')) $('#mShotTx').textContent = t('fPhotoShot');
+  if($('#mGpsTx')) $('#mGpsTx').textContent = gpsBusy ? t('fGpsBusy') : t('fGpsBtn');
 }
 function openMine(id){
   mineEditId = id || null; mineDraftPhoto = null; mineRgManual = false;
@@ -2036,6 +2257,7 @@ function openMine(id){
   $('#mRg').innerHTML = mineRegionOptions(sel);
   $('#mNewRgWrap').hidden = true; $('#mNewRg').value = '';
   showRgHint(null);
+  gpsBusy = false; gpsBtnBusy(false); gpsMsg(null);
   $('#mIntro').value = sp ? (sp.charm || '') : '';
   mineDraftPhoto = (sp && photos[sp.id]) ? photos[sp.id] : null;
   $('#mPhotoPrev').innerHTML = mineDraftPhoto ? '<img src="'+mineDraftPhoto+'" alt="">' : '';
@@ -2709,6 +2931,7 @@ $('#mSave').addEventListener('click', saveMineForm);
 $('#mCancel').addEventListener('click', closeMine);
 $('#mPhotoBtn').addEventListener('click', function(){ openMinePhoto(false); });
 $('#mShotBtn').addEventListener('click', function(){ openMinePhoto(true); });
+$('#mGpsBtn').addEventListener('click', gpsLocate);
 $('#mNm').addEventListener('input', autoFillRegion);
 $('#mRg').addEventListener('change', function(){
   mineRgManual = true; showRgHint(null);
