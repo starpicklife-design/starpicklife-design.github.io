@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7E9">
+<meta name="description" content="와글링 어르신 하루놀이터 — 심심할 틈 없는 두뇌 놀이와 예방 퀴즈. 같은 그림 짝맞추기·속담 이어말하기·오늘의 소일거리·도박 예방 O/X·1336 안내. 가입 없이, 광고 없이, 100% 무료.">
+<title>와글링 어르신 하루놀이터 · 심심할 틈 없는 두뇌 놀이</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루놀이터">
+<style>
+  :root{
+    --cream:#FFF7E9; --cream2:#FDF0D9; --card:#FFFDF7; --card2:#FFF8EC;
+    --ink:#2A211B; --ink2:#4A382C; --ink3:#6A5648;
+    --coffee:#3E2C22; --gold:#D9A227; --line:#E6D7BC; --line2:#D6C29E;
+    --green:#2F6B42; --greenBg:#E9F3EC; --greenLine:#8CBE9B;
+    --red:#A8372A; --redBg:#FBEAE5; --redLine:#D89486;
+  }
+  *{box-sizing:border-box}
+  html{font-size:18px;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+    line-height:1.5;word-break:keep-all;overflow-wrap:break-word;
+    min-height:100vh;-webkit-tap-highlight-color:transparent;
+  }
+  .wrap{
+    max-width:430px;margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
+  }
+  button{font-family:inherit}
+
+  /* ── 이름 + 설치·공유 ─────────────────────── */
+  .top{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+  .brand img{
+    display:block;flex:0 0 auto;width:52px;height:52px;padding:2px;
+    background:#fff;border:2px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 8px rgba(58,40,25,.08);
+  }
+  .brand-txt{min-width:0}
+  .brand h1{margin:0;font-size:29px;line-height:1.12;font-weight:900;letter-spacing:-.05em;color:var(--coffee)}
+  .brand p{margin:3px 0 0;font-size:15.5px;line-height:1.25;font-weight:800;letter-spacing:-.03em;color:var(--ink3)}
+  .topbtns{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+  .topbtns button{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-height:40px;min-width:82px;padding:6px 10px;
+    font-size:16px;font-weight:900;letter-spacing:-.02em;color:var(--coffee);
+    background:#fff;border:2px solid var(--line2);border-radius:13px;cursor:pointer;
+  }
+  .topbtns button:active{transform:scale(.97);background:var(--cream2)}
+
+  /* ── 오늘 날짜·날씨 / 읽어주기 ─────────────── */
+  .today{
+    display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:9px 11px;
+    background:#fff;border:2px solid var(--line);border-radius:16px;
+    box-shadow:0 3px 10px rgba(58,40,25,.07);
+    font-family:inherit;text-align:left;color:var(--coffee);cursor:pointer;
+  }
+  .today:active{transform:scale(.995);background:#FFFCF3}
+  .today .line{flex:1 1 auto;min-width:0;font-size:clamp(19px,6vw,24px);line-height:1.3;font-weight:900;letter-spacing:-.04em}
+  .today .w{color:#5B4635}
+  .today .w.loading{color:#7A6349;font-weight:800}
+  .today .dot{color:#B79A6E;font-weight:900}
+  .readbtn{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    margin-top:8px;min-height:58px;padding:8px 12px;
+    font-size:22px;font-weight:900;letter-spacing:-.03em;
+    color:var(--coffee);background:var(--cream2);
+    border:2px solid var(--line2);border-radius:16px;cursor:pointer;
+  }
+  .readbtn:active{transform:scale(.99)}
+  .readbtn[data-on="1"]{background:#FBE6BC;border-color:var(--gold)}
+
+  /* ── 카드 ─────────────────────────────── */
+  .card{
+    margin-top:12px;padding:14px 13px 15px;
+    background:var(--card);border:2px solid var(--line);border-radius:20px;
+    box-shadow:0 4px 12px rgba(58,40,25,.08);
+  }
+  .card h2{margin:0;font-size:26px;line-height:1.2;font-weight:900;letter-spacing:-.05em;color:var(--coffee)}
+  .card .sub{margin:6px 0 0;font-size:17px;line-height:1.42;font-weight:700;letter-spacing:-.02em;color:var(--ink2)}
+  .card .tiny{margin:10px 0 0;font-size:14.5px;line-height:1.4;font-weight:700;color:var(--ink3)}
+  .card > * + .block{margin-top:12px}
+
+  .mini{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;padding:8px 14px;
+    font-size:17px;font-weight:900;letter-spacing:-.02em;color:var(--coffee);
+    background:#fff;border:2px solid var(--line2);border-radius:12px;cursor:pointer;
+  }
+  .mini:active{transform:scale(.97);background:var(--cream2)}
+  .big{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    min-height:62px;padding:10px 14px;margin-top:12px;
+    font-size:22px;font-weight:900;letter-spacing:-.03em;color:#3A2616;
+    background:linear-gradient(#F8CE68,#EFBA3E);border:2px solid #E0A82A;border-radius:16px;cursor:pointer;
+  }
+  .big:active{transform:scale(.99)}
+  .big.ghost{background:#fff;border-color:var(--line2);color:var(--coffee)}
+
+  /* ── 짝맞추기 ─────────────────────────── */
+  .levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+  .levels button{
+    min-height:50px;padding:6px 8px;font-size:17px;font-weight:900;letter-spacing:-.03em;
+    color:var(--ink2);background:#fff;border:2px solid var(--line2);border-radius:13px;cursor:pointer;
+  }
+  .levels button.on{color:#3A2616;background:#FBE6BC;border-color:var(--gold)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mcard{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    aspect-ratio:1 / 1.02;padding:4px;min-width:0;
+    background:linear-gradient(#FCEFD5,#F4E0B8);border:2px solid var(--line2);border-radius:16px;
+    cursor:pointer;color:#8A6B41;font-size:38px;line-height:1;font-weight:900;
+    transition:transform .1s ease,background .12s ease,border-color .12s ease;
+  }
+  .mcard:active{transform:scale(.97)}
+  .mcard .mq{font-size:34px;font-weight:900;opacity:.8}
+  .mcard.up{background:#FFFDF7;border-color:var(--gold);color:var(--coffee)}
+  .mcard.up .me{font-size:34px;line-height:1;display:block}
+  .mcard.up .mn{margin-top:4px;font-size:14.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink2)}
+  .mcard.done{background:var(--greenBg);border-color:var(--greenLine)}
+  .mcard.done .me{font-size:34px;line-height:1;display:block}
+  .mcard.done .mn{margin-top:4px;font-size:14.5px;font-weight:900;color:var(--green)}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .stat{font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--coffee)}
+
+  .praise{
+    margin-top:12px;padding:14px 12px;text-align:center;
+    background:#FFF6E2;border:2px solid var(--gold);border-radius:18px;
+  }
+  .praise .stamp{
+    display:inline-block;transform:rotate(-3deg);
+    padding:8px 16px;font-size:30px;font-weight:900;letter-spacing:-.04em;color:#B3402E;
+    border:4px double #C9604C;border-radius:18px;background:#FFF1DC;
+    animation:stampIn .5s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .praise p{margin:10px 0 0;font-size:18px;font-weight:800;line-height:1.4;color:var(--ink2)}
+  @keyframes stampIn{0%{transform:scale(1.9) rotate(-12deg);opacity:0}60%{transform:scale(.94) rotate(-2deg);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+
+  /* ── 퀴즈 ─────────────────────────────── */
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+  .qnum{font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--ink3)}
+  .qtext{
+    margin:0;padding:14px 13px;min-height:96px;
+    display:flex;align-items:center;
+    font-size:23px;line-height:1.45;font-weight:900;letter-spacing:-.03em;color:var(--coffee);
+    background:#FFF8EA;border:2px solid var(--line2);border-radius:16px;
+  }
+  .choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .choices button{
+    display:flex;align-items:center;gap:9px;width:100%;min-height:64px;padding:11px 14px;
+    text-align:left;font-size:20px;line-height:1.35;font-weight:900;letter-spacing:-.03em;color:var(--coffee);
+    background:#fff;border:2px solid var(--line2);border-radius:15px;cursor:pointer;
+  }
+  .choices button:active{transform:scale(.99);background:var(--cream2)}
+  .choices button .no{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:34px;height:34px;font-size:18px;color:var(--coffee);
+    background:var(--cream2);border:2px solid var(--line);border-radius:10px;
+  }
+  .choices button.right{background:var(--greenBg);border-color:var(--greenLine)}
+  .choices button.right .no{background:#D8ECDE;border-color:var(--greenLine)}
+  .choices button.wrong{background:var(--redBg);border-color:var(--redLine)}
+  .choices button.wrong .no{background:#F6DCD5;border-color:var(--redLine)}
+  .choices button:disabled{cursor:default;opacity:1}
+
+  .ox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .ox button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:104px;padding:8px;
+    font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--coffee);
+    background:#fff;border:2px solid var(--line2);border-radius:18px;cursor:pointer;
+  }
+  .ox button .m{font-size:40px;line-height:1}
+  .ox button:active{transform:scale(.98)}
+  .ox button.right{background:var(--greenBg);border-color:var(--greenLine)}
+  .ox button.wrong{background:var(--redBg);border-color:var(--redLine)}
+  .ox button:disabled{cursor:default}
+
+  .fb{margin-top:12px;padding:12px 13px;border-radius:16px;font-size:18px;line-height:1.48;font-weight:800;letter-spacing:-.02em}
+  .fb.ok{background:var(--greenBg);border:2px solid var(--greenLine);color:#23563A}
+  .fb.no{background:var(--redBg);border:2px solid var(--redLine);color:#8A3025}
+  .fb b{font-size:20px;font-weight:900}
+  .fb .why{display:block;margin-top:6px;color:var(--ink2);font-weight:800}
+
+  .qdone{margin-top:12px;padding:14px 12px;text-align:center;background:#FFF6E2;border:2px solid var(--gold);border-radius:18px}
+  .qdone .big2{font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--coffee)}
+  .qdone p{margin:6px 0 0;font-size:18px;font-weight:800;color:var(--ink2)}
+
+  /* ── 소일거리 ─────────────────────────── */
+  .dayline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .dayline .d{font-size:18px;font-weight:900;color:var(--ink3);letter-spacing:-.02em}
+  .prog{height:16px;margin-top:8px;background:#F0E3C9;border-radius:9px;overflow:hidden}
+  .prog > i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#F3C458,#D9A227);transition:width .25s ease}
+  .pstat{margin-top:6px;font-size:17px;font-weight:900;color:var(--coffee);letter-spacing:-.02em}
+
+  .missions{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .mission{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:88px;padding:11px 13px;
+    text-align:left;background:#fff;border:2px solid var(--line2);border-radius:17px;cursor:pointer;
+  }
+  .mission:active{transform:scale(.995);background:var(--cream2)}
+  .mission .box{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:42px;height:42px;font-size:24px;font-weight:900;color:#B79A6E;
+    background:#FFFDF7;border:2px solid var(--line2);border-radius:12px;
+  }
+  .mission .txt{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+  .mission .t{font-size:20px;line-height:1.25;font-weight:900;letter-spacing:-.04em;color:var(--coffee)}
+  .mission .d{font-size:15.5px;line-height:1.35;font-weight:700;letter-spacing:-.02em;color:var(--ink2)}
+  .mission.on{background:var(--greenBg);border-color:var(--greenLine)}
+  .mission.on .box{color:#fff;background:#4E9A63;border-color:#3E7F51;animation:pop .25s ease}
+  .mission.on .t{color:#23563A}
+  @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  .stampbox{
+    margin-top:12px;padding:14px 12px;text-align:center;
+    background:#FFF6E2;border:2px solid var(--gold);border-radius:18px;
+  }
+  .stampbox .stamp{
+    display:inline-block;transform:rotate(-3deg);padding:8px 18px;
+    font-size:27px;font-weight:900;letter-spacing:-.04em;color:#B3402E;
+    border:4px double #C9604C;border-radius:18px;background:#FFF1DC;
+    animation:stampIn .5s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .stampbox p{margin:9px 0 0;font-size:18px;font-weight:800;line-height:1.4;color:var(--ink2)}
+
+  .ideas{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .idea{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:11px 13px;
+    text-align:left;background:#FFFDF7;border:2px solid var(--line);border-radius:16px;cursor:pointer;
+  }
+  .idea:active{transform:scale(.995);background:#FFF8EC}
+  .idea .e{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:46px;height:46px;font-size:26px;background:#F4EBD9;border:2px solid #E8D9BE;border-radius:13px}
+  .idea .t{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .idea .t b{font-size:19px;font-weight:900;letter-spacing:-.04em;color:var(--coffee)}
+  .idea .t span{font-size:15.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;color:var(--ink2)}
+
+  /* ── 도움 ─────────────────────────────── */
+  .help{background:#FFF4EC;border-color:#EBC9B4}
+  .callbtn{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    min-height:92px;margin-top:14px;padding:12px;
+    font-size:31px;font-weight:900;letter-spacing:-.04em;color:#fff;text-decoration:none;
+    background:linear-gradient(#D9584A,#BE3F31);border:2px solid #A8372A;border-radius:20px;
+    box-shadow:0 5px 14px rgba(168,55,42,.28);
+  }
+  .callbtn:active{transform:scale(.99)}
+  .callbtn2{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;
+    min-height:84px;margin-top:10px;padding:9px 10px;text-align:center;
+    font-size:18.5px;line-height:1.3;font-weight:900;letter-spacing:-.03em;color:#8A3025;text-decoration:none;
+    background:#fff;border:2px solid var(--redLine);border-radius:16px;
+  }
+  .callbtn2 b{font-size:25px;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+  .callbtn2:active{transform:scale(.99);background:#FDF1EC}
+  .help .note{margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:800;color:var(--ink2)}
+  .help .note2{margin:8px 0 0;font-size:16px;line-height:1.42;font-weight:700;color:var(--ink3)}
+  .help .hint{
+    margin-top:12px;padding:11px 12px;font-size:16.5px;line-height:1.45;font-weight:800;color:#6B3A2C;
+    background:#FFF8F0;border:2px dashed #E3BBA6;border-radius:14px;
+  }
+
+  /* ── 하단 탭 ─────────────────────────── */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    display:grid;grid-template-columns:repeat(3,1fr);
+    background:#FFFDF7;border-top:2px solid var(--line);
+    box-shadow:0 -4px 16px rgba(58,40,25,.10);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:74px;padding:7px 4px;
+    font-size:16.5px;font-weight:900;letter-spacing:-.03em;color:#7A6A58;
+    background:transparent;border:0;border-top:5px solid transparent;cursor:pointer;
+  }
+  .tabbar button .i{font-size:26px;line-height:1.1}
+  .tabbar button[aria-selected="true"]{color:var(--coffee);background:#FFF4DC;border-top-color:var(--gold)}
+
+  /* ── 안내창 ─────────────────────────── */
+  .sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(40,28,18,.42)}
+  .sheet[data-open="1"]{display:flex}
+  .sheet-box{
+    width:100%;max-width:430px;max-height:88vh;display:flex;flex-direction:column;
+    background:var(--cream);border-radius:24px 24px 0 0;border:2px solid var(--line);
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .sheet-scroll{overflow:auto;-webkit-overflow-scrolling:touch}
+  .sheet h2{margin:0;font-size:25px;font-weight:900;letter-spacing:-.05em;color:var(--coffee)}
+  .sheet .lead{margin:6px 0 0;font-size:17px;line-height:1.45;font-weight:800;color:var(--ink2)}
+  .guide{margin-top:12px;padding:11px 13px;background:#fff;border:2px solid var(--line);border-radius:15px}
+  .guide b{display:block;font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--coffee)}
+  .guide span{display:block;margin-top:3px;font-size:16px;line-height:1.4;font-weight:700;color:var(--ink2)}
+  .close{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:12px;
+    font-size:21px;font-weight:900;letter-spacing:-.03em;color:var(--coffee);
+    background:#fff;border:2px solid var(--line2);border-radius:15px;cursor:pointer;
+  }
+  .close:active{transform:scale(.99)}
+  .qrwrap{display:flex;justify-content:center;margin-top:12px}
+  .qrbox{width:200px;height:200px;padding:8px;background:#fff;border:2px solid var(--line);border-radius:14px}
+  .qrbox svg{display:block;width:100%;height:100%}
+  .qrurl{margin:8px 0 0;font-size:14.5px;line-height:1.4;font-weight:800;text-align:center;color:var(--ink3);word-break:break-all}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    z-index:80;max-width:88vw;padding:12px 16px;
+    font-size:17px;font-weight:900;letter-spacing:-.02em;color:#fff;
+    background:rgba(42,33,27,.94);border-radius:14px;
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .foot{margin-top:14px;text-align:center}
+  .foot p{margin:0;font-size:15px;line-height:1.45;font-weight:700;color:var(--ink3)}
+  .foot .free{display:inline-block;margin-bottom:6px;padding:5px 12px;font-size:16px;font-weight:900;color:#3A2616;background:#FBE6BC;border:2px solid var(--gold);border-radius:12px}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <img src="./icon-192.png" alt="">
+      <div class="brand-txt">
+        <h1>하루놀이터</h1>
+        <p>두뇌 놀이 · 도박 예방</p>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button type="button" id="installBtn"><span aria-hidden="true">📲</span> 설치</button>
+      <button type="button" id="shareBtn"><span aria-hidden="true">📤</span> 공유</button>
+    </div>
+  </header>
+
+  <button type="button" class="today" id="todayBtn">
+    <span class="line"><span id="dateTxt">오늘</span> <span class="dot" aria-hidden="true">·</span> <span class="w loading" id="wxTxt">날씨 확인 중</span></span>
+  </button>
+
+  <button type="button" class="readbtn" id="readBtn" data-on="0">
+    <span aria-hidden="true">🔊</span><span id="readLabel">화면 읽어주기</span>
+  </button>
+
+  <main>
+    <!-- ══════════ 탭 1 · 놀이 ══════════ -->
+    <section id="view-play" class="view">
+
+      <div class="card">
+        <h2>🃏 같은 그림 짝맞추기</h2>
+        <p class="sub">카드를 눌러 뒤집고, 같은 그림 두 장을 찾아보세요. 시간은 재지 않으니 천천히 하셔도 돼요.</p>
+
+        <div class="levels" role="group" aria-label="카드 수 고르기">
+          <button type="button" class="lv on" data-pairs="4" aria-pressed="true">쉬움 · 8장</button>
+          <button type="button" class="lv" data-pairs="6" aria-pressed="false">조금 더 · 12장</button>
+        </div>
+
+        <div class="board" id="board" aria-label="짝맞추기 카드판"></div>
+
+        <div class="row">
+          <div class="stat" id="matchStat" aria-live="polite">맞춘 짝 0 / 4</div>
+          <button type="button" class="mini" id="matchReset">🔁 새로 섞기</button>
+        </div>
+
+        <div class="praise" id="matchPraise" hidden>
+          <div class="stamp">참 잘하셨어요!</div>
+          <p>짝을 모두 맞추셨어요. 머리를 시원하게 쓰셨네요.</p>
+          <button type="button" class="mini" id="praiseSpeak">🔊 칭찬 듣기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💬 속담 이어말하기</h2>
+        <p class="sub">빈칸에 들어갈 말을 세 가지 중에서 골라 보세요. 틀려도 괜찮아요.</p>
+
+        <div class="qhead">
+          <span class="qnum" id="pNum">1번째 / 16</span>
+          <button type="button" class="mini" id="pRead">🔊 문제 듣기</button>
+        </div>
+        <p class="qtext" id="pText">가는 말이 고와야 ___</p>
+        <div class="choices" id="pChoices"></div>
+        <div id="pFb" hidden></div>
+        <button type="button" class="big" id="pNext" hidden>다음 문제 →</button>
+
+        <div class="qdone" id="pDone" hidden>
+          <div class="big2" id="pDoneTitle">16문제를 모두 보셨어요</div>
+          <p id="pDoneLine"></p>
+          <button type="button" class="big ghost" id="pAgain">처음부터 다시 하기</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════ 탭 2 · 소일거리 ══════════ -->
+    <section id="view-day" class="view" hidden>
+
+      <div class="card">
+        <h2>☀️ 오늘의 소일거리</h2>
+        <p class="sub">하루를 알차게 채우는 다섯 가지예요. 하신 일은 눌러서 오늘의 도장을 찍어 보세요.</p>
+
+        <div class="dayline">
+          <span class="d" id="dayDate">오늘</span>
+          <button type="button" class="mini" id="dayRead">🔊 읽어주기</button>
+        </div>
+
+        <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+        <div class="pstat" id="dayStat" aria-live="polite">오늘 5가지 중 0가지</div>
+
+        <div class="missions" id="missions"></div>
+
+        <div class="stampbox" id="dayStamp" hidden>
+          <div class="stamp">오늘의 도장 쾅!</div>
+          <p>다섯 가지를 모두 하셨어요. 정말 멋진 하루예요.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🌿 가까운 곳에서 즐기기</h2>
+        <p class="sub">돈 들이지 않고 하루를 채우는 아이디어예요. 카드를 누르면 소리로 읽어 드려요.</p>
+        <div class="ideas" id="ideas"></div>
+        <p class="tiny">프로그램과 운영 시간은 바뀔 수 있어요. 가까운 경로당·주민센터·복지관에 전화로 한 번 확인해 보세요.</p>
+      </div>
+
+    </section>
+
+    <!-- ══════════ 탭 3 · 예방·도움 ══════════ -->
+    <section id="view-help" class="view" hidden>
+
+      <div class="card">
+        <h2>🛡️ 도박 예방 O / X</h2>
+        <p class="sub">생각해 보시고 ⭕ 맞아요, ❌ 아니에요 중에 눌러 주세요. 해설도 함께 들려 드려요.</p>
+
+        <div class="qhead">
+          <span class="qnum" id="sNum">1번째 / 6</span>
+          <button type="button" class="mini" id="sRead">🔊 문제 듣기</button>
+        </div>
+        <p class="qtext" id="sText"></p>
+        <div class="ox" id="sChoices">
+          <button type="button" data-v="O"><span class="m" aria-hidden="true">⭕</span>맞아요</button>
+          <button type="button" data-v="X"><span class="m" aria-hidden="true">❌</span>아니에요</button>
+        </div>
+        <div id="sFb" hidden></div>
+        <button type="button" class="big" id="sNext" hidden>다음 문제 →</button>
+
+        <div class="qdone" id="sDone" hidden>
+          <div class="big2">여섯 문제를 모두 보셨어요</div>
+          <p>이제 마음이 심심할 때 무엇을 하면 좋을지 조금은 아실 거예요. 오늘 하루도 평안하게 보내세요.</p>
+          <button type="button" class="big ghost" id="sAgain">처음부터 다시 보기</button>
+        </div>
+      </div>
+
+      <div class="card help">
+        <h2>☎ 마음이 답답하실 때</h2>
+        <p class="sub">혼자 참지 않으셔도 돼요. 전화하면 무료로 이야기를 들어 드려요.</p>
+
+        <a class="callbtn" href="tel:1336" id="call1336">
+          <span aria-hidden="true">☎</span> 1336 바로 전화
+        </a>
+        <p class="note">도박문제 헬프라인 <b>1336</b> · 365일 연중무휴 09:00~22:00 · 무료 · 비밀 보장</p>
+        <p class="note2">전화가 어려우면 문자로 <b>#1336</b>에 보내셔도 돼요. (도박문제 상담·치유기관 안내)</p>
+
+        <a class="callbtn2" href="tel:0552647082">경남도박문제예방치유센터<b>055-264-7082</b></a>
+        <p class="note2">경남 창원시 성산구 비음로4번길 36 법우빌딩 4층 · 예방교육·상담·치유 프로그램</p>
+
+        <div class="hint">가까운 경로당·복지관에 도움을 청하시거나, 가족에게 솔직하게 이야기하는 것도 큰 힘이 돼요. 이 앱은 건전한 여가와 예방 안내를 돕는 생활 앱이고, 의료·치료·진단을 대신하지 않아요.</div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="free">가입 없음 · 광고 없음 · 100% 무료</div>
+    <p>기록은 이 폰 안에만 저장되고, 어디로도 보내지 않아요.<br>와글링 어르신 하루놀이터 · 건전한 여가 생활 앱</p>
+  </footer>
+</div>
+
+<!-- ══════════ 하단 탭 ══════════ -->
+<nav class="tabbar" role="tablist" aria-label="화면 고르기">
+  <button type="button" role="tab" id="tab-play" aria-selected="true" aria-controls="view-play">
+    <span class="i" aria-hidden="true">🎲</span>놀이
+  </button>
+  <button type="button" role="tab" id="tab-day" aria-selected="false" aria-controls="view-day">
+    <span class="i" aria-hidden="true">☀️</span>소일거리
+  </button>
+  <button type="button" role="tab" id="tab-help" aria-selected="false" aria-controls="view-help">
+    <span class="i" aria-hidden="true">🛡️</span>예방·도움
+  </button>
+</nav>
+
+<!-- ══════════ 📲 설치 안내 ══════════ -->
+<div class="sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle" aria-hidden="true">
+  <div class="sheet-box">
+    <div class="sheet-scroll">
+      <h2 id="installTitle">📲 홈 화면에 깔기</h2>
+      <p class="lead">홈 화면에 두면 앱처럼 한 번에 열 수 있어요. 인터넷이 없어도 열려요.</p>
+
+      <button type="button" class="big" id="installNow" hidden>지금 바로 깔기</button>
+
+      <div class="guide">
+        <b>크롬 (안드로이드)</b>
+        <span>오른쪽 위 ⋮ 를 누르고 → ‘홈 화면에 추가’를 누르세요.</span>
+      </div>
+      <div class="guide">
+        <b>삼성 인터넷</b>
+        <span>아래쪽 ≡ 를 누르고 → ‘홈 화면에 추가’를 누르세요.</span>
+      </div>
+      <div class="guide">
+        <b>아이폰 (사파리)</b>
+        <span>아래쪽 공유 모양을 누르고 → ‘홈 화면에 추가’를 누르세요.</span>
+      </div>
+      <div class="guide">
+        <b>카톡·문자 안에서 열었다면</b>
+        <span>먼저 아래 ‘📋 주소 복사하기’를 누르고, 크롬 주소창에 붙여 넣어 여세요.</span>
+      </div>
+
+      <button type="button" class="big ghost" id="installCopy">📋 주소 복사하기</button>
+      <p class="tiny" id="installNote"></p>
+    </div>
+    <button type="button" class="close" id="installClose">알겠어요</button>
+  </div>
+</div>
+
+<!-- ══════════ 📤 공유 안내 ══════════ -->
+<div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" aria-hidden="true">
+  <div class="sheet-box">
+    <div class="sheet-scroll">
+      <h2 id="shareTitle">📤 이웃·가족에게 보내기</h2>
+      <p class="lead">옆에 계신 분 폰의 카메라로 아래 네모를 비추면 바로 열려요.</p>
+      <div class="qrwrap"><div class="qrbox" id="qrBox"></div></div>
+      <p class="qrurl" id="qrUrl"></p>
+      <button type="button" class="big" id="shareGo">📤 카톡·문자로 보내기</button>
+      <button type="button" class="big ghost" id="shareCopy">📋 주소 복사하기</button>
+    </div>
+    <button type="button" class="close" id="shareClose">알겠어요</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./qr.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ════════════════════════════════════════════════════════
+     0. 공통 — 날짜·요일
+     ════════════════════════════════════════════════════════ */
+  var DOW = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  function dateText(d){ return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()]; }
+  function shortDate(d){ return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+
+  /* ════════════════════════════════════════════════════════
+     1. 🔊 화면 읽어주기 (Web Speech · ko-KR)
+        · 안드로이드는 음성을 콕 집으면 무음이 되므로 lang 만 넘깁니다.
+        · 말이 시작되지 않은 채 굳으면 한 번 풀고 다시 시도합니다.
+     ════════════════════════════════════════════════════════ */
+  var ss = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  var IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+  var voices = [], speakGen = 0, guard = null, restart = null, started = false;
+  var readBtn = $('readBtn'), readLabel = $('readLabel');
+
+  function loadVoices(){ try{ voices = ss ? ss.getVoices() : []; }catch(e){ voices = []; } }
+  if(ss){ loadVoices(); try{ ss.onvoiceschanged = loadVoices; }catch(e){} }
+
+  function setReadLabel(on){
+    readLabel.textContent = on ? '그만 듣기' : '화면 읽어주기';
+    readBtn.setAttribute('data-on', on ? '1' : '0');
+    readBtn.firstElementChild.textContent = on ? '⏹' : '🔊';
+  }
+  function stopSpeak(){
+    speakGen++;
+    try{ clearTimeout(guard); clearTimeout(restart); }catch(e){}
+    try{ if(ss) ss.cancel(); }catch(e){}
+    setReadLabel(false);
+  }
+  function speak(text){
+    if(!ss || typeof SpeechSynthesisUtterance === 'undefined'){ return false; }
+    var gen = ++speakGen, tries = 0;
+    started = false;
+    try{ clearTimeout(guard); clearTimeout(restart); }catch(e){}
+
+    function make(){
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = 0.82; u.pitch = 1; u.volume = 1;
+      if(!IS_ANDROID){
+        if(!voices.length) loadVoices();
+        for(var i = 0; i < voices.length; i++){
+          var vl = String(voices[i].lang || '').toLowerCase().replace(/_/g, '-');
+          if(vl.indexOf('ko') === 0){ u.voice = voices[i]; break; }
+        }
+      }
+      return u;
+    }
+    function fire(){
+      if(gen !== speakGen) return;
+      tries++;
+      var u = make();
+      started = false;
+      u.onstart = function(){ if(gen === speakGen) started = true; };
+      u.onend = function(){ if(gen === speakGen) setReadLabel(false); };
+      u.onerror = function(){ if(gen === speakGen) setReadLabel(false); };
+      try{ ss.speak(u); }catch(e){ setReadLabel(false); return; }
+      try{ clearTimeout(guard); }catch(e){}
+      guard = setTimeout(function(){
+        if(gen !== speakGen || started) return;
+        if(tries >= 2){ setReadLabel(false); return; }
+        try{ if(ss.speaking || ss.pending) ss.cancel(); }catch(e){}
+        restart = setTimeout(fire, 150);
+      }, 1600);
+    }
+    try{
+      if(ss.speaking || ss.pending || ss.paused){
+        ss.cancel();
+        if(ss.paused){ try{ ss.resume(); }catch(e){} }
+        restart = setTimeout(fire, 130);
+      }else{
+        fire();
+      }
+    }catch(e){ fire(); }
+    setReadLabel(true);
+    return true;
+  }
+
+  window.addEventListener('pagehide', stopSpeak);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden') stopSpeak();
+  });
+
+  /* 아주 작은 ‘딩’ 소리 (파일 없이) — 맞췄을 때만 */
+  var actx = null;
+  function tone(freq){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!actx) actx = new AC();
+      if(actx.state === 'suspended'){ actx.resume(); }
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.28);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.3);
+    }catch(e){}
+  }
+
+  /* ════════════════════════════════════════════════════════
+     2. 오늘 날짜·요일·날씨 — 오픈메테오(무료·열쇠 없음)
+        · 위치 권한이 이미 허용된 경우에만 현위치, 아니면 김해 기준
+     ════════════════════════════════════════════════════════ */
+  var dateEl = $('dateTxt'), wxEl = $('wxTxt'), todayBtn = $('todayBtn');
+  var WMO = {
+    0:['☀️','맑음'],1:['🌤️','맑음'],2:['⛅','구름'],3:['☁️','흐림'],
+    45:['🌫️','안개'],48:['🌫️','안개'],
+    51:['🌦️','이슬비'],53:['🌦️','이슬비'],55:['🌦️','이슬비'],
+    56:['🌧️','어는 비'],57:['🌧️','어는 비'],
+    61:['🌧️','비'],63:['🌧️','비'],65:['🌧️','비'],
+    66:['🌧️','어는 비'],67:['🌧️','어는 비'],
+    71:['🌨️','눈'],73:['🌨️','눈'],75:['🌨️','눈'],77:['🌨️','눈'],
+    80:['🌦️','소나기'],81:['🌦️','소나기'],82:['🌧️','소나기'],
+    85:['🌨️','눈'],86:['🌨️','눈'],
+    95:['⛈️','천둥'],96:['⛈️','천둥'],99:['⛈️','천둥']
+  };
+  var WX_DEFAULT = { lat:35.23, lon:128.89 };  /* 김해 */
+  var wx = null, wxTried = false, wxAt = 0, wxBusy = false, wxSeq = 0, wxRank = 0;
+  var WX_TTL = 20 * 60 * 1000;
+
+  function isOnline(){ try{ return navigator.onLine !== false; }catch(e){ return true; } }
+
+  function renderWx(){
+    if(wx){
+      wxEl.textContent = wx.emoji + ' ' + wx.name + ' ' + wx.t + '°';
+      wxEl.classList.remove('loading');
+    }else{
+      wxEl.textContent = wxTried ? '날씨는 잠시 뒤' : '날씨 확인 중';
+      wxEl.classList.add('loading');
+    }
+    todayBtn.setAttribute('aria-label', dateText(new Date()) + (wx ? ', ' + wx.name + ' ' + wx.t + '도' : '') + ' — 누르면 소리로 들려 드려요');
+  }
+
+  function fetchWx(lat, lon, rank){
+    if(!window.fetch || !isOnline()) return Promise.resolve(false);
+    var seq = wxSeq;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon
+            + '&current=temperature_2m,weather_code&timezone=auto';
+    var ctl = window.AbortController ? new AbortController() : null;
+    var to = null;
+    if(ctl){ to = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 8000); }
+    return fetch(url, ctl ? { cache:'no-store', signal:ctl.signal } : { cache:'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if(to) clearTimeout(to);
+        var cur = j && j.current;
+        if(!cur || typeof cur.temperature_2m !== 'number') return false;
+        if(seq !== wxSeq || rank < wxRank) return false;
+        var m = WMO[cur.weather_code] || ['🌡️','날씨'];
+        wxRank = rank;
+        wx = { emoji:m[0], name:m[1], t:Math.round(cur.temperature_2m) || 0 };
+        wxAt = Date.now();
+        renderWx();
+        return true;
+      })
+      .catch(function(){ if(to) clearTimeout(to); return false; });
+  }
+
+  function geoCoords(){
+    return new Promise(function(resolve){
+      if(!navigator.geolocation) return resolve(null);
+      try{
+        navigator.geolocation.getCurrentPosition(function(pos){
+          var c = pos && pos.coords;
+          if(!c) return resolve(null);
+          resolve({ lat: Math.round(c.latitude * 100) / 100, lon: Math.round(c.longitude * 100) / 100 });
+        }, function(){ resolve(null); }, { enableHighAccuracy:false, timeout:8000, maximumAge:600000 });
+      }catch(e){ resolve(null); }
+    });
+  }
+
+  function loadWeather(){
+    if(!isOnline()){ renderWx(); return Promise.resolve(false); }
+    if(wxBusy) return Promise.resolve(false);
+    wxBusy = true; wxSeq++; wxRank = 0;
+    var p = fetchWx(WX_DEFAULT.lat, WX_DEFAULT.lon, 1).then(function(ok){
+      wxBusy = false; wxTried = true;
+      if(!ok && !wx) renderWx();
+      return ok;
+    });
+    try{
+      if(navigator.permissions && navigator.permissions.query){
+        navigator.permissions.query({ name:'geolocation' }).then(function(st){
+          if(!st || st.state !== 'granted') return;
+          geoCoords().then(function(c){ if(c) fetchWx(c.lat, c.lon, 2); });
+        }).catch(function(){});
+      }
+    }catch(e){}
+    return p;
+  }
+
+  function paintDate(){ dateEl.textContent = dateText(new Date()); }
+
+  todayBtn.addEventListener('click', function(){
+    stopSpeak();
+    var said = dateText(new Date()) + (wx ? ('이고, 날씨는 ' + wx.name + ' ' + wx.t + '도예요.') : '이에요.');
+    speak(said);
+    loadWeather();
+  });
+
+  /* ════════════════════════════════════════════════════════
+     3. 화면 탭 · 폰 뒤로가기
+        · 탭을 바꾸면 history 에 쌓고, 뒤로가기는 이전 화면으로
+     ════════════════════════════════════════════════════════ */
+  var TABS = ['play','day','help'];
+  var current = 'play';
+  var tabBtns = { play:$('tab-play'), day:$('tab-day'), help:$('tab-help') };
+  var views = { play:$('view-play'), day:$('view-day'), help:$('view-help') };
+
+  function showTab(name, push){
+    if(TABS.indexOf(name) < 0) name = 'play';
+    current = name;
+    TABS.forEach(function(k){
+      var on = (k === name);
+      views[k].hidden = !on;
+      tabBtns[k].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabBtns[k].tabIndex = on ? 0 : -1;
+    });
+    stopSpeak();
+    if(push && TABS.length){ try{ history.pushState({ tab:name }, ''); }catch(e){} }
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+
+  TABS.forEach(function(k){
+    tabBtns[k].addEventListener('click', function(){
+      if(k === current) { try{ window.scrollTo({ top:0, behavior:'smooth' }); }catch(e){} return; }
+      showTab(k, true);
+      if(k === 'day') paintDay();
+    });
+  });
+
+  try{ history.replaceState({ tab:'play' }, ''); }catch(e){}
+
+  /* 안내창 열기/닫기 — 뒤로가기로도 닫힙니다 */
+  var openEl = null, sheetPushed = false;
+  function openSheet(el){
+    if(!el) return;
+    if(openEl && openEl !== el) closeSheet(true);
+    openEl = el;
+    el.setAttribute('data-open', '1');
+    el.setAttribute('aria-hidden', 'false');
+    var sc = el.querySelector('.sheet-scroll'); if(sc) sc.scrollTop = 0;
+    if(!sheetPushed){ try{ history.pushState({ sheet:1 }, ''); sheetPushed = true; }catch(e){} }
+  }
+  function closeSheet(fromPop){
+    if(!openEl) return;
+    var el = openEl;
+    el.setAttribute('data-open', '0');
+    el.setAttribute('aria-hidden', 'true');
+    openEl = null;
+    if(fromPop){ sheetPushed = false; }
+    else if(sheetPushed){ sheetPushed = false; try{ history.back(); }catch(e){} }
+  }
+
+  window.addEventListener('popstate', function(e){
+    if(openEl){ closeSheet(true); return; }
+    var t = (e.state && e.state.tab) || 'play';
+    if(t !== current) showTab(t, false);
+  });
+
+  /* ════════════════════════════════════════════════════════
+     4. 🃏 같은 그림 짝맞추기
+     ════════════════════════════════════════════════════════ */
+  var FACES = [
+    { e:'🌷', n:'꽃' },
+    { e:'🍎', n:'사과' },
+    { e:'🐱', n:'고양이' },
+    { e:'🏮', n:'등불' },
+    { e:'🍑', n:'복숭아' },
+    { e:'🐰', n:'토끼' }
+  ];
+  var pairs = 4, deck = [], openCards = [], lock = false, matched = 0;
+  var board = $('board'), matchStat = $('matchStat'), matchPraise = $('matchPraise');
+
+  function shuffled(a){
+    var r = a.slice();
+    for(var i = r.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = r[i]; r[i] = r[j]; r[j] = t;
+    }
+    return r;
+  }
+
+  function paintCard(i){
+    var el = board.children[i], c = deck[i];
+    if(!el) return;
+    if(c.up || c.done){
+      el.classList.add('up');
+      el.classList.toggle('done', !!c.done);
+      el.innerHTML = '<span class="me" aria-hidden="true">' + c.e + '</span><span class="mn">' + c.n + '</span>';
+      el.setAttribute('aria-label', c.n + (c.done ? ' — 맞춘 카드' : ' — 뒤집힌 카드'));
+    }else{
+      el.classList.remove('up', 'done');
+      el.innerHTML = '<span class="mq" aria-hidden="true">?</span>';
+      el.setAttribute('aria-label', '카드 ' + (i + 1) + ' — 눌러서 뒤집기');
+    }
+  }
+
+  function buildMatch(n){
+    pairs = n || pairs;
+    var picked = shuffled(FACES).slice(0, pairs);
+    var cards = [];
+    picked.forEach(function(f){ cards.push({ e:f.e, n:f.n }); cards.push({ e:f.e, n:f.n }); });
+    deck = shuffled(cards).map(function(c){
+      return { e:c.e, n:c.n, up:false, done:false };
+    });
+    openCards = []; lock = false; matched = 0;
+    board.innerHTML = '';
+    for(var i = 0; i < deck.length; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mcard';
+      b.setAttribute('data-i', String(i));
+      board.appendChild(b);
+    }
+    for(var j = 0; j < deck.length; j++) paintCard(j);
+    matchPraise.hidden = true;
+    updateMatchStat();
+  }
+
+  function updateMatchStat(){
+    matchStat.textContent = '맞춘 짝 ' + matched + ' / ' + pairs;
+  }
+
+  function winMatch(){
+    matchPraise.hidden = false;
+    tone(880); setTimeout(function(){ tone(1180); }, 130);
+    var msg = '짝을 모두 맞추셨어요. 참 잘하셨어요. 머리를 시원하게 쓰셨네요.';
+    matchPraise.querySelector('p').textContent = msg;
+    speak(msg);
+    try{ matchPraise.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){}
+  }
+
+  board.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.mcard') : null;
+    if(!b || lock) return;
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    var c = deck[i];
+    if(!c || c.up || c.done) return;
+
+    c.up = true; paintCard(i);
+    openCards.push(i);
+    tone(560);
+
+    if(openCards.length === 2){
+      var a = openCards[0], d = openCards[1];
+      if(deck[a].e === deck[d].e){
+        deck[a].done = deck[d].done = true;
+        deck[a].up = deck[d].up = true;
+        matched++;
+        openCards = [];
+        paintCard(a); paintCard(d);
+        tone(760); setTimeout(function(){ tone(1040); }, 120);
+        updateMatchStat();
+        if(matched === pairs) setTimeout(winMatch, 320);
+      }else{
+        lock = true;
+        setTimeout(function(){
+          deck[a].up = false; deck[d].up = false;
+          paintCard(a); paintCard(d);
+          openCards = []; lock = false;
+        }, 900);
+      }
+    }
+  });
+
+  document.querySelectorAll('.lv').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.lv').forEach(function(o){
+        var on = (o === btn);
+        o.classList.toggle('on', on);
+        o.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      buildMatch(parseInt(btn.getAttribute('data-pairs'), 10));
+      speak(pairs === 4 ? '쉬움, 여덟 장으로 시작해요.' : '조금 더, 열두 장으로 시작해요.');
+    });
+  });
+  $('matchReset').addEventListener('click', function(){
+    buildMatch(pairs);
+    speak('카드를 새로 섞었어요. 천천히 하세요.');
+  });
+  $('praiseSpeak').addEventListener('click', function(){
+    speak('짝을 모두 맞추셨어요. 참 잘하셨어요.');
+  });
+
+  /* ════════════════════════════════════════════════════════
+     5. 💬 속담 이어말하기
+     ════════════════════════════════════════════════════════ */
+  var PROV = [
+    { q:'가는 말이 고와야 ___', a:'오는 말이 곱다',
+      c:['오는 말이 곱다','오는 길이 멀다','가는 세월 빠르다'],
+      w:'내가 먼저 좋은 말을 해야 남도 좋은 말로 답한대요.' },
+    { q:'빈 수레가 ___', a:'요란하다',
+      c:['요란하다','가볍다','잘 넘친다'],
+      w:'속이 비어 있는 수레가 더 요란하듯, 실속 없는 사람이 더 떠들어 댄다는 뜻이에요.' },
+    { q:'세 살 버릇 ___까지 간다', a:'여든',
+      c:['여든','쉰','백'],
+      w:'어릴 때 몸에 밴 버릇은 늙을 때까지 남는다는 말이에요.' },
+    { q:'낮말은 새가 듣고 ___은 쥐가 듣는다', a:'밤말',
+      c:['밤말','속말','엉뚱한 말'],
+      w:'아무도 안 볼 것 같은데서 한 말도 결국 새어 나간다는 뜻이에요.' },
+    { q:'티끌 모아 ___', a:'태산',
+      c:['태산','바다','금산'],
+      w:'작은 것도 하나씩 모으면 크게 된다는 뜻이에요.' },
+    { q:'돌다리도 ___ 보고 건너라', a:'두들겨',
+      c:['두들겨','세 번','한참'],
+      w:'잘 아는 일도 한 번 더 살피고 조심해서 하라는 말이에요.' },
+    { q:'고생 끝에 ___ 온다', a:'낙',
+      c:['낙','봄','복'],
+      w:'힘든 일을 잘 견디면 좋은 날이 온다는 뜻이에요.' },
+    { q:'우물 안 ___', a:'개구리',
+      c:['개구리','고기','연못'],
+      w:'넓은 세상을 모르고 좁은 곳에서만 사는 사람을 이르는 말이에요.' },
+    { q:'꿩 먹고 ___ 먹고', a:'알',
+      c:['알','닭','밥'],
+      w:'한 가지 일로 두 가지 이득을 함께 얻는다는 뜻이에요.' },
+    { q:'발 없는 말이 ___ 간다', a:'천 리',
+      c:['천 리','만 리','하루'],
+      w:'소문은 발이 없어도 아주 빠르게 퍼진다는 뜻이에요.' },
+    { q:'사공이 많으면 ___가 산으로 간다', a:'배',
+      c:['배','노','키'],
+      w:'일을 두고 참견하는 사람이 많으면 오히려 일이 안 된다는 말이에요.' },
+    { q:'같은 값이면 ___', a:'다홍치마',
+      c:['다홍치마','흰 치마','검은 치마'],
+      w:'값이 같으면 더 좋고 예쁜 쪽을 고른다는 뜻이에요.' },
+    { q:'서당 개 삼 년에 ___을 읊는다', a:'풍월',
+      c:['풍월','시조','글'],
+      w:'늘 곁에서 보고 듣다 보면 저절로 익히게 된다는 뜻이에요.' },
+    { q:'아니 땐 ___', a:'굴뚝에 연기 나랴',
+      c:['굴뚝에 연기 나랴','길에 먼지 나랴','물에 물결 나랴'],
+      w:'원인이 없으면 결과도 없다는 뜻이에요.' },
+    { q:'말 한마디에 ___ 빚을 갚는다', a:'천 냥',
+      c:['천 냥','백 냥','열 냥'],
+      w:'좋은 말 한마디가 큰 도움이 된다는 뜻이에요.' },
+    { q:'손바닥도 ___야 소리가 난다', a:'마주쳐',
+      c:['마주쳐','두드려','뒤집어'],
+      w:'혼자서는 안 되고 서로 힘을 모아야 일이 된다는 뜻이에요.' }
+  ];
+
+  var pNum = $('pNum'), pText = $('pText'), pChoices = $('pChoices'), pFb = $('pFb');
+  var pNext = $('pNext'), pDone = $('pDone'), pDoneTitle = $('pDoneTitle'), pDoneLine = $('pDoneLine');
+  var pIdx = 0, pScore = 0, pAnswered = false, pOrder = [];
+
+  function renderProv(){
+    var item = PROV[pIdx];
+    pAnswered = false;
+    pNext.hidden = true;
+    pFb.hidden = true;
+    pNum.textContent = (pIdx + 1) + '번째 / ' + PROV.length;
+    pText.textContent = item.q;
+    pOrder = shuffled(item.c);
+    pChoices.innerHTML = '';
+    pOrder.forEach(function(txt, k){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="no" aria-hidden="true">' + (k + 1) + '</span><span>' + txt + '</span>';
+      b.addEventListener('click', function(){ answerProv(b, txt); });
+      pChoices.appendChild(b);
+    });
+  }
+
+  function answerProv(btn, txt){
+    if(pAnswered) return;
+    pAnswered = true;
+    var item = PROV[pIdx];
+    var right = (txt === item.a);
+    var btns = pChoices.querySelectorAll('button');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].disabled = true;
+      var label = btns[i].querySelector('span:last-child').textContent;
+      if(label === item.a) btns[i].classList.add('right');
+      else if(btns[i] === btn) btns[i].classList.add('wrong');
+    }
+    if(right) pScore++;
+
+    pFb.className = 'fb ' + (right ? 'ok' : 'no');
+    pFb.hidden = false;
+    pFb.innerHTML = (right ? '<b>⭕ 맞았어요!</b>' : '<b>괜찮아요. 정답은 ‘' + item.a + '’예요.</b>')
+      + '<span class="why">' + item.w + '</span>';
+    if(right){ tone(880); }else{ tone(480); }
+
+    var said = right
+      ? ('맞았어요. ' + item.q.replace(/___/g, item.a) + '. ' + item.w)
+      : ('괜찮아요. 정답은 ' + item.a + '예요. ' + item.w);
+    speak(said);
+
+    if(pIdx >= PROV.length - 1){
+      pNext.textContent = '결과 보기 →';
+    }else{
+      pNext.textContent = '다음 문제 →';
+    }
+    pNext.hidden = false;
+    try{ pFb.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(e){}
+  }
+
+  pNext.addEventListener('click', function(){
+    if(pIdx >= PROV.length - 1){
+      stopSpeak();
+      pChoices.innerHTML = '';
+      pText.hidden = true;
+      pFb.hidden = true;
+      pNext.hidden = true;
+      pDone.hidden = false;
+      pDoneTitle.textContent = PROV.length + '문제를 모두 보셨어요';
+      var line = '오늘 ' + PROV.length + '문제 중 ' + pScore + '문제를 맞히셨어요. ';
+      line += pScore >= PROV.length * 0.7 ? '아주 잘하셨어요!' : '틀려도 괜찮아요. 다시 하면 더 익숙해져요.';
+      pDoneLine.textContent = line;
+      speak(line);
+      return;
+    }
+    pIdx++;
+    renderProv();
+    try{ pText.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){}
+  });
+
+  $('pRead').addEventListener('click', function(){
+    var item = PROV[pIdx];
+    speak('속담 문제예요. ' + item.q.replace(/___/g, '빈칸') + '. 세 가지 중에 골라 주세요.');
+  });
+  $('pAgain').addEventListener('click', function(){
+    pIdx = 0; pScore = 0;
+    pDone.hidden = true;
+    pText.hidden = false;
+    renderProv();
+    speak('처음부터 다시 시작해요.');
+  });
+
+  /* ════════════════════════════════════════════════════════
+     6. ☀️ 오늘의 소일거리 (날짜별 로컬 저장)
+     ════════════════════════════════════════════════════════ */
+  var MISSIONS = [
+    { id:'air',   e:'☀️', t:'바깥 바람 10분', d:'집 앞이나 가까운 길을 천천히 걸어 보세요.' },
+    { id:'water', e:'💧', t:'물 한 잔', d:'목이 마르지 않아도 물 한 잔 드세요.' },
+    { id:'call',  e:'📞', t:'안부 전화 한 통', d:'가족이나 친구 한 분께 안부를 전해 보세요.' },
+    { id:'song',  e:'🎵', t:'좋아하는 노래 한 곡', d:'라디오나 노래를 한 곡 들으며 쉬어 보세요.' },
+    { id:'stretch', e:'🙆', t:'스트레칭 5분', d:'앉아서 어깨·목·다리를 천천히 풀어 보세요.' }
+  ];
+  var IDEAS = [
+    { e:'🏠', t:'가까운 경로당', d:'오늘 무슨 프로그램이 있는지 물어보고 잠시 함께 앉아 보세요.' },
+    { e:'🏛️', t:'주민센터·복지관', d:'무료 강좌와 행사 안내를 받아 보세요. 어르신 프로그램이 많아요.' },
+    { e:'📚', t:'동네 도서관', d:'무료로 신문과 잡지를 읽고, 책도 빌릴 수 있어요.' },
+    { e:'🌳', t:'가까운 공원 산책', d:'공원이나 천변을 천천히 걸으면 기분이 한결 가벼워져요.' },
+    { e:'🪴', t:'화분·텃밭 가꾸기', d:'작은 화분 하나 키우는 것도 하루의 재미가 돼요.' },
+    { e:'🎶', t:'노래·라디오', d:'좋아하는 노래를 들으며 따라 불러 보세요.' },
+    { e:'🖼️', t:'가족 사진 정리', d:'사진을 꺼내 보며 옛이야기를 나눠 보세요.' }
+  ];
+  var DAY_KEY = 'wagling_senior_joy_day_v1';
+  var dayStore = {};
+
+  function todayKey(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function loadDay(){
+    try{
+      var raw = localStorage.getItem(DAY_KEY);
+      dayStore = raw ? JSON.parse(raw) : {};
+      if(!dayStore || typeof dayStore !== 'object') dayStore = {};
+    }catch(e){ dayStore = {}; }
+  }
+  function saveDay(){
+    try{
+      /* 최근 60일치만 남깁니다 */
+      var keys = Object.keys(dayStore).sort();
+      if(keys.length > 60){
+        keys.slice(0, keys.length - 60).forEach(function(k){ delete dayStore[k]; });
+      }
+      localStorage.setItem(DAY_KEY, JSON.stringify(dayStore));
+    }catch(e){}
+  }
+
+  var missionsEl = $('missions'), dayStat = $('dayStat'), progBar = $('progBar');
+  var dayStamp = $('dayStamp'), dayDate = $('dayDate');
+
+  function renderMissions(){
+    var done = dayStore[todayKey()] || [];
+    missionsEl.innerHTML = '';
+    MISSIONS.forEach(function(m){
+      var on = done.indexOf(m.id) >= 0;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mission' + (on ? ' on' : '');
+      b.setAttribute('data-mid', m.id);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = '<span class="box" aria-hidden="true">' + (on ? '✔' : '') + '</span>'
+        + '<span class="txt"><span class="t">' + m.e + ' ' + m.t + '</span><span class="d">' + m.d + '</span></span>';
+      missionsEl.appendChild(b);
+    });
+    var n = Math.min(done.length, MISSIONS.length);
+    dayStat.textContent = '오늘 ' + MISSIONS.length + '가지 중 ' + n + '가지';
+    progBar.style.width = Math.round((n / MISSIONS.length) * 100) + '%';
+    dayStamp.hidden = (n < MISSIONS.length);
+  }
+
+  function paintDay(){
+    var d = new Date();
+    dayDate.textContent = shortDate(d) + ' ' + DOW[d.getDay()];
+    renderMissions();
+  }
+
+  missionsEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.mission') : null;
+    if(!b) return;
+    var id = b.getAttribute('data-mid');
+    var k = todayKey();
+    var list = dayStore[k] || [];
+    var wasAll = list.length >= MISSIONS.length;
+    var idx = list.indexOf(id);
+    if(idx >= 0){ list.splice(idx, 1); }
+    else{ list.push(id); }
+    dayStore[k] = list;
+    saveDay();
+    renderMissions();
+
+    var nowAll = (dayStore[k] || []).length >= MISSIONS.length;
+    if(nowAll && !wasAll){
+      tone(880); setTimeout(function(){ tone(1180); }, 130);
+      speak('다섯 가지를 모두 하셨어요. 오늘의 도장, 쾅! 정말 멋진 하루예요.');
+      try{ dayStamp.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e2){}
+    }else if(idx < 0){
+      var m = MISSIONS.filter(function(x){ return x.id === id; })[0];
+      if(m){ tone(700); }
+    }
+  });
+
+  $('dayRead').addEventListener('click', function(){
+    var done = dayStore[todayKey()] || [];
+    var s = shortDate(new Date()) + ' 오늘의 소일거리예요. 다섯 가지 중 ' + Math.min(done.length, 5) + '가지를 하셨어요. ';
+    MISSIONS.forEach(function(m){ s += m.e + ' ' + m.t + ', ' + m.d + ' '; });
+    s += '하신 일은 눌러서 도장을 찍어 두세요.';
+    speak(s);
+  });
+
+  var ideasEl = $('ideas');
+  IDEAS.forEach(function(it){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'idea';
+    b.setAttribute('data-say', it.t + '. ' + it.d);
+    b.innerHTML = '<span class="e" aria-hidden="true">' + it.e + '</span>'
+      + '<span class="t"><b>' + it.t + '</b><span>' + it.d + '</span></span>';
+    ideasEl.appendChild(b);
+  });
+  ideasEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.idea') : null;
+    if(!b) return;
+    speak(b.getAttribute('data-say'));
+  });
+
+  /* ════════════════════════════════════════════════════════
+     7. 🛡️ 도박 예방 O / X
+     ════════════════════════════════════════════════════════ */
+  var SAFE = [
+    { q:'심심해서 몇 천 원씩만 내기하면 중독이 아니다.', a:'X',
+      w:'금액이 적어도 ‘심심해서’ 자꾸 하게 되면 습관이 되고, 차츰 커질 수 있어요. 시작이 작아도 마음이 조여 오면 신호예요.' },
+    { q:'가족에게 숨기고 돈을 빌리게 되면 전문가 도움을 받는 것이 좋다.', a:'O',
+      w:'숨기고 빌리는 일이 생기면 도박문제가 커지고 있다는 신호예요. 1336은 무료이고 비밀이 지켜져요.' },
+    { q:'잃은 돈을 만회하려고 다시 하게 되는 마음은 위험 신호다.', a:'O',
+      w:'‘본전만 찾으면 그만두겠다’는 마음이 도박문제의 대표적인 시작이에요.' },
+    { q:'도박은 의지가 약해서 생기는 것이라 혼자 참으면 된다.', a:'X',
+      w:'의지의 문제만은 아니에요. 혼자 참기 어려울 때 전문 상담을 받는 것이 훨씬 도움이 돼요.' },
+    { q:'돈이 없으면 자연히 끊게 된다.', a:'X',
+      w:'돈이 없으면 빌리거나 다른 방법을 찾게 되어 오히려 더 위험해질 수 있어요.' },
+    { q:'심심할 때 할 일을 미리 정해 두면 도박 유혹을 줄이는 데 도움이 된다.', a:'O',
+      w:'하루에 할 일이 있으면 마음이 심심할 틈이 줄어요. 이 앱의 소일거리가 그런 역할이에요.' }
+  ];
+
+  var sNum = $('sNum'), sText = $('sText'), sChoices = $('sChoices'), sFb = $('sFb');
+  var sNext = $('sNext'), sDone = $('sDone');
+  var sIdx = 0, sAnswered = false;
+
+  function renderSafe(){
+    sAnswered = false;
+    sNext.hidden = true;
+    sFb.hidden = true;
+    sNum.textContent = (sIdx + 1) + '번째 / ' + SAFE.length;
+    sText.textContent = SAFE[sIdx].q;
+    var bs = sChoices.querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++){
+      bs[i].disabled = false;
+      bs[i].classList.remove('right', 'wrong');
+    }
+  }
+
+  function answerSafe(btn, v){
+    if(sAnswered) return;
+    sAnswered = true;
+    var item = SAFE[sIdx];
+    var right = (v === item.a);
+    var bs = sChoices.querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++){
+      bs[i].disabled = true;
+      if(bs[i].getAttribute('data-v') === item.a) bs[i].classList.add('right');
+      else if(bs[i] === btn) bs[i].classList.add('wrong');
+    }
+    sFb.className = 'fb ' + (right ? 'ok' : 'no');
+    sFb.hidden = false;
+    sFb.innerHTML = (right ? '<b>⭕ 맞았어요!</b>' : '<b>❌ 여기서는 ‘' + (item.a === 'O' ? '맞아요' : '아니에요') + '’예요.</b>')
+      + '<span class="why">' + item.w + '</span>';
+    if(right){ tone(880); }else{ tone(480); }
+
+    var said = (right ? '맞았어요. ' : '괜찮아요. ') + item.q + ' 정답은 '
+      + (item.a === 'O' ? '맞아요' : '아니에요') + '예요. ' + item.w;
+    speak(said);
+
+    sNext.textContent = (sIdx >= SAFE.length - 1) ? '마무리 →' : '다음 문제 →';
+    sNext.hidden = false;
+    try{ sFb.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(e){}
+  }
+
+  sChoices.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if(!b || b.disabled) return;
+    answerSafe(b, b.getAttribute('data-v'));
+  });
+
+  sNext.addEventListener('click', function(){
+    if(sIdx >= SAFE.length - 1){
+      stopSpeak();
+      sText.hidden = true;
+      sChoices.hidden = true;
+      sFb.hidden = true;
+      sNext.hidden = true;
+      sDone.hidden = false;
+      speak('여섯 문제를 모두 보셨어요. 마음이 심심할 때는 이 앱의 놀이와 소일거리를 떠올려 주세요. 오늘도 평안하게 보내세요.');
+      return;
+    }
+    sIdx++;
+    renderSafe();
+    try{ sText.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){}
+  });
+
+  $('sRead').addEventListener('click', function(){
+    speak('예방 문제예요. ' + SAFE[sIdx].q + ' 맞으면 맞아요, 아니면 아니에요를 눌러 주세요.');
+  });
+  $('sAgain').addEventListener('click', function(){
+    sIdx = 0;
+    sDone.hidden = true;
+    sText.hidden = false;
+    sChoices.hidden = false;
+    renderSafe();
+    speak('처음부터 다시 보여 드릴게요.');
+  });
+
+  /* ════════════════════════════════════════════════════════
+     8. 📲 설치 · 📤 공유 · 📷 QR
+     ════════════════════════════════════════════════════════ */
+  function appUrl(){
+    try{
+      return location.origin + location.pathname.replace(/index\.html?$/, '');
+    }catch(e){ return location.href; }
+  }
+  var APP_URL = appUrl();
+  var SHARE_TEXT = '와글링 어르신 하루놀이터 — 심심할 틈 없는 두뇌 놀이와 예방 퀴즈예요. 짝맞추기·속담·오늘의 소일거리·도박 예방 O/X를 가입 없이 무료로 써요.';
+
+  var toastEl = $('toast'), toastT = null;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, ms || 3200);
+  }
+
+  function copyUrl(done){
+    var url = APP_URL;
+    function legacy(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(!!ok);
+      }catch(e){ done(false); }
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){ done(true); }, legacy);
+        return;
+      }
+    }catch(e){}
+    legacy();
+  }
+
+  function shareApp(){
+    var data = { title:'와글링 어르신 하루놀이터', text: SHARE_TEXT, url: APP_URL };
+    var nav = navigator;
+    var usable = !!(nav && nav.share);
+    try{ if(nav.canShare && !nav.canShare(data)) usable = false; }catch(e){}
+    if(usable){
+      try{
+        var r = nav.share(data);
+        if(r && r.then) r.then(function(){}, function(err){
+          if(err && err.name === 'AbortError') return;
+          copyUrl(function(ok){
+            toast(ok ? '주소를 복사했어요. 카톡·문자에 붙여 넣어 주세요.' : '복사가 안 되면 주소창의 주소를 보내 주세요.');
+          });
+        });
+        return;
+      }catch(e){}
+    }
+    copyUrl(function(ok){
+      toast(ok ? '주소를 복사했어요. 카톡·문자에 붙여 넣어 주세요.' : '복사가 안 되면 주소창의 주소를 보내 주세요.');
+    });
+  }
+
+  var deferredPrompt = null;
+  var installNow = $('installNow'), installNote = $('installNote');
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    try{ e.preventDefault(); }catch(err){}
+    deferredPrompt = e;
+    installNow.hidden = false;
+  });
+  window.addEventListener('appinstalled', function(){
+    installNow.hidden = true;
+    toast('홈 화면에 넣었어요.');
+  });
+  installNow.addEventListener('click', function(){
+    if(!deferredPrompt) return;
+    var dp = deferredPrompt; deferredPrompt = null;
+    installNow.hidden = true;
+    try{
+      dp.prompt();
+      if(dp.userChoice && dp.userChoice.then){
+        dp.userChoice.then(function(r){
+          if(r && r.outcome === 'accepted'){ toast('홈 화면에 넣었어요.'); }
+        }, function(){});
+      }
+    }catch(e){}
+  });
+
+  $('installBtn').addEventListener('click', function(){
+    installNote.textContent = '주소: ' + APP_URL;
+    openSheet($('installSheet'));
+  });
+  $('installClose').addEventListener('click', function(){ closeSheet(false); });
+  $('installCopy').addEventListener('click', function(){
+    copyUrl(function(ok){
+      installNote.textContent = ok ? '주소를 복사했어요. 크롬 주소창을 꾹 눌러 붙여 넣어 주세요.' : '복사가 안 되면 주소를 손으로 적어 주세요: ' + APP_URL;
+      toast(ok ? '주소를 복사했어요.' : '복사가 안 되면 주소를 적어 주세요.');
+    });
+  });
+
+  var qrMade = false;
+  function drawQr(){
+    if(qrMade) return;
+    var box = $('qrBox');
+    try{
+      if(window.QRGEN){
+        box.innerHTML = window.QRGEN.svg(APP_URL, '와글링 어르신 하루놀이터 주소 QR코드');
+        qrMade = true;
+      }
+    }catch(e){}
+    if(!qrMade){
+      box.innerHTML = '<p style="margin:0;font-size:16px;font-weight:800;text-align:center">QR을 그리지 못했어요.<br>아래 주소를 써 주세요.</p>';
+    }
+    $('qrUrl').textContent = APP_URL;
+  }
+
+  $('shareBtn').addEventListener('click', function(){
+    drawQr();
+    openSheet($('shareSheet'));
+  });
+  $('shareClose').addEventListener('click', function(){ closeSheet(false); });
+  $('shareGo').addEventListener('click', shareApp);
+  $('shareCopy').addEventListener('click', function(){
+    copyUrl(function(ok){
+      $('qrUrl').textContent = ok ? '주소를 복사했어요. 카톡·문자에 붙여 넣어 주세요.' : APP_URL;
+      toast(ok ? '주소를 복사했어요.' : '복사가 안 되면 주소를 적어 주세요.');
+    });
+  });
+
+  ['installSheet', 'shareSheet'].forEach(function(id){
+    $(id).addEventListener('click', function(e){ if(e.target === this) closeSheet(false); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && openEl) closeSheet(false);
+  });
+
+  /* ════════════════════════════════════════════════════════
+     9. 🔊 화면 읽어주기 — 지금 보이는 화면을 읽습니다
+     ════════════════════════════════════════════════════════ */
+  function screenText(){
+    var head = dateText(new Date()) + (wx ? (' ' + wx.name + ' ' + wx.t + '도. ') : '. ');
+    if(current === 'play'){
+      return head + '놀이 화면이에요. 첫째, 같은 그림 짝맞추기. 카드를 뒤집어 같은 그림 두 장을 찾아요. '
+        + '지금까지 ' + matched + '짝을 맞추셨어요. 둘째, 속담 이어말하기. 빈칸에 들어갈 말을 세 가지 중에서 골라요.';
+    }
+    if(current === 'day'){
+      var n = (dayStore[todayKey()] || []).length;
+      return head + '오늘의 소일거리 화면이에요. 다섯 가지 중 ' + Math.min(n, 5) + '가지를 하셨어요. '
+        + '바깥 바람 십 분, 물 한 잔, 안부 전화 한 통, 좋아하는 노래 한 곡, 스트레칭 오 분이에요. '
+        + '아래에는 가까운 경로당이나 도서관처럼 돈 들이지 않고 즐길 곳도 있어요.';
+    }
+    return head + '예방과 도움 화면이에요. 도박 예방 오 엑스 문제 여섯 가지가 있고, '
+      + '마음이 답답하실 때는 도박문제 헬프라인 1336으로 무료 전화를 하실 수 있어요. '
+      + '365일, 아침 아홉 시부터 밤 열 시까지예요.';
+  }
+
+  readBtn.addEventListener('click', function(){
+    if(readBtn.getAttribute('data-on') === '1'){ stopSpeak(); return; }
+    if(!speak(screenText())){ toast('이 기기에서는 소리를 낼 수 없어요. 화면 글씨로 보여 드릴게요.'); }
+  });
+
+  /* ════════════════════════════════════════════════════════
+     10. 시작
+     ════════════════════════════════════════════════════════ */
+  paintDate();
+  renderWx();
+  loadWeather();
+  buildMatch(4);
+  renderProv();
+  renderSafe();
+  loadDay();
+  paintDay();
+
+  setInterval(paintDate, 60 * 1000);
+  setInterval(function(){ if(Date.now() - wxAt > WX_TTL) loadWeather(); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible'){
+      paintDate();
+      if(Date.now() - wxAt > WX_TTL) loadWeather();
+      paintDay();
+    }
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
