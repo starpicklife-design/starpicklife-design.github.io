@@ -461,6 +461,38 @@ body.viewer-open{overflow:hidden}
 .incTxt .stars span{display:inline}
 .incAsk{margin:.7rem .12rem 0;font-size:.9rem;font-weight:900;line-height:1.5;text-align:center}
 .incNote{margin:.42rem .12rem 0;font-size:.68rem;font-weight:700;color:var(--ink3);text-align:center;line-height:1.5}
+/* 보낸 기록 */
+.sentBar{display:flex;align-items:center;justify-content:center;gap:.36rem;width:100%;min-height:2.6rem;
+  margin:-.22rem 0 .6rem;padding:.2rem .5rem;border-radius:.7rem;border:1.5px dashed var(--brandline);
+  background:var(--brandbg);color:var(--brand);font-size:.74rem;font-weight:900;letter-spacing:-.02em}
+.sentBar:active{background:#fff}
+.sentBar b{font-size:.66rem;font-weight:900;color:var(--brand);background:#fff;border:1px solid var(--brandline);
+  border-radius:999px;padding:.02rem .44rem;min-width:1.5rem}
+.srow{padding:.55rem .6rem;border:1.5px solid var(--line);border-radius:.78rem;background:#FFFDF8;margin:0 0 .44rem}
+.srowTop{display:flex;align-items:center;gap:.36rem;font-size:.64rem;font-weight:900;color:var(--ink2)}
+.srowTop .kind{border-radius:999px;padding:.05rem .44rem;border:1px solid var(--brandline);background:var(--brandbg);
+  color:var(--brand);white-space:nowrap;letter-spacing:-.02em}
+.srowTop .kind.lst{border-color:var(--goldline);background:var(--goldbg);color:#8A5F0F}
+.srowTop .when{margin-left:auto;font-size:.6rem;font-weight:800;color:var(--ink3);white-space:nowrap}
+.srowName{display:block;margin:.28rem 0 .06rem;font-size:.9rem;font-weight:900;letter-spacing:-.02em;line-height:1.32;word-break:break-word}
+.srowSub{display:block;font-size:.68rem;font-weight:800;color:var(--ink2);line-height:1.45;word-break:break-word}
+.srowActs{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.44rem}
+.srowActs button{flex:1 1 auto;min-width:0;min-height:2.25rem;padding:.2rem .46rem;border-radius:.55rem;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink2);font-size:.66rem;font-weight:900;white-space:nowrap;letter-spacing:-.02em}
+.srowActs .again{border-color:var(--brandline);background:var(--brandbg);color:var(--brand)}
+.srowActs .open{border-color:var(--greenline);background:var(--greenbg);color:var(--green)}
+.srowActs .del{flex:0 0 auto;min-width:2.5rem;border-color:#EBC6BF;background:#FBEDEA;color:#A8331F}
+.sempty{text-align:center;padding:1.5rem .7rem}
+.sempty .seico{font-size:2rem;line-height:1}
+.sempty b{display:block;margin:.42rem 0 .22rem;font-size:.92rem;font-weight:900;letter-spacing:-.02em}
+.sempty p{margin:0;font-size:.72rem;font-weight:700;color:var(--ink2);line-height:1.55}
+.sentFoot .btn{flex:1 1 0;min-width:0}
+.irowBtn{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+  font:inherit;color:inherit;cursor:pointer;border-radius:.3rem}
+.irowBtn .k{flex:0 0 auto}
+.irowBtn .v{color:var(--brand);text-decoration:underline;text-underline-offset:.14em}
+.irowBtn:active{background:var(--brandbg)}
+.dMeta .tag.rcv{border-color:#CDE3D6;background:#EAF4EC;color:#2F6B44}
 
 /* 공유 */
 .sharePrev{display:block;width:100%;height:auto;border-radius:.7rem;border:1px solid var(--line);
@@ -586,6 +618,7 @@ body.viewer-open{overflow:hidden}
       <button class="xfer" id="impBtn" type="button">📥 <span data-i18n="impList">목록 받기</span></button>
       <input type="file" id="impInput" accept="application/json,.json" hidden />
     </div>
+    <button class="sentBar" id="sentBtn" type="button">📜 <span data-i18n="histBtn">보낸 기록</span> <b id="sentCount">0</b></button>
     <div class="cards" id="listCards"></div>
     <div class="empty" id="emptyState" hidden>
       <div class="eico">🍽️</div>
@@ -738,6 +771,21 @@ body.viewer-open{overflow:hidden}
   </div>
 </div>
 
+<!-- 보낸 기록 -->
+<div class="sheetwrap" id="sheetSent" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sentTitle">
+    <div class="sheetHead">
+      <h2 id="sentTitle" data-i18n="histTitle">보낸 기록</h2>
+      <button class="x" type="button" data-close="sent" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheetBody" id="sentBody"></div>
+    <div class="sheetFoot sentFoot">
+      <button class="btn ghost" type="button" data-close="sent" data-i18n="close">닫기</button>
+      <button class="btn danger" id="sentClear" type="button">🗑 <span data-i18n="histClear">전체 지우기</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- 설치 안내 -->
 <div class="sheetwrap" id="sheetInstall" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle">
@@ -770,7 +818,9 @@ var $$ = function(s, r){ return Array.prototype.slice.call((r || document).query
 var LS_ITEMS = 'wagle-food-map:items';
 var LS_PREFS = 'wagle-food-map:prefs';
 var LS_WX    = 'wagle-food-map:wx';
+var LS_SENT  = 'wagle-food-map:sent';
 var MAX_PHOTOS = 6;   /* 한 맛집에 담을 수 있는 사진 장수 */
+var SENT_MAX = 60;    /* 보낸 기록은 최근 60건까지 */
 var PHOTO_MAX_PX = 720;
 var SHARE_URL = 'https://starpicklife-design.github.io/food-map/';
 var HOME = { lat: 35.2342, lng: 128.8894 };   /* 김해 시청 근처 (기본 지도 중심) */
@@ -873,6 +923,15 @@ var T = {
     incNote:'넣으면 내 맛집 목록과 지도에 바로 저장돼요. 사진은 함께 오지 않아요.',
     incYes:'네, 넣기', incOpen:'이미 있는 맛집 보기', incAdded:'내 맛집에 넣었어요 — {name}',
     incBad:'받은 맛집 정보를 읽지 못했어요',
+    histBtn:'보낸 기록', histTitle:'보낸 기록',
+    histEmpty:'아직 보낸 맛집이 없어요',
+    histEmptySub:'맛집 상세에서 ‘🔗 이 맛집 보내기’, 목록에서 ‘📤 목록 보내기’를 하면 보낸 내역이 여기에 차곡차곡 쌓여요.',
+    histOne:'한 곳 보내기', histAll:'전체 목록 보내기', histPlaces:'{n}곳',
+    histDetail:'보낸 기록 {n}회 · 최근 {d}', histNone:'아직 보내지 않았어요',
+    histAgain:'다시 보내기', histView:'맛집 보기', histList:'목록 보기', histDel:'이 기록 지우기',
+    histClear:'전체 지우기', histCleared:'보낸 기록을 모두 지웠어요', histDelOne:'보낸 기록을 지웠어요',
+    histGone:'그 맛집은 이미 지워서 다시 보낼 수 없어요',
+    rcvBadge:'받은 맛집', rcvOn:'받은 날',
     installGo:'설치하기',
     installTitle:'홈 화면에 설치',
     footNote:'기록은 이 기기에만 저장돼요 · 무료 · 광고 없음 · 회원가입 없음',
@@ -969,6 +1028,15 @@ var T = {
     incNote:'It will be saved to your list and map right away. Photos are not included in a link.',
     incYes:'Yes, add it', incOpen:'Show the one I have', incAdded:'Added to your list — {name}',
     incBad:'Could not read the shared restaurant',
+    histBtn:'Sent', histTitle:'Sent history',
+    histEmpty:'Nothing sent yet',
+    histEmptySub:'Tap “🔗 Send this restaurant” on a restaurant, or “📤 Send list” in your list — every send is kept here.',
+    histOne:'One restaurant', histAll:'Whole list', histPlaces:'{n} places',
+    histDetail:'Sent {n}× · last {d}', histNone:'Not sent yet',
+    histAgain:'Send again', histView:'Show restaurant', histList:'Show list', histDel:'Delete this entry',
+    histClear:'Clear all', histCleared:'Sent history cleared', histDelOne:'Entry deleted',
+    histGone:'That restaurant was deleted, so it can’t be sent again',
+    rcvBadge:'Received', rcvOn:'Received',
     installGo:'Install',
     installTitle:'Add to Home Screen',
     footNote:'Saved on this device only · Free · No ads · No sign-up',
@@ -999,6 +1067,7 @@ var lang = 'ko', big = false, items = [], wxNow = null, wxAt = 0, wxPlace = '', 
 var ui = { view:'map', sheet:null, sel:null };
 var filter = { q:'', status:'all', cat:'all' };
 var draft = null, pickMode = false, drag = null, shareItem = null, shareCardUrl = '';
+var sentHistory = [];   /* 보낸 기록 — 최근 것이 앞 */
 var lastMapKey = '';
 var mapNeedsFit = false;   /* 필터를 바꿔서 지도로 돌아올 때 핀 전체를 다시 맞출지 */
 var toastTimer = null, undoFn = null;
@@ -1067,6 +1136,7 @@ function loadAll(){
   lang = (p && p.lang === 'en') ? 'en' : 'ko';
   big = !!(p && p.big);
   if(big) document.documentElement.classList.add('big');
+  loadSent();
 }
 function savePrefs(){ lsSet(LS_PREFS, { lang:lang, big:big }); }
 
@@ -1698,7 +1768,8 @@ function cardHtml(it){
     +   thumb
     +   '<span class="ctxt">'
     +     '<span class="cline"><b class="cname">' + esc(it.name) + '</b></span>'
-    +     '<span class="cmeta">' + cat.emoji + ' ' + esc(cat[lang]) + (it.area ? ' · ' + esc(it.area) : '') + '</span>'
+    +     '<span class="cmeta">' + cat.emoji + ' ' + esc(cat[lang]) + (it.area ? ' · ' + esc(it.area) : '')
+    +       (it.receivedAt ? ' · 📥 ' + esc(t('rcvBadge')) : '') + '</span>'
     +     '<span class="crate">' + (it.rating ? starsHtml(it.rating) + '<b class="numrate">' + it.rating + '</b>' : '') + '<i class="st ' + st.id + '">' + st.emoji + ' ' + esc(st[lang]) + '</i></span>'
     +     (it.menu ? '<span class="cmenu"><b>' + esc(lang === 'ko' ? '메뉴' : 'Menu') + '</b> ' + esc(it.menu) + '</span>' : '')
     +     (it.memo ? '<span class="cmemo">“' + esc(it.memo) + '”</span>' : '')
@@ -1846,13 +1917,15 @@ function renderUI(){
   $('#tabList').classList.toggle('on', ui.view === 'list');
   $('#tabMap').setAttribute('aria-selected', ui.view === 'map' ? 'true' : 'false');
   $('#tabList').setAttribute('aria-selected', ui.view === 'list' ? 'true' : 'false');
-  ['form','detail','share','install','incoming'].forEach(function(n){ var el = $('#sheet' + n.charAt(0).toUpperCase() + n.slice(1)); if(el) el.hidden = ui.sheet !== n; });
+  ['form','detail','share','install','incoming','sent'].forEach(function(n){ var el = $('#sheet' + n.charAt(0).toUpperCase() + n.slice(1)); if(el) el.hidden = ui.sheet !== n; });
   $('#pickBar').hidden = !pickMode;
   if(pinsEl) pinsEl.style.pointerEvents = pickMode ? 'none' : '';
   renderChips(); renderCards();
   if(ui.sheet === 'detail') renderDetail();
   if(ui.sheet === 'share') renderShare();
   if(ui.sheet === 'incoming') renderIncoming();
+  if(ui.sheet === 'sent') renderSent();
+  paintSentCount();
   if(ui.view === 'map'){ requestAnimationFrame(drawMap); }
   renderMapCard();
 }
@@ -1984,6 +2057,15 @@ function closeViewer(keepHist){
     if(back){ try{ history.back(); }catch(e){} }
   }
 }
+/* 상세 화면의 ‘보낸 기록 N회’ 줄 */
+function sentRowHtml(it){
+  var list = sentOf(it);
+  var txt = list.length
+    ? fmt(t('histDetail'), { n:list.length, d:fmtDate(list[0].at) })
+    : t('histNone');
+  return '<button class="irow irowBtn" type="button" id="dSent">'
+    + '<span class="k">📤</span><span class="v">' + esc(txt) + '</span></button>';
+}
 function renderDetail(){
   var it = ui.sel ? byId(ui.sel) : null;
   if(!it){ setUI({ sheet:null }, 'none'); return; }
@@ -1993,11 +2075,13 @@ function renderDetail(){
     + '<div class="dMeta">'
     +   '<span class="tag">' + cat.emoji + ' ' + esc(cat[lang]) + '</span>'
     +   '<span class="tag st ' + st.id + '">' + st.emoji + ' ' + esc(st[lang]) + '</span>'
+    +   (it.receivedAt ? '<span class="tag rcv">📥 ' + esc(t('rcvBadge')) + ' · ' + esc(fmtDate(it.receivedAt)) + '</span>' : '')
     + '</div>'
     + (it.rating ? '<div class="dRate">' + starsHtml(it.rating) + '<b>' + it.rating + ' / 5</b></div>' : '')
     + '<div class="irow"><span class="k">' + esc(t('dArea')) + '</span><span class="v">' + (it.area ? '📍 ' + esc(it.area) : '–') + '</span></div>'
     + '<div class="irow"><span class="k">' + esc(t('dMenu')) + '</span><span class="v">' + (it.menu ? esc(it.menu) : '–') + '</span></div>'
     + '<div class="irow"><span class="k">' + esc(t('dMemo')) + '</span><span class="v">' + (it.memo ? esc(it.memo) : '–') + '</span></div>'
+    + sentRowHtml(it)
     + '<div class="irow"><span class="k">' + esc(t('dSaved')) + '</span><span class="v">' + esc(fmtDate(it.createdAt)) + '</span></div>'
     + '<div class="dGrid dGrid3">'
     +   '<a class="nv" href="' + esc(naverUrl(it)) + '" target="_blank" rel="noopener">🧭 ' + esc(t('naver')) + '</a>'
@@ -2007,6 +2091,7 @@ function renderDetail(){
   $('#detailBody').innerHTML = body;
   $('#detailBody').scrollTop = 0;
   bindGallery();
+  var dsr = $('#dSent'); if(dsr) dsr.onclick = function(){ openSent(); };
   var sm = $('#dShowMap');
   if(sm) sm.addEventListener('click', function(){
     ui.sel = it.id;
@@ -2603,6 +2688,7 @@ function payloadToItem(p){
 }
 function shareItemLink(it){
   if(!it) return;
+  recordSentOne(it);
   var url = itemLink(it);
   var area = it.area || t('noArea');
   var txt = fmt(t('sendText'), { name:it.name, area:area });
@@ -2670,8 +2756,13 @@ function addIncoming(){
   var it = incomingItem;
   if(!it) return;
   var dupId = $('#incAdd') ? $('#incAdd').getAttribute('data-dup') : '';
-  if(dupId){ ui.sel = dupId; incomingItem = null; setUI({ sheet:'detail' }, 'push'); return; }
+  if(dupId){
+    var dup = byId(dupId);
+    if(dup){ dup.receivedAt = Date.now(); saveItems(); }   /* 이미 있는 맛집이어도 ‘받은 날’은 남긴다 */
+    ui.sel = dupId; incomingItem = null; setUI({ sheet:'detail' }, 'push'); return;
+  }
   var old = items.slice();
+  it.receivedAt = Date.now();
   items.push(it);
   if(!saveItems()){ items = old; renderUI(); return; }
   incomingItem = null;
@@ -2754,6 +2845,7 @@ function saveBlob(blob, name){
 }
 function exportAll(){
   if(!items.length){ toast(t('expEmpty')); return; }
+  recordSentList();
   var data = { app:'wagle-food-map', v:1, exportedAt:new Date().toISOString(), count:items.length, items:items };
   var name = 'wagling-food-map-' + ymd() + '.json';
   var blob = new Blob([JSON.stringify(data)], { type:'application/json;charset=utf-8' });
@@ -2806,6 +2898,148 @@ function importFile(file){
   };
   fr.onerror = function(){ toast(t('impFail')); };
   fr.readAsText(file);
+}
+
+/* ══════════ 보낸 기록 ══════════ */
+function loadSent(){
+  var v = lsGet(LS_SENT, []);
+  sentHistory = Array.isArray(v) ? v.filter(function(r){
+    return r && typeof r === 'object' && (r.kind === 'one' || r.kind === 'list');
+  }).slice(0, SENT_MAX) : [];
+  paintSentCount();
+}
+function saveSent(){ return lsSet(LS_SENT, sentHistory); }
+function recordSent(rec){
+  if(!rec) return;
+  try{
+    rec.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    rec.at = Date.now();
+    sentHistory.unshift(rec);
+    if(sentHistory.length > SENT_MAX) sentHistory.length = SENT_MAX;
+    saveSent();
+    paintSentCount();
+    paintDetailSent();
+  }catch(e){}
+}
+function recordSentOne(it){
+  if(!it) return;
+  recordSent({ kind:'one', itemId:it.id || '', name:it.name || '', area:it.area || '', link:itemLink(it) });
+}
+function recordSentList(){
+  recordSent({ kind:'list', count:items.length,
+               names:items.slice(0, 40).map(function(x){ return x.name; }) });
+}
+function paintSentCount(){
+  var el = $('#sentCount'); if(el) el.textContent = String(sentHistory.length);
+}
+/* 상세 화면이 열려 있으면 ‘보낸 기록 N회’ 줄만 바로 고친다 */
+function paintDetailSent(){
+  var el = $('#dSent .v');
+  if(!el || !ui.sel) return;
+  var it = byId(ui.sel); if(!it) return;
+  var list = sentOf(it);
+  el.textContent = list.length
+    ? fmt(t('histDetail'), { n:list.length, d:fmtDate(list[0].at) })
+    : t('histNone');
+}
+/* 이 맛집을 보낸 기록 (id 우선, 옛 기록은 이름+동네로도 찾기) */
+function sentOf(it){
+  var out = [];
+  if(!it) return out;
+  var nm = normName(it.name);
+  for(var i = 0; i < sentHistory.length; i++){
+    var r = sentHistory[i];
+    if(r.kind !== 'one') continue;
+    if(r.itemId && r.itemId === it.id){ out.push(r); continue; }
+    if(nm && normName(r.name) === nm && normName(r.area || '') === normName(it.area || '')) out.push(r);
+  }
+  return out;
+}
+function fmtDT(ts){
+  var d = new Date(ts || Date.now());
+  function p(n){ return (n < 10 ? '0' : '') + n; }
+  return fmtDate(ts) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function sentRowsHtml(){
+  if(!sentHistory.length){
+    return '<div class="sempty"><div class="seico">📜</div><b>' + esc(t('histEmpty')) + '</b>'
+      + '<p>' + esc(t('histEmptySub')) + '</p></div>';
+  }
+  return sentHistory.map(function(r){
+    var isList = r.kind === 'list';
+    var item = (!isList && r.itemId) ? byId(r.itemId) : null;
+    var head = '<div class="srowTop"><span class="kind' + (isList ? ' lst' : '') + '">'
+      + (isList ? '📤 ' + esc(t('histAll')) : '🔗 ' + esc(t('histOne'))) + '</span>'
+      + '<span class="when">' + esc(fmtDT(r.at)) + '</span></div>';
+    var name, sub;
+    if(isList){
+      name = esc(fmt(t('histPlaces'), { n: r.count || (r.names || []).length }));
+      sub = (r.names || []).map(function(n){ return esc(n); }).join(', ');
+    }else{
+      name = esc(r.name || '');
+      sub = r.area ? '📍 ' + esc(r.area) : '';
+    }
+    var acts;
+    if(isList){
+      acts = '<button class="open" type="button" data-slist="1">📋 ' + esc(t('histList')) + '</button>';
+    }else{
+      acts = '<button class="again" type="button" data-sresend="' + esc(r.id) + '">↗ ' + esc(t('histAgain')) + '</button>';
+      if(item) acts += '<button class="open" type="button" data-sopen="' + esc(item.id) + '">👁 ' + esc(t('histView')) + '</button>';
+    }
+    acts += '<button class="del" type="button" data-sdel="' + esc(r.id) + '" aria-label="' + esc(t('histDel')) + '">🗑</button>';
+    return '<div class="srow">' + head
+      + '<span class="srowName">' + name + '</span>'
+      + (sub ? '<span class="srowSub">' + sub + '</span>' : '')
+      + '<div class="srowActs">' + acts + '</div></div>';
+  }).join('');
+}
+function renderSent(){
+  var box = $('#sentBody'); if(!box) return;
+  box.innerHTML = sentRowsHtml();
+  box.scrollTop = 0;
+  var cl = $('#sentClear'); if(cl) cl.hidden = !sentHistory.length;
+  paintSentCount();
+  paintDetailSent();
+}
+function openSent(){ setUI({ sheet:'sent' }, 'push'); }
+function resendSent(id){
+  var rec = null;
+  for(var i = 0; i < sentHistory.length; i++){ if(sentHistory[i].id === id){ rec = sentHistory[i]; break; } }
+  if(!rec) return;
+  if(rec.kind === 'list'){ exportAll(); renderSent(); return; }
+  var it = rec.itemId ? byId(rec.itemId) : null;
+  if(it){ shareItemLink(it); renderSent(); return; }
+  if(!rec.link){ toast(t('histGone')); return; }
+  /* 맛집을 지운 뒤라도 보낸 링크는 그대로 다시 보낼 수 있다 */
+  var txt = fmt(t('sendText'), { name: rec.name || '', area: rec.area || t('noArea') });
+  recordSent({ kind:'one', itemId:'', name: rec.name || '', area: rec.area || '', link: rec.link });
+  copyText(txt + '\n' + rec.link, function(){ toast(t('sendReady')); renderSent(); },
+           function(){ toast(t('toastCopyFail')); });
+}
+function deleteSentRecord(id){
+  var idx = -1;
+  for(var i = 0; i < sentHistory.length; i++){ if(sentHistory[i].id === id){ idx = i; break; } }
+  if(idx < 0) return;
+  var removed = sentHistory[idx];
+  sentHistory.splice(idx, 1);
+  saveSent();
+  renderSent();
+  toast(t('histDelOne'), t('toastUndo'), function(){
+    sentHistory.splice(Math.min(idx, sentHistory.length), 0, removed);
+    saveSent(); renderSent();
+    toast(t('toastUndoDone'));
+  });
+}
+function clearSent(){
+  if(!sentHistory.length){ toast(t('histEmpty')); return; }
+  var old = sentHistory.slice();
+  sentHistory = [];
+  saveSent();
+  renderSent();
+  toast(t('histCleared'), t('toastUndo'), function(){
+    sentHistory = old; saveSent(); renderSent();
+    toast(t('toastUndoDone'));
+  });
 }
 
 /* ══════════ 설치·공유 ══════════ */
@@ -3076,6 +3310,21 @@ function initEvents(){
     importFile(f);
   });
   $('#incAdd').addEventListener('click', addIncoming);
+
+  /* 보낸 기록 */
+  $('#sentBtn').addEventListener('click', openSent);
+  $('#sentClear').addEventListener('click', clearSent);
+  $('#sentBody').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sresend],[data-sopen],[data-sdel],[data-slist]');
+    if(!b) return;
+    var rs = b.getAttribute('data-sresend');
+    if(rs){ resendSent(rs); return; }
+    var so = b.getAttribute('data-sopen');
+    if(so){ ui.sel = so; setUI({ sheet:'detail' }, 'push'); return; }
+    var sd = b.getAttribute('data-sdel');
+    if(sd){ deleteSentRecord(sd); return; }
+    if(b.getAttribute('data-slist')) setUI({ sheet:null, view:'list' }, 'push');
+  });
   window.addEventListener('hashchange', function(){
     var p = hashPayload();
     if(p) openIncoming(p);
@@ -3111,7 +3360,7 @@ function initEvents(){
   });
 }
 function hideAllSheets(){
-  ['form','detail','share','install','incoming'].forEach(function(n){ var el = $('#sheet' + n.charAt(0).toUpperCase() + n.slice(1)); if(el) el.hidden = true; });
+  ['form','detail','share','install','incoming','sent'].forEach(function(n){ var el = $('#sheet' + n.charAt(0).toUpperCase() + n.slice(1)); if(el) el.hidden = true; });
   document.body.classList.remove('sheet-open');
 }
 function fitIfMap(){
