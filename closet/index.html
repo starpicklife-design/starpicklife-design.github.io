@@ -2066,9 +2066,10 @@ html.big .card .meta{font-size:.74rem}
     syncInstallPill();
     setInterval(renderToday, 60 * 1000);
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      window.addEventListener('load', function(){
-        navigator.serviceWorker.register('./sw.js').catch(function(){});
-      });
+      /* 이미 load가 지난 뒤일 수도 있어서, 그때는 바로 등록해요 (새 버전이 폰에 바로 반영) */
+      var regSW = function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); };
+      if (document.readyState === 'complete') regSW();
+      else window.addEventListener('load', regSW);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
