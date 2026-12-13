@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0F4C42" />
 <meta name="google" content="notranslate" />
-<!-- build: 2026-12-12 와글링 여행기록 (Wagling Travel Log) v8 · 이름 변경: 와글링 한국여행 → 와글링 여행기록(주소 /tour/ 그대로) · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📍 내 위치로 지역 지정, 📷 사진 찍기, 🔍 사진 속 글자 읽어 장소 이름·지역 자동) · 📒 내 여행기록(최신순 모아 보기/수정/인쇄) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
+<!-- build: 2026-12-13 와글링 여행기록 (Wagling Travel Log) v10 · 📄 PDF 저장(인쇄 창 없이 .pdf 파일 바로 받기, jsPDF + html2canvas) 추가 · 2026-12-12 v8 · 이름 변경: 와글링 한국여행 → 와글링 여행기록(주소 /tour/ 그대로) · 전국 16개 지역 53곳 · ➕ 내 여행지 추가/수정(장소 이름으로 지역 자동 지정, 📍 내 위치로 지역 지정, 📷 사진 찍기, 🔍 사진 속 글자 읽어 장소 이름·지역 자동) · 📒 내 여행기록(최신순 모아 보기/수정/인쇄) · 여러 권 책장(📖 폰 앨범) · 표지 꾸미기 · A4 3공(108mm) 앨범 인쇄 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -159,11 +159,18 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 .pcount .lb b{color:var(--brand);font-size:.95rem}
 .pcount .bar{grid-row:2;grid-column:1 / -1;height:.3rem;border-radius:1rem;background:#F2E6CE;overflow:hidden}
 .pcount .pbtn{grid-row:1;grid-column:2}
+.pcount .pbtns{grid-row:1;grid-column:2;display:flex;align-items:center;gap:.26rem;min-width:0}
+.pcount .pbtn.pdf{background:#FFF6E2;border-color:#E2C58E;color:#7A4A12}
+@media (max-width:519px){
+  .pcount{grid-template-columns:minmax(0,1fr);gap:.2rem .3rem}
+  .pcount .lb{grid-row:1;grid-column:1;font-size:.8rem}
+  .pcount .pbtns{grid-row:2;grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.08rem 0}
+  .pcount .pbtns .pbtn{grid-row:auto;grid-column:auto;width:100%;justify-content:center;min-height:2.5rem;font-size:.82rem}
+  .pcount .bar{grid-row:3;grid-column:1}
+}
 @media (max-width:389px){
   .pcount{font-size:.76rem;padding-left:.48rem}
   .pcount .lb b{font-size:.88rem}
-  .pcount .pbtn{padding:.24rem .42rem;font-size:.76rem}
-  .pcount .pbtn .pb-tx{display:none}
 }
 /* 좁은 폰(390~429px)에서 사진 수 줄이 '…'으로 잘리지 않게 글씨만 살짝 줄인다 */
 @media (max-width:429px){
@@ -313,6 +320,12 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
   z-index:80;background:rgba(25,18,12,.92);color:#fff;font-size:.9rem;font-weight:800;padding:.55rem .9rem;
   border-radius:2rem;max-width:calc(100% - 2rem);text-align:center}
 .printbar{margin:0 .7rem .65rem}
+.print2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.45rem}
+.print2 .bigbtn{width:100%;min-width:0;padding:.7rem .35rem;font-size:.95rem}
+.bigbtn.pdfbtn{background:#B5731A}
+.bigbtn.pdfbtn:active{background:#9C6214}
+.bigbtn:disabled,.pbtn:disabled{opacity:.7}
+.album .atop button:disabled{opacity:.55}
 .printhint{font-size:.76rem;line-height:1.45;color:#7A6349;margin-top:.34rem;word-break:keep-all}
 .printbar .bigbtn{width:100%;flex:1 1 auto}
 @media (min-width:430px){ html{font-size:20.5px} }
@@ -488,7 +501,8 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 .bkcover .bkt{font-size:.9rem;font-weight:900;line-height:1.24;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bkcover .bka{font-size:.64rem;font-weight:900;color:#6B4A1E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bkcover .bkn{font-size:.6rem;font-weight:800;color:#7A6349}
-.bkrow{display:flex;gap:.25rem}
+.bkrow{display:flex;gap:.25rem;flex-wrap:wrap}
+.bkrow .bkpdf{flex:1 1 100%;background:#8A6A2F}
 .bkrow button{flex:1 1 0;min-width:0;background:#5A4632;color:#FFF3DC;border:1px solid #7A6148;border-radius:.55rem;
   padding:.3rem .1rem;font-size:.64rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:2.1rem}
 .bknew{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3.4rem;border-radius:.8rem;
@@ -508,6 +522,14 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 .album .atop .at{flex:1 1 auto;min-width:0;font-size:.9rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .album .atop button{flex:0 0 auto;background:#4C3B2B;color:#FFF6E4;border:1px solid #6A553F;border-radius:2rem;
   padding:.28rem .7rem;font-size:.86rem;font-weight:900;min-height:2.4rem}
+@media (max-width:429px){
+  .album .atop{gap:.2rem;align-items:flex-start}
+  .album .atop .at{font-size:.8rem;white-space:normal;word-break:keep-all;line-height:1.22;max-height:2.5em;overflow:hidden}
+  .album .atop button{padding:.22rem .42rem;min-height:2.2rem;font-size:.8rem}
+}
+@media (max-width:359px){
+  .album .atop .at{font-size:.76rem}
+}
 .album .stage{flex:1 1 auto;min-height:0;position:relative;touch-action:pan-y}
 .album .page{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#FFFDF8;border-radius:.55rem;overflow:hidden;
   box-shadow:0 12px 34px rgba(0,0,0,.5);display:flex;flex-direction:column;
@@ -556,8 +578,104 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 .album .anav .aidx{flex:0 0 auto;font-size:.8rem;font-weight:900;color:#E8D6B8;min-width:4.2rem;text-align:center}
 .album .ahint{font-size:.7rem;color:#C9B694;text-align:center;margin-top:.3rem}
 
-/* ══════════ 인쇄: 나의 한국여행 앨범(책자) ══════════ */
+/* ══════════ 인쇄·PDF: 와글링 여행기록 책자 ══════════
+   🖨️ 앨범 인쇄(인쇄 창)와 📄 PDF 저장이 같은 책자 모양을 함께 쓴다.
+   #printBook은 화면에서 숨겨 두고, PDF를 만들 때만 잠깐 띄워 그대로 그려 담는다. */
 #printBook{display:none}
+#printBook .pb{ position:relative; box-sizing:border-box; width:210mm; min-height:296mm;
+  background:#FFFDF8; page-break-after:always; break-after:page; page-break-inside:avoid; overflow:hidden }
+#printBook .pb:last-child{ page-break-after:auto; break-after:auto }
+
+/* 바인더 타공 안내(일정한 위치): 왼쪽 12mm 중심 · 108mm 간격 3공
+   구멍 중심 y = 94.5 / 148.5 / 202.5mm (A4 297mm 세로 중앙 정렬) */
+#printBook .pb-punch{ position:absolute; left:12mm; top:14mm; bottom:14mm; border-left:.3mm dashed #D8C9AE }
+#printBook .pb-hole{ position:absolute; left:9mm; top:0; width:6mm; height:6mm; box-sizing:border-box;
+  border:.5mm solid #7A6849; border-radius:50%; background:#FFFDF8; z-index:3 }
+#printBook .pb-hole::before,#printBook .pb-hole::after{ content:''; position:absolute; background:#7A6849 }
+#printBook .pb-hole::before{ left:50%; top:-2.2mm; width:.25mm; height:10.4mm; margin-left:-.125mm }
+#printBook .pb-hole::after{ top:50%; left:-2.2mm; height:.25mm; width:10.4mm; margin-top:-.125mm }
+#printBook .pb-hole.h1{ top:91.5mm } #printBook .pb-hole.h2{ top:145.5mm } #printBook .pb-hole.h3{ top:199.5mm }
+#printBook .pb-mark{ position:absolute; left:3.6mm; width:4mm; text-align:center; font-size:5pt; font-weight:700;
+  color:#8A7A5E; letter-spacing:0; z-index:3 }
+#printBook .pb-mark.m1{ top:89.2mm } #printBook .pb-mark.m2{ top:143.2mm } #printBook .pb-mark.m3{ top:197.2mm }
+
+/* 표지 */
+#printBook .pb-cover{ display:flex; align-items:center; justify-content:center; background:#FFF9F0; padding:40mm 32mm 40mm 42mm }
+#printBook .pb-cover-in{ width:100%; text-align:center; border:1.4mm double #C8912B; border-radius:2mm; padding:26mm 16mm 24mm }
+#printBook .pb-kicker{ font-size:8.5pt; letter-spacing:.3em; color:#8A6A3F; font-weight:700 }
+#printBook .pb-ruler{ width:26mm; height:.6mm; background:#C8912B; margin:8mm auto }
+#printBook .pb-title{ font-size:29pt; font-weight:900; color:#123B33; line-height:1.24; letter-spacing:-.01em }
+#printBook .pb-subtitle{ font-size:13pt; color:#5E4B3A; margin-top:4mm; letter-spacing:.04em }
+#printBook .pb-cov-cnt{ font-size:10.5pt; color:#3A2C1F; margin-top:16mm }
+#printBook .pb-author{ font-size:10.5pt; font-weight:900; color:#6B4A1E; margin-top:14mm }
+#printBook .pb-cov-sub{ font-size:10pt; color:#5E4B3A; margin-top:4mm; line-height:1.6 }
+#printBook .pb-cov-note{ font-size:9pt; color:#7A6349; margin-top:3mm; line-height:1.5 }
+#printBook .pb-cov-date{ font-size:9.5pt; color:#8A6A3F; margin-top:6mm }
+#printBook .pb-cov-foot{ font-size:8pt; color:#A08B6C; margin-top:24mm; letter-spacing:.06em }
+
+/* 한 명소 = 한 페이지 */
+#printBook .pb-page{ display:flex; flex-direction:column; padding:16mm 14mm 16mm 30mm }
+#printBook .pb-body{ flex:1 1 auto; display:flex; flex-direction:column; justify-content:center }
+#printBook .pb-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:5mm }
+#printBook .pb-rg{ font-size:8.5pt; font-weight:900; color:#10493B; background:#E6F1EC; border:.3mm solid #C3DDD2;
+  border-radius:10mm; padding:.8mm 4mm }
+#printBook .pb-idx{ font-size:8pt; color:#A08B6C; letter-spacing:.12em }
+#printBook .pb-shot{ width:100%; height:118mm; overflow:hidden; background:#F7EFDD;
+  border:.6mm solid #fff; box-shadow:0 0 0 .3mm #E7D8BC; border-radius:1mm }
+#printBook .pb-shot img{ width:100%; height:100%; object-fit:cover; display:block }
+#printBook .pb-shot.empty{ display:grid; place-items:center; border:.4mm dashed #CBB794; color:#B39D78; font-size:10pt; font-weight:700 }
+/* 여러 장 — 책자 한 페이지 격자 (사진이 페이지 밖으로 넘치지 않게) */
+#printBook .pb-shot.multi{ display:grid; gap:1.2mm; background:transparent; border:0; box-shadow:none; border-radius:0;
+  grid-auto-rows:minmax(0,1fr) }
+#printBook .pb-shot.multi img{ width:100%; height:100%; min-width:0; min-height:0; object-fit:cover; border-radius:.8mm;
+  border:.4mm solid #fff; box-shadow:0 0 0 .2mm #E7D8BC }
+#printBook .pb-shot.multi.n2{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) }
+#printBook .pb-shot.multi.n3{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,2fr) minmax(0,1fr) }
+#printBook .pb-shot.multi.n3 img:first-child{ grid-column:1 / -1 }
+#printBook .pb-shot.multi.n4{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) }
+#printBook .pb-shot.multi.n5{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) }
+#printBook .pb-shot.multi.n5 img:first-child{ grid-row:span 2 }
+#printBook .pb-shot.multi.n6{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) }
+#printBook .pb-name{ font-size:22pt; font-weight:900; color:#1B2A1F; margin-top:7mm; line-height:1.2; letter-spacing:-.01em }
+#printBook .pb-en{ font-size:10.5pt; color:#6B5847; margin-top:1.5mm }
+#printBook .pb-charm{ font-size:10.5pt; line-height:1.7; color:#3A2C1F; margin-top:5mm }
+#printBook .pb-memo{ margin-top:6mm; background:#FFFBF1; border-left:1mm solid #C8912B; padding:4mm 5mm }
+#printBook .pb-memo .k{ font-size:8pt; font-weight:900; color:#8A6A3F; letter-spacing:.06em }
+#printBook .pb-memo .v{ font-size:10.5pt; line-height:1.65; color:#2A1E14; margin-top:1.5mm; white-space:pre-wrap }
+#printBook .pb-memo .lines span{ display:block; height:8mm; border-bottom:.25mm solid #EADCC2 }
+#printBook .pb-page.compact .pb-shot{ height:88mm }
+#printBook .pb-page.compact .pb-charm{ font-size:9.5pt; line-height:1.6; margin-top:3mm }
+#printBook .pb-page.compact .pb-name{ font-size:18pt; margin-top:5mm }
+#printBook .pb-info{ border-top:.3mm solid #E9DAC2; padding-top:4mm; font-size:8.5pt; line-height:1.6;
+  color:#5E4B3A; display:flex; flex-direction:column; gap:1.5mm }
+#printBook .pb-num{ position:absolute; right:14mm; bottom:9mm; font-size:8pt; color:#A08B6C }
+#printBook .pb-end{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6mm; text-align:center }
+#printBook .pb-end .t{ font-size:16pt; font-weight:900; color:#123B33 }
+#printBook .pb-cov-tip{ position:absolute; left:30mm; bottom:12mm; font-size:7.5pt; color:#A08B6C; letter-spacing:.02em }
+#printBook .pb-end .s{ font-size:10pt; color:#6B5847 }
+
+/* 📄 PDF 저장 — 책자 한 장을 화면 위에 띄워 그대로 그림으로 담는다(인쇄 창 없이 .pdf 파일) */
+#printBook.pdf-on{display:block !important;position:fixed;left:0;top:0;width:210mm;background:#FFFDF8;
+  z-index:2147483500;pointer-events:none}
+#printBook.pdf-on .pb{height:297mm;min-height:297mm}
+/* 사진은 object-fit 대신 배경으로 깔아 비율이 눌리지 않게 한다(html2canvas 대비) */
+#printBook .pb-shot .pbi{display:block;width:100%;height:100%;min-width:0;min-height:0;
+  background-size:cover;background-position:center;background-repeat:no-repeat}
+#printBook .pb-shot.multi.n3 > .pbi:first-child{grid-column:1 / -1}
+#printBook .pb-shot.multi.n5 > .pbi:first-child{grid-row:span 2}
+
+/* 📄 PDF 만드는 동안 화면을 덮는 안내 */
+.pdfov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483600;background:#0F2A24;
+  display:grid;place-items:center;padding:1.1rem}
+.pdfov .bx{width:100%;max-width:19rem;background:#FFFDF8;border-radius:1.1rem;padding:1.15rem 1.15rem 1.05rem;
+  text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.34)}
+.pdfov .sp{display:block;width:2.4rem;height:2.4rem;margin:0 auto .7rem;border-radius:50%;
+  border:.26rem solid #EBDCBE;border-top-color:#0F4C42;animation:pdfspin .9s linear infinite}
+@keyframes pdfspin{to{transform:rotate(360deg)}}
+.pdfov .t{font-size:1rem;font-weight:900;color:#0F4C42;word-break:keep-all}
+.pdfov .p{font-size:.9rem;font-weight:800;color:#7A6349;margin-top:.4rem}
+.pdfov .h{font-size:.8rem;color:#8A7358;margin-top:.55rem;line-height:1.5;word-break:keep-all}
+
 @media print{
   @page{ size:A4 portrait; margin:0 }
   html{ font-size:12pt }
@@ -565,78 +683,6 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
   body > *:not(#printBook){ display:none !important }
   #printBook{ display:block !important }
   body,#printBook{ -webkit-print-color-adjust:exact; print-color-adjust:exact }
-
-  #printBook .pb{ position:relative; box-sizing:border-box; width:210mm; min-height:296mm;
-    background:#FFFDF8; page-break-after:always; break-after:page; page-break-inside:avoid; overflow:hidden }
-  #printBook .pb:last-child{ page-break-after:auto; break-after:auto }
-
-  /* 바인더 타공 안내(일정한 위치): 왼쪽 12mm 중심 · 108mm 간격 3공
-     구멍 중심 y = 94.5 / 148.5 / 202.5mm (A4 297mm 세로 중앙 정렬) */
-  .pb-punch{ position:absolute; left:12mm; top:14mm; bottom:14mm; border-left:.3mm dashed #D8C9AE }
-  .pb-hole{ position:absolute; left:9mm; top:0; width:6mm; height:6mm; box-sizing:border-box;
-    border:.5mm solid #7A6849; border-radius:50%; background:#FFFDF8; z-index:3 }
-  .pb-hole::before,.pb-hole::after{ content:''; position:absolute; background:#7A6849 }
-  .pb-hole::before{ left:50%; top:-2.2mm; width:.25mm; height:10.4mm; margin-left:-.125mm }
-  .pb-hole::after{ top:50%; left:-2.2mm; height:.25mm; width:10.4mm; margin-top:-.125mm }
-  .pb-hole.h1{ top:91.5mm } .pb-hole.h2{ top:145.5mm } .pb-hole.h3{ top:199.5mm }
-  .pb-mark{ position:absolute; left:3.6mm; width:4mm; text-align:center; font-size:5pt; font-weight:700;
-    color:#8A7A5E; letter-spacing:0; z-index:3 }
-  .pb-mark.m1{ top:89.2mm } .pb-mark.m2{ top:143.2mm } .pb-mark.m3{ top:197.2mm }
-
-  /* 표지 */
-  .pb-cover{ display:flex; align-items:center; justify-content:center; background:#FFF9F0; padding:40mm 32mm 40mm 42mm }
-  .pb-cover-in{ width:100%; text-align:center; border:1.4mm double #C8912B; border-radius:2mm; padding:26mm 16mm 24mm }
-  .pb-kicker{ font-size:8.5pt; letter-spacing:.3em; color:#8A6A3F; font-weight:700 }
-  .pb-ruler{ width:26mm; height:.6mm; background:#C8912B; margin:8mm auto }
-  .pb-title{ font-size:29pt; font-weight:900; color:#123B33; line-height:1.24; letter-spacing:-.01em }
-  .pb-subtitle{ font-size:13pt; color:#5E4B3A; margin-top:4mm; letter-spacing:.04em }
-  .pb-cov-cnt{ font-size:10.5pt; color:#3A2C1F; margin-top:16mm }
-  .pb-author{ font-size:10.5pt; font-weight:900; color:#6B4A1E; margin-top:14mm }
-  .pb-cov-sub{ font-size:10pt; color:#5E4B3A; margin-top:4mm; line-height:1.6 }
-  .pb-cov-note{ font-size:9pt; color:#7A6349; margin-top:3mm; line-height:1.5 }
-  .pb-cov-date{ font-size:9.5pt; color:#8A6A3F; margin-top:6mm }
-  .pb-cov-foot{ font-size:8pt; color:#A08B6C; margin-top:24mm; letter-spacing:.06em }
-
-  /* 한 명소 = 한 페이지 */
-  .pb-page{ display:flex; flex-direction:column; padding:16mm 14mm 16mm 30mm }
-  .pb-body{ flex:1 1 auto; display:flex; flex-direction:column; justify-content:center }
-  .pb-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:5mm }
-  .pb-rg{ font-size:8.5pt; font-weight:900; color:#10493B; background:#E6F1EC; border:.3mm solid #C3DDD2;
-    border-radius:10mm; padding:.8mm 4mm }
-  .pb-idx{ font-size:8pt; color:#A08B6C; letter-spacing:.12em }
-  .pb-shot{ width:100%; height:118mm; overflow:hidden; background:#F7EFDD;
-    border:.6mm solid #fff; box-shadow:0 0 0 .3mm #E7D8BC; border-radius:1mm }
-  .pb-shot img{ width:100%; height:100%; object-fit:cover; display:block }
-  .pb-shot.empty{ display:grid; place-items:center; border:.4mm dashed #CBB794; color:#B39D78; font-size:10pt; font-weight:700 }
-  /* 여러 장 — 책자 한 페이지 격자 (사진이 페이지 밖으로 넘치지 않게) */
-  .pb-shot.multi{ display:grid; gap:1.2mm; background:transparent; border:0; box-shadow:none; border-radius:0;
-    grid-auto-rows:minmax(0,1fr) }
-  .pb-shot.multi img{ width:100%; height:100%; min-width:0; min-height:0; object-fit:cover; border-radius:.8mm;
-    border:.4mm solid #fff; box-shadow:0 0 0 .2mm #E7D8BC }
-  .pb-shot.multi.n2{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) }
-  .pb-shot.multi.n3{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,2fr) minmax(0,1fr) }
-  .pb-shot.multi.n3 img:first-child{ grid-column:1 / -1 }
-  .pb-shot.multi.n4{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) }
-  .pb-shot.multi.n5{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) }
-  .pb-shot.multi.n5 img:first-child{ grid-row:span 2 }
-  .pb-shot.multi.n6{ grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) }
-  .pb-name{ font-size:22pt; font-weight:900; color:#1B2A1F; margin-top:7mm; line-height:1.2; letter-spacing:-.01em }
-  .pb-en{ font-size:10.5pt; color:#6B5847; margin-top:1.5mm }
-  .pb-charm{ font-size:10.5pt; line-height:1.7; color:#3A2C1F; margin-top:5mm }
-  .pb-memo{ margin-top:6mm; background:#FFFBF1; border-left:1mm solid #C8912B; padding:4mm 5mm }
-  .pb-memo .k{ font-size:8pt; font-weight:900; color:#8A6A3F; letter-spacing:.06em }
-  .pb-memo .v{ font-size:10.5pt; line-height:1.65; color:#2A1E14; margin-top:1.5mm; white-space:pre-wrap }
-  .pb-memo .lines span{ display:block; height:8mm; border-bottom:.25mm solid #EADCC2 }
-  .pb-page.compact .pb-shot{ height:88mm }
-  .pb-page.compact .pb-charm{ font-size:9.5pt; line-height:1.6; margin-top:3mm }
-  .pb-page.compact .pb-name{ font-size:18pt; margin-top:5mm }
-  .pb-info{ border-top:.3mm solid #E9DAC2; padding-top:4mm; font-size:8.5pt; line-height:1.6;
-    color:#5E4B3A; display:flex; flex-direction:column; gap:1.5mm }
-  .pb-num{ position:absolute; right:14mm; bottom:9mm; font-size:8pt; color:#A08B6C }
-  .pb-end{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6mm; text-align:center }
-  .pb-end .t{ font-size:16pt; font-weight:900; color:#123B33 }
-  .pb-cov-tip{ position:absolute; left:30mm; bottom:12mm; font-size:7.5pt; color:#A08B6C; letter-spacing:.02em }
-  .pb-end .s{ font-size:10pt; color:#6B5847 }
 }
 </style>
 </head>
@@ -665,7 +711,7 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
     <div class="pcount" id="photoCount">
       <span class="lb">📷 <span id="pcLbl">내 여행 사진</span> <b id="pcNum">0</b> <span id="pcOf">/ 30곳</span></span>
       <span class="bar" aria-hidden="true"><i id="pcBar"></i></span>
-      <button type="button" class="pbtn" id="printTop">🖨️ <span id="printLbl" class="pb-tx">앨범 인쇄</span></button>
+      <span class="pbtns"><button type="button" class="pbtn" id="printTop">🖨️ <span id="printLbl" class="pb-tx">앨범 인쇄</span></button><button type="button" class="pbtn pdf" id="pdfTop" aria-label="PDF 저장">📄 <span id="pdfLbl" class="pdf-tx">PDF 저장</span></button></span>
     </div>
   </div>
 </header>
@@ -696,7 +742,10 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
         <p class="bk-hint" id="bkHint">인쇄 표지와 폰 앨범 첫 장에 그대로 들어가요. 비워 두면 기본 제목으로 나와요.</p>
       </div>
       <div class="printbar"><button type="button" class="bigbtn" id="albumBtn">📖 <span id="albumLbl">내 앨범 보기</span></button>
-        <button type="button" class="bigbtn" id="printBtn" style="margin-top:.45rem">🖨️ <span id="printLbl2">앨범 인쇄 · PDF 저장</span></button>
+        <div class="print2">
+          <button type="button" class="bigbtn" id="printBtn">🖨️ <span id="printLbl2">앨범 인쇄</span></button>
+          <button type="button" class="bigbtn pdfbtn" id="pdfBtn" aria-label="PDF 저장">📄 <span id="pdfLbl2">PDF 저장</span></button>
+        </div>
         <p class="printhint" id="printHint">사진·메모를 채운 곳으로 여행 책자가 만들어져요. 인쇄 창에서 <b>배경 그래픽</b>을 켜면 색이 그대로 나와요.</p></div>
       <div class="list" id="favList"></div>
     </div>
@@ -708,7 +757,10 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
       <div class="secbar"><h2 id="recTitle">📒 내 여행기록</h2><span class="cnt" id="recCnt">0</span></div>
       <p class="rechint" id="recHint">사진·메모를 남긴 곳과 내가 추가한 곳이 최신순으로 모여요.</p>
       <button type="button" class="addbtn" id="recAddBtn">➕ <span id="recAddLbl">내 여행지 추가</span></button>
-      <div class="printbar" id="recPrintBar"><button type="button" class="bigbtn" id="recPrintBtn">🖨️ <span id="recPrintLbl">내 기록 인쇄</span></button></div>
+      <div class="printbar" id="recPrintBar"><div class="print2">
+        <button type="button" class="bigbtn" id="recPrintBtn">🖨️ <span id="recPrintLbl">내 기록 인쇄</span></button>
+        <button type="button" class="bigbtn pdfbtn" id="recPdfBtn" aria-label="PDF 저장">📄 <span id="recPdfLbl">PDF 저장</span></button>
+      </div></div>
       <div class="list" id="recList"></div>
     </div>
   </section>
@@ -815,6 +867,7 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
     <span class="at" id="albumTitle">📖 내 여행 앨범</span>
     <button type="button" id="albumLang" aria-label="한국어 / English">🌐</button>
     <button type="button" id="albumPrintBtn" aria-label="이 책 인쇄">🖨️</button>
+    <button type="button" id="albumPdfBtn" aria-label="이 책 PDF 저장">📄</button>
     <button type="button" id="albumEditBtn" aria-label="책 꾸미기">✏️</button>
     <button type="button" id="albumClose" aria-label="닫기">✕</button>
   </div>
@@ -856,6 +909,16 @@ body[data-lang="en"] .chip .cn{font-size:.86rem;letter-spacing:-.01em}
 
 <!-- 인쇄용 여행 앨범(책자) — 화면에서는 숨기고 인쇄할 때만 보인다 -->
 <div id="printBook" aria-hidden="true"></div>
+
+<!-- 📄 PDF 만드는 동안 덮는 안내 -->
+<div class="pdfov" id="pdfOverlay" hidden role="dialog" aria-modal="true" aria-label="PDF 만드는 중">
+  <div class="bx">
+    <span class="sp" aria-hidden="true"></span>
+    <p class="t" id="pdfOvTitle">PDF 만드는 중…</p>
+    <p class="p" id="pdfOvPage"></p>
+    <p class="h" id="pdfOvHint">창을 닫지 말고 잠시만 기다려 주세요. 사진이 많으면 조금 걸려요.</p>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -1525,8 +1588,13 @@ var T = {
   photoMax:'사진은 6장까지예요', photoAdded:'사진 {n}장을 넣었어요', photoMaxBtn:'사진 6장 꽉 찼어요',
   shotAdd:'사진 추가', shotCount:'{n}장', plusN:'+{n}장', repBadge:'대표', galHint:'눌러서 크게 보기', galZoom:'눌러서 크게 보기',
   galPrev:'이전 사진', galNext:'다음 사진',
-  printAlbum:'앨범 인쇄', printAlbum2:'앨범 인쇄 · PDF 저장', printAll:'아직 채운 사진이 없어 지금 목록을 인쇄해요.',
-  printHint:'사진·메모를 채운 곳으로 여행 책자가 만들어져요. 인쇄 창에서 <b>배경 그래픽</b>을 켜면 색이 그대로 나와요.',
+  printAlbum:'앨범 인쇄', printAlbum2:'앨범 인쇄', printAll:'아직 채운 사진이 없어 지금 목록을 인쇄해요.',
+  printHint:'사진·메모를 채운 곳으로 여행 책자가 만들어져요. 인쇄 창에서 <b>배경 그래픽</b>을 켜면 색이 그대로 나와요. 📄 PDF 저장은 인쇄 창 없이 .pdf 파일로 바로 받아져요.',
+  pdfSave:'PDF 저장', pdfBusy:'PDF 만드는 중…', pdfBusyBtn:'만드는 중…', pdfPageOf:'{n} / {t}쪽 그리는 중',
+  pdfSaved:'PDF 파일을 저장했어요 · {f}', pdfFail:'PDF를 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.',
+  pdfLibFail:'PDF 도구를 불러오지 못했어요. 인터넷을 확인한 뒤 다시 눌러 주세요. (🖨️ 인쇄는 그대로 쓸 수 있어요.)',
+  pdfAsk:'📄 어떤 기록을 PDF로 만들까요?', pdfAskDesc:'고른 곳만 담아 한 권의 PDF 파일로 만들어 드려요.',
+  pdfMine:'📄 내 기록만 PDF로', pdfAll2:'🗂️ 전체 목록 PDF로', pdfOvHint:'창을 닫지 말고 잠시만 기다려 주세요. 사진이 많으면 조금 걸려요.',
   add:'내 여행지 추가', addTitle:'내 여행지 추가', editTitle:'내 여행지 수정',
   fName:'장소 이름', fNamePh:'예: 성심당 본점', fRegion:'지역', fNewRegion:'새 지역 이름', fNewRegionPh:'예: 군산',
   fNewRegionOpt:'➕ 새 지역 직접 입력', fIntro:'한 줄 소개·메모', fIntroPh:'무엇이 좋았는지, 언제 갈지…',
@@ -1590,8 +1658,13 @@ var T = {
   photoMax:'Up to 6 photos per place', photoAdded:'Added {n} photo(s)', photoMaxBtn:'All 6 photos added',
   shotAdd:'Add photos', shotCount:'{n} photos', plusN:'+{n}', repBadge:'Main', galHint:'Tap to view larger', galZoom:'Tap to view larger',
   galPrev:'Previous photo', galNext:'Next photo',
-  printAlbum:'Print album', printAlbum2:'Print album · PDF', printAll:'No photos yet — printing the current list.',
-  printHint:'Your photo-and-note spots become a travel book. Turn on <b>Background graphics</b> in the print dialog to keep the colours.',
+  printAlbum:'Print album', printAlbum2:'Print album', printAll:'No photos yet — printing the current list.',
+  printHint:'Your photo-and-note spots become a travel book. Turn on <b>Background graphics</b> in the print dialog to keep the colours. 📄 Save PDF downloads a .pdf file straight away, with no print dialog.',
+  pdfSave:'Save PDF', pdfBusy:'Making your PDF…', pdfBusyBtn:'Making…', pdfPageOf:'Drawing {n} of {t}',
+  pdfSaved:'PDF saved · {f}', pdfFail:'Could not make the PDF. Check the internet and tap again.',
+  pdfLibFail:'The PDF tools could not be loaded. Check the internet and try again. (🖨️ Print still works.)',
+  pdfAsk:'📄 Which records shall we save as a PDF?', pdfAskDesc:'Pick what goes in, and we will make one PDF book of it.',
+  pdfMine:'📄 My records only', pdfAll2:'🗂️ The full list', pdfOvHint:'Please keep this window open for a moment. Lots of photos take a little longer.',
   add:'Add a place', addTitle:'Add a place', editTitle:'Edit this place',
   fName:'Place name', fNamePh:'e.g. Sungsimdang main store', fRegion:'Region', fNewRegion:'New region name', fNewRegionPh:'e.g. Gunsan',
   fNewRegionOpt:'➕ Type a new region', fIntro:'One-line intro / note', fIntroPh:'What you liked, when to go…',
@@ -2062,18 +2135,206 @@ function printOneBook(bk){
   if(!list.length){ toast(t('bookEmptyPrint')); return; }
   printList(list, bookInfo(bk));
 }
-function openPrintAsk(){
+function openPrintAsk(mode, btn){
+  printAskMode = (mode === 'pdf') ? 'pdf' : 'print';
+  printAskBtn = btn || null;
   var n = myBookSpots().length, all = allSpots().length;
-  if(!n){ printAlbum('all'); return; }
-  $('#pmTitle').textContent = t('printAsk');
-  $('#pmDesc').textContent = t('printAskDesc');
-  $('#pmMineLb').textContent = t('printMine');
-  $('#pmAllLb').textContent = t('printAll2');
+  if(!n){
+    if(printAskMode === 'pdf') savePdf(allSpots(), bookInfo(books[0]), printAskBtn);
+    else printAlbum('all');
+    return;
+  }
+  var isPdf = printAskMode === 'pdf';
+  $('#pmTitle').textContent = t(isPdf ? 'pdfAsk' : 'printAsk');
+  $('#pmDesc').textContent = t(isPdf ? 'pdfAskDesc' : 'printAskDesc');
+  $('#pmMineLb').textContent = t(isPdf ? 'pdfMine' : 'printMine');
+  $('#pmAllLb').textContent = t(isPdf ? 'pdfAll2' : 'printAll2');
   $('#pmMineN').textContent = tf('shelfCount', {n: n});
   $('#pmAllN').textContent = tf('shelfCount', {n: all});
   $('#pmMine').classList.add('rec');
   $('#pmCancel').textContent = t('close');
   $('#printModal').hidden = false;
+}
+
+/* ══════════ 📄 PDF 저장 — 인쇄 창 없이 .pdf 파일로 바로 받기 ══════════
+   책자(#printBook)를 화면에 잠깐 띄워 A4 한 장씩 그림으로 담고, 그 그림들을 A4 PDF 로 묶는다.
+   글씨는 브라우저가 직접 그리므로 한글이 깨지지 않고, 사진은 배경(cover)으로 깔아 비율이 눌리지 않는다. */
+var PDF_H2C = ['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+               'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'];
+var PDF_JSPDF = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+                 'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+var pdfLibsReady = false, pdfBusy = false, pdfBusyBtn = null, pdfBusyHTML = '';
+var printAskMode = 'print', printAskBtn = null;
+
+/* 라이브러리는 처음 📄를 누를 때만 받아 온다(안 누르면 0바이트) */
+function pdfLoadScript(list, ready, done){
+  var i = 0;
+  (function next(){
+    if(ready()){ done(true); return; }
+    if(i >= list.length){ done(false); return; }
+    var s = document.createElement('script');
+    s.src = list[i++]; s.async = true;
+    s.onload = function(){ if(ready()) done(true); else next(); };
+    s.onerror = function(){ next(); };
+    document.head.appendChild(s);
+  })();
+}
+function ensurePdfLibs(done){
+  if(pdfLibsReady){ done(true); return; }
+  pdfLoadScript(PDF_H2C, function(){ return typeof window.html2canvas === 'function'; }, function(ok1){
+    if(!ok1){ done(false); return; }
+    pdfLoadScript(PDF_JSPDF, function(){ return !!(window.jspdf && window.jspdf.jsPDF); }, function(ok2){
+      pdfLibsReady = !!ok2;
+      done(pdfLibsReady);
+    });
+  });
+}
+function pdfStamp(){
+  var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function pdfFileName(info){
+  var title = (info && info.title) ? String(info.title).trim() : '';
+  if(!title || title === t('bookDefaultTitle')) title = (lang === 'ko' ? '와글링 여행기록' : 'Wagling Travel Log');
+  title = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 50).replace(/ /g, '_');
+  return (title || 'wagling_travel') + '_' + pdfStamp() + '.pdf';
+}
+function pdfOverlay(on, page, total){
+  var ov = $('#pdfOverlay'); if(!ov) return;
+  if(on){
+    $('#pdfOvTitle').textContent = t('pdfBusy');
+    $('#pdfOvHint').textContent = t('pdfOvHint');
+    $('#pdfOvPage').textContent = total ? tf('pdfPageOf', {n: page, t: total}) : '';
+    ov.hidden = false;
+    document.body.style.overflow = 'hidden';
+  } else {
+    ov.hidden = true;
+    document.body.style.overflow = '';
+  }
+}
+function pdfButtonBusy(btn, on){
+  if(!btn) return;
+  if(on){
+    pdfBusyBtn = btn; pdfBusyHTML = btn.innerHTML;
+    btn.disabled = true; btn.classList.add('busy');
+    btn.innerHTML = '⏳ ' + esc(t('pdfBusyBtn'));
+  } else if(btn === pdfBusyBtn){
+    btn.disabled = false; btn.classList.remove('busy');
+    btn.innerHTML = pdfBusyHTML;
+    pdfBusyBtn = null; pdfBusyHTML = '';
+  }
+}
+function pdfClean(){
+  var box = $('#printBook');
+  if(box){
+    box.classList.remove('pdf-on');
+    var pbs = box.querySelectorAll('.pb');
+    for(var i = 0; i < pbs.length; i++) pbs[i].style.display = '';
+  }
+  pdfOverlay(false);
+  pdfBusy = false;
+  if(pdfBusyBtn) pdfButtonBusy(pdfBusyBtn, false);
+}
+/* 사진이 다 그려질 때까지 기다린다(느린 폰·큰 사진 대비 최대 5초) */
+function pdfWaitImages(imgs, done){
+  var left = imgs.length, finished = false;
+  function fin(){ if(finished) return; finished = true; done(); }
+  if(!left){ setTimeout(fin, 30); return; }
+  imgs.forEach(function(im){
+    function one(){ if(--left <= 0) fin(); }
+    if(im.complete && im.naturalWidth) one();
+    else { im.addEventListener('load', one); im.addEventListener('error', one); }
+  });
+  setTimeout(fin, 5000);
+}
+/* html2canvas는 object-fit을 모르므로 사진을 같은 자리의 배경(cover)으로 바꿔 비율을 지킨다 */
+function pdfToBg(imgs){
+  imgs.forEach(function(im){
+    if(!im.parentNode) return;
+    var src = im.getAttribute('src') || im.src || '';
+    var d = document.createElement('div');
+    d.className = 'pbi';
+    if(src) d.style.backgroundImage = 'url("' + src + '")';
+    var cs = window.getComputedStyle(im);
+    if(cs){ d.style.borderRadius = cs.borderRadius; d.style.border = cs.border; d.style.boxShadow = cs.boxShadow; }
+    im.parentNode.replaceChild(d, im);
+  });
+}
+function savePdf(list, info, btn){
+  if(pdfBusy) return;
+  var pages = (list && list.length) ? list : allSpots();
+  info = info || bookInfo(books[0]);
+  pdfBusy = true;
+  if(btn) pdfButtonBusy(btn, true);
+  pdfOverlay(true, 0, 0);
+  ensurePdfLibs(function(ok){
+    if(!ok){ toast(t('pdfLibFail')); pdfClean(); return; }
+    var okBuild = true;
+    try{
+      window.scrollTo(0, 0);
+      buildPrintBook(pages, info);
+      $('#printBook').classList.add('pdf-on');
+    }catch(e){ okBuild = false; }
+    if(!okBuild){ toast(t('pdfFail')); pdfClean(); return; }
+    var box = $('#printBook');
+    var imgs = Array.prototype.slice.call(box.querySelectorAll('.pb-shot img'));
+    pdfWaitImages(imgs, function(){
+      try{ pdfToBg(imgs); }catch(e){}
+      pdfMake(box, info);
+    });
+  });
+}
+function pdfMake(box, info){
+  var JS = window.jspdf.jsPDF;
+  var pbs = Array.prototype.slice.call(box.querySelectorAll('.pb'));
+  var n = pbs.length, i = 0, k;
+  if(!n){ toast(t('pdfFail')); pdfClean(); return; }
+  var scale = n <= 12 ? 2 : (n <= 26 ? 1.6 : 1.3);
+  var pdf = new JS({unit: 'mm', format: 'a4', orientation: 'portrait', compress: true});
+  var name = pdfFileName(info);
+  function fail(){ toast(t('pdfFail')); pdfClean(); }
+  function finish(){
+    pdfClean();
+    try{ pdf.save(name); }catch(e){}
+    toast(tf('pdfSaved', {f: name}));
+  }
+  function step(){
+    if(i >= n){ finish(); return; }
+    for(k = 0; k < n; k++) pbs[k].style.display = (k === i) ? '' : 'none';
+    pdfOverlay(true, i + 1, n);
+    setTimeout(function(){
+      var el = pbs[i];
+      var run = null;
+      try{
+        run = window.html2canvas(el, {
+          scale: scale, backgroundColor: '#FFFDF8', logging: false, useCORS: true,
+          windowWidth: 900, windowHeight: 1200, scrollX: 0, scrollY: 0,
+          width: el.offsetWidth, height: el.offsetHeight
+        });
+      }catch(e){ fail(); return; }
+      run.then(function(cv){
+        try{
+          if(i > 0) pdf.addPage('a4', 'portrait');
+          pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+        }catch(e){ fail(); return; }
+        i++;
+        step();
+      }, function(){ fail(); });
+    }, 20);
+  }
+  step();
+}
+function pdfAlbum(scope, btn){
+  var bk = books[0] || null, info = bookInfo(bk), list;
+  if(scope === 'all') list = allSpots();
+  else if(scope === 'mine') list = myBookSpots();
+  else list = myBookSpots().length ? myBookSpots() : allSpots();
+  savePdf(list, info, btn);
+}
+function pdfOneBook(bk, btn){
+  var list = bookSpots(bk);
+  if(!list.length){ toast(t('bookEmptyPrint')); return; }
+  savePdf(list, bookInfo(bk), btn);
 }
 
 /* ══════════ 내 책장 (여러 권의 여행 책) ══════════ */
@@ -2108,7 +2369,8 @@ function renderShelf(){
       + '<span class="bka">'+(info.author? esc(tf('authorFmt',{a:info.author})) : '')+'</span>'
       + '<span class="bkn">'+tf('shelfCount', {n:list.length})+'</span></span></button>'
       + '<div class="bkrow"><button type="button" data-editbook="'+esc(bk.id)+'">✏️ '+esc(t('bookEdit'))+'</button>'
-      + '<button type="button" data-printbook="'+esc(bk.id)+'">🖨️ '+esc(t('albumPrint'))+'</button></div>'
+      + '<button type="button" data-printbook="'+esc(bk.id)+'">🖨️ '+esc(t('albumPrint'))+'</button>'
+      + '<button type="button" class="bkpdf" data-pdfbook="'+esc(bk.id)+'">📄 '+esc(t('pdfSave'))+'</button></div>'
       + '</div>';
   });
   html += '<button type="button" class="bknew" id="bkNew">➕ <span>'+esc(t('newBook'))+'</span></button>';
@@ -3023,9 +3285,16 @@ function renderHeader(){
   $('#bcSpeakLbl').textContent = t('sayLbl');
   $('#pcLbl').textContent = t('myPhotos');
   $('#pcOf').textContent = tf('pcOfFmt', {n: total});
-  $('#printLbl').textContent = t('printAlbum');
-  $('#printLbl2').textContent = t('printAlbum2');
-  $('#printHint').innerHTML = t('printHint');
+  var pl = $('#printLbl'), pl2 = $('#printLbl2'), ph = $('#printHint'), pdf1 = $('#pdfLbl'), pdf2 = $('#pdfLbl2'), pdf3 = $('#recPdfLbl');
+  if(pl) pl.textContent = t('printAlbum');
+  if(pl2) pl2.textContent = t('printAlbum2');
+  if(pdf1) pdf1.textContent = t('pdfSave');
+  if(pdf2) pdf2.textContent = t('pdfSave');
+  if(pdf3) pdf3.textContent = t('pdfSave');
+  [$('#pdfTop'), $('#pdfBtn'), $('#recPdfBtn'), $('#albumPdfBtn')].forEach(function(b){
+    if(b) b.setAttribute('aria-label', t('pdfSave'));
+  });
+  if(ph) ph.innerHTML = t('printHint');
   $('#addLbl').textContent = t('add');
   $('#recBtnLb').textContent = t('recBtnLb');
   $('#recTitle').textContent = t('recTitle');
@@ -3381,10 +3650,13 @@ document.addEventListener('click', function(ev){
   if(eb){ ev.preventDefault(); openBookEditor(eb.getAttribute('data-editbook')); return; }
   var pbf = closest('[data-printbook]');
   if(pbf){ ev.preventDefault(); var bk0 = findBook(pbf.getAttribute('data-printbook')); if(bk0) printOneBook(bk0); return; }
+  var pdfb = closest('[data-pdfbook]');
+  if(pdfb){ ev.preventDefault(); var bk9 = findBook(pdfb.getAttribute('data-pdfbook')); if(bk9) pdfOneBook(bk9, pdfb); return; }
   var nb = closest('#bkNew');
   if(nb){ ev.preventDefault(); openBookEditor(null); return; }
   var sc = closest('[data-scope]');
-  if(sc){ ev.preventDefault(); var s2 = sc.getAttribute('data-scope'); $('#printModal').hidden = true; printAlbum(s2); return; }
+  if(sc){ ev.preventDefault(); var s2 = sc.getAttribute('data-scope'); $('#printModal').hidden = true;
+    if(printAskMode === 'pdf') pdfAlbum(s2, printAskBtn); else printAlbum(s2); return; }
   var bkrg = closest('[data-bkrg]');
   if(bkrg && bookDraft){ ev.preventDefault(); var rid = bkrg.getAttribute('data-bkrg'); var ix = bookDraft.rgs.indexOf(rid); if(ix >= 0) bookDraft.rgs.splice(ix,1); else bookDraft.rgs.push(rid); renderBookRgs(); return; }
   var bkm = closest('[data-mode]');
@@ -3530,10 +3802,13 @@ function copyShare(p){
   else legacyCopy(full, done, fail);
 }
 $('#shareBtn').addEventListener('click', shareApp);
-$('#printTop').addEventListener('click', openPrintAsk);
+$('#printTop').addEventListener('click', function(){ openPrintAsk('print', this); });
+$('#pdfTop').addEventListener('click', function(){ openPrintAsk('pdf', this); });
 $('#recBtn').addEventListener('click', function(){ if(st.tab === 'mine' && !st.id){ window.scrollTo(0,0); return; } nav({tab:'mine', id:null}); });
 $('#recPrintBtn').addEventListener('click', function(){ printAlbum('mine'); });
-$('#printBtn').addEventListener('click', openPrintAsk);
+$('#recPdfBtn').addEventListener('click', function(){ pdfAlbum('mine', this); });
+$('#printBtn').addEventListener('click', function(){ openPrintAsk('print', this); });
+$('#pdfBtn').addEventListener('click', function(){ openPrintAsk('pdf', this); });
 window.addEventListener('beforeprint', function(){
   if(lastPrint) buildPrintBook(lastPrint.list, lastPrint.info);
   else buildPrintBook(myBookSpots().length ? myBookSpots() : allSpots(), bookInfo(books[0]));
@@ -3583,6 +3858,7 @@ $('#albumPrev').addEventListener('click', function(){ albumGo(-1); });
 $('#albumNext').addEventListener('click', function(){ albumGo(1); });
 $('#albumClose').addEventListener('click', closeAlbum);
 $('#albumPrintBtn').addEventListener('click', function(){ if(albumBook) printOneBook(albumBook); });
+$('#albumPdfBtn').addEventListener('click', function(){ if(albumBook) pdfOneBook(albumBook, this); });
 $('#albumEditBtn').addEventListener('click', function(){ if(albumBook) openBookEditor(albumBook.id); });
 $('#bookSave').addEventListener('click', saveBookDraft);
 $('#bookCancel').addEventListener('click', closeBookEditor);
