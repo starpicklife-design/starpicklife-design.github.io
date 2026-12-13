@@ -2208,7 +2208,7 @@ body{color:#111827}
   var DCOLORS = ['#33304A', '#D93A68', '#F2705B', '#E9A400', '#2E8B78', '#2A6FA8', '#6846C0', '#8B5B3E'];
   var DSIZES = [{ n: '얇게', w: 4 }, { n: '보통', w: 9 }, { n: '굵게', w: 18 }];
   var dCan = null, dCtx = null, dStrokes = [], dCur = null, dColor = DCOLORS[0], dWid = 9, dErase = false;
-  var dRaf = 0;
+  var dRaf = 0, dPointer = null;   /* 한 손가락만 그림 — 손바닥이 닿아도 획이 엉키지 않게 */
 
   function drawPoint(e) {
     var r = dCan.getBoundingClientRect();
@@ -2307,7 +2307,7 @@ body{color:#111827}
     var cl = document.getElementById('drawClear');
     if (cl) cl.addEventListener('click', function () {
       if (!dStrokes.length) { toast('지울 그림이 없어요.'); return; }
-      dStrokes = []; dCur = null; dRedraw(); drawHintOn();
+      dStrokes = []; dCur = null; dPointer = null; dRedraw(); drawHintOn();
       toast('그림을 모두 지웠어요.');
     });
     var sv = document.getElementById('drawSave');
@@ -2315,15 +2315,17 @@ body{color:#111827}
 
     dCan.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button > 0) return;
+      if (dCur) return;                       /* 이미 그리는 중이면 두 번째 손가락은 무시 */
       if (e.cancelable) e.preventDefault();
       try { dCan.setPointerCapture(e.pointerId); } catch (err) {}
+      dPointer = e.pointerId;
       dCur = { c: dColor, w: dWid, e: dErase, pts: [drawPoint(e)] };
       dStrokes.push(dCur);
       drawHintOff();
       dQueue();
     });
     dCan.addEventListener('pointermove', function (e) {
-      if (!dCur) return;
+      if (!dCur || e.pointerId !== dPointer) return;
       if (e.cancelable) e.preventDefault();
       var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || null;
       if (evs && evs.length) {
@@ -2332,13 +2334,14 @@ body{color:#111827}
       dQueue();
     });
     function endStroke(e) {
-      if (!dCur) return;
-      dCur = null;
+      if (!dCur || (e && e.pointerId != null && e.pointerId !== dPointer)) return;
+      dCur = null; dPointer = null;
       try { if (e && e.pointerId != null) dCan.releasePointerCapture(e.pointerId); } catch (err) {}
       dRedraw();
     }
     dCan.addEventListener('pointerup', endStroke);
     dCan.addEventListener('pointercancel', endStroke);
+    dCan.addEventListener('contextmenu', function (e) { if (e.cancelable) e.preventDefault(); });
   }
   function drawHintOn() {
     var h = document.getElementById('drawHint');
@@ -2346,13 +2349,13 @@ body{color:#111827}
   }
   function openDraw() {
     if (!dCtx) buildDrawUI();
-    dStrokes = []; dCur = null; dErase = false; dColor = DCOLORS[0]; dWid = DSIZES[1].w;
+    dStrokes = []; dCur = null; dPointer = null; dErase = false; dColor = DCOLORS[0]; dWid = DSIZES[1].w;
     markDrawPalette(); markDrawSizes(); markDrawEraser();
     drawHintOn();
     dRedraw();
     openLayer('draw');
   }
-  function mineCap() { return 60; }
+  function mineCap() { return 40; }
   function trimMine() {
     var ks = Object.keys(db.mine);
     if (ks.length <= mineCap()) return;
