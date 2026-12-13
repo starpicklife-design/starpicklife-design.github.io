@@ -13,7 +13,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
-<!-- build: 2026-11-28 💎 다이아몬드 성 탈출 다꾸 v4 — 무조건 진하게 또렷
+<!-- build: 2026-12-13 💎 다이아몬드 성 탈출 다꾸 v5 — 부제 삭제 · 손그림 스티커
+     · v5: 머리말 아래 부제 삭제 — 제목만 남김
+     · v5: ✏️ 직접 그려서 스티커 만들기 — 투명 배경 캔버스(색 8·굵기 3·지우개·되돌리기·모두 지우기)로 그리고
+           '스티커로 만들기'를 누르면 투명 PNG로 '내 스티커' 보관함(localStorage)에 저장 + 바로 일기장에 붙임
+     · v5: 내 스티커도 끌어 옮기기·크기·회전·삭제, '이미지로 저장·공유' 카드에 그대로 포함 · 보관함에서 지우기(두 번 눌러 확인)
+     · build: 2026-11-28 💎 다이아몬드 성 탈출 다꾸 v4 — 무조건 진하게 또렷
      · v4: 연한 회색·파스텔 글씨를 진한 차콜(#111827~#1F2937)로, 버튼·카드 테두리 또렷하게, 글씨는 굵게
      · v4: 속지 모눈선은 더 연하게(#F2E7D6) — 글씨가 선보다 훨씬 진하게 돋보이도록
      · build: 2026-11-26 💎 다이아몬드 성 탈출 다꾸 (미미 & 테오) v3 — 스티커 이름표 제거·한 손가락 크기 손잡이
@@ -70,7 +75,6 @@ a{color:inherit}
 .head .badge svg{width:100%;height:100%;display:block}
 .ttlwrap{flex:1 1 auto;min-width:0}
 .head h1{margin:0;font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;font-size:1.1rem;letter-spacing:-.02em;color:#4A3547;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.head .sub{margin:.04rem 0 0;font-size:.7rem;font-weight:800;color:#9478AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;gap:.16rem;flex:0 0 auto}
 .chip{display:inline-flex;align-items:center;gap:.1rem;padding:.3rem .34rem;border-radius:999px;background:#fff;
   border:1px solid var(--line);font-size:.68rem;font-weight:900;color:#6E5670;text-decoration:none;line-height:1;
@@ -259,6 +263,51 @@ a{color:inherit}
   display:flex;align-items:center;justify-content:center;gap:.22rem}
 .sbtn.pri{background:linear-gradient(180deg,#FF9EBB,#EF6E93);color:#fff;box-shadow:0 7px 16px rgba(239,110,147,.28)}
 .sbtn.ghost{background:#fff;border:1px solid var(--line2);color:#6E5670}
+
+/* ── ✏️ 내 스티커 그리기 ── */
+.drawOpen{width:100%;display:flex;align-items:center;justify-content:center;gap:.3rem;margin:.05rem 0 .46rem;
+  padding:.56rem .5rem;border-radius:14px;border:1.5px dashed #E39DBB;background:#FFF3F9;color:#B02E5C;
+  font-size:.84rem;font-weight:900;line-height:1.15;box-shadow:0 3px 9px rgba(217,58,104,.1)}
+.drawOpen:active{transform:scale(.985);background:#FFE7F1}
+.sheet.drawSheet{max-height:92dvh}
+.drawCanvasWrap{position:relative;width:100%;max-width:340px;margin:.08rem auto .3rem}
+.drawCanvas{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:16px;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;border:2px solid var(--line2);
+  background-color:#FFFDFE;
+  background-image:linear-gradient(45deg,#F1E8F1 25%,transparent 25%,transparent 75%,#F1E8F1 75%),
+    linear-gradient(45deg,#F1E8F1 25%,transparent 25%,transparent 75%,#F1E8F1 75%);
+  background-size:18px 18px;background-position:0 0,9px 9px;box-shadow:inset 0 0 0 2px #fff}
+.drawHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:84%;margin:0;font-size:.76rem;font-weight:900;
+  color:#8A7186;pointer-events:none;text-align:center;line-height:1.3;background:rgba(255,255,255,.86);
+  padding:.22rem .5rem;border-radius:999px;border:1px solid #E7D3DE}
+.drawHint.off{display:none}
+.drawColors{display:grid;grid-template-columns:repeat(8,1fr);gap:.22rem;margin:.05rem 0 .5rem}
+.dcol{height:1.72rem;border-radius:11px;border:2px solid #fff;box-shadow:inset 0 0 0 1px rgba(100,70,90,.28),0 2px 5px rgba(170,110,140,.14)}
+.dcol.on{box-shadow:0 0 0 3px rgba(217,58,104,.5),inset 0 0 0 1px rgba(100,70,90,.28)}
+.dcol:active{transform:scale(.94)}
+.drawTools{display:flex;gap:.24rem;margin:.06rem 0 .46rem}
+.dtb{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.14rem;padding:.5rem .06rem;
+  border-radius:12px;background:#fff;border:1px solid var(--line);font-size:.72rem;font-weight:900;color:#4B3547;
+  line-height:1.1;white-space:nowrap;box-shadow:0 2px 6px rgba(170,110,140,.1)}
+.dtb.on{background:#FFE7F1;border-color:var(--pink);color:#B02E5C;box-shadow:0 0 0 2px rgba(217,58,104,.16)}
+.dtb:active{transform:scale(.97)}
+.drawSave{width:100%;padding:.6rem .5rem;border-radius:14px;color:#fff;font-family:"Jua","Gowun Dodum",sans-serif;
+  font-size:1.02rem;line-height:1.15;background:linear-gradient(180deg,#FF9EBB,#E2557F);
+  box-shadow:0 8px 18px rgba(217,58,104,.28);display:flex;align-items:center;justify-content:center;gap:.28rem}
+.drawSave:active{transform:scale(.985)}
+@media (max-height:720px){
+  .drawCanvasWrap{max-width:258px}
+  .sheet.drawSheet .lead{margin:.18rem 0 .32rem}
+  .drawColors{margin:.02rem 0 .38rem}
+}
+.mcell{position:relative;min-width:0}
+.mcell .st{width:100%}
+.mst .sti img{display:block;width:100%;height:100%;object-fit:contain}
+.mdel{position:absolute;top:-5px;right:-5px;min-width:1.3rem;height:1.3rem;padding:0 .1rem;border-radius:999px;
+  background:#fff;color:#B02E5C;border:1.5px solid #E9B7C8;font-size:.62rem;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(170,110,140,.24)}
+.mdel.arm{background:#D93A68;color:#fff;border-color:#D93A68;padding:0 .3rem}
+.mempty{grid-column:1/-1;font-size:.8rem;font-weight:700;color:var(--ink2);text-align:center;line-height:1.5;padding:.7rem .3rem}
 .calhead{display:flex;align-items:center;gap:.3rem;margin:.1rem 0 .3rem}
 .calhead .cm{flex:1 1 auto;text-align:center;font-family:"Jua",sans-serif;font-size:1rem;color:#45313F}
 .calnav{width:1.85rem;height:1.85rem;border-radius:10px;background:#fff;border:1px solid var(--line);color:#8A6480;font-weight:900;line-height:1}
@@ -391,7 +440,6 @@ a{color:inherit}
 }
 @media (max-width:372px){
   .head h1{font-size:1rem;letter-spacing:-.03em}
-  .head .sub{font-size:.66rem}
   .chip.ic{padding:.26rem .3rem;font-size:.92rem}
   .daytxt{font-size:1rem}
   .paper{height:clamp(276px, calc(100dvh - 448px), 452px)}
@@ -422,7 +470,6 @@ body{color:#111827}
 .db-wx{color:#8A4E00}
 .db-place{color:#3B2670;background:#E9E2FF;border:1px solid #CFC0F2}
 .head h1{color:#111827}
-.head .sub{color:#1F2937;font-weight:800}
 .chip{color:#1F2937;border-color:#D2ADBF;background:#fff}
 .dnav,.recbtn{color:#1F2937;border-color:#DCC0CC;background:#fff}
 .daytxt{color:#111827}
@@ -515,7 +562,6 @@ body{color:#111827}
     <div class="badge" id="headBadge" aria-hidden="true"></div>
     <div class="ttlwrap">
       <h1>다이아몬드 성</h1>
-      <p class="sub">미미 &amp; 테오 다꾸</p>
     </div>
     <div class="chips">
       <button type="button" class="chip ic" id="storyBtn" aria-label="이야기 다시 보기">📖</button>
@@ -624,8 +670,34 @@ body{color:#111827}
       <button type="button" class="x" data-close aria-label="스티커 서랍 닫기">✕</button>
     </div>
     <p class="lead">누르면 종이에 붙어요. 손가락으로 끌어 옮기고, 오른쪽 아래 ⤢ 손잡이를 끌면 크기가 바뀌어요.</p>
+    <button type="button" class="drawOpen" id="drawOpen">✏️ 직접 그려서 스티커 만들기</button>
     <div class="sttabs" id="stickerTabs" role="tablist" aria-label="스티커 분류"></div>
     <div class="stgrid" id="stickerList"></div>
+  </div>
+</div>
+
+<!-- ✏️ 내 스티커 그리기 -->
+<div class="sheetWrap" id="lyDraw" hidden>
+  <div class="sheet drawSheet" role="dialog" aria-modal="true" aria-labelledby="tDraw">
+    <div class="sh">
+      <h2 id="tDraw">✏️ 내 스티커 그리기</h2>
+      <button type="button" class="x" data-close aria-label="그리기 닫기">✕</button>
+    </div>
+    <p class="lead">투명한 종이에 그리면 그대로 스티커가 돼요. 머리카락·눈·글씨도 손가락으로!</p>
+    <div class="drawCanvasWrap">
+      <canvas id="drawCanvas" class="drawCanvas" width="512" height="512" aria-label="그림 그리는 판 — 손가락으로 그려 보세요"></canvas>
+      <p class="drawHint" id="drawHint">손가락으로 그려 보세요 ✏️</p>
+    </div>
+    <p class="lead">색</p>
+    <div class="drawColors" id="drawColors" role="group" aria-label="펜 색 고르기"></div>
+    <p class="lead">굵기</p>
+    <div class="sizes" id="drawSizes" role="group" aria-label="펜 굵기 고르기"></div>
+    <div class="drawTools">
+      <button type="button" class="dtb" id="drawEraser" aria-pressed="false">🧽 지우개</button>
+      <button type="button" class="dtb" id="drawUndo">↶ 되돌리기</button>
+      <button type="button" class="dtb" id="drawClear">🗑 모두 지우기</button>
+    </div>
+    <button type="button" class="drawSave" id="drawSave">✂️ 스티커로 만들기</button>
   </div>
 </div>
 
@@ -1004,6 +1076,7 @@ body{color:#111827}
   /* 분류 탭 */
   var STABS = [
     { k: 'all', n: '전체' },
+    { k: 'mine', n: '🖼️ 내 스티커' },
     { k: 'flower', n: '🌸 꽃' },
     { k: 'hamster', n: '🐹 햄스터' },
     { k: 'clovelle', n: '🎤 세희·세영' },
@@ -1055,7 +1128,7 @@ body{color:#111827}
 
   /* ═════════════ 저장소 ═════════════ */
   var LS = 'wagleDiary.v1';
-  var db = { days: {}, photos: {}, lastPaper: 'grid', lastFont: 'gowun', lastColor: '#111827', lastFs: 17 };
+  var db = { days: {}, photos: {}, mine: {}, lastPaper: 'grid', lastFont: 'gowun', lastColor: '#111827', lastFs: 17 };
   var view = todayKey(), work = null, selId = null, cardCanvas = null, cardBlob = null, cardUrl = '';
 
   function loadDB() {
@@ -1066,6 +1139,7 @@ body{color:#111827}
       if (!j || typeof j !== 'object') return;
       db.days = (j.days && typeof j.days === 'object') ? j.days : {};
       db.photos = (j.photos && typeof j.photos === 'object') ? j.photos : {};
+      db.mine = (j.mine && typeof j.mine === 'object') ? j.mine : {};
       db.lastPaper = PAPERS[j.lastPaper] ? j.lastPaper : 'grid';
       db.lastFont = FONTS[j.lastFont] ? j.lastFont : 'gowun';
       db.lastColor = typeof j.lastColor === 'string' ? j.lastColor : '#111827';
@@ -1080,7 +1154,7 @@ body{color:#111827}
     var o = { text: d.text || '', paper: d.paper || 'grid', mood: d.mood || '', font: d.font || 'gowun',
       color: d.color || '#111827', fs: +d.fs || 17, objs: [], chosePaper: !!d.chosePaper, escaped: !!d.escaped };
     (d.objs || []).forEach(function (s) {
-      o.objs.push({ id: s.id, kind: s.kind, key: s.key, pid: s.pid, fx: s.fx, fy: s.fy, s: s.s, r: s.r });
+      o.objs.push({ id: s.id, kind: s.kind, key: s.key, pid: s.pid, mid: s.mid, fx: s.fx, fy: s.fy, s: s.s, r: s.r });
     });
     return o;
   }
@@ -1139,7 +1213,7 @@ body{color:#111827}
   }
 
   /* ═════════════ 팝업 스택 + 폰 뒤로가기 ═════════════ */
-  var LAYERS = { paper: 'lyPaper', sticker: 'lySticker', text: 'lyText', save: 'lySave',
+  var LAYERS = { paper: 'lyPaper', sticker: 'lySticker', text: 'lyText', save: 'lySave', draw: 'lyDraw',
     rec: 'lyRec', install: 'lyInstall', intro: 'lyIntro', escape: 'lyEscape' };
   var stack = [];
   function syncLock() { document.body.classList.toggle('lock', stack.length > 0); }
@@ -1245,10 +1319,14 @@ body{color:#111827}
     var el = document.createElement('div');
     el.className = 'obj' + (selId === o.id ? ' sel' : '');
     el.dataset.id = o.id;
-    var obase = o.kind === 'photo' ? 0.44 : ((STICKERS[o.key] && STICKERS[o.key].base) || 0.215);
+    var obase = o.kind === 'photo' ? 0.44 : (o.kind === 'drawn' ? 0.3 : ((STICKERS[o.key] && STICKERS[o.key].base) || 0.215));
     el.style.setProperty('--base', obase);
     var nm = '';
-    if (o.kind === 'photo') {
+    if (o.kind === 'drawn') {
+      var dsrc = db.mine[o.mid] && db.mine[o.mid].d ? db.mine[o.mid].d : '';
+      el.innerHTML = dsrc ? '<img alt="내가 그린 스티커" src="' + dsrc + '">' : '';
+      nm = '내가 그린 스티커';
+    } else if (o.kind === 'photo') {
       var src = db.photos[o.pid] || '';
       el.innerHTML = '<div class="pol"><img alt="붙인 사진" src="' + src + '"><span class="polcap">오늘의 한 장</span></div>';
       nm = '붙인 사진';
@@ -1290,6 +1368,7 @@ body{color:#111827}
   function objName(o) {
     if (!o) return '스티커';
     if (o.kind === 'photo') return '내 사진';
+    if (o.kind === 'drawn') return '내 그림 스티커';
     var st = STICKERS[o.key];
     return st ? st.n : '스티커';
   }
@@ -1476,6 +1555,24 @@ body{color:#111827}
     saveNow();
     return o.id;
   }
+  /* 내가 직접 그린 스티커(mid)를 일기장에 붙인다 */
+  function addDrawnObject(mid) {
+    if (!db.mine[mid]) return null;
+    var n = (work.objs || []).length;
+    var o = {
+      id: newId(), kind: 'drawn', mid: mid,
+      fx: [0.24, 0.5, 0.76][n % 3] + (Math.random() * 0.04 - 0.02),
+      fy: clamp([0.58, 0.7, 0.62][n % 3] + Math.floor(n / 3) * 0.09 + (Math.random() * 0.04 - 0.02), 0.3, 0.86),
+      s: 1, r: -10 + Math.round(Math.random() * 20)
+    };
+    work.objs.push(o);
+    selId = o.id;
+    renderObjs();
+    renderQuest();
+    applyObj(o, elOf(o.id));
+    saveNow();
+    return o.id;
+  }
   function addPhotoObject(dataUrl) {
     (work.objs || []).forEach(function (o) { if (o.kind === 'photo' && o.pid) delete db.photos[o.pid]; });
     work.objs = work.objs.filter(function (o) { return o.kind !== 'photo'; });
@@ -1490,7 +1587,7 @@ body{color:#111827}
 
   /* ═════════════ 💎 탈출 열쇠 게이지 ═════════════ */
   function stickerCount() {
-    return (work.objs || []).filter(function (o) { return o.kind === 'sticker'; }).length;
+    return (work.objs || []).filter(function (o) { return o.kind === 'sticker' || o.kind === 'drawn'; }).length;
   }
   function questState() {
     return [
@@ -1729,7 +1826,7 @@ body{color:#111827}
         b.dataset.cat = t.k;
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', stCat === t.k ? 'true' : 'false');
-        b.textContent = t.n + ' ' + catList(t.k).length;
+        b.textContent = t.n + ' ' + ((t.k === 'mine') ? Object.keys(db.mine).length : catList(t.k).length);
         b.addEventListener('click', function () {
           stCat = t.k; build_sticker_grid(); buildStickerSheet();
           var on = tabs.querySelector('.stab.on');
@@ -1743,6 +1840,7 @@ body{color:#111827}
   function build_sticker_grid() {
     var box = $('#stickerList');
     box.innerHTML = '';
+    if (stCat === 'mine') { build_mine_grid(box); return; }
     catList(stCat).forEach(function (k) {
       var st = STICKERS[k];
       if (!st) return;
@@ -1759,6 +1857,73 @@ body{color:#111827}
       });
       box.appendChild(b);
     });
+  }
+
+  /* ── 내가 그린 스티커 보관함 ── */
+  function build_mine_grid(box) {
+    var ids = Object.keys(db.mine).sort(function (a, b) {
+      return (db.mine[b].at || 0) - (db.mine[a].at || 0);
+    });
+    if (!ids.length) {
+      box.innerHTML = '<p class="mempty">아직 내가 그린 스티커가 없어요.<br>위의 ✏️ 버튼으로 그려 보세요.</p>';
+      return;
+    }
+    ids.forEach(function (mid) {
+      var rec = db.mine[mid];
+      if (!rec || !rec.d) return;
+      var cell = document.createElement('div');
+      cell.className = 'mcell';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'st mst';
+      b.innerHTML = '<span class="sti"><img alt="내가 그린 스티커" src="' + rec.d + '"></span>';
+      b.setAttribute('aria-label', '내가 그린 스티커 붙이기');
+      b.addEventListener('click', function () {
+        addDrawnObject(mid);
+        closeTop();
+        toast('내 스티커를 붙였어요. 끌어서 옮기고 ⤢ 손잡이로 크기를 맞춰 보세요.');
+      });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'mdel'; del.textContent = '✕';
+      del.setAttribute('aria-label', '이 스티커 지우기');
+      del.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        deleteMine(mid, del);
+      });
+      cell.appendChild(b);
+      cell.appendChild(del);
+      box.appendChild(cell);
+    });
+  }
+  var delArmId = '', delArmAt = 0;
+  function deleteMine(mid, btn) {
+    if (!db.mine[mid]) { buildStickerSheet(); return; }
+    if (delArmId !== mid || Date.now() - delArmAt > 2600) {
+      delArmId = mid; delArmAt = Date.now();
+      if (btn) { btn.classList.add('arm'); btn.textContent = '정말?'; }
+      toast('한 번 더 누르면 보관함과 일기장에서 지워져요.');
+      setTimeout(function () {
+        if (delArmId === mid && Date.now() - delArmAt >= 2500) {
+          delArmId = '';
+          var b2 = document.querySelector('#stickerList .mdel.arm');
+          if (b2) { b2.classList.remove('arm'); b2.textContent = '✕'; }
+        }
+      }, 2600);
+      return;
+    }
+    delArmId = '';
+    delete db.mine[mid];
+    var used = function (o) { return !(o.kind === 'drawn' && o.mid === mid); };
+    if (work && work.objs) work.objs = work.objs.filter(used);
+    Object.keys(db.days).forEach(function (k) {
+      var d = db.days[k];
+      if (d && d.objs) d.objs = d.objs.filter(used);
+    });
+    selId = null;
+    renderObjs();
+    renderQuest();
+    saveNow();
+    buildStickerSheet();
+    toast('내 스티커를 지웠어요.');
   }
 
   /* ═════════════ 사진 ═════════════ */
@@ -1934,7 +2099,9 @@ body{color:#111827}
       }
 
       var jobs = (work.objs || []).map(function (o) {
-        var src = o.kind === 'photo' ? (db.photos[o.pid] || '') : svgUri(STICKERS[o.key] ? STICKERS[o.key].svg : STICKERS.star.svg);
+        var src = o.kind === 'photo' ? (db.photos[o.pid] || '')
+          : (o.kind === 'drawn' ? ((db.mine[o.mid] && db.mine[o.mid].d) || '')
+            : svgUri(STICKERS[o.key] ? STICKERS[o.key].svg : STICKERS.star.svg));
         if (!src) return Promise.resolve(null);
         return loadImg(src).then(function (im) { return { o: o, im: im }; }, function () { return null; });
       });
@@ -1943,7 +2110,7 @@ body{color:#111827}
           if (!it) return;
           var o = it.o, im = it.im;
           var cx2 = o.fx * OUTW, cy2 = o.fy * outH;
-          var oBase = o.kind === 'photo' ? 0.44 : ((STICKERS[o.key] && STICKERS[o.key].base) || 0.215);
+          var oBase = o.kind === 'photo' ? 0.44 : (o.kind === 'drawn' ? 0.3 : ((STICKERS[o.key] && STICKERS[o.key].base) || 0.215));
           var baseW = oBase * OUTW * o.s;
           g.save();
           g.translate(cx2, cy2);
@@ -2034,6 +2201,207 @@ body{color:#111827}
     }
     downloadPng();
     toast('이 기기에서는 공유 창이 안 열려 이미지로 저장했어요.');
+  }
+
+  /* ═════════════ ✏️ 내 스티커 직접 그리기 ═════════════ */
+  var DW = 512;
+  var DCOLORS = ['#33304A', '#D93A68', '#F2705B', '#E9A400', '#2E8B78', '#2A6FA8', '#6846C0', '#8B5B3E'];
+  var DSIZES = [{ n: '얇게', w: 4 }, { n: '보통', w: 9 }, { n: '굵게', w: 18 }];
+  var dCan = null, dCtx = null, dStrokes = [], dCur = null, dColor = DCOLORS[0], dWid = 9, dErase = false;
+  var dRaf = 0;
+
+  function drawPoint(e) {
+    var r = dCan.getBoundingClientRect();
+    var w = r.width || 1, h = r.height || 1;
+    return { x: clamp((e.clientX - r.left) / w, 0, 1) * DW, y: clamp((e.clientY - r.top) / h, 0, 1) * DW };
+  }
+  function paintStroke(g, s) {
+    if (!s || !s.pts || !s.pts.length) return;
+    g.save();
+    g.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    g.strokeStyle = s.c; g.fillStyle = s.c;
+    g.lineWidth = s.w; g.lineCap = 'round'; g.lineJoin = 'round';
+    var p = s.pts;
+    if (p.length === 1) {
+      g.beginPath(); g.arc(p[0].x, p[0].y, s.w / 2, 0, Math.PI * 2); g.fill();
+    } else {
+      g.beginPath();
+      g.moveTo(p[0].x, p[0].y);
+      for (var i = 1; i < p.length - 1; i++) {
+        g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+      }
+      g.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function dRedraw() {
+    if (!dCtx) return;
+    dCtx.clearRect(0, 0, DW, DW);
+    for (var i = 0; i < dStrokes.length; i++) paintStroke(dCtx, dStrokes[i]);
+  }
+  function dQueue() {
+    if (dRaf) return;
+    dRaf = requestAnimationFrame(function () { dRaf = 0; dRedraw(); });
+  }
+  function drawHintOff() {
+    var h = document.getElementById('drawHint');
+    if (h) h.classList.add('off');
+  }
+  function markDrawPalette() {
+    Array.prototype.forEach.call(document.querySelectorAll('#drawColors .dcol'), function (b) {
+      b.classList.toggle('on', b.dataset.c === dColor && !dErase);
+    });
+  }
+  function markDrawSizes() {
+    Array.prototype.forEach.call(document.querySelectorAll('#drawSizes .pill'), function (b) {
+      b.classList.toggle('on', +b.dataset.w === dWid);
+    });
+  }
+  function markDrawEraser() {
+    var e = document.getElementById('drawEraser');
+    if (!e) return;
+    e.classList.toggle('on', dErase);
+    e.setAttribute('aria-pressed', dErase ? 'true' : 'false');
+  }
+  function buildDrawUI() {
+    dCan = document.getElementById('drawCanvas');
+    if (!dCan) return;
+    dCtx = dCan.getContext('2d');
+    var box = document.getElementById('drawColors');
+    if (box) {
+      box.innerHTML = '';
+      DCOLORS.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'dcol'; b.dataset.c = c;
+        b.style.background = c;
+        b.setAttribute('aria-label', '펜 색 ' + c);
+        b.addEventListener('click', function () {
+          dColor = c; dErase = false; markDrawPalette(); markDrawEraser();
+        });
+        box.appendChild(b);
+      });
+    }
+    var sz = document.getElementById('drawSizes');
+    if (sz) {
+      sz.innerHTML = '';
+      DSIZES.forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pill'; b.dataset.w = p.w; b.textContent = p.n;
+        b.addEventListener('click', function () { dWid = p.w; markDrawSizes(); });
+        sz.appendChild(b);
+      });
+    }
+    var er = document.getElementById('drawEraser');
+    if (er) er.addEventListener('click', function () {
+      dErase = !dErase; markDrawEraser(); markDrawPalette();
+      toast(dErase ? '지우개 — 지우고 싶은 부분을 문질러 보세요.' : '다시 펜으로 그려요.');
+    });
+    var un = document.getElementById('drawUndo');
+    if (un) un.addEventListener('click', function () {
+      if (!dStrokes.length) { toast('되돌릴 그림이 없어요.'); return; }
+      dStrokes.pop();
+      if (!dStrokes.length) drawHintOn();
+      dRedraw();
+    });
+    var cl = document.getElementById('drawClear');
+    if (cl) cl.addEventListener('click', function () {
+      if (!dStrokes.length) { toast('지울 그림이 없어요.'); return; }
+      dStrokes = []; dCur = null; dRedraw(); drawHintOn();
+      toast('그림을 모두 지웠어요.');
+    });
+    var sv = document.getElementById('drawSave');
+    if (sv) sv.addEventListener('click', saveDrawn);
+
+    dCan.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button > 0) return;
+      if (e.cancelable) e.preventDefault();
+      try { dCan.setPointerCapture(e.pointerId); } catch (err) {}
+      dCur = { c: dColor, w: dWid, e: dErase, pts: [drawPoint(e)] };
+      dStrokes.push(dCur);
+      drawHintOff();
+      dQueue();
+    });
+    dCan.addEventListener('pointermove', function (e) {
+      if (!dCur) return;
+      if (e.cancelable) e.preventDefault();
+      var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || null;
+      if (evs && evs.length) {
+        for (var i = 0; i < evs.length; i++) dCur.pts.push(drawPoint(evs[i]));
+      } else dCur.pts.push(drawPoint(e));
+      dQueue();
+    });
+    function endStroke(e) {
+      if (!dCur) return;
+      dCur = null;
+      try { if (e && e.pointerId != null) dCan.releasePointerCapture(e.pointerId); } catch (err) {}
+      dRedraw();
+    }
+    dCan.addEventListener('pointerup', endStroke);
+    dCan.addEventListener('pointercancel', endStroke);
+  }
+  function drawHintOn() {
+    var h = document.getElementById('drawHint');
+    if (h) h.classList.remove('off');
+  }
+  function openDraw() {
+    if (!dCtx) buildDrawUI();
+    dStrokes = []; dCur = null; dErase = false; dColor = DCOLORS[0]; dWid = DSIZES[1].w;
+    markDrawPalette(); markDrawSizes(); markDrawEraser();
+    drawHintOn();
+    dRedraw();
+    openLayer('draw');
+  }
+  function mineCap() { return 60; }
+  function trimMine() {
+    var ks = Object.keys(db.mine);
+    if (ks.length <= mineCap()) return;
+    var used = {};
+    (work && work.objs ? work.objs : []).forEach(function (o) { if (o.kind === 'drawn') used[o.mid] = 1; });
+    Object.keys(db.days).forEach(function (k) {
+      ((db.days[k] || {}).objs || []).forEach(function (o) { if (o.kind === 'drawn') used[o.mid] = 1; });
+    });
+    ks.sort(function (a, b) { return (db.mine[a].at || 0) - (db.mine[b].at || 0); });
+    for (var i = 0; i < ks.length && Object.keys(db.mine).length > mineCap(); i++) {
+      if (!used[ks[i]]) delete db.mine[ks[i]];
+    }
+  }
+  function saveDrawn() {
+    if (!dCtx) return;
+    var drawn = dStrokes.some(function (s) { return !s.e && s.pts && s.pts.length; });
+    if (!drawn) { toast('먼저 그림을 그려 주세요 ✏️'); return; }
+    var im;
+    try { im = dCtx.getImageData(0, 0, DW, DW); } catch (e) { im = null; }
+    if (!im) { toast('그림을 읽지 못했어요. 다시 해 보세요.'); return; }
+    var px = im.data, x1 = DW, y1 = DW, x2 = -1, y2 = -1;
+    for (var y = 0; y < DW; y++) {
+      var row = y * DW * 4;
+      for (var x = 0; x < DW; x++) {
+        if (px[row + x * 4 + 3] > 8) {
+          if (x < x1) x1 = x; if (x > x2) x2 = x;
+          if (y < y1) y1 = y; if (y > y2) y2 = y;
+        }
+      }
+    }
+    if (x2 < 0) { toast('그린 그림이 없어요. 손가락으로 그려 보세요 ✏️'); return; }
+    var bw = x2 - x1 + 1, bh = y2 - y1 + 1, side = Math.max(bw, bh);
+    var S = Math.min(3, 492 / side);
+    var out = document.createElement('canvas');
+    out.width = DW; out.height = DW;
+    var g = out.getContext('2d');
+    g.setTransform(S, 0, 0, S, (DW - bw * S) / 2 - x1 * S, (DW - bh * S) / 2 - y1 * S);
+    dStrokes.forEach(function (s) { paintStroke(g, s); });
+    var data = '';
+    try { data = out.toDataURL('image/png'); } catch (e) {}
+    if (!data) { toast('스티커로 만들지 못했어요. 다시 해 보세요.'); return; }
+    var mid = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    db.mine[mid] = { d: data, at: Date.now() };
+    trimMine();
+    addDrawnObject(mid);
+    buildStickerSheet();
+    toast('내 스티커를 만들었어요! 일기장에 붙였어요 ✏️');
+    closeTop();
+    setTimeout(function () { if (isOpen('sticker')) closeTop(); }, 430);
   }
 
   /* ═════════════ 기록(달력·목록) ═════════════ */
@@ -2268,6 +2636,7 @@ body{color:#111827}
 
   $('#paperBtn').addEventListener('click', function () { markPaper(); openLayer('paper'); });
   $('#stickerBtn').addEventListener('click', function () { openLayer('sticker'); });
+  $('#drawOpen').addEventListener('click', openDraw);
   $('#textBtn').addEventListener('click', function () { markPills(); openLayer('text'); });
   $('#photoBtn').addEventListener('click', function () { $('#photoInput').click(); });
   $('#photoInput').addEventListener('change', function (e) {
@@ -2413,6 +2782,7 @@ body{color:#111827}
   buildQuest();
   buildPaperSheet();
   buildStickerSheet();
+  buildDrawUI();
   buildTextSheet();
   renderQuest();
   syncInstallBtn();
@@ -2449,6 +2819,9 @@ body{color:#111827}
       };
     },
     add: addSticker,
+    addDrawn: addDrawnObject,
+    mineIds: function () { return Object.keys(db.mine); },
+    mineCount: function () { return Object.keys(db.mine).length; },
     keys: function () { return SORDER.slice(); },
     svgOf: function (k) { return STICKERS[k] ? STICKERS[k].svg : ''; },
     nameOf: function (k) { return STICKERS[k] ? STICKERS[k].n : ''; },
