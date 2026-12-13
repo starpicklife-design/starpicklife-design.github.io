@@ -8,6 +8,7 @@
      · 📷 사진 찍어 옷 넣기 — 카메라가 열리고, 찍은 사진을 줄여(긴 변 900px·JPEG 0.82) 이 폰의 IndexedDB에 저장
      · 이름을 비워도 ‘상의 1’처럼 자동 이름으로 바로 저장 · 종류(상의·하의·외투·원피스·모자·가방·신발·액세서리·기타)·계절·보관 위치·상태를 큰 단추로 고르기
      · 🖼️ 사진 격자 / 📋 목록 보기 · 종류·계절·세탁 필요·검색으로 찾기 · 상태 원터치 · 지우면 5초 되돌리기
+     · 🗓️ 산 날짜(구매일) — 옷마다 선택 입력, 크게 보기에서 ‘산 지 며칠·몇 달’까지 보여 줌 (없는 옛 기록도 그대로)
      · 🖨️ A4 인쇄 / PDF 저장 · 폰 뒤로가기 · 📲 설치 · 📤 공유 · 날짜·요일·날씨(김해 기본, Open-Meteo)
      · 기록·사진은 이 기기에만 저장되고 광고가 없어요. -->
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -258,6 +259,15 @@ html.big .card .meta{font-size:.74rem}
 .fld .hint{margin:.24rem 0 0;font-size:.69rem;font-weight:700;color:var(--ink2);line-height:1.4}
 .fld .hint b{color:var(--plum2)}
 
+/* 날짜 고르기 (산 날짜) */
+.datepick{display:flex;gap:.4rem;align-items:stretch}
+.datepick .inp{flex:1 1 auto;min-width:0}
+.datepick .quick{flex:0 0 auto;min-height:2.7rem;padding:0 .64rem;border:1.5px solid var(--plumline);
+  border-radius:.8rem;background:#FFFDFB;color:var(--plum2);font-size:.84rem;font-weight:900;
+  letter-spacing:-.02em;white-space:nowrap}
+.datepick .quick:active{transform:translateY(1px);background:var(--plumbg)}
+@media (max-width:359px){ .datepick .quick{font-size:.78rem;padding:0 .5rem} }
+
 /* 고르기 칩 (서식) */
 .pickchips{display:flex;flex-wrap:wrap;gap:.36rem}
 .pickchips button{min-height:2.72rem;padding:.3rem .62rem;border-radius:.7rem;border:1.5px solid var(--plumline);
@@ -306,6 +316,12 @@ html.big .card .meta{font-size:.74rem}
 .dinfo .cell{flex:1 1 7.5rem;background:#FFFDFB;border:1.5px solid var(--line);border-radius:.8rem;padding:.44rem .58rem}
 .dinfo .k{display:block;font-size:.66rem;font-weight:800;color:var(--ink2)}
 .dinfo .v{display:block;font-size:.9rem;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.dinfo .v small{display:block;margin-top:.06rem;font-size:.66rem;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
+@media (max-width:359px){
+  .dinfo .cell{flex:1 1 6.6rem;padding:.4rem .5rem}
+  .dinfo .v{font-size:.85rem}
+  .dinfo .v small{font-size:.62rem}
+}
 .dstat{background:#FFFDFB;border:1.5px solid var(--line);border-radius:.9rem;padding:.55rem .62rem;margin:0 0 .6rem}
 .dstat .lb{display:block;font-size:.68rem;font-weight:900;color:var(--plum2);margin-bottom:.3rem}
 .dstat .row{display:flex;flex-wrap:wrap;gap:.32rem}
@@ -540,6 +556,15 @@ html.big .card .meta{font-size:.74rem}
     </div>
 
     <div class="fld">
+      <label for="edBought">산 날짜 <span class="opt">안 써도 돼요</span></label>
+      <div class="datepick">
+        <input class="inp" id="edBought" type="date" aria-describedby="edBoughtHint" />
+        <button type="button" class="quick" id="edBoughtToday">오늘</button>
+      </div>
+      <p class="hint" id="edBoughtHint">그 옷을 산 날을 적어 두면 크게 보기에서 <b>산 지 얼마나 됐는지</b>도 함께 보여 드려요.</p>
+    </div>
+
+    <div class="fld">
       <span class="flabel">보관 위치</span>
       <div class="pickchips" id="edPlaces" role="group" aria-label="보관 위치 고르기"></div>
       <p class="hint">우리 집에 맞는 자리를 직접 만들 수도 있어요.</p>
@@ -574,6 +599,7 @@ html.big .card .meta{font-size:.74rem}
     <div class="dbadges" id="dtBadges"></div>
     <div class="dinfo">
       <div class="cell"><span class="k">보관 위치</span><span class="v" id="dtPlace">—</span></div>
+      <div class="cell" id="dtBoughtCell" hidden><span class="k">산 날짜</span><span class="v" id="dtBought">—</span></div>
       <div class="cell"><span class="k">이 폰에 넣은 날</span><span class="v" id="dtDate">—</span></div>
     </div>
     <div class="dstat">
@@ -694,7 +720,7 @@ html.big .card .meta{font-size:.74rem}
   var fType='all', fSeason='all', fPlace='all', washOnly=false, q='';
   var view = 'grid';
   var detailId = null, fullUrl = null;
-  var form = { id: null, type: '상의', season: '사계절', place: 'p_room', status: '깔끔' };
+  var form = { id: null, type: '상의', season: '사계절', place: 'p_room', status: '깔끔', bought: '' };
   var pendingPhoto = null, pendingRemove = false, saving = false, bigMode = false;
   var db = null, dbOK = false, dataReady = false, memWarned = false;
 
@@ -795,6 +821,7 @@ html.big .card .meta{font-size:.74rem}
       place: String(it.place || 'p_etc'),
       status: isStatus(it.status) ? it.status : '깔끔',
       memo: String(it.memo || ''),
+      bought: isDateStr(it.bought) ? String(it.bought) : '',   /* 산 날짜 — 예전 기록에는 없어도 됩니다 */
       thumb: typeof it.thumb === 'string' ? it.thumb : '',
       photoKey: typeof it.photoKey === 'string' ? it.photoKey : '',
       created: Number(it.created) || Date.now(),
@@ -997,6 +1024,46 @@ html.big .card .meta{font-size:.74rem}
   function dateText(ts){
     var d = new Date(Number(ts) || Date.now());
     return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  /* ── 산 날짜(구매일) ─────────────────────── */
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function isDateStr(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s == null ? '' : s)); }
+  function dateParts(s){
+    if (!isDateStr(s)) return null;
+    var p = String(s).split('-');
+    var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+    if (!(y > 1900 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    var t = new Date(y, m - 1, d);
+    if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return null;
+    return { y: y, m: m, d: d };
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  function boughtText(s){
+    var p = dateParts(s);
+    return p ? p.y + '년 ' + p.m + '월 ' + p.d + '일' : '';
+  }
+  function daysSince(s){
+    var p = dateParts(s);
+    if (!p) return null;
+    var now = new Date();
+    var from = new Date(p.y, p.m - 1, p.d).getTime();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.round((today - from) / 86400000);
+  }
+  function sinceText(s){
+    var n = daysSince(s);
+    if (n === null || n < 0) return '';
+    if (n === 0) return '오늘 산 옷';
+    if (n === 1) return '산 지 하루';
+    if (n < 31) return '산 지 ' + n + '일';
+    var months = Math.floor(n / 30.44);
+    if (months < 12) return '산 지 ' + Math.max(1, months) + '개월';
+    var years = Math.floor(months / 12), rest = months % 12;
+    return '산 지 ' + years + '년' + (rest ? ' ' + rest + '개월' : '');
   }
 
   /* ── 그리기 ─────────────────────────────── */
@@ -1265,10 +1332,11 @@ html.big .card .meta{font-size:.74rem}
     if (nm) $('#edNameHint').innerHTML = '이 이름으로 저장해요.';
   }
   function resetForm(){
-    form = { id: null, type: '상의', season: '사계절', place: S.places[0] ? S.places[0].id : 'p_room', status: '깔끔' };
+    form = { id: null, type: '상의', season: '사계절', place: S.places[0] ? S.places[0].id : 'p_room', status: '깔끔', bought: '' };
     pendingPhoto = null; pendingRemove = false;
     $('#edName').value = '';
     $('#edMemo').value = '';
+    $('#edBought').value = '';
     $('#edTitle').textContent = '옷 넣기';
     $('#edSave').textContent = '바로 저장';
   }
@@ -1281,10 +1349,11 @@ html.big .card .meta{font-size:.74rem}
   function openEdit(id){
     var it = findItem(id);
     if (!it) return;
-    form = { id: it.id, type: it.type, season: it.season, place: it.place, status: it.status };
+    form = { id: it.id, type: it.type, season: it.season, place: it.place, status: it.status, bought: it.bought || '' };
     pendingPhoto = null; pendingRemove = false;
     $('#edName').value = it.name;
     $('#edMemo').value = it.memo;
+    $('#edBought').value = isDateStr(it.bought) ? it.bought : '';
     $('#edTitle').textContent = '옷 고치기';
     $('#edSave').textContent = '고친 대로 저장';
     paintShot(); paintPickChips();
@@ -1323,12 +1392,15 @@ html.big .card .meta{font-size:.74rem}
     var isNew = !it;
     if (isNew) {
       it = { id: uid('i'), name: name, type: type, season: form.season, place: form.place,
-             status: form.status, memo: '', thumb: '', photoKey: '', created: Date.now(), updated: Date.now() };
+             status: form.status, memo: '', bought: '', thumb: '', photoKey: '',
+             created: Date.now(), updated: Date.now() };
     }
     it.name = name; it.type = type; it.season = form.season;
     it.place = placeOf(form.place) ? form.place : 'p_etc';
     it.status = form.status;
     it.memo = $('#edMemo').value.trim();
+    var boughtVal = $('#edBought').value || '';
+    it.bought = dateParts(boughtVal) ? boughtVal : '';   /* 비우면 산 날짜 없는 옷으로 저장 */
     it.updated = Date.now();
 
     try {
@@ -1407,6 +1479,15 @@ html.big .card .meta{font-size:.74rem}
     $('#dtBadges').innerHTML = badge;
     $('#dtPlace').textContent = placeEmoji(it.place) + ' ' + placeName(it.place);
     $('#dtDate').textContent = dateText(it.created);
+    var boughtCell = $('#dtBoughtCell'), boughtTxt = boughtText(it.bought);
+    if (boughtTxt) {
+      var since = sinceText(it.bought);
+      boughtCell.hidden = false;
+      $('#dtBought').innerHTML = esc(boughtTxt) + (since ? '<small>' + esc(since) + '</small>' : '');
+    } else {
+      boughtCell.hidden = true;
+      $('#dtBought').textContent = '—';
+    }
     var row = '';
     STATUSES.forEach(function(s){
       row += '<button type="button" class="st-' + s.cls + '" data-status="' + esc(s.k) + '" aria-pressed="' +
@@ -1832,6 +1913,9 @@ html.big .card .meta{font-size:.74rem}
       toast('사진을 뺄게요. 저장하면 사진 없이 남아요.', null, null, 2600);
     });
     $('#edName').addEventListener('input', paintPickChips);
+    $('#edBoughtToday').addEventListener('click', function(){
+      $('#edBought').value = todayStr();
+    });
     $('#edTypes').addEventListener('click', function(e){
       var b = e.target.closest('[data-type]');
       if (!b) return;
@@ -1997,6 +2081,7 @@ html.big .card .meta{font-size:.74rem}
         dbOK: dbOK, count: S.items.length, items: S.items.map(function(it){
           return { id: it.id, name: it.name, type: it.type, season: it.season,
                    place: placeName(it.place), status: it.status, memo: it.memo,
+                   bought: it.bought || '', boughtText: boughtText(it.bought), sinceText: sinceText(it.bought),
                    thumb: !!it.thumb, photoKey: it.photoKey };
         }),
         places: S.places, fType: fType, fSeason: fSeason, fPlace: fPlace, washOnly: washOnly, q: q, view: view,
@@ -2029,6 +2114,7 @@ html.big .card .meta{font-size:.74rem}
           type: typeMeta(o.type).k, season: SEASONS.indexOf(o.season) >= 0 ? o.season : '사계절',
           place: o.placeId || (S.places[0] && S.places[0].id) || 'p_room',
           status: isStatus(o.status) ? o.status : '깔끔', memo: String(o.memo || ''),
+          bought: isDateStr(o.bought) ? String(o.bought) : '',
           thumb: ph.thumb, photoKey: uid('ph'),
           created: Date.now() - (list.length - i) * 60000, updated: Date.now()
         };

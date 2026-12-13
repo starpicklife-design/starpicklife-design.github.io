@@ -1,10 +1,10 @@
-/* 와글링 옷장 · 가벼운 Service Worker (v1 · 2026-12-12)
+/* 와글링 옷장 · 가벼운 Service Worker (v2 · 2026-12-13 — 산 날짜(구매일) 추가)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 인터넷이 끊겨도 마지막으로 열었던 화면이 뜨도록 껍데기만 캐시
    - 옷 기록·사진은 브라우저(IndexedDB)에만 있고, 어떤 요청도 다른 곳으로 보내지 않음 */
 
-const CACHE = 'wagle-closet-v1';
+const CACHE = 'wagle-closet-v2';
 const SHELL = [
   './',
   './index.html',
