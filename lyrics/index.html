@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#3B2A1F" />
+<!-- build: 2026-12-16 와글링 노래방 v4.1 · ▶️ 금빛노래 유튜브 바로가기 띠 추가(금빛노래 카드 아래 · 🎤 클로벨/🔥 불새/🎄 캐럴 3버튼 → @geumbit_norae 채널 검색으로 새 창 · 제목 누르면 채널 전체 보기 · 한/EN) -->
 <!-- build: 2026-12-04 와글링 노래방 v4 · 🌟 금빛노래 따라부르기(금빛노래 유튜브 공개 19곡 · 곡별 전체 가사 큰 글씨 · ▶️ 실제 영상 해당 곡 시작 지점 · 이전/다음 곡 · 글씨 3단계) 추가 -->
 <!-- build: 2026-11-30 와글링 노래방 v3 · 맨 앞 🔍 가사·단어로 노래 찾기 + ⚡ 원터치 기본 단어 14개(감성 10·장르 4, 누르면 바로 유튜브 검색) + ➕ 내 단어 버튼(localStorage·5초 되돌리기) + ⭐ 찾은 노래 주소 저장(제목 선택·큰 재생 버튼 카드) · 이전: v2(큰 입력창·🎤 말로 찾기·유튜브/네이버/멜론/지니 원터치·최근 가사 5초 되돌리기) · v1 2026-11-27 큰 글씨 가사 · 유튜브 임베드(IFrame API 재생시간 추적) · 내 폰 음악 파일(기기 안에서만) · LRC 타임스탬프 + 일반 가사 자동/한 줄씩 · 글씨 4단계 · 노래방 다크/한지 모드 · 발음 줄 · 애창곡 localStorage · 설치/공유/한영/폰 뒤로가기 · 개인정보·서버·유료 API 없음 -->
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -399,6 +400,32 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
 .gbhead .gbchev2{flex:none;font-size:1rem;color:#7A4E0E;font-weight:900}
 .gbnote{margin:.65rem 0 0;font-size:.74rem;font-weight:800;color:#7A5A22;line-height:1.45}
 
+/* ── ▶️ 금빛노래 유튜브 바로가기 (금빛노래 카드 아래 · 컴팩트 띠) ── */
+.ytbar{background:linear-gradient(152deg,#FFFCEF 0%,#FFEDC4 100%);border:1.5px solid #E4BE72;border-radius:.95rem;
+  padding:.3rem .5rem .38rem;box-shadow:0 3px 10px rgba(150,100,20,.13);margin:0 0 .85rem}
+.ytbar .ytbhead{display:flex;align-items:center;gap:.34rem;width:100%;text-decoration:none;
+  padding:0 .14rem .2rem;border-radius:.55rem;color:#5A3B10;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ytbar .ytbhead .ytbic{flex:none;font-size:.76rem;line-height:1;color:#B4451C}
+.ytbar .ytbhead b{font-size:.78rem;font-weight:900;letter-spacing:-.01em;line-height:1.15;color:#4A2E08}
+.ytbar .ytbhead .ytbgo{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:.06rem;
+  font-size:.7rem;font-weight:900;color:#8A5A16;white-space:nowrap}
+.ytbar .ytbhead .ytbgo::after{content:'\203A';font-size:.9rem;line-height:1;margin:-.08em 0 0 .1rem}
+.ytbar .ytbhead:active b,.ytbar .ytbhead:active .ytbgo{opacity:.65}
+.ytbar .ytbhead:focus-visible{outline:3px solid #B4451C;outline-offset:2px}
+.ytbar .ytbrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.ytbar .ytb{display:flex;align-items:center;justify-content:center;gap:.2rem;min-height:2.5rem;padding:0 .16rem;
+  border-radius:.72rem;border:2px solid #E0B04A;background:#FFFDF7;color:#4A2E08;text-decoration:none;
+  font-weight:900;font-size:.9rem;letter-spacing:-.02em;white-space:nowrap;
+  box-shadow:0 2px 0 #E7C783;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ytbar .ytb .ic{flex:none;font-size:1.02rem;line-height:1}
+.ytbar .ytb .lb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ytbar .ytb:active{transform:translateY(2px);box-shadow:0 0 0 #E7C783}
+.ytbar .ytb:focus-visible{outline:3px solid #B4451C;outline-offset:2px}
+.ytbar .ytb--clovelle{background:#FFF9EF}
+.ytbar .ytb--bulsae{background:#FFF5EA}
+.ytbar .ytb--xmas{background:#FFFBEC}
+
 /* 금빛노래 목록 화면 */
 #scr-geumbit,#scr-mytrot{min-height:100vh;background:var(--hanji);padding:0 0 2.4rem}
 /* 🎤 나의 애창곡 */
@@ -567,6 +594,33 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       </span>
       <span class="gbchev2" aria-hidden="true">▶</span>
     </button>
+  </section>
+
+  <!-- ▶️ 금빛노래 유튜브 바로가기 (금빛노래 카드 바로 아래 · 나의 애창곡 위) -->
+  <section class="ytbar" id="ytBar" aria-labelledby="ytBarTitle">
+    <a class="ytbhead" href="https://www.youtube.com/@geumbit_norae" target="_blank" rel="noopener noreferrer"
+       data-i18n-aria="ytbAriaChannel" aria-label="금빛노래 유튜브 채널 열기 (새 창)">
+      <span class="ytbic" aria-hidden="true">▶</span>
+      <b id="ytBarTitle" data-i18n="ytbTitle">금빛노래 유튜브</b>
+      <span class="ytbgo" data-i18n="ytbChannel">채널 전체 보기</span>
+    </a>
+    <div class="ytbrow" role="group" data-i18n-aria="ytbAriaGroup" aria-label="금빛노래 유튜브 영상 모아 보기">
+      <a class="ytb ytb--clovelle" href="https://www.youtube.com/@geumbit_norae/search?query=%ED%81%B4%EB%A1%9C%EB%B2%A8"
+         target="_blank" rel="noopener noreferrer"
+         data-i18n-aria="ytbAriaClovelle" aria-label="금빛노래 유튜브에서 클로벨 노래 모아 보기 (새 창)">
+        <span class="ic" aria-hidden="true">🎤</span><span class="lb" data-i18n="ytbClovelle">클로벨</span>
+      </a>
+      <a class="ytb ytb--bulsae" href="https://www.youtube.com/@geumbit_norae/search?query=%EB%B6%88%EC%83%88"
+         target="_blank" rel="noopener noreferrer"
+         data-i18n-aria="ytbAriaBulsae" aria-label="금빛노래 유튜브에서 불새 노래 모아 보기 (새 창)">
+        <span class="ic" aria-hidden="true">🔥</span><span class="lb" data-i18n="ytbBulsae">불새</span>
+      </a>
+      <a class="ytb ytb--xmas" href="https://www.youtube.com/@geumbit_norae/search?query=%EC%BA%90%EB%9F%B4"
+         target="_blank" rel="noopener noreferrer"
+         data-i18n-aria="ytbAriaCarols" aria-label="금빛노래 유튜브에서 캐럴 노래 모아 보기 (새 창)">
+        <span class="ic" aria-hidden="true">🎄</span><span class="lb" data-i18n="ytbCarols">캐럴</span>
+      </a>
+    </div>
   </section>
 
   <!-- 🎤 나의 애창곡 -->
@@ -1179,7 +1233,17 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       gbNote2: '▶️를 누르면 유튜브에서 {time} 시작해요. 영상에 가사 자막도 나와요.',
       gbEnd: '수고하셨어요 🌟 다음 곡도 불러 보세요',
       gbPrev: '◀ 이전 곡',
-      gbNext: '다음 곡 ▶'
+      gbNext: '다음 곡 ▶',
+      ytbTitle: '금빛노래 유튜브',
+      ytbChannel: '채널 전체 보기',
+      ytbClovelle: '클로벨',
+      ytbBulsae: '불새',
+      ytbCarols: '캐럴',
+      ytbAriaGroup: '금빛노래 유튜브 영상 모아 보기',
+      ytbAriaChannel: '금빛노래 유튜브 채널 열기 (새 창)',
+      ytbAriaClovelle: '금빛노래 유튜브에서 클로벨 노래 모아 보기 (새 창)',
+      ytbAriaBulsae: '금빛노래 유튜브에서 불새 노래 모아 보기 (새 창)',
+      ytbAriaCarols: '금빛노래 유튜브에서 크리스마스 캐럴 모아 보기 (새 창)'
     },
     en: {
       appName: 'Wagling Karaoke', appSub: 'Big lyrics, easy sing-along',
@@ -1369,7 +1433,17 @@ legend{font-weight:900;font-size:.84rem;padding:0 .35rem;color:var(--ink2)}
       gbNote2: 'Tap ▶️ and the YouTube video starts at {time}. The video also shows the lyrics.',
       gbEnd: 'Well done 🌟 Try the next song',
       gbPrev: '◀ Prev',
-      gbNext: 'Next ▶'
+      gbNext: 'Next ▶',
+      ytbTitle: 'Geumbit Norae on YouTube',
+      ytbChannel: 'All videos',
+      ytbClovelle: 'Clovelle',
+      ytbBulsae: 'Bulsae',
+      ytbCarols: 'Carols',
+      ytbAriaGroup: 'Watch Geumbit Norae videos on YouTube',
+      ytbAriaChannel: 'Open the Geumbit Norae YouTube channel (new tab)',
+      ytbAriaClovelle: 'Listen to Clovelle songs on Geumbit Norae YouTube (new tab)',
+      ytbAriaBulsae: 'Listen to Bulsae songs on Geumbit Norae YouTube (new tab)',
+      ytbAriaCarols: 'Listen to Christmas carols on Geumbit Norae YouTube (new tab)'
     }
   };
 
