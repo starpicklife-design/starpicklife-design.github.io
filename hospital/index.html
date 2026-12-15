@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0F766E" />
+<!-- build: 2026-12-15 와글링 병원기록 (Wagling Hospital Notes) 로컬 시제품 v1
+     · 가족별 병원 진료 기록 수첩: 방문일 · 병원 · 진료과 · 증상 · 선생님 말씀 · 사진(처방전·약봉투·영수증·검사지) · 다음 예약 · 진료비
+     · 기록과 사진은 이 기기(localStorage)에만 저장 · 회원가입 없음 · 광고 없음 · 무료
+     · 순수 개인 메모 수첩입니다 (진단·처방·치료를 대신하지 않음) -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="와글링 병원기록" />
+<meta name="description" content="와글링 병원기록 — 가족의 병원 진료 기록을 큰 글씨로 한곳에. 방문일·병원·진료과·증상·선생님 말씀·처방전 사진·다음 예약·진료비. 기록은 이 기기에만 저장, 무료, 광고 없음, 회원가입 없음." />
+<title>와글링 병원기록 · 가족 진료 기록 수첩</title>
+<style>
+:root{
+  --bg:#F2F7F5; --card:#FFFFFF;
+  --ink:#111827; --ink2:#0B3A36;
+  --line:#D9E5E1; --line2:#C3D6D0;
+  --teal:#0F766E; --teal-d:#0B5A54; --tealbg:#E6F4F1; --tealline:#B7DBD4;
+  --red:#B42318; --redbg:#FEE4E2; --redline:#F3B9B3;
+  --gold:#8A5A00; --goldbg:#FFF1D6; --goldline:#EFD3A0;
+  --shadow:0 2px 10px rgba(15,70,64,.08);
+  --shadow2:0 8px 24px rgba(15,70,64,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:18px;-webkit-text-size-adjust:100%}
+html.big{font-size:21px}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans","Segoe UI",sans-serif;
+  line-height:1.5;word-break:keep-all;overflow-wrap:break-word;
+  padding-bottom:calc(6.2rem + env(safe-area-inset-bottom))}
+[hidden]{display:none !important}
+button{font-family:inherit;font-size:1rem;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+img{max-width:100%}
+.grow{flex:1 1 auto}
+
+/* ── 머리말 ─────────────────────────────── */
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#F8FDFB,#E8F4F0);
+  border-bottom:1px solid var(--line2);padding:calc(.46rem + env(safe-area-inset-top)) .62rem .5rem;
+  box-shadow:0 2px 8px rgba(15,70,64,.06)}
+.brandrow{display:flex;align-items:center;gap:.34rem}
+.logo{width:1.6rem;height:1.6rem;border-radius:.38rem;flex:0 0 auto;display:block}
+.backbtn{flex:0 0 auto;width:2.35rem;height:2.35rem;border-radius:999px;background:#fff;
+  border:1.5px solid var(--tealline);color:var(--teal-d);font-size:1.4rem;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center}
+.brandrow h1{margin:0;flex:1 1 auto;min-width:0;font-size:1.02rem;font-weight:900;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtns{display:flex;gap:.28rem;flex:0 0 auto}
+.hbtns button{min-width:2.35rem;height:2.35rem;padding:0 .4rem;border-radius:.8rem;background:#fff;
+  border:1.5px solid var(--tealline);color:var(--teal-d);font-size:.9rem;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center}
+.hbtns button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* 글씨 크게: 내용은 커지고, 머리말 조작 단추는 한 줄에 머무름 */
+html.big .metarow{gap:.24rem}
+html.big .metarow .chip{font-size:.74rem;padding:.26rem .5rem}
+html.big .metarow .pill{font-size:.74rem;min-height:2.05rem;padding:0 .5rem}
+.metarow{display:flex;flex-wrap:wrap;align-items:center;gap:.28rem;margin-top:.42rem}
+.chip{font-size:.8rem;font-weight:800;color:var(--ink);background:#fff;border:1px solid var(--line2);
+  border-radius:999px;padding:.3rem .55rem;line-height:1.15;white-space:nowrap}
+.pill{min-height:2.2rem;padding:0 .58rem;border-radius:999px;background:#fff;border:1.5px solid var(--tealline);
+  color:var(--teal-d);font-size:.8rem;font-weight:900;line-height:1.1;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:.2rem}
+.pill:active,.hbtns button:active,.backbtn:active{transform:translateY(1px)}
+
+/* ── 공통 ──────────────────────────────── */
+.view{padding:0 .62rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:.72rem .76rem;
+  box-shadow:var(--shadow);margin-top:.55rem}
+h2.sec{margin:.9rem .1rem .35rem;font-size:1rem;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:.35rem}
+h2.sec .cnt{font-size:.82rem;font-weight:900;color:var(--teal-d);background:var(--tealbg);border-radius:999px;padding:.1rem .45rem}
+h3.blk{margin:0 0 .25rem;font-size:.9rem;font-weight:900;color:var(--teal-d)}
+.tiny{font-size:.82rem;font-weight:700;color:var(--ink);line-height:1.45;margin:.4rem 0 0}
+.foot{font-size:.82rem;font-weight:700;color:var(--ink);text-align:center;margin:1.1rem .4rem .4rem;line-height:1.5}
+
+/* ── 다가오는 예약 ─────────────────────── */
+.upwrap{margin-top:.55rem}
+.up{display:flex;gap:.6rem;align-items:stretch;width:100%;text-align:left;
+  background:#fff;border:1.5px solid var(--tealline);border-left:5px solid var(--teal);
+  border-radius:1rem;padding:.58rem .62rem;box-shadow:var(--shadow);margin-top:.4rem}
+.up:active{transform:translateY(1px)}
+.update{flex:0 0 auto;width:3.35rem;text-align:center;background:var(--tealbg);border-radius:.7rem;
+  padding:.25rem .1rem;display:flex;flex-direction:column;justify-content:center}
+.update b{font-size:1.5rem;font-weight:900;line-height:1.05;letter-spacing:-.04em}
+.update span{font-size:.78rem;font-weight:800;line-height:1.2}
+.upmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.1rem}
+.uptop{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.upmain .who{font-size:.85rem;font-weight:900;color:var(--teal-d);background:var(--tealbg);border-radius:999px;padding:.05rem .45rem}
+.upmain .hosp{font-size:1rem;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.upmain .dept{align-self:flex-start;display:inline-block;margin-top:.05rem;font-size:.82rem;font-weight:900}
+.dday{flex:0 0 auto;align-self:center;font-size:.85rem;font-weight:900;color:#fff;background:var(--red);
+  border-radius:999px;padding:.25rem .55rem;white-space:nowrap}
+.dday.soon{background:#A2460A}
+.upnone{margin:.45rem 0 0;font-size:.88rem;font-weight:700;background:#fff;border:1px dashed var(--line2);
+  border-radius:.9rem;padding:.6rem .7rem}
+
+/* ── 사람 탭 ───────────────────────────── */
+.tabs{display:flex;gap:.32rem;overflow-x:auto;padding:.55rem 0 .15rem;scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:2.4rem;padding:.35rem .82rem;border-radius:999px;border:1.5px solid var(--tealline);
+  background:#fff;font-size:.92rem;font-weight:900;color:var(--ink);line-height:1.2}
+.tab[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tab.add{border-style:dashed;color:var(--teal-d)}
+
+/* ── 검색·기간 ─────────────────────────── */
+.searchrow{margin-top:.45rem}
+.searchrow input{width:100%;font-size:1rem;font-weight:700;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line2);border-radius:.9rem;padding:.62rem .7rem;-webkit-appearance:none}
+.searchrow input::placeholder{color:var(--ink);opacity:.75}
+.toolrow{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.5rem}
+.selbox{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1.5px solid var(--line2);
+  border-radius:.8rem;padding:.15rem .5rem .15rem .55rem}
+.selbox span{font-size:.82rem;font-weight:900;color:var(--teal-d);padding-right:.4rem;border-right:1.5px solid var(--line)}
+.selbox select{max-width:8.6rem;font-size:.9rem;font-weight:900;color:var(--ink);border:0;background:#fff;
+  padding:.15rem .1rem;font-family:inherit}
+.count{font-size:.85rem;font-weight:900;color:var(--teal-d);background:var(--tealbg);border-radius:999px;padding:.2rem .55rem}
+
+/* ── 예시 안내 ─────────────────────────── */
+.exnote{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.55rem;
+  background:var(--goldbg);border:1.5px solid var(--goldline);border-radius:.9rem;padding:.55rem .62rem}
+.exnote span{flex:1 1 12rem;font-size:.86rem;font-weight:800;color:var(--ink);line-height:1.4}
+.exbtn{font-size:.86rem;font-weight:900;color:var(--gold);background:#fff;border:1.5px solid var(--goldline);
+  border-radius:.7rem;padding:.34rem .6rem;white-space:nowrap}
+
+/* ── 기록 카드 ─────────────────────────── */
+.reclist{margin-top:.5rem}
+.rec{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:1.1rem;padding:.7rem .76rem;box-shadow:var(--shadow);margin-top:.5rem}
+.rec:active{transform:translateY(1px)}
+.recline{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.rdate{font-size:.95rem;font-weight:900}
+.pb{font-size:.8rem;font-weight:900;color:var(--teal-d);background:var(--tealbg);border-radius:999px;padding:.08rem .45rem}
+.exbadge{font-size:.78rem;font-weight:900;color:var(--gold);background:var(--goldbg);border:1px solid var(--goldline);
+  border-radius:999px;padding:.06rem .42rem}
+.rhosp{display:block;font-size:1.08rem;font-weight:900;letter-spacing:-.03em;margin-top:.15rem;line-height:1.3}
+.dept{display:inline-block;font-size:.8rem;font-weight:900;color:var(--ink);background:#F1F6F4;
+  border:1px solid var(--line2);border-radius:.5rem;padding:.04rem .38rem;margin-left:.15rem;vertical-align:.06rem}
+.rmemo{display:-webkit-box;font-size:.9rem;font-weight:700;line-height:1.45;margin-top:.25rem;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rfoot{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.38rem}
+.rfoot span{font-size:.82rem;font-weight:800}
+.rnext{font-size:.82rem;font-weight:900;color:#fff;background:var(--teal);border-radius:999px;padding:.12rem .5rem}
+.rnext.past{background:#fff;color:var(--red);border:1.5px solid var(--redline)}
+.empty{background:#fff;border:1px dashed var(--line2);border-radius:1rem;padding:.9rem .8rem;
+  font-size:.95rem;font-weight:800;text-align:center;line-height:1.5;margin-top:.5rem}
+
+/* ── 아래 도구 버튼 ────────────────────── */
+.toolbtns{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.ghostbtn{flex:1 1 8rem;background:#fff;border:1.5px solid var(--line2);border-radius:.9rem;
+  padding:.62rem .5rem;font-size:.88rem;font-weight:900;color:var(--ink);text-align:center;line-height:1.3}
+.ghostbtn:active{transform:translateY(1px)}
+
+/* ── 떠 있는 새 기록 버튼 ──────────────── */
+.fab{position:fixed;right:.75rem;bottom:calc(.85rem + env(safe-area-inset-bottom));z-index:40;
+  background:var(--teal);color:#fff;font-size:1rem;font-weight:900;letter-spacing:-.02em;
+  padding:.85rem 1.15rem;border-radius:999px;box-shadow:0 8px 22px rgba(15,118,110,.36)}
+
+/* ── 상세 ──────────────────────────────── */
+.dtop{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:.8rem .8rem .7rem;
+  box-shadow:var(--shadow);margin-top:.6rem}
+.dtop h2{margin:0;font-size:1.3rem;font-weight:900;letter-spacing:-.04em;line-height:1.3}
+.dsub{font-size:.9rem;font-weight:800;margin-top:.2rem}
+.nextbox{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;background:var(--tealbg);
+  border:1.5px solid var(--tealline);border-radius:.9rem;padding:.55rem .65rem}
+.nextbox .lab{font-size:.85rem;font-weight:900;color:var(--teal-d)}
+.nextbox .val{flex:1 1 auto;font-size:1rem;font-weight:900}
+.nextbox .dday{font-size:.85rem}
+.nextbox.past{background:#fff;border-color:var(--redline)}
+.nextbox.past .lab{color:var(--red)}
+.kvs{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:.25rem .8rem;
+  box-shadow:var(--shadow);margin-top:.55rem}
+.kv{display:flex;gap:.6rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv .k{flex:0 0 4.6rem;font-size:.88rem;font-weight:900;color:var(--teal-d)}
+.kv .v{flex:1 1 auto;font-size:1rem;font-weight:800;line-height:1.45}
+.dblock{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:.7rem .8rem;
+  box-shadow:var(--shadow);margin-top:.55rem}
+.dblock p{margin:.2rem 0 0;font-size:1rem;font-weight:700;line-height:1.62;white-space:pre-wrap}
+.dblock p.none{font-weight:700;opacity:.85}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.4rem}
+.pgrid button{display:block;padding:0;border:1px solid var(--line2);border-radius:.8rem;overflow:hidden;background:#F1F6F4}
+.pgrid img{display:block;width:100%;height:8.2rem;object-fit:cover}
+.dacts{display:flex;gap:.45rem;margin-top:.75rem}
+.dacts button{flex:1 1 0;padding:.8rem .5rem;border-radius:.9rem;font-size:.98rem;font-weight:900;text-align:center}
+.primary{background:var(--teal);color:#fff}
+.primary:active{background:var(--teal-d)}
+.danger{background:#fff;color:var(--red);border:1.5px solid var(--redline)}
+
+/* ── 작성·수정 ─────────────────────────── */
+.formtop{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:.6rem .1rem .2rem}
+.formtop h2{margin:0;font-size:1.1rem;font-weight:900;letter-spacing:-.03em}
+.fblock{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:.7rem .76rem;
+  box-shadow:var(--shadow);margin-top:.5rem}
+.flab{display:block;font-size:.9rem;font-weight:900;color:var(--teal-d);margin:.1rem 0 .3rem}
+.flab .req{color:var(--red)}
+.fin{width:100%;font-family:inherit;font-size:1rem;font-weight:700;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line2);border-radius:.8rem;padding:.6rem .65rem;-webkit-appearance:none}
+.fin::placeholder{color:var(--ink);opacity:.6;font-weight:700}
+textarea.fin{min-height:6.2rem;line-height:1.6;resize:vertical}
+.frow{display:flex;gap:.5rem}
+.frow>*{flex:1 1 0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.15rem}
+.cbtn{min-height:2.3rem;padding:.3rem .62rem;border-radius:999px;border:1.5px solid var(--line2);
+  background:#fff;font-size:.88rem;font-weight:900;color:var(--ink);line-height:1.2}
+.cbtn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.microw{display:flex;align-items:center;gap:.4rem;margin-top:.35rem}
+.micbtn{flex:1 1 auto;min-height:2.5rem;padding:.35rem .6rem;border-radius:.8rem;border:1.5px solid var(--tealline);
+  background:var(--tealbg);color:var(--teal-d);font-size:.9rem;font-weight:900}
+.micbtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.pcount{font-size:.82rem;font-weight:900;color:var(--ink);white-space:nowrap}
+.phgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin-top:.4rem}
+.ph{position:relative;aspect-ratio:1/1;border-radius:.75rem;overflow:hidden;border:1px solid var(--line2);background:#F1F6F4}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.phslot{border:1.5px dashed var(--line2);color:var(--ink);font-size:1.1rem;font-weight:900;background:#fff}
+.phx{position:absolute;top:.18rem;right:.18rem;width:1.6rem;height:1.6rem;border-radius:999px;
+  background:rgba(17,24,39,.82);color:#fff;font-size:.85rem;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center}
+.phbtns{display:flex;gap:.4rem;margin-top:.45rem}
+.phbtns button{flex:1 1 0;min-height:2.6rem;border-radius:.8rem;border:1.5px solid var(--tealline);
+  background:#fff;color:var(--teal-d);font-size:.9rem;font-weight:900}
+.formacts{display:flex;gap:.45rem;margin-top:.75rem}
+.formacts button{flex:1 1 0;padding:.85rem .5rem;border-radius:.9rem;font-size:1rem;font-weight:900}
+.cancel{background:#fff;border:1.5px solid var(--line2);color:var(--ink)}
+.hint{font-size:.82rem;font-weight:700;margin:.35rem 0 0;line-height:1.45}
+
+/* ── 모달 ──────────────────────────────── */
+.modalwrap{position:fixed;inset:0;z-index:80;background:rgba(8,26,24,.55);display:flex;align-items:center;
+  justify-content:center;padding:.8rem}
+.modalbox{background:#fff;border-radius:1.2rem;padding:1rem;max-width:24rem;width:100%;max-height:86vh;
+  overflow:auto;box-shadow:var(--shadow2)}
+.modalbox h3{margin:0 0 .35rem;font-size:1.05rem;font-weight:900;letter-spacing:-.03em}
+.modalbox p{margin:0 0 .55rem;font-size:.88rem;font-weight:700;line-height:1.5}
+.modalbox ol{margin:0 0 .7rem;padding-left:1.1rem;font-size:.88rem;font-weight:700;line-height:1.6}
+.modalbox li{margin-bottom:.24rem}
+.chromebtn{display:block;width:100%;text-align:center;background:var(--teal);color:#fff;border:0;border-radius:.8rem;
+  padding:.65rem;font-size:.94rem;font-weight:900;text-decoration:none;margin-bottom:.5rem}
+.closebtn{display:block;width:100%;text-align:center;background:#fff;border:1.5px solid var(--line2);
+  border-radius:.8rem;padding:.6rem;font-size:.92rem;font-weight:900;color:var(--ink)}
+.zoombox{position:fixed;inset:0;z-index:85;background:rgba(6,20,18,.92);display:flex;align-items:center;
+  justify-content:center;padding:.7rem}
+.zoombox img{max-width:100%;max-height:84vh;border-radius:.8rem;background:#fff}
+.zoombox .zclose{position:absolute;top:calc(.7rem + env(safe-area-inset-top));right:.8rem;width:2.7rem;height:2.7rem;
+  border-radius:999px;background:rgba(255,255,255,.94);color:#111827;font-size:1.15rem;font-weight:900}
+.zcount{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.94);color:#111827;font-size:.88rem;font-weight:900;border-radius:999px;padding:.3rem .7rem}
+
+/* ── 사람 관리 ─────────────────────────── */
+.prow{display:flex;gap:.4rem;align-items:center;margin-bottom:.4rem}
+.prow input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:1rem;font-weight:800;color:var(--ink);
+  border:1.5px solid var(--line2);border-radius:.7rem;padding:.5rem .6rem}
+.pdel{flex:0 0 auto;width:2.5rem;height:2.5rem;border-radius:.7rem;border:1.5px solid var(--redline);
+  color:var(--red);background:#fff;font-size:1rem;font-weight:900;line-height:1}
+.addrow{display:flex;gap:.4rem;align-items:center;margin-top:.6rem}
+.addrow input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:1rem;font-weight:800;color:var(--ink);
+  border:1.5px solid var(--line2);border-radius:.7rem;padding:.5rem .6rem}
+.addrow button{flex:0 0 auto;padding:.55rem .75rem;border-radius:.7rem;background:var(--teal);color:#fff;
+  font-size:.9rem;font-weight:900}
+
+/* ── 알림(되돌리기) ────────────────────── */
+.toast{position:fixed;left:.7rem;right:.7rem;bottom:calc(5.3rem + env(safe-area-inset-bottom));z-index:90;
+  background:#111827;color:#fff;border-radius:.95rem;padding:.7rem .8rem;display:flex;align-items:center;
+  gap:.6rem;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.toast .tmsg{flex:1 1 auto;font-size:.9rem;font-weight:800;line-height:1.4}
+.toast .tundo{flex:0 0 auto;background:#fff;color:#111827;border-radius:.65rem;padding:.42rem .7rem;
+  font-size:.88rem;font-weight:900}
+
+/* ── 인쇄(A4) ──────────────────────────── */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:12mm 12mm}
+  html,body{background:#fff !important;padding:0 !important}
+  .top,#app,.fab,.toast,.modalwrap,.zoombox{display:none !important}
+  #printArea{display:block !important;color:#000}
+  #printArea .psheet{font-size:10.5pt;line-height:1.5}
+  #printArea h1{margin:0 0 .15rem;font-size:17pt;letter-spacing:-.03em}
+  #printArea .pmeta{margin:0 0 .5rem;padding-bottom:.35rem;border-bottom:2px solid #000;
+    font-size:9.5pt;font-weight:700}
+  #printArea .pblock{border:1px solid #000;border-radius:6px;padding:.5rem .6rem;margin-bottom:.45rem;
+    page-break-inside:avoid;break-inside:avoid}
+  #printArea .ptop{display:flex;justify-content:space-between;gap:.5rem;font-size:10pt;font-weight:800}
+  #printArea .ph1{font-size:12pt;font-weight:800;margin-top:.1rem}
+  #printArea .pbits{font-size:9.5pt;font-weight:700;margin-top:.1rem}
+  #printArea .pfield{margin-top:.25rem;font-size:10pt}
+  #printArea .pfield > span{display:inline-block;font-weight:800;border:1px solid #000;border-radius:4px;
+    padding:0 .25rem;font-size:8.5pt;margin-right:.3rem}
+  #printArea .pfield p{display:block;margin:.15rem 0 0;white-space:pre-wrap}
+  #printArea .pphotos{display:flex;gap:.3rem;margin-top:.3rem;flex-wrap:wrap}
+  #printArea .pphotos img{width:34mm;height:34mm;object-fit:cover;border:1px solid #000;border-radius:4px}
+  #printArea .pfoot{margin-top:.5rem;font-size:8.5pt}
+}
+@media (min-width:560px){
+  .view{max-width:540px;margin:0 auto}
+  .top{padding-left:calc(50% - 270px + .62rem);padding-right:calc(50% - 270px + .62rem)}
+  .fab{right:calc(50% - 270px + .75rem)}
+  .toast{left:calc(50% - 270px + .7rem);right:calc(50% - 270px + .7rem)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandrow">
+    <button class="backbtn" id="btnBack" data-act="back" aria-label="뒤로" hidden>←</button>
+    <img class="logo" src="./icon-192.png" alt="" width="29" height="29" />
+    <h1>와글링 병원기록</h1>
+    <div class="hbtns">
+      <button id="btnBig" aria-pressed="false" aria-label="글씨 크게">가</button>
+    </div>
+  </div>
+  <div class="metarow">
+    <span class="chip" id="chipDate">12월 15일 (화)</span>
+    <span class="chip" id="chipWx" hidden>☀️ 0°</span>
+    <span class="grow"></span>
+    <button class="pill" id="btnInstall">📲 설치</button>
+    <button class="pill" id="btnShare">📤 공유</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ══════════ 첫 화면 ══════════ -->
+  <section id="viewHome" class="view">
+    <div class="upwrap">
+      <h2 class="sec">다가오는 예약 <span class="cnt" id="upCnt">0</span></h2>
+      <div id="upList"></div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="대상자"></div>
+
+    <div id="exNote" class="exnote" hidden></div>
+
+    <div class="searchrow">
+      <input id="q" type="search" inputmode="search" autocomplete="off"
+             placeholder="병원명·진료과·메모 검색" aria-label="기록 검색" />
+    </div>
+
+    <div class="toolrow">
+      <label class="selbox"><span>기간</span>
+        <select id="period" aria-label="기간 고르기">
+          <option value="all">전체 기간</option>
+          <option value="year">올해</option>
+          <option value="m6">최근 6개월</option>
+          <option value="m3">최근 3개월</option>
+        </select>
+      </label>
+      <span class="grow"></span>
+      <span class="count" id="countLab">0건</span>
+    </div>
+
+    <div id="recList" class="reclist"></div>
+    <div id="emptyBox" class="empty" hidden></div>
+
+    <div class="toolbtns">
+      <button class="ghostbtn" data-act="print">🖨️ 보이는 기록 A4 인쇄</button>
+      <button class="ghostbtn" data-act="backup">💾 백업(JSON)</button>
+      <button class="ghostbtn" data-act="restore">📥 복원</button>
+    </div>
+    <input type="file" id="fileRestore" accept=".json,application/json" hidden />
+
+    <p class="foot">기록과 사진은 이 기기에만 저장돼요.<br />서버로 보내지 않고, 광고도 없어요.</p>
+  </section>
+
+  <!-- ══════════ 상세 ══════════ -->
+  <section id="viewDetail" class="view" hidden></section>
+
+  <!-- ══════════ 작성·수정 ══════════ -->
+  <section id="viewForm" class="view" hidden>
+    <div class="formtop">
+      <h2 id="formTitle">새 진료 기록</h2>
+    </div>
+
+    <div class="fblock">
+      <span class="flab">대상자 <span class="req">*</span></span>
+      <div class="chips" id="fPersons"></div>
+    </div>
+
+    <div class="fblock">
+      <label class="flab" for="fDate">방문한 날 <span class="req">*</span></label>
+      <input class="fin" type="date" id="fDate" />
+
+      <label class="flab" for="fHosp" style="margin-top:.6rem">병원 이름 <span class="req">*</span></label>
+      <input class="fin" type="text" id="fHosp" maxlength="40" placeholder="예) 우리동네내과의원" />
+
+      <span class="flab" style="margin-top:.6rem">진료과</span>
+      <div class="chips" id="fDepts"></div>
+      <input class="fin" type="text" id="fDeptCustom" maxlength="20" placeholder="목록에 없으면 직접 적어 주세요"
+             style="margin-top:.4rem" aria-label="진료과 직접 입력" />
+    </div>
+
+    <div class="fblock">
+      <label class="flab" for="fSym">증상 (어디가 아팠는지)</label>
+      <textarea class="fin" id="fSym" maxlength="1000" placeholder="예) 밤에 기침이 심했고 열은 없었어요"></textarea>
+      <div class="microw" id="micSymWrap" hidden>
+        <button class="micbtn" id="micSym" data-act="mic" data-t="fSym" aria-pressed="false">🎤 말로 적기</button>
+      </div>
+    </div>
+
+    <div class="fblock">
+      <label class="flab" for="fNote">선생님 말씀 · 진료 메모</label>
+      <textarea class="fin" id="fNote" maxlength="2000" placeholder="예) 아침 약 한 알 식후 30분, 2주 뒤 다시"></textarea>
+      <div class="microw" id="micNoteWrap" hidden>
+        <button class="micbtn" id="micNote" data-act="mic" data-t="fNote" aria-pressed="false">🎤 말로 적기</button>
+      </div>
+      <p class="hint" id="micHint" hidden>음성 받아쓰기는 휴대폰 브라우저가 지원할 때만 나와요.</p>
+    </div>
+
+    <div class="fblock">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.5rem">
+        <span class="flab" style="margin:0">사진 (처방전·약 봉투·영수증·검사지)</span>
+        <span class="pcount" id="photoCount">0/4장</span>
+      </div>
+      <div class="phgrid" id="fPhotoList"></div>
+      <div class="phbtns">
+        <button data-act="camera">📷 촬영</button>
+        <button data-act="pick">🖼 사진에서 고르기</button>
+      </div>
+      <p class="hint">사진은 폭 1000px로 줄여서 이 기기에만 저장해요.</p>
+    </div>
+
+    <div class="fblock">
+      <label class="flab" for="fNext">다음 예약일</label>
+      <input class="fin" type="date" id="fNext" />
+      <label class="flab" for="fCost" style="margin-top:.6rem">진료비(원)</label>
+      <input class="fin" type="text" id="fCost" inputmode="numeric" maxlength="9" placeholder="예) 9,800" />
+    </div>
+
+    <div class="formacts">
+      <button class="cancel" data-act="cancel">그만두기</button>
+      <button class="primary" data-act="save">저장</button>
+    </div>
+    <p class="foot">이 수첩은 개인 메모예요. 진단·처방을 대신하지 않아요.</p>
+  </section>
+</main>
+
+<button class="fab" id="fab" data-act="new">＋ 새 기록</button>
+
+<!-- ══════════ 설치 안내 ══════════ -->
+<div class="modalwrap" id="instModal" hidden>
+  <div class="modalbox">
+    <h3>홈 화면에 설치하기</h3>
+    <p>앱처럼 한 번에 열 수 있어요.</p>
+    <ol id="instSteps"></ol>
+    <button class="chromebtn" id="instChrome" data-act="copyUrl" hidden>📋 주소 복사하기</button>
+    <p class="tiny" id="instKakao" hidden>카카오톡 같은 앱 안에서는 설치가 막혀요. 위의 주소를 복사해 크롬에서 열어 주세요.</p>
+    <button class="closebtn" data-act="closeInst">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════ 사람 관리 ══════════ -->
+<div class="modalwrap" id="personModal" hidden>
+  <div class="modalbox">
+    <h3>가족·대상자 관리</h3>
+    <p>탭 이름을 바꾸거나 사람을 더할 수 있어요. 지운 사람의 기록은 그대로 남아요.</p>
+    <div id="personList"></div>
+    <div class="addrow">
+      <input type="text" id="newPerson" maxlength="10" placeholder="예) 큰딸" aria-label="새 사람 이름" />
+      <button data-act="addperson">추가</button>
+    </div>
+    <button class="closebtn" data-act="closePerson" style="margin-top:.8rem">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════ 사진 크게 보기 ══════════ -->
+<div class="zoombox" id="zoomModal" hidden>
+  <button class="zclose" data-act="closeZoom" aria-label="닫기">✕</button>
+  <img id="zoomImg" alt="첨부한 사진 크게 보기" />
+  <span class="zcount" id="zoomCount"></span>
+</div>
+
+<!-- ══════════ 되돌리기 알림 ══════════ -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ══════════ 인쇄용 ══════════ -->
+<div id="printArea"></div>
+
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden />
+<input type="file" id="filePick" accept="image/*" hidden />
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════ 기본값 ════════════════ */
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var KEY = 'wagleHospital.v1';
+  var PKEY = 'wagleHospital.prefs';
+  var WXKEY = 'wagleHospital.wx';
+  var MAXPHOTO = 4;
+  var DEPTS = ['내과', '정형외과', '안과', '치과', '한의원', '이비인후과', '피부과',
+               '신경외과', '재활의학과', '산부인과', '비뇨의학과', '정신건강의학과'];
+  var DEF_PERSONS = [
+    { id: 'p_me', name: '나' },
+    { id: 'p_mom', name: '어머니' },
+    { id: 'p_dad', name: '아버지' },
+    { id: 'p_mil', name: '시어머니' }
+  ];
+  var PERIODS = { all: '전체 기간', year: '올해', m6: '최근 6개월', m3: '최근 3개월' };
+
+  var DB, S;
+  var view = 'home', curPerson = 'all', q = '', period = 'all';
+  var detailId = null;
+  var fd = null, fdDirty = false;
+  var zoomArr = [], zoomIdx = 0;
+  var toastT = null;
+  var instEvent = null, instDone = false;
+  var micOn = {};      /* 'fSym' | 'fNote' → SpeechRecognition */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function $(sel) { return document.querySelector(sel); }
+  function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nl2br(s) { return esc(s).replace(/\n/g, '<br>'); }
+
+  /* ── 날짜 ── */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayYmd() { return ymd(new Date()); }
+  function addDays(n) {
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymd(d);
+  }
+  function parseYmd(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function dday(s) {
+    var d = parseYmd(s); if (!d) return null;
+    var t = new Date(); t.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0);
+    return Math.round((d.getTime() - t.getTime()) / 86400000);
+  }
+  function fmtDate(s) {
+    var d = parseYmd(s); if (!d) return s || '';
+    var y = (d.getFullYear() !== new Date().getFullYear()) ? d.getFullYear() + '년 ' : '';
+    return y + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
+  }
+  function fmtShort(s) {
+    var d = parseYmd(s); if (!d) return s || '';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function dayWord(n) { return n === 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
+  function won(n) {
+    n = parseInt(n, 10) || 0;
+    return n ? n.toLocaleString('ko-KR') + '원' : '0원';
+  }
+
+  /* ════════════════ 저장 ════════════════ */
+  function seed() {
+    var base = Date.now();
+    return {
+      v: 1,
+      persons: DEF_PERSONS.map(function (p) { return { id: p.id, name: p.name }; }),
+      records: [
+        {
+          id: 'ex_mom', personId: 'p_mom', personName: '어머니',
+          visitDate: addDays(-13), hospital: '우리동네내과의원', dept: '내과',
+          symptoms: '혈압이 높다는 이야기를 들으셔서 같이 다녀왔어요. 집에서 잰 혈압을 적은 종이를 가져갔습니다.',
+          note: '아침 약 한 알, 식후 30분. 짜게 먹지 않기.\n2주 뒤에 다시 와서 혈압을 재기로 했어요.',
+          photos: [], nextDate: addDays(7), cost: 9800, ts: base, ex: 1
+        },
+        {
+          id: 'ex_me', personId: 'p_me', personName: '나',
+          visitDate: addDays(-24), hospital: '밝은안과의원', dept: '안과',
+          symptoms: '저녁에 눈이 침침하고 글씨가 겹쳐 보였어요.',
+          note: '인공눈물 하루 네 번. 한 달 뒤에 다시 검사받기로 했어요.',
+          photos: [], nextDate: addDays(21), cost: 12000, ts: base - 1000, ex: 1
+        }
+      ]
+    };
+  }
+  function saveDB(d) {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); return true; }
+    catch (e) { return false; }
+  }
+  function load() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object' || !Array.isArray(d.records)) {
+      d = seed();
+      saveDB(d);
+    }
+    if (!Array.isArray(d.persons) || !d.persons.length) {
+      d.persons = DEF_PERSONS.map(function (p) { return { id: p.id, name: p.name }; });
+    }
+    d.persons = d.persons.filter(function (p) { return p && p.id && p.name; });
+    d.records = d.records.filter(function (r) { return r && r.id; });
+    d.records.forEach(function (r) {
+      if (!Array.isArray(r.photos)) r.photos = [];
+      if (typeof r.cost !== 'number') r.cost = parseInt(r.cost, 10) || 0;
+      if (!r.personName) {
+        var nm = '';
+        for (var pi = 0; pi < d.persons.length; pi++) if (d.persons[pi].id === r.personId) nm = d.persons[pi].name;
+        r.personName = nm || '나';
+      }
+      if (!r.visitDate) r.visitDate = '';
+      if (!r.hospital) r.hospital = '';
+    });
+    return d;
+  }
+  function tryPersist() {
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; }
+    catch (e) { return false; }
+  }
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PKEY) || 'null');
+      if (p && typeof p === 'object') return { big: !!p.big };
+    } catch (e) {}
+    return { big: false };
+  }
+  function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ════════════════ 찾기 ════════════════ */
+  function personName(id) {
+    for (var i = 0; i < DB.persons.length; i++) if (DB.persons[i].id === id) return DB.persons[i].name;
+    return '';
+  }
+  function findRec(id) {
+    for (var i = 0; i < DB.records.length; i++) if (DB.records[i].id === id) return DB.records[i];
+    return null;
+  }
+  function inPeriod(r) {
+    if (period === 'all') return true;
+    var d = parseYmd(r.visitDate); if (!d) return false;
+    var now = new Date();
+    if (period === 'year') return d.getFullYear() === now.getFullYear();
+    var days = period === 'm3' ? 90 : 182;
+    var start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - days);
+    return d.getTime() >= start.getTime();
+  }
+  function filtered() {
+    var qq = q.trim().toLowerCase();
+    return DB.records.filter(function (r) {
+      if (curPerson !== 'all' && r.personId !== curPerson) return false;
+      if (!inPeriod(r)) return false;
+      if (!qq) return true;
+      var hay = [r.hospital, r.dept, r.symptoms, r.note, r.personName].join(' ').toLowerCase();
+      return hay.indexOf(qq) >= 0;
+    }).sort(function (a, b) {
+      if ((a.visitDate || '') !== (b.visitDate || '')) return (a.visitDate || '') < (b.visitDate || '') ? 1 : -1;
+      return (b.ts || 0) - (a.ts || 0);
+    });
+  }
+  function upcoming() {
+    return DB.records.filter(function (r) {
+      var n = dday(r.nextDate);
+      return n !== null && n >= 0;
+    }).sort(function (a, b) {
+      if (a.nextDate === b.nextDate) return 0;
+      return a.nextDate < b.nextDate ? -1 : 1;
+    });
+  }
+
+  /* ════════════════ 알림 ════════════════ */
+  function toast(msg, undoFn) {
+    var el = $('#toast');
+    el.innerHTML = '';
+    var s = document.createElement('span');
+    s.className = 'tmsg'; s.textContent = msg; el.appendChild(s);
+    if (undoFn) {
+      var b = document.createElement('button');
+      b.className = 'tundo'; b.textContent = '되돌리기';
+      b.onclick = function () { undoFn(); hideToast(); };
+      el.appendChild(b);
+    }
+    el.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(hideToast, undoFn ? 5000 : 2800);
+  }
+  function hideToast() { $('#toast').hidden = true; }
+
+  /* ════════════════ 첫 화면 ════════════════ */
+  function renderUpcoming() {
+    var arr = upcoming();
+    $('#upCnt').textContent = arr.length;
+    var box = $('#upList');
+    if (!arr.length) {
+      box.innerHTML = '<p class="upnone">다음에 잡아 둔 병원 예약이 없어요. 기록에 다음 예약일을 적어 두면 여기에 보여요.</p>';
+      return;
+    }
+    box.innerHTML = arr.map(function (r) {
+      var d = parseYmd(r.nextDate), n = dday(r.nextDate);
+      return '<button class="up" data-act="open" data-id="' + esc(r.id) + '">' +
+        '<span class="update"><b>' + d.getDate() + '</b><span>' + (d.getMonth() + 1) + '월 ' + WD[d.getDay()] + '</span></span>' +
+        '<span class="upmain">' +
+          '<span class="uptop"><span class="who">' + esc(r.personName) + '</span></span>' +
+          '<span class="hosp">' + esc(r.hospital) + '</span>' +
+          (r.dept ? '<span class="dept">' + esc(r.dept) + '</span>' : '') +
+        '</span>' +
+        '<span class="dday' + (n <= 1 ? '' : ' soon') + '">' + dayWord(n) + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderTabs() {
+    if (curPerson !== 'all' && !personName(curPerson)) curPerson = 'all';
+    var h = '<button class="tab" role="tab" aria-selected="' + (curPerson === 'all') + '" data-act="person" data-id="all">전체</button>';
+    DB.persons.forEach(function (p) {
+      h += '<button class="tab" role="tab" aria-selected="' + (curPerson === p.id) + '" data-act="person" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>';
+    });
+    h += '<button class="tab add" data-act="persons">＋ 사람 추가</button>';
+    $('#tabs').innerHTML = h;
+  }
+
+  function renderEx() {
+    var n = DB.records.filter(function (r) { return r.ex; }).length;
+    var el = $('#exNote');
+    if (!n) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '<span>예시 기록 ' + n + '건으로 화면을 익혀 보세요. 다 보셨으면 지워도 돼요.</span>' +
+      '<button class="exbtn" data-act="clearex">예시 비우기</button>';
+  }
+
+  function renderList() {
+    var arr = filtered();
+    $('#countLab').textContent = arr.length + '건';
+    var box = $('#recList'), empty = $('#emptyBox');
+    if (!arr.length) {
+      box.innerHTML = '';
+      empty.hidden = false;
+      empty.innerHTML = DB.records.length
+        ? '조건에 맞는 기록이 없어요.<br />검색어나 기간, 대상자를 바꿔 보세요.'
+        : '아직 적은 기록이 없어요.<br />오른쪽 아래 <b>＋ 새 기록</b>을 눌러 첫 기록을 남겨 보세요.';
+      return;
+    }
+    empty.hidden = true;
+    box.innerHTML = arr.map(function (r) {
+      var n = dday(r.nextDate);
+      var foot = [];
+      if (r.photos.length) foot.push('<span>📷 ' + r.photos.length + '장</span>');
+      if (r.cost) foot.push('<span>💳 ' + won(r.cost) + '</span>');
+      var memo = (r.note || r.symptoms || '').replace(/\s+/g, ' ').trim();
+      return '<button class="rec" data-act="open" data-id="' + esc(r.id) + '">' +
+        '<span class="recline">' +
+          '<span class="rdate">' + esc(fmtDate(r.visitDate)) + '</span>' +
+          '<span class="pb">' + esc(r.personName) + '</span>' +
+          (r.ex ? '<span class="exbadge">예시</span>' : '') +
+        '</span>' +
+        '<span class="rhosp">' + esc(r.hospital || '병원 이름 없음') +
+          (r.dept ? '<span class="dept">' + esc(r.dept) + '</span>' : '') + '</span>' +
+        (memo ? '<span class="rmemo">' + esc(memo) + '</span>' : '') +
+        '<span class="rfoot">' + foot.join('') +
+          (r.nextDate ? '<span class="rnext' + (n !== null && n < 0 ? ' past' : '') + '">다음 ' + fmtShort(r.nextDate) +
+            (n !== null && n >= 0 ? ' · ' + dayWord(n) : '') + '</span>' : '') +
+        '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderHome() {
+    renderUpcoming();
+    renderTabs();
+    renderEx();
+    renderList();
+  }
+
+  /* ════════════════ 상세 ════════════════ */
+  function renderDetail(r) {
+    var n = dday(r.nextDate);
+    var h = '<div class="dtop">' +
+      '<h2>' + esc(r.hospital || '병원 이름 없음') + '</h2>' +
+      '<div class="dsub">' + esc(fmtDate(r.visitDate)) +
+        (r.dept ? ' · ' + esc(r.dept) : '') +
+        (r.ex ? ' <span class="exbadge">예시</span>' : '') + '</div>' +
+      (r.nextDate
+        ? '<div class="nextbox' + (n !== null && n < 0 ? ' past' : '') + '">' +
+            '<span class="lab">' + (n !== null && n < 0 ? '지난 예약' : '다음 예약') + '</span>' +
+            '<span class="val">' + esc(fmtDate(r.nextDate)) + '</span>' +
+            (n !== null && n >= 0 ? '<span class="dday">' + dayWord(n) + '</span>' : '') +
+          '</div>'
+        : '') +
+      '</div>';
+
+    h += '<div class="kvs">' +
+      '<div class="kv"><span class="k">대상자</span><span class="v">' + esc(r.personName) + '</span></div>' +
+      '<div class="kv"><span class="k">병원</span><span class="v">' + esc(r.hospital || '-') + '</span></div>' +
+      '<div class="kv"><span class="k">진료과</span><span class="v">' + esc(r.dept || '-') + '</span></div>' +
+      '<div class="kv"><span class="k">진료비</span><span class="v">' + (r.cost ? esc(won(r.cost)) : '적지 않음') + '</span></div>' +
+      '</div>';
+
+    h += '<div class="dblock"><h3 class="blk">증상</h3><p' + (r.symptoms ? '' : ' class="none"') + '>' +
+      (r.symptoms ? nl2br(r.symptoms) : '적어 두지 않았어요.') + '</p></div>';
+
+    h += '<div class="dblock"><h3 class="blk">선생님 말씀 · 진료 메모</h3><p' + (r.note ? '' : ' class="none"') + '>' +
+      (r.note ? nl2br(r.note) : '적어 두지 않았어요.') + '</p></div>';
+
+    if (r.photos.length) {
+      h += '<div class="dblock"><h3 class="blk">사진 ' + r.photos.length + '장</h3><div class="pgrid">' +
+        r.photos.map(function (p, i) {
+          return '<button data-act="zoomRec" data-i="' + i + '" aria-label="사진 ' + (i + 1) + ' 크게 보기">' +
+            '<img src="' + p + '" alt="첨부 사진 ' + (i + 1) + '" /></button>';
+        }).join('') + '</div></div>';
+    }
+
+    h += '<div class="dacts">' +
+      '<button class="danger" data-act="delrec">🗑 삭제</button>' +
+      '<button class="primary" data-act="edit">✏️ 수정</button>' +
+      '</div>';
+    h += '<p class="foot">지운 기록은 5초 안에 되돌릴 수 있어요.</p>';
+
+    $('#viewDetail').innerHTML = h;
+  }
+
+  function showDetail(id, noPush) {
+    var r = findRec(id);
+    if (!r) { showHome(true); return; }
+    view = 'detail'; detailId = id; fd = null; fdDirty = false;
+    renderDetail(r);
+    $('#viewHome').hidden = true; $('#viewForm').hidden = true; $('#viewDetail').hidden = false;
+    $('#btnBack').hidden = false; $('#fab').hidden = true;
+    window.scrollTo(0, 0);
+    if (!noPush) pushState({ v: 'detail', id: id });
+  }
+
+  /* ════════════════ 작성·수정 ════════════════ */
+  function renderFormPersons() {
+    $('#fPersons').innerHTML = DB.persons.map(function (p) {
+      return '<button class="cbtn" data-act="fperson" data-id="' + esc(p.id) + '" aria-pressed="' +
+        (fd.personId === p.id) + '">' + esc(p.name) + '</button>';
+    }).join('');
+  }
+  function renderFormDepts() {
+    $('#fDepts').innerHTML = DEPTS.map(function (d) {
+      return '<button class="cbtn" data-act="dept" data-d="' + esc(d) + '" aria-pressed="' +
+        (fd.dept === d) + '">' + esc(d) + '</button>';
+    }).join('');
+  }
+  function renderPhotos() {
+    var h = fd.photos.map(function (p, i) {
+      return '<div class="ph"><img src="' + p + '" alt="넣은 사진 ' + (i + 1) + '" />' +
+        '<button class="phx" data-act="photoDel" data-i="' + i + '" aria-label="사진 빼기">✕</button></div>';
+    }).join('');
+    for (var k = fd.photos.length; k < MAXPHOTO; k++) {
+      h += '<button class="ph phslot" data-act="pick" aria-label="사진 넣기">＋</button>';
+    }
+    $('#fPhotoList').innerHTML = h;
+    $('#photoCount').textContent = fd.photos.length + '/' + MAXPHOTO + '장';
+  }
+
+  function showForm(rec, noPush) {
+    fd = {
+      id: rec ? rec.id : null,
+      photos: rec ? rec.photos.slice(0, MAXPHOTO) : [],
+      personId: rec ? rec.personId : (curPerson !== 'all' ? curPerson : (DB.persons[0] ? DB.persons[0].id : '')),
+      dept: rec ? (rec.dept || '') : ''
+    };
+    fdDirty = false;
+    $('#formTitle').textContent = rec ? '기록 수정' : '새 진료 기록';
+    $('#fDate').value = rec ? rec.visitDate : todayYmd();
+    $('#fHosp').value = rec ? rec.hospital : '';
+    $('#fDeptCustom').value = (rec && rec.dept && DEPTS.indexOf(rec.dept) < 0) ? rec.dept : '';
+    $('#fSym').value = rec ? (rec.symptoms || '') : '';
+    $('#fNote').value = rec ? (rec.note || '') : '';
+    $('#fNext').value = rec ? (rec.nextDate || '') : '';
+    $('#fCost').value = (rec && rec.cost) ? (rec.cost).toLocaleString('ko-KR') : '';
+    renderFormPersons(); renderFormDepts(); renderPhotos();
+
+    view = 'form';
+    $('#viewHome').hidden = true; $('#viewDetail').hidden = true; $('#viewForm').hidden = false;
+    $('#btnBack').hidden = false; $('#fab').hidden = true;
+    window.scrollTo(0, 0);
+    if (!noPush) pushState({ v: 'form', id: rec ? rec.id : null });
+  }
+
+  function saveRecord() {
+    if (!fd) return;
+    var hosp = ($('#fHosp').value || '').trim();
+    var date = $('#fDate').value;
+    if (!hosp) { toast('병원 이름을 적어 주세요'); $('#fHosp').focus(); return; }
+    if (!date) { toast('방문한 날을 골라 주세요'); $('#fDate').focus(); return; }
+    var pid = fd.personId;
+    if (!DB.persons.length) DB.persons.push({ id: 'p_me', name: '나' });
+    if (!personName(pid)) pid = DB.persons[0].id;
+    var old = fd.id ? findRec(fd.id) : null;
+    var before = JSON.stringify(DB);
+    var rec = {
+      id: fd.id || uid(),
+      personId: pid,
+      personName: personName(pid) || '나',
+      visitDate: date,
+      hospital: hosp.slice(0, 40),
+      dept: (fd.dept || '').trim().slice(0, 20),
+      symptoms: ($('#fSym').value || '').slice(0, 1000),
+      note: ($('#fNote').value || '').slice(0, 2000),
+      photos: fd.photos.slice(0, MAXPHOTO),
+      nextDate: $('#fNext').value || '',
+      cost: parseInt(($('#fCost').value || '').replace(/[^0-9]/g, ''), 10) || 0,
+      ts: old ? (old.ts || Date.now()) : Date.now(),
+      ex: 0
+    };
+    if (old) {
+      for (var i = 0; i < DB.records.length; i++) if (DB.records[i].id === rec.id) { DB.records[i] = rec; break; }
+    } else {
+      DB.records.unshift(rec);
+    }
+    if (!tryPersist()) {
+      DB = JSON.parse(before);
+      toast('저장 공간이 부족해요. 사진을 줄이거나 몇 장 빼고 다시 저장해 주세요.');
+      return;
+    }
+    fd = null; fdDirty = false;
+    toast(old ? '고쳐서 저장했어요' : '기록을 저장했어요');
+    if (old) {
+      goBack();
+    } else {
+      /* 새로 적은 기록은 바로 그 기록을 보여 줌 (뒤로 누르면 첫 화면) */
+      view = 'home';
+      try { history.replaceState({ v: 'detail', id: rec.id }, '', location.pathname + location.search); } catch (e) {}
+      showDetail(rec.id, true);
+    }
+  }
+
+  function delRecord(id) {
+    var idx = -1;
+    for (var i = 0; i < DB.records.length; i++) if (DB.records[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    var rec = DB.records[idx];
+    var before = JSON.stringify(DB);
+    DB.records.splice(idx, 1);
+    if (!tryPersist()) {
+      DB = JSON.parse(before);
+      toast('지우지 못했어요. 잠시 뒤 다시 해 주세요.');
+      return;
+    }
+    /* 상세에서 지웠으면 그 화면 기록을 역사에서 빼고 첫 화면으로 */
+    showHome(true);
+    var st = null;
+    try { st = history.state; } catch (e) {}
+    if (st && st.v === 'detail') { try { history.back(); } catch (e) {} }
+    renderHome();
+    toast('기록을 지웠어요', function () {
+      DB.records.splice(idx, 0, rec);
+      if (tryPersist()) { renderHome(); toast('되돌렸어요'); }
+      else toast('되돌리지 못했어요');
+    });
+  }
+
+  function clearSamples() {
+    var before = JSON.stringify(DB);
+    var kept = DB.records.filter(function (r) { return !r.ex; });
+    var removed = DB.records.filter(function (r) { return r.ex; });
+    if (!removed.length) return;
+    DB.records = kept;
+    if (!tryPersist()) { DB = JSON.parse(before); toast('지우지 못했어요'); return; }
+    renderHome();
+    toast('예시 기록 ' + removed.length + '건을 지웠어요', function () {
+      DB.records = DB.records.concat(removed);
+      if (tryPersist()) { renderHome(); toast('되돌렸어요'); }
+    });
+  }
+
+  /* ════════════════ 사진 ════════════════ */
+  function fileToPhoto(file, cb) {
+    if (!file) return;
+    if (file.type && !/^image\//.test(file.type)) { toast('사진 파일만 넣을 수 있어요'); return; }
+    var url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { toast('사진을 읽지 못했어요'); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var s = Math.min(1, 1000 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+        var cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        var cx = cv.getContext('2d');
+        cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cw, ch);
+        cx.drawImage(img, 0, 0, cw, ch);
+        var q = 0.75, data = cv.toDataURL('image/jpeg', q), guard = 0;
+        while (data.length > 380000 && guard < 6) {
+          guard++;
+          if (q > 0.5) { q = Math.max(0.5, q - 0.08); }
+          else {
+            cw = Math.max(400, Math.round(cw * 0.82)); ch = Math.max(300, Math.round(ch * 0.82));
+            cv.width = cw; cv.height = ch; cx = cv.getContext('2d');
+            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
+            q = 0.6;
+          }
+          data = cv.toDataURL('image/jpeg', q);
+        }
+        cb(data);
+      } catch (e) { toast('사진을 줄이지 못했어요'); }
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    };
+    img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} toast('사진을 열지 못했어요'); };
+    img.src = url;
+  }
+  function onPick(e) {
+    var f = e.target.files && e.target.files[0];
+    try { e.target.value = ''; } catch (err) {}
+    if (!f || !fd) return;
+    if (fd.photos.length >= MAXPHOTO) { toast('사진은 ' + MAXPHOTO + '장까지 넣을 수 있어요'); return; }
+    fileToPhoto(f, function (data) {
+      if (!fd) return;
+      if (fd.photos.length >= MAXPHOTO) { toast('사진은 ' + MAXPHOTO + '장까지 넣을 수 있어요'); return; }
+      fd.photos.push(data); fdDirty = true;
+      renderPhotos();
+      toast('사진을 넣었어요');
+    });
+  }
+  function delPhoto(i) {
+    if (!fd || !fd.photos[i]) return;
+    var data = fd.photos[i];
+    fd.photos.splice(i, 1); fdDirty = true;
+    renderPhotos();
+    toast('사진을 뺐어요', function () {
+      if (!fd) return;
+      fd.photos.splice(i, 0, data);
+      renderPhotos();
+    });
+  }
+  function zoom(list, i) {
+    hideToast();
+    zoomArr = list; zoomIdx = i;
+    $('#zoomImg').src = list[i];
+    $('#zoomCount').textContent = (i + 1) + ' / ' + list.length;
+    $('#zoomCount').hidden = list.length < 2;
+    $('#zoomModal').hidden = false;
+  }
+
+  /* ════════════════ 사람 관리 ════════════════ */
+  function renderPersons() {
+    var h = DB.persons.map(function (p) {
+      return '<div class="prow">' +
+        '<input type="text" data-pid="' + esc(p.id) + '" value="' + esc(p.name) + '" maxlength="10" aria-label="이름 고치기" />' +
+        '<button class="pdel" data-act="delperson" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 지우기">🗑</button>' +
+        '</div>';
+    }).join('');
+    $('#personList').innerHTML = h || '<p class="tiny">아직 사람이 없어요. 아래에서 더해 주세요.</p>';
+  }
+  function addPerson() {
+    var nm = ($('#newPerson').value || '').trim();
+    if (!nm) { toast('이름을 적어 주세요'); $('#newPerson').focus(); return; }
+    if (DB.persons.length >= 12) { toast('사람은 12명까지 둘 수 있어요'); return; }
+    var before = JSON.stringify(DB);
+    DB.persons.push({ id: 'p' + Date.now().toString(36), name: nm.slice(0, 10) });
+    if (!tryPersist()) { DB = JSON.parse(before); toast('저장 공간이 부족해요'); return; }
+    $('#newPerson').value = '';
+    renderPersons(); renderTabs(); renderList();
+    toast('"' + nm + '" 탭을 더했어요');
+  }
+  function delPerson(id) {
+    var idx = -1;
+    for (var i = 0; i < DB.persons.length; i++) if (DB.persons[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    var p = DB.persons[idx];
+    var before = JSON.stringify(DB);
+    DB.persons.splice(idx, 1);
+    if (curPerson === id) curPerson = 'all';
+    if (!tryPersist()) { DB = JSON.parse(before); toast('지우지 못했어요'); return; }
+    renderPersons(); renderTabs(); renderList();
+    if (fd) renderFormPersons();
+    toast('"' + p.name + '" 탭을 지웠어요 (기록은 그대로 있어요)', function () {
+      DB.persons.splice(idx, 0, p);
+      if (tryPersist()) { renderPersons(); renderTabs(); renderList(); if (fd) renderFormPersons(); toast('되돌렸어요'); }
+    });
+  }
+  function renamePerson(id, name) {
+    var nm = (name || '').trim();
+    if (!nm) { renderPersons(); return; }
+    for (var i = 0; i < DB.persons.length; i++) {
+      if (DB.persons[i].id === id) {
+        DB.persons[i].name = nm.slice(0, 10);
+        tryPersist();
+        renderTabs(); renderList(); if (fd) renderFormPersons();
+        return;
+      }
+    }
+  }
+
+  /* ════════════════ 인쇄 ════════════════ */
+  function buildPrint() {
+    var arr = filtered().slice().sort(function (a, b) {
+      if ((a.visitDate || '') === (b.visitDate || '')) return (a.ts || 0) - (b.ts || 0);
+      return (a.visitDate || '') < (b.visitDate || '') ? -1 : 1;
+    });
+    if (!arr.length) { toast('인쇄할 기록이 없어요. 기간이나 대상자를 바꿔 보세요.'); return false; }
+    var who = curPerson === 'all' ? '온 가족' : personName(curPerson);
+    var h = '<div class="psheet"><h1>와글링 병원기록</h1>' +
+      '<p class="pmeta">' + esc(who) + ' · ' + esc(PERIODS[period]) + ' · 모두 ' + arr.length + '건 · ' +
+      esc(fmtDate(todayYmd())) + ' 출력</p>';
+    arr.forEach(function (r) {
+      var n = dday(r.nextDate);
+      var bits = [];
+      if (r.cost) bits.push('진료비 ' + won(r.cost));
+      if (r.nextDate) bits.push('다음 예약 ' + fmtDate(r.nextDate) + (n !== null && n >= 0 ? ' (' + dayWord(n) + ')' : ''));
+      h += '<div class="pblock">' +
+        '<div class="ptop"><b>' + esc(fmtDate(r.visitDate)) + '</b><span>' + esc(r.personName) + '</span></div>' +
+        '<div class="ph1">' + esc(r.hospital || '병원 이름 없음') + (r.dept ? ' · ' + esc(r.dept) : '') + '</div>' +
+        (bits.length ? '<div class="pbits">' + esc(bits.join('  ·  ')) + '</div>' : '') +
+        (r.symptoms ? '<div class="pfield"><span>증상</span><p>' + nl2br(r.symptoms) + '</p></div>' : '') +
+        (r.note ? '<div class="pfield"><span>선생님 말씀·메모</span><p>' + nl2br(r.note) + '</p></div>' : '') +
+        (r.photos.length ? '<div class="pphotos">' + r.photos.map(function (p) {
+          return '<img src="' + p + '" alt="첨부 사진" />';
+        }).join('') + '</div>' : '') +
+        '</div>';
+    });
+    h += '<p class="pfoot">개인 메모입니다. 진단·처방의 근거가 아니에요.</p></div>';
+    $('#printArea').innerHTML = h;
+    return true;
+  }
+  function doPrint() {
+    if (!buildPrint()) return;
+    setTimeout(function () {
+      try { window.print(); } catch (e) { toast('인쇄 창을 열지 못했어요'); }
+    }, 120);
+  }
+
+  /* ════════════════ 백업·복원 ════════════════ */
+  function backup() {
+    var data = {
+      app: 'wagle-hospital', version: 1,
+      exportedAt: new Date().toISOString(),
+      persons: DB.persons, records: DB.records
+    };
+    try {
+      var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '와글링-병원기록-' + todayYmd() + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+      toast('백업 파일을 저장했어요 (' + DB.records.length + '건)');
+    } catch (e) { toast('백업 파일을 만들지 못했어요'); }
+  }
+  function restoreFile(file) {
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var data = null;
+      try { data = JSON.parse(String(rd.result || '')); } catch (e) { data = null; }
+      if (!data || !Array.isArray(data.records)) { toast('백업 파일을 읽지 못했어요'); return; }
+      var before = JSON.stringify(DB);
+      var added = 0, addedPeople = 0;
+      (data.persons || []).forEach(function (p) {
+        if (!p || !p.id || !p.name) return;
+        var has = DB.persons.some(function (x) { return x.id === p.id || x.name === p.name; });
+        if (!has) { DB.persons.push({ id: p.id, name: String(p.name).slice(0, 10) }); addedPeople++; }
+      });
+      data.records.forEach(function (r) {
+        if (!r || !r.id) return;
+        if (DB.records.some(function (x) { return x.id === r.id; })) return;
+        DB.records.push({
+          id: r.id, personId: r.personId || '', personName: r.personName || '나',
+          visitDate: r.visitDate || '', hospital: r.hospital || '', dept: r.dept || '',
+          symptoms: r.symptoms || '', note: r.note || '',
+          photos: Array.isArray(r.photos) ? r.photos.slice(0, MAXPHOTO) : [],
+          nextDate: r.nextDate || '', cost: parseInt(r.cost, 10) || 0,
+          ts: r.ts || Date.now(), ex: r.ex ? 1 : 0
+        });
+        added++;
+      });
+      if (!added && !addedPeople) { toast('새로 더할 기록이 없어요'); return; }
+      if (!tryPersist()) {
+        DB = JSON.parse(before);
+        toast('저장 공간이 부족해 복원하지 못했어요');
+        return;
+      }
+      renderHome();
+      toast('기록 ' + added + '건을 더했어요' + (addedPeople ? ' · 사람 ' + addedPeople + '명' : ''));
+    };
+    rd.readAsText(file);
+  }
+
+  /* ════════════════ 음성 받아쓰기 ════════════════ */
+  function setupMic() {
+    if (!SR) return;
+    $('#micSymWrap').hidden = false;
+    $('#micNoteWrap').hidden = false;
+    $('#micHint').hidden = false;
+  }
+  function toggleMic(taId) {
+    if (!SR) { toast('이 브라우저에서는 음성 받아쓰기를 쓰지 못해요'); return; }
+    var rec = micOn[taId];
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    var ta = document.getElementById(taId);
+    var btn = document.querySelector('[data-act="mic"][data-t="' + taId + '"]');
+    try {
+      var r = new SR();
+      r.lang = 'ko-KR';
+      r.interimResults = false;
+      r.continuous = false;
+      r.onresult = function (ev) {
+        var txt = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+        txt = txt.trim();
+        if (!txt) return;
+        ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '') + txt;
+        fdDirty = true;
+      };
+      r.onerror = function (ev) {
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+          toast('마이크 사용을 허락해 주세요');
+        } else if (ev && ev.error === 'no-speech') {
+          toast('말소리를 듣지 못했어요. 다시 눌러 주세요');
+        }
+      };
+      r.onend = function () {
+        delete micOn[taId];
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = btn.getAttribute('data-lab') || '🎤 말로 적기';
+      };
+      btn.setAttribute('data-lab', btn.textContent);
+      micOn[taId] = r;
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = '⏹ 그만 듣기';
+      r.start();
+    } catch (e) { toast('음성 받아쓰기를 시작하지 못했어요'); }
+  }
+
+  /* ════════════════ 이동 ════════════════ */
+  function pushState(st) {
+    try { history.pushState(st, '', location.pathname + location.search); } catch (e) {}
+  }
+  function showHome(noPush) {
+    view = 'home'; fd = null; fdDirty = false; detailId = null;
+    $('#viewHome').hidden = false; $('#viewDetail').hidden = true; $('#viewForm').hidden = true;
+    $('#btnBack').hidden = true; $('#fab').hidden = false;
+    window.scrollTo(0, 0);
+    renderHome();
+    if (!noPush) {
+      var st = null;
+      try { st = history.state; } catch (e) {}
+      if (st && st.v !== 'home') { try { history.back(); } catch (e) {} }
+    }
+  }
+  function goBack() {
+    var st = null;
+    try { st = history.state; } catch (e) {}
+    if (st && st.v && st.v !== 'home') { try { history.back(); return; } catch (e) {} }
+    showHome(true);
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state || {};
+    if (view === 'form' && fd && fdDirty) toast('저장하지 않고 닫았어요');
+    if (st.v === 'detail' && st.id && findRec(st.id)) { showDetail(st.id, true); return; }
+    showHome(true);
+  });
+
+  /* ════════════════ 설치·공유 ════════════════ */
+  function isStandalone() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches)) return true;
+    } catch (e) {}
+    return navigator.standalone === true;
+  }
+  function inAppBrowser() { return /KAKAOTALK|Instagram|NAVER|FBAN|FBAV|Line\//i.test(navigator.userAgent || ''); }
+  function syncInstall() { $('#btnInstall').hidden = instDone || isStandalone(); }
+  function installTap() {
+    if (instEvent && instEvent.prompt) {
+      instEvent.prompt();
+      var p = instEvent.userChoice;
+      if (p && p.then) p.then(function () { instEvent = null; }).catch(function () {});
+      else instEvent = null;
+      return;
+    }
+    var show = inAppBrowser();
+    $('#instChrome').hidden = !show;
+    $('#instKakao').hidden = !show;
+    $('#instModal').hidden = false;
+  }
+  function copyUrl(url) {
+    var done = function () { toast('주소를 복사했어요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url) ? done() : toast(url); });
+    } else { legacyCopy(url) ? done() : toast(url); }
+  }
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function shareTap() {
+    var url = location.href.split('#')[0];
+    var data = {
+      title: '와글링 병원기록',
+      text: '가족 병원 기록을 큰 글씨로 한곳에. 기록·사진은 이 기기에만, 무료·광고 없음.',
+      url: url
+    };
+    if (navigator.share) navigator.share(data).catch(function () { copyUrl(url); });
+    else copyUrl(url);
+  }
+
+  /* ════════════════ 날짜·날씨 ════════════════ */
+  function updateChipDate() {
+    var d = new Date();
+    $('#chipDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
+  }
+  var WXMAP = [
+    { c: [0], e: '☀️' }, { c: [1, 2], e: '🌤️' }, { c: [3], e: '☁️' }, { c: [45, 48], e: '🌫️' },
+    { c: [51, 53, 55, 56, 57], e: '🌦️' }, { c: [61, 63, 65, 66, 67], e: '🌧️' },
+    { c: [71, 73, 75, 77], e: '❄️' }, { c: [80, 81, 82], e: '🌧️' },
+    { c: [85, 86], e: '🌨️' }, { c: [95, 96, 99], e: '⛈️' }
+  ];
+  function wxEmoji(code) {
+    for (var i = 0; i < WXMAP.length; i++) if (WXMAP[i].c.indexOf(code) >= 0) return WXMAP[i].e;
+    return '🌤️';
+  }
+  function showWx(temp, code, place) {
+    var el = $('#chipWx');
+    el.textContent = wxEmoji(code) + ' ' + temp + '°';
+    el.title = place || '';
+    el.hidden = false;
+  }
+  function fetchWeather() {
+    try {
+      var raw = localStorage.getItem(WXKEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.ts && Date.now() - o.ts < 30 * 60 * 1000) { showWx(o.temp, o.code, o.place); return; }
+      }
+    } catch (e) {}
+    if (typeof fetch !== 'function') return;
+    /* 위치를 이미 허락한 경우에만 현재 위치, 아니면 김해 기준 (묻지 않음) */
+    var go = function (lat, lon, place) {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+        '&current=temperature_2m,weather_code&timezone=Asia%2FSeoul';
+      var opts = {}, ctrl = null;
+      try {
+        if (typeof AbortController === 'function') {
+          ctrl = new AbortController(); opts.signal = ctrl.signal;
+          setTimeout(function () { ctrl.abort(); }, 6000);
+        }
+      } catch (e) {}
+      fetch(url, opts).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.current) return;
+        var temp = Math.round(j.current.temperature_2m), code = j.current.weather_code;
+        showWx(temp, code, place);
+        try { localStorage.setItem(WXKEY, JSON.stringify({ ts: Date.now(), temp: temp, code: code, place: place })); } catch (e) {}
+      }).catch(function () {});
+    };
+    var fallback = function () { go(35.2342, 128.8894, '김해'); };
+    try {
+      if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          if (st.state === 'granted') {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              go(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), '현재 위치');
+            }, fallback, { timeout: 5000, maximumAge: 600000 });
+          } else fallback();
+        }).catch(fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  /* ════════════════ 누름 처리 ════════════════ */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    switch (act) {
+      case 'back': goBack(); break;
+      case 'new': showForm(null); break;
+      case 'open': showDetail(el.getAttribute('data-id')); break;
+      case 'edit': if (detailId) showForm(findRec(detailId)); break;
+      case 'delrec': if (detailId) delRecord(detailId); break;
+      case 'person': curPerson = el.getAttribute('data-id'); renderTabs(); renderList(); break;
+      case 'persons': renderPersons(); $('#personModal').hidden = false; break;
+      case 'closePerson': $('#personModal').hidden = true; break;
+      case 'delperson': delPerson(el.getAttribute('data-id')); break;
+      case 'addperson': addPerson(); break;
+      case 'clearex': clearSamples(); break;
+      case 'print': doPrint(); break;
+      case 'backup': backup(); break;
+      case 'restore': $('#fileRestore').click(); break;
+      case 'camera': $('#fileCam').click(); break;
+      case 'pick': $('#filePick').click(); break;
+      case 'photoDel': delPhoto(+el.getAttribute('data-i')); break;
+      case 'fperson': if (fd) { fd.personId = el.getAttribute('data-id'); fdDirty = true; renderFormPersons(); } break;
+      case 'dept':
+        if (fd) {
+          fd.dept = el.getAttribute('data-d'); fdDirty = true;
+          $('#fDeptCustom').value = '';
+          renderFormDepts();
+        }
+        break;
+      case 'mic': toggleMic(el.getAttribute('data-t')); break;
+      case 'save': saveRecord(); break;
+      case 'cancel': goBack(); break;
+      case 'zoomRec': {
+        var r = detailId ? findRec(detailId) : null;
+        if (r) zoom(r.photos, +el.getAttribute('data-i'));
+        break;
+      }
+      case 'closeZoom': $('#zoomModal').hidden = true; break;
+      case 'closeInst': $('#instModal').hidden = true; break;
+      case 'copyUrl': copyUrl(location.href.split('#')[0]); break;
+    }
+  });
+
+  /* ── 사람 이름 고치기 ── */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-pid')) renamePerson(t.getAttribute('data-pid'), t.value);
+  });
+
+  /* ── 입력 → 임시 저장 표시 ── */
+  ['fDate', 'fHosp', 'fSym', 'fNote', 'fNext', 'fCost', 'fDeptCustom'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', function () { fdDirty = true; });
+  });
+  $('#fDeptCustom').addEventListener('input', function () {
+    if (fd) { fd.dept = this.value.trim(); renderFormDepts(); }
+  });
+  $('#fCost').addEventListener('input', function () {
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 9);
+    this.value = v ? (+v).toLocaleString('ko-KR') : '';
+  });
+  $('#q').addEventListener('input', function () { q = this.value; renderList(); });
+  $('#period').addEventListener('change', function () { period = this.value; renderList(); });
+  $('#fileCam').addEventListener('change', onPick);
+  $('#filePick').addEventListener('change', onPick);
+  $('#fileRestore').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    try { e.target.value = ''; } catch (err) {}
+    restoreFile(f);
+  });
+  $('#zoomModal').addEventListener('click', function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#zoomModal').hidden) { $('#zoomModal').hidden = true; return; }
+    if (!$('#instModal').hidden) { $('#instModal').hidden = true; return; }
+    if (!$('#personModal').hidden) { $('#personModal').hidden = true; return; }
+    if (view !== 'home') goBack();
+  });
+
+  /* ════════════════ 시작 ════════════════ */
+  function applyPrefs() {
+    document.documentElement.classList.toggle('big', !!S.big);
+    $('#btnBig').setAttribute('aria-pressed', S.big ? 'true' : 'false');
+  }
+  function init() {
+    DB = load();
+    S = loadPrefs();
+    applyPrefs();
+    updateChipDate();
+    try { history.replaceState({ v: 'home' }, '', location.pathname + location.search); } catch (e) {}
+
+    $('#instSteps').innerHTML = [
+      '크롬에서 이 페이지를 열어요',
+      '오른쪽 위 메뉴(점 세 개)를 눌러요',
+      '“홈 화면에 추가”를 골라요'
+    ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+
+    $('#btnBig').addEventListener('click', function () {
+      S.big = !S.big; savePrefs(); applyPrefs();
+    });
+    $('#btnInstall').addEventListener('click', installTap);
+    $('#btnShare').addEventListener('click', shareTap);
+    window.addEventListener('beforeinstallprompt', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      instEvent = e; syncInstall();
+    });
+    window.addEventListener('appinstalled', function () { instDone = true; syncInstall(); });
+    syncInstall();
+
+    setupMic();
+    fetchWeather();
+    renderHome();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
