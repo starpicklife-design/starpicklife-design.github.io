@@ -1,10 +1,10 @@
-/* 와글스타 (WagleStar) · 가벼운 Service Worker (v1)
+/* 와글스타 (WagleStar) · 가벼운 Service Worker (v2 · 화이트 갤러리 + 자동 앨범)
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 아이콘 같은 정적 파일은 캐시 우선 → 인터넷이 느리거나 끊겨도 열림
    - 이 앱(/waglestar/)의 요청만 다룸 · 외부 요청·다른 앱 캐시는 건드리지 않음 */
 
-const CACHE = 'wagle-waglestar-v1';
+const CACHE = 'wagle-waglestar-v2';
 const SHELL = [
   './',
   './index.html',
