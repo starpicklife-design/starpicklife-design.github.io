@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#FFFFFF" />
-<!-- build: 2026-12-19 와글스타 (WagleStar) v2 · 화이트 갤러리 리디자인 · 와글링 월드
+<!-- build: 2026-12-19 와글스타 (WagleStar) v3 · 화이트 갤러리 + ❓ 사용법 안내 · 와글링 월드
      · AI 창작물 대환영 구역 — 내가 만드는 내일 · 누구나 마음껏 올리고 응원받는 우리들의 창작 놀이터
      · 사진 여러 장(2~6장) 고르면 자동 앨범 콜라주 한 장(Canvas 1080×1350) · 와글링 친구들 원형 띠
      · 오늘의 작은 주제 · 어떻게 만들었지?(비하인드) · AI 친구 응원 댓글 · 카드 저장(PNG)
+     · ❓ 사용법 버튼·안내(1️⃣ 올리기 · 2️⃣ 구경하기 · 3️⃣ 간직 & 공유 · ✍️ 바로 첫 작품 올려 보기)
      · 올린 내용은 이 기기(localStorage)에만 저장 · 회원가입 없음 · 광고 없음 · 무료 -->
 <meta name="description" content="와글스타 — AI 창작물 대환영 구역 · 내가 만드는 내일. 누구나 마음껏 올리고 응원받는 우리들의 창작 놀이터. 그림·사진·노래·이야기를 올리고, 사진 여러 장을 고르면 앨범 한 장으로 자동 합쳐져요. 가입·광고 없음, 0원." />
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -306,6 +307,28 @@
     font-size:15px;font-weight:900;color:var(--ink);word-break:break-all;line-height:1.4;
   }
 
+  /* ---------- ❓ 사용법 안내 ---------- */
+  .guide-lead{margin:0 0 12px;font-size:16.5px;font-weight:900;color:var(--ink);line-height:1.45;word-break:keep-all}
+  .gstep{background:var(--ivory);border:1px solid var(--line-warm);border-radius:18px;padding:12px 13px;margin:0 0 9px}
+  .gstep .gtitle{margin:0 0 4px;font-size:18.5px;font-weight:900;color:var(--ink);line-height:1.3;letter-spacing:-.01em}
+  .gstep .gtext{margin:0;font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  .gstep .gtext b{font-weight:900}
+  .gwrite{
+    display:block;width:100%;appearance:none;cursor:pointer;font-family:inherit;font-size:18px;font-weight:900;line-height:1.2;
+    min-height:54px;padding:12px 12px;border-radius:15px;border:1px solid var(--coral);background:var(--coral);color:#fff;margin-top:4px;
+  }
+  .gwrite:active{transform:scale(.98)}
+  .guidebox .closebtn{margin-top:8px}
+  @media (max-height:820px){
+    .guidebox{padding:15px 14px 13px}
+    .guidebox .guide-lead{margin-bottom:8px}
+    .guidebox .gstep{padding:10px 12px;margin-bottom:7px}
+    .guidebox .gtitle{font-size:17.5px;margin-bottom:2px}
+    .guidebox .gtext{font-size:16px;line-height:1.5}
+    .guidebox .gwrite{min-height:50px;padding:9px 12px;margin-top:2px}
+    .guidebox .closebtn{padding:10px;margin-top:6px}
+  }
+
   /* ---------- 글쓰기 창 ---------- */
   .flabel{display:block;font-size:16px;font-weight:900;color:var(--ink);margin:13px 0 5px}
   .field{
@@ -403,6 +426,7 @@
       <span class="pill" id="todayDate">오늘 날짜</span>
       <span class="pill" id="todayWx">🌤️ 오늘 날씨</span>
       <button class="utilbtn" id="btnInstall" type="button">📲 설치</button>
+      <button class="utilbtn" id="btnGuide" type="button" aria-haspopup="dialog">❓ 사용법</button>
     </div>
   </section>
 
@@ -489,6 +513,28 @@
     <button class="chromebtn" id="instChrome" type="button" hidden>📋 주소 복사하기</button>
     <p class="tiny" id="instKakao" hidden>카카오톡 같은 앱 안에서는 설치가 막혀요. 위의 주소를 복사해 크롬에서 열어 주세요.</p>
     <button class="closebtn" id="instClose" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════ ❓ 사용법 안내 ══════════ -->
+<div class="modalwrap" id="guideModal" hidden>
+  <div class="modalbox guidebox" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <h3 id="guideTitle"><span class="h3star" aria-hidden="true">✦</span>와글스타 사용법</h3>
+    <p class="guide-lead">10초면 끝! 세 가지만 알면 돼요.</p>
+    <div class="gstep">
+      <p class="gtitle">1️⃣ 작품 올리기</p>
+      <p class="gtext">맨 위 <b>＋ 올리기</b>를 눌러 사진 1장이나 여러 장(2~6장)을 고르면 <b>자동으로 앨범 한 장</b>이 만들어져요. 올리면 AI 친구들이 응원 댓글도 달아 줘요!</p>
+    </div>
+    <div class="gstep">
+      <p class="gtitle">2️⃣ 구경하기</p>
+      <p class="gtext">동그란 친구 얼굴(세린·동주·클로벨 등)을 누르면 그 친구 작품만 모아서 볼 수 있고, 글 아래 <b>🎨 어떻게 만들었지?</b>를 누르면 만든 비하인드가 펼쳐져요.</p>
+    </div>
+    <div class="gstep">
+      <p class="gtitle">3️⃣ 간직 &amp; 공유</p>
+      <p class="gtext">마음에 드는 글 아래 <b>💾 카드 저장</b>을 누르면 예쁜 사진 카드 1장으로 저장되고, <b>공유</b>로 가족·친구에게 보낼 수 있어요.</p>
+    </div>
+    <button class="gwrite" id="guideWrite" type="button">✍️ 바로 첫 작품 올려 보기</button>
+    <button class="closebtn" id="guideClose" type="button">닫기</button>
   </div>
 </div>
 
@@ -1367,13 +1413,24 @@
   });
 
   /* ---------------- 창(모달) · 안드로이드 뒤로가기 ---------------- */
-  var MODALS = { compose: "composeModal", inst: "instModal", share: "shareModal" };
+  var MODALS = { compose: "composeModal", inst: "instModal", share: "shareModal", guide: "guideModal" };
   var modalOpen = null;
   function openModal(name) {
     if (!MODALS[name] || modalOpen) return;
     modalOpen = name;
     $(MODALS[name]).hidden = false;
     try { history.pushState({ wsModal: name }, ""); } catch (e) {}
+  }
+  /* 열려 있는 창을 다른 창으로 바로 바꿈 (예: 사용법 → 글쓰기 창) — 뒤로가기 기록은 하나만 남김 */
+  function swapModal(name) {
+    if (!MODALS[name]) return;
+    if (modalOpen) $(MODALS[modalOpen]).hidden = true;
+    modalOpen = name;
+    $(MODALS[name]).hidden = false;
+    try {
+      if (history.state && history.state.wsModal) history.replaceState({ wsModal: name }, "");
+      else history.pushState({ wsModal: name }, "");
+    } catch (e) {}
   }
   function closeModal(fromPop) {
     if (!modalOpen) return;
@@ -1920,6 +1977,9 @@
     openModal("inst");
   });
   $("instClose").addEventListener("click", function () { closeModal(false); });
+  $("btnGuide").addEventListener("click", function () { openModal("guide"); });
+  $("guideClose").addEventListener("click", function () { closeModal(false); });
+  $("guideWrite").addEventListener("click", function () { swapModal("compose"); openCompose(null); });
   $("instChrome").addEventListener("click", function () { copyUrl(location.href.split("#")[0]); });
 
   function setShareUI() {
