@@ -4,8 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#1D3D4A" />
-<!-- build: 2026-12-11 와글링 가계부 (Waggling Ledger) v5 — 🖨️ 인쇄 · PDF 저장(A4) 추가
-     · 🖨️ 인쇄/PDF: 입력 화면 ‘이번 달 총 지출’ 카드와 📊 이번 달 화면의 단추 → 지금 보고 있는 달 가계부를 A4 지면으로
+<!-- build: 2026-12-27 와글링 가계부 (Waggling Ledger) v6 — 🚗 차계부 추가
+     · 🚗 차계부: 분류(🔋 배터리 맨 앞 · 🛢️ 엔진오일 · 🛞 타이어 · ⛽ 주유 · 🛠️ 정비·수리 · 🧼 세차 · 📋 검사·보험 · 🅿️ 주차·통행 · ✨ 기타)
+     · 날짜·내용·금액(선택)·주행거리(선택)·정비소/메모·다음 교체 예정일·예정 주행거리 저장 · 수정 · 삭제는 확인창 없이 5초 되돌리기 · 분류 거르기·검색
+     · 내 차 정보(별칭·현재 주행거리·한 줄 메모) 접기/펼치기 · 한눈에 요약(올해·이번 달·전체 건수·마지막 주행거리)
+     · 🔔 다가오는 교체·점검: 예정일이 지났거나(D+N) 30일 이내(D-N), 예정 주행거리가 현재 주행거리 이하/1,000km 이내
+     · 🖨️ 차계부 인쇄/PDF · 월별 가계부 인쇄·메일에도 차계부 기록이 있으면 별도 섹션으로 포함
+     · 차계부는 localStorage 별도 키(waglingCar.v1)에 저장 — 카드·현금·고정·경조사비와 이중 집계하지 않아요 · 캐시 v5
+     · (v5) 🖨️ 인쇄/PDF: 입력 화면 ‘이번 달 총 지출’ 카드와 📊 이번 달 화면의 단추 → 지금 보고 있는 달 가계부를 A4 지면으로
        (제목·출력 날짜, 총 지출·카드/현금/계좌/고정·목표 대비 남은 돈, 분류별·카드사별 합계, 사용 내역 표, 고정 지출, 경조사비 전체, 바닥 안내)
      · 인쇄에서 머리말·탭바·단추·창·알림은 숨기고 #printArea 지면만 찍힘 · @page A4 12mm · 색·줄나눔 안 깨지게
      · 안드로이드 크롬 인쇄 창에서 ‘PDF로 저장’을 고르면 파일로도 남아요 · 캐시 v4
@@ -20,7 +26,7 @@
      · 📋 문자 붙여넣기: 카드 결제 문자·현금 메모·계좌이체 내역 여러 건을 한꺼번에 붙여넣으면 자동으로 나눠 담기 + 분류 자동 추정
      · 폰 뒤로가기(창·탭 한 단계씩) · 📲 설치 · 📤 공유 · 🔠 어르신 글씨 크게
      · 내역·문자는 이 기기(localStorage)에만 · 무료 · 광고 없음
-     · 저장 키(waglingCard.v1·waglingCard.big·waglingCard.wx·waglingGift.v1)와 저장 구조는 그대로 — 예전에 넣은 카드 내역이 그대로 살아 있어요 -->
+     · 저장 키(waglingCard.v1·waglingCard.big·waglingCard.wx·waglingGift.v1)와 저장 구조는 그대로, 차계부는 waglingCar.v1 별도 키 — 예전에 넣은 카드 내역이 그대로 살아 있어요 -->
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -29,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="와글링 가계부" />
-<meta name="description" content="와글링 가계부 — 분류와 결제 수단(카드·현금·계좌이체)을 고르고 금액만 넣으면 바로 기록되고, 카드 결제 문자나 현금·계좌이체 내역을 붙여넣으면 자동으로 나눠 담아요. 이번 달 총 지출(카드+현금)과 결제 수단별·분류별·카드사별 합계, 고정 지출, 경조사비를 한눈에 보고 메일로도 보낼 수 있어요. 내역은 이 기기에만 저장되고 광고·회원가입이 없어요." />
+<meta name="description" content="와글링 가계부 — 분류와 결제 수단(카드·현금·계좌이체)을 고르고 금액만 넣으면 바로 기록되고, 카드 결제 문자나 현금·계좌이체 내역을 붙여넣으면 자동으로 나눠 담아요. 이번 달 총 지출(카드+현금)과 결제 수단별·분류별·카드사별 합계, 고정 지출, 경조사비, 차계부(배터리 교체·엔진오일·타이어 등 차량 기록과 다음 교체 시기 알림)를 한눈에 보고 인쇄·PDF나 메일로도 보낼 수 있어요. 내역은 이 기기에만 저장되고 광고·회원가입이 없어요." />
 <title>와글링 가계부 · 카드·현금 이번 달 한눈에</title>
 <style>
 :root{
@@ -394,12 +400,12 @@ html.big .item{gap:.34rem}
 .foot b{color:#2F2A20}
 
 /* ── 아래 탭 바 ───────────────────────────── */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);
-  gap:.12rem;padding:.26rem .3rem calc(.26rem + env(safe-area-inset-bottom));background:#FFFDF8;
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+  gap:.08rem;padding:.26rem .22rem calc(.26rem + env(safe-area-inset-bottom));background:#FFFDF8;
   border-top:1.5px solid var(--line);box-shadow:0 -3px 14px rgba(60,40,20,.10)}
 .tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;
-  min-height:3.05rem;border-radius:.72rem;font-size:.64rem;font-weight:900;letter-spacing:-.03em;
-  color:var(--ink2);line-height:1.15}
+  min-height:3.05rem;min-width:0;padding:0 .02rem;border-radius:.72rem;font-size:.64rem;font-weight:900;letter-spacing:-.03em;
+  color:var(--ink2);line-height:1.15;white-space:nowrap}
 .tbtn .te{font-size:1.12rem;line-height:1.1}
 .tbtn[aria-selected="true"]{background:var(--teal);color:#FFFDF6}
 @media (max-width:359px){.tbtn{letter-spacing:-.04em}}
@@ -717,6 +723,120 @@ main{padding:.58rem .6rem 0}
   #printArea .pfoot{margin:4mm 0 0;padding-top:2mm;border-top:.5pt solid #C3D3D9;
     font-size:6.7pt;font-weight:700;color:#5B6773;line-height:1.5}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v6 · 2026-12-27 — 🚗 차계부 탭
+   · 배터리 교체·엔진오일·타이어 등 차에 쓴 돈과 다음 교체 시기를 따로 기록
+   · 저장은 waglingCar.v1 별도 키 — 카드·현금·고정·경조사비와 이중 집계하지 않음
+   · 글씨 크기(--ts)는 어디서나 calc(px * var(--ts)) 로 함께 커져요
+   ══════════════════════════════════════════════════════════════ */
+.carsum{background:var(--card);border:2px solid var(--line);border-radius:1.05rem;padding:.7rem .68rem .66rem;box-shadow:var(--shadow)}
+.carsum h2{margin:0;font-size:calc(21px * var(--ts));line-height:1.25;font-weight:900;letter-spacing:-.03em;color:var(--teal)}
+.cstats{display:grid;grid-template-columns:1fr 1fr;gap:.36rem;margin-top:.5rem}
+.cstat{padding:.42rem .5rem .46rem;border-radius:.8rem;border:2px solid var(--line);background:#FFFDF7;min-width:0}
+.cstat .csl{display:block;font-size:calc(13px * var(--ts));font-weight:900;color:var(--ink2);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstat b{display:block;margin-top:.04rem;font-size:calc(19px * var(--ts));line-height:1.2;font-weight:900;
+  letter-spacing:-.04em;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstat.yr{border-color:var(--tealline);background:var(--tealbg)}
+.cstat.yr b{color:var(--teal)}
+.cstat.mo{border-color:var(--orangeline);background:var(--orangebg)}
+.cstat.mo b{color:var(--orange2)}
+.cstat.cnt b{color:var(--ink)}
+.cstat.odo{border-color:var(--greenline);background:var(--greenbg)}
+.cstat.odo b{color:var(--green)}
+.caralerts{margin-top:.52rem;padding:.46rem .5rem .5rem;border-radius:.85rem;background:#FFFBF3;border:2px solid var(--orangeline)}
+.cal-head{display:block;font-size:calc(15.5px * var(--ts));font-weight:900;color:#7A4A12;letter-spacing:-.02em}
+.callist{display:flex;flex-direction:column;gap:.32rem;margin-top:.32rem}
+.calert{padding:.4rem .46rem .44rem;border-radius:.72rem;background:#FFFDF7;border:2px solid var(--orangeline);min-width:0}
+.calert.over{background:#FFF6F4;border-color:var(--redline)}
+.cal-top{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .36rem}
+.cal-cat{display:inline-flex;align-items:center;flex:0 0 auto;padding:.1rem .36rem;border-radius:.45rem;background:var(--tealbg);
+  border:1px solid var(--tealline);color:var(--teal2);font-size:calc(12.5px * var(--ts));font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.cal-title{flex:1 1 7rem;min-width:0;font-size:calc(16.5px * var(--ts));line-height:1.3;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+.cal-line{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .36rem;margin-top:.24rem;font-size:calc(14px * var(--ts));
+  font-weight:800;color:var(--ink2);line-height:1.4;font-variant-numeric:tabular-nums}
+.calert.over .cal-line{color:#8A3B33}
+.dday{display:inline-flex;align-items:center;justify-content:center;padding:.08rem .44rem;border-radius:999px;flex:0 0 auto;
+  font-size:calc(13px * var(--ts));font-weight:900;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  border:1.5px solid var(--tealline);background:var(--tealbg);color:var(--teal2)}
+.dday.over{border-color:var(--redline);background:var(--redbg);color:var(--red)}
+.dday.soon{border-color:var(--orangeline);background:var(--orangebg);color:var(--orange2)}
+.dday.far{border-color:var(--tealline);background:var(--tealbg);color:var(--teal2)}
+.carnote{margin:.44rem 0 0;padding:.34rem .46rem;border-radius:.62rem;background:#EAF3F6;border:1.5px solid var(--tealline);
+  font-size:calc(13.5px * var(--ts));font-weight:800;color:#2F4A53;line-height:1.45;letter-spacing:-.01em}
+.carinfo{margin-top:.55rem;background:var(--card);border:2px solid var(--line);border-radius:.95rem;box-shadow:var(--shadow);overflow:hidden}
+.citoggle{display:flex;align-items:center;gap:.36rem;width:100%;min-height:3rem;padding:.44rem .58rem;text-align:left}
+.citoggle:active{background:#FFFDF7}
+.cit-l{display:inline-flex;align-items:center;gap:.24rem;flex:0 0 auto;font-size:calc(16px * var(--ts));font-weight:900;color:var(--teal);letter-spacing:-.02em;white-space:nowrap}
+.cit-sum{flex:1 1 auto;min-width:0;font-size:calc(13.5px * var(--ts));font-weight:800;color:var(--ink2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.cit-arrow{flex:0 0 auto;font-size:calc(13px * var(--ts));font-weight:900;color:var(--teal2);background:var(--tealbg);
+  border:1.5px solid var(--tealline);border-radius:999px;padding:.12rem .46rem;white-space:nowrap}
+.carinfo-body{padding:.1rem .62rem .62rem;border-top:1.5px dashed #D6C8AC}
+.carinfo-body label{display:block;margin:.44rem 0 .18rem;font-size:calc(14.5px * var(--ts));font-weight:900;color:#1D2A24;letter-spacing:-.02em}
+.carinfo-body input{width:100%;font-family:inherit;font-size:calc(17px * var(--ts));font-weight:800;color:var(--ink);
+  padding:.46rem .52rem;border:2px solid #B7A98F;border-radius:.68rem;background:#fff;min-height:2.8rem}
+.carinfo-body input:focus{border-color:var(--teal2);outline:none}
+.carmsave{display:flex;align-items:center;justify-content:center;width:100%;min-height:3rem;margin-top:.5rem;border-radius:.78rem;
+  background:var(--teal);border:1.5px solid #102C36;color:#FFFDF6;font-size:calc(16px * var(--ts));font-weight:900;letter-spacing:-.02em}
+.carmsave:active{transform:translateY(1px);filter:brightness(1.06)}
+.caracts{margin-top:.55rem}
+.caradd{display:flex;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:3.25rem;border-radius:.8rem;
+  background:linear-gradient(165deg,#BC5703,#96430A);border:1.5px solid #7A3403;color:#FFFDF6;
+  font-size:calc(18px * var(--ts));font-weight:900;letter-spacing:-.02em;box-shadow:0 2px 0 rgba(120,60,10,.2)}
+.caradd:active{transform:translateY(1px);filter:brightness(.97)}
+.caracts .printbtn{margin-top:.44rem}
+.carfilterwrap{margin-top:.58rem}
+.carfilter{margin:.42rem 0 0}
+.carfilter button{display:inline-flex;align-items:center;gap:.24rem;font-size:calc(14px * var(--ts));min-height:2.45rem;padding:.2rem .58rem}
+.carfilter button b{font-variant-numeric:tabular-nums;font-weight:900}
+.carlhead{margin-top:.62rem}
+.clist{display:flex;flex-direction:column;gap:.42rem}
+.citem{padding:.56rem .58rem .52rem;border-radius:.9rem;background:var(--card);border:2px solid var(--line);
+  box-shadow:var(--shadow);min-width:0}
+.crow1{display:flex;flex-wrap:wrap;align-items:center;gap:.22rem .4rem}
+.cbadge{display:inline-flex;align-items:center;flex:0 0 auto;padding:.14rem .42rem;border-radius:.5rem;background:var(--tealbg);
+  border:1.5px solid var(--tealline);color:var(--teal2);font-size:calc(12.5px * var(--ts));font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.ctitle{flex:1 1 8rem;min-width:0;font-size:calc(17.5px * var(--ts));line-height:1.3;font-weight:900;
+  letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.crow2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .46rem;margin-top:.26rem}
+.cdate,.codo{font-size:calc(13.5px * var(--ts));font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.camt{margin-left:auto;font-size:calc(18px * var(--ts));font-weight:900;color:var(--teal);letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmemo{margin:.24rem 0 0;font-size:calc(14px * var(--ts));line-height:1.45;font-weight:800;color:var(--ink2);overflow-wrap:anywhere}
+.cnext{display:flex;flex-wrap:wrap;align-items:center;gap:.22rem .4rem;margin-top:.3rem;padding:.28rem .4rem;border-radius:.6rem;
+  background:#FFFBF3;border:1.5px solid #E2C79C}
+.cnexttxt{font-size:calc(13.5px * var(--ts));font-weight:800;color:#5C3F13;font-variant-numeric:tabular-nums}
+.cacts{display:grid;grid-template-columns:1fr 1fr;gap:.34rem;margin-top:.42rem}
+.cact{display:flex;align-items:center;justify-content:center;gap:.22rem;min-height:2.55rem;border-radius:.62rem;
+  font-size:calc(14.5px * var(--ts));font-weight:900;letter-spacing:-.02em;border:1.5px solid var(--tealline);
+  background:#FFFDF7;color:var(--teal2);white-space:nowrap}
+.cact.cdel{border-color:var(--redline);background:#FDF0EE;color:var(--red)}
+.cact:active{transform:translateY(1px);filter:brightness(.97)}
+.opt{font-weight:800;font-size:calc(12.5px * var(--ts));color:var(--ink2);letter-spacing:-.01em}
+.cargrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.2rem}
+.cargrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:3.2rem;
+  padding:.26rem .08rem;border-radius:.72rem;background:#FFFDF7;border:2px solid var(--tealline);color:var(--teal2);
+  box-shadow:0 1px 3px rgba(60,40,20,.06)}
+.cargrid button span{font-size:calc(22px * var(--ts));line-height:1.05}
+.cargrid button b{font-size:calc(14.5px * var(--ts));font-weight:900;letter-spacing:-.03em;white-space:nowrap;color:#26333D}
+.cargrid button.on{background:var(--teal);border-color:var(--teal);color:#FFFDF6}
+.cargrid button.on b{color:#FFFDF6}
+.cargrid button:active{transform:translateY(1px)}
+html.big .cargrid button{min-height:3.4rem}
+
+/* 좁은 폰(≤359)에서도 아래 탭 5칸이 두 줄로 깨지지 않게 */
+@media (max-width:359px){
+  .tbtn{font-size:calc(12.5px * var(--ts));letter-spacing:-.035em}
+  .tbtn .te{font-size:calc(20px * var(--ts))}
+}
+
+/* 차계부 인쇄 지면 보조 */
+@media print{
+  #printArea .pnext{font-variant-numeric:tabular-nums;color:#39444F;font-weight:700;line-height:1.35}
+  #printArea .ptcarcat{margin-bottom:1mm}
+}
 </style>
 </head>
 <body>
@@ -960,6 +1080,68 @@ main{padding:.58rem .6rem 0}
     <p class="gnote">경조사비는 <b>카드·현금 내역, 고정 지출과 섞지 않고</b> 따로 모아 둬요. 낸 돈과 받은 돈을 함께 계산해서 보여 드려요.</p>
   </section>
 
+  <!-- ═══════════ 🚗 차계부 ═══════════ -->
+  <section id="tab-car" hidden>
+    <div class="carsum">
+      <h2>🚗 차계부</h2>
+      <div class="cstats">
+        <div class="cstat yr"><span class="csl">📅 올해 차량 지출</span><b id="carYear">0원</b></div>
+        <div class="cstat mo"><span class="csl">🗓️ 이번 달</span><b id="carMonth">0원</b></div>
+        <div class="cstat cnt"><span class="csl">🧾 전체 기록</span><b id="carCount">0건</b></div>
+        <div class="cstat odo"><span class="csl">🛣️ 마지막 주행거리</span><b id="carLastOdo">—</b></div>
+      </div>
+      <div class="caralerts" id="carAlerts" hidden>
+        <b class="cal-head">🔔 다가오는 교체·점검</b>
+        <div class="callist" id="carAlertList"></div>
+      </div>
+      <p class="carnote">ℹ️ 차계부는 카드·현금 지출과 따로 집계돼요 (이중 계산 방지)</p>
+    </div>
+
+    <div class="carinfo" id="carInfo">
+      <button type="button" class="citoggle" id="carInfoToggle" aria-expanded="false" aria-controls="carInfoBody">
+        <span class="cit-l"><span aria-hidden="true">🚙</span> <b>내 차 정보</b></span>
+        <span class="cit-sum" id="carInfoSum">우리 차</span>
+        <span class="cit-arrow" id="carInfoArrow">▾ 펼치기</span>
+      </button>
+      <div class="carinfo-body" id="carInfoBody" hidden>
+        <label for="carName">차량 별칭</label>
+        <input id="carName" type="text" maxlength="20" placeholder="예: 우리 차" autocomplete="off" />
+        <label for="carOdo">현재 주행거리(km)</label>
+        <input id="carOdo" type="text" inputmode="numeric" placeholder="예: 62400" autocomplete="off" />
+        <label for="carMemo">한 줄 메모 (타이어 규격·엔진오일·배터리 규격)</label>
+        <input id="carMemo" type="text" maxlength="60" placeholder="예: 타이어 205/55R16 · 엔진오일 5W-30 · 배터리 80Ah" autocomplete="off" />
+        <button type="button" class="carmsave" id="carMetaSave">내 차 정보 저장</button>
+      </div>
+    </div>
+
+    <div class="caracts">
+      <button type="button" class="caradd" id="carAdd">＋ 🚗 차계부 기록</button>
+      <button type="button" class="printbtn" id="carPrint" aria-label="차계부 전체를 A4로 인쇄하거나 PDF로 저장">🖨️ 차계부 인쇄 · PDF</button>
+    </div>
+
+    <div class="carfilterwrap">
+      <div class="gsearch">
+        <span class="gi" aria-hidden="true">🔎</span>
+        <input id="carSearch" type="search" placeholder="내용·메모·정비소로 찾기" autocomplete="off" aria-label="차계부 기록 찾기" />
+        <button type="button" class="gx" id="carClear" hidden aria-label="찾기 지우기">✕</button>
+      </div>
+      <div class="lfilter carfilter" id="carFilter" role="group" aria-label="차계부 분류로 걸러 보기"></div>
+    </div>
+
+    <div class="lhead carlhead">
+      <h2>🚗 차계부 내역</h2>
+      <small id="carListSub">최신순</small>
+    </div>
+    <div class="clist" id="carList"></div>
+    <div class="empty" id="carEmpty" hidden>
+      <span class="e" aria-hidden="true">🚗</span>
+      <b id="carEmptyTitle">아직 차계부 기록이 없어요</b>
+      <p id="carEmptyDesc">배터리 교체·엔진오일·타이어처럼<br />차에 쓴 돈과 다음 교체 시기를 남겨 보세요.</p>
+      <button type="button" id="carEmptyAdd">🔋 배터리 교체부터 기록하기</button>
+    </div>
+    <p class="gnote">🚗 차계부는 <b>카드·현금 지출, 고정 지출, 경조사비와 섞지 않고</b> 따로 저장해요. 그래서 이번 달 총 지출에 두 번 더해지지 않아요.</p>
+  </section>
+
   <div class="sharenote" id="shareNote">
     <b>🔒 공유해도 내 기록은 안 나가요</b>
     <p>공유되는 건 <b>앱 주소 하나</b>뿐이에요. 내 가계부 기록(내역·카드·메일 주소)은 <b>이 폰에만</b> 저장되고, 주소를 받은 사람에게는 <b>번 새 가계부</b>로 열려요.</p>
@@ -990,6 +1172,9 @@ main{padding:.58rem .6rem 0}
   </button>
   <button type="button" class="tbtn" id="nav-gift" role="tab" aria-selected="false" data-tab="gift">
     <span class="te" aria-hidden="true">💐</span>경조사
+  </button>
+  <button type="button" class="tbtn" id="nav-car" role="tab" aria-selected="false" data-tab="car">
+    <span class="te" aria-hidden="true">🚗</span>차계부
   </button>
 </nav>
 
@@ -1121,6 +1306,47 @@ main{padding:.58rem .6rem 0}
   </div>
 </div>
 
+<!-- ═══ 🚗 차계부 기록 / 고치기 ═══ -->
+<div class="sheetwrap" id="carSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="carSheetTitle">
+    <h2 id="carSheetTitle">🚗 차계부 기록</h2>
+    <p class="lead" id="carSheetLead">배터리 교체·엔진오일처럼 차에 쓴 돈과 다음 교체 시기를 적어 둬요. 금액·주행거리는 안 써도 돼요.</p>
+    <label for="cDate">날짜</label>
+    <input id="cDate" type="date" />
+    <label>분류</label>
+    <div class="cargrid" id="carCatGrid" role="group" aria-label="차계부 분류 고르기"></div>
+    <label for="cTitle">내용 (항목명)</label>
+    <input id="cTitle" type="text" maxlength="30" placeholder="예: 배터리 교체 80Ah" autocomplete="off" />
+    <p class="mini">비워 두면 고른 분류 이름으로 저장돼요.</p>
+    <div class="two">
+      <div>
+        <label for="cAmt">금액(원) <span class="opt">선택</span></label>
+        <input id="cAmt" type="text" inputmode="numeric" placeholder="150000" autocomplete="off" />
+      </div>
+      <div>
+        <label for="cOdo">주행거리(km) <span class="opt">선택</span></label>
+        <input id="cOdo" type="text" inputmode="numeric" placeholder="62400" autocomplete="off" />
+      </div>
+    </div>
+    <label for="cMemo">정비소 · 메모 <span class="opt">선택</span></label>
+    <input id="cMemo" type="text" maxlength="60" placeholder="예: 카센터명, 보증기간 2년" autocomplete="off" />
+    <div class="two">
+      <div>
+        <label for="cNextDate">다음 교체·점검 예정일 <span class="opt">선택</span></label>
+        <input id="cNextDate" type="date" />
+      </div>
+      <div>
+        <label for="cNextKm">다음 예정 주행거리(km) <span class="opt">선택</span></label>
+        <input id="cNextKm" type="text" inputmode="numeric" placeholder="100000" autocomplete="off" />
+      </div>
+    </div>
+    <p class="err" id="cErr" hidden></p>
+    <button type="button" class="primary" id="cSave">저장하기</button>
+    <button type="button" class="ghost danger" id="cDelete" hidden>이 기록 지우기</button>
+    <button type="button" class="ghost" id="cClose">닫기</button>
+  </div>
+</div>
+
 <!-- ═══ 📧 메일로 보내기 ═══ -->
 <div class="sheetwrap" id="mailSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
@@ -1180,6 +1406,7 @@ main{padding:.58rem .6rem 0}
   var LS_BIG = 'waglingCard.big';
   var LS_WX = 'waglingCard.wx';
   var LS_GIFT = 'waglingGift.v1';
+  var LS_CAR = 'waglingCar.v1';
 
   var CATS = [
     { k: 'food', n: '식비', e: '🍚' },
@@ -1193,6 +1420,21 @@ main{padding:.58rem .6rem 0}
   ];
   var CAT_MAP = {};
   CATS.forEach(function (c) { CAT_MAP[c.k] = c; });
+
+  /* 🚗 차계부 분류 — 배터리를 맨 앞으로 */
+  var CAR_CATS = [
+    { k: 'battery', n: '배터리', e: '🔋' },
+    { k: 'oil', n: '엔진오일', e: '🛢️' },
+    { k: 'tire', n: '타이어', e: '🛞' },
+    { k: 'fuel', n: '주유', e: '⛽' },
+    { k: 'repair', n: '정비·수리', e: '🛠️' },
+    { k: 'wash', n: '세차', e: '🧼' },
+    { k: 'inspect', n: '검사·보험', e: '📋' },
+    { k: 'park', n: '주차·통행', e: '🅿️' },
+    { k: 'etc', n: '기타', e: '✨' }
+  ];
+  var CAR_CAT_MAP = {};
+  CAR_CATS.forEach(function (c) { CAR_CAT_MAP[c.k] = c; });
 
   var CARDS = [
     { re: /KB\s*국민|국민카드|KB\s*카드/i, full: 'KB국민카드', short: '국민' },
@@ -1236,11 +1478,13 @@ main{padding:.58rem .6rem 0}
   ];
 
   var S = { items: [], fixed: [], gifts: [], budget: 500000, mail: '' };
+  var CAR = { meta: { name: '', odo: 0, memo: '' }, items: [] };
   var cur = { y: 0, mo: 0 };
   var curTab = 'qin';
   var pick = { cat: null, pay: 'card', card: null };
   var listFilter = 'all';
   var editingId = null, editingFix = null, editingGift = null;
+  var editingCar = null, carCat = 'battery', carFilter = 'all';
   var gDir = 'out', gEv = '결혼';
   var lastDel = null;
   var APP_URL = 'https://starpicklife-design.github.io/card/';
@@ -1479,6 +1723,101 @@ main{padding:.58rem .6rem 0}
     try { localStorage.setItem(LS_GIFT, JSON.stringify({ items: S.gifts })); } catch (e) {}
   }
 
+  /* ── 🚗 차계부 저장 (waglingCar.v1 별도 키 — 카드·현금·경조사비와 섞지 않음) ── */
+  function normCarItem(c) {
+    if (!c || !c.id) return null;
+    var cat = CAR_CAT_MAP[c.cat] ? c.cat : 'etc';
+    var amount = Math.round(Math.abs(Number(c.amount) || 0));
+    var odo = Math.round(Math.abs(Number(c.odo) || 0));
+    var nextKm = Math.round(Math.abs(Number(c.nextKm) || 0));
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(c.date || '')) ? String(c.date) : isoDate(new Date());
+    var nextDate = /^\d{4}-\d{2}-\d{2}$/.test(String(c.nextDate || '')) ? String(c.nextDate) : '';
+    return {
+      id: String(c.id), cat: cat,
+      title: cleanLine(c.title || '').slice(0, 30) || CAR_CAT_MAP[cat].n,
+      amount: Math.min(amount, 100000000), odo: Math.min(odo, 9999999),
+      memo: cleanLine(c.memo || '').slice(0, 60),
+      nextDate: nextDate, nextKm: Math.min(nextKm, 9999999),
+      date: date, created: Number(c.created) || Date.now()
+    };
+  }
+  function normCarMeta(m) {
+    m = m || {};
+    return {
+      name: cleanLine(m.name || '').slice(0, 20),
+      odo: Math.min(Math.round(Math.abs(Number(m.odo) || 0)), 9999999),
+      memo: cleanLine(m.memo || '').slice(0, 60)
+    };
+  }
+  function loadCar() {
+    try {
+      var raw = localStorage.getItem(LS_CAR);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && d.meta) CAR.meta = normCarMeta(d.meta);
+      if (d && Array.isArray(d.items)) CAR.items = d.items.map(normCarItem).filter(Boolean);
+    } catch (e) {}
+  }
+  function saveCar() {
+    try { localStorage.setItem(LS_CAR, JSON.stringify({ meta: CAR.meta, items: CAR.items })); } catch (e) {}
+  }
+  function carToday() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function carParseDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3]);
+  }
+  function carDaysLeft(iso) {
+    var d = carParseDate(iso);
+    if (!d) return null;
+    return Math.round((d.getTime() - carToday().getTime()) / 86400000);
+  }
+  function carDday(iso) {
+    var n = carDaysLeft(iso);
+    if (n === null) return '';
+    return n > 0 ? 'D-' + n : (n === 0 ? 'D-0' : 'D+' + (-n));
+  }
+  function carDateDot(iso) { return String(iso || '').replace(/-/g, '.'); }
+  function carLastOdo() {
+    var m = CAR.meta.odo || 0;
+    CAR.items.forEach(function (it) { if (it.odo > m) m = it.odo; });
+    return m;
+  }
+  function carTotals() {
+    var now = new Date(), y = now.getFullYear(), mo = now.getMonth() + 1, year = 0, month = 0;
+    CAR.items.forEach(function (it) {
+      var m = /^(\d{4})-(\d{2})/.exec(it.date || '');
+      if (!m) return;
+      if (+m[1] === y) { year += it.amount; if (+m[2] === mo) month += it.amount; }
+    });
+    return { year: year, month: month };
+  }
+  /* 예정일이 지났거나(D+N) 30일 이내(D-N) · 예정 주행거리가 현재 이하/1,000km 이내 */
+  function carAlerts() {
+    var odo = carLastOdo(), out = [];
+    CAR.items.forEach(function (it) {
+      var dd = it.nextDate ? carDaysLeft(it.nextDate) : null;
+      var rem = (it.nextKm > 0 && odo > 0) ? it.nextKm - odo : null;
+      var hitDate = dd !== null && dd <= 30;
+      var hitKm = rem !== null && rem <= 1000;
+      if (!hitDate && !hitKm) return;
+      out.push({ it: it, dd: dd, rem: rem, over: (dd !== null && dd < 0) || (rem !== null && rem <= 0) });
+    });
+    out.sort(function (a, b) {
+      if (a.over !== b.over) return a.over ? -1 : 1;
+      var ad = a.dd === null ? 99999 : a.dd, bd = b.dd === null ? 99999 : b.dd;
+      if (ad !== bd) return ad - bd;
+      var ar = a.rem === null ? 999999 : a.rem, br = b.rem === null ? 999999 : b.rem;
+      if (ar !== br) return ar - br;
+      return (b.it.created || 0) - (a.it.created || 0);
+    });
+    return out;
+  }
+  function carSortNewest(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.created || 0) - (a.created || 0);
+  }
+
   /* ── 폰 뒤로가기 ──────────────────────── */
   var navLayers = [], navQuiet = 0, navBackBusy = false, navBackQueue = 0, navPopping = false;
   function navPushLayer(key, close) {
@@ -1551,7 +1890,7 @@ main{padding:.58rem .6rem 0}
 
   /* ── 탭 ───────────────────────────────── */
   function paintTab() {
-    ['qin', 'dash', 'fix', 'gift'].forEach(function (k) {
+    ['qin', 'dash', 'fix', 'gift', 'car'].forEach(function (k) {
       var sec = $('#tab-' + k), btn = $('#nav-' + k);
       if (sec) sec.hidden = (k !== curTab);
       if (btn) btn.setAttribute('aria-selected', k === curTab ? 'true' : 'false');
@@ -2005,6 +2344,7 @@ main{padding:.58rem .6rem 0}
     renderList(items);
     renderFixed();
     renderGifts();
+    renderCar();
     renderMailRow();
   }
 
@@ -2060,6 +2400,235 @@ main{padding:.58rem .6rem 0}
         '<button type="button" class="del" data-gdel="' + esc(g.id) + '" aria-label="' + esc(g.name) + ' 기록 지우기">🗑</button>' +
         '</div>';
     }).join('');
+  }
+
+  /* ── 🚗 차계부 그리기 ───────────────── */
+  function paintCarCatGrid() {
+    var g = $('#carCatGrid');
+    if (!g) return;
+    g.innerHTML = CAR_CATS.map(function (c) {
+      var on = c.k === carCat;
+      return '<button type="button" data-ccat="' + c.k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span aria-hidden="true">' + c.e + '</span><b>' + esc(c.n) + '</b></button>';
+    }).join('');
+  }
+  function fillCarMetaInputs() {
+    if (!$('#carName')) return;
+    $('#carName').value = CAR.meta.name || '';
+    $('#carOdo').value = CAR.meta.odo ? comma(CAR.meta.odo) : '';
+    $('#carMemo').value = CAR.meta.memo || '';
+  }
+  function setCarInfoOpen(open) {
+    $('#carInfoBody').hidden = !open;
+    $('#carInfoToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('#carInfoArrow').textContent = open ? '▴ 접기' : '▾ 펼치기';
+  }
+  function carNextHtml(it) {
+    var out = '';
+    if (it.nextDate) {
+      var n = carDaysLeft(it.nextDate);
+      if (n !== null) {
+        var cls = n < 0 ? 'over' : (n <= 30 ? 'soon' : 'far');
+        out += '<span class="dday ' + cls + '">' + carDday(it.nextDate) + '</span>' +
+          '<span class="cnexttxt">다음 예정 ' + esc(carDateDot(it.nextDate)) + (n < 0 ? ' · 지남' : (n === 0 ? ' · 오늘' : '')) + '</span>';
+      }
+    }
+    if (it.nextKm > 0) {
+      var odo = carLastOdo();
+      var rem = odo > 0 ? it.nextKm - odo : null;
+      var cls2 = rem === null ? 'far' : (rem <= 0 ? 'over' : (rem <= 1000 ? 'soon' : 'far'));
+      var pill = rem === null ? comma(it.nextKm) + 'km' : (rem <= 0 ? comma(-rem) + 'km 지남' : comma(rem) + 'km 남음');
+      out += '<span class="dday ' + cls2 + '">' + pill + '</span>' +
+        '<span class="cnexttxt">다음 교체 ' + comma(it.nextKm) + 'km</span>';
+    }
+    return out ? '<div class="cnext">' + out + '</div>' : '';
+  }
+  function renderCar() {
+    if (!$('#tab-car')) return;
+    var t = carTotals(), odo = carLastOdo();
+    $('#carYear').textContent = won(t.year);
+    $('#carMonth').textContent = won(t.month);
+    $('#carCount').textContent = CAR.items.length + '건';
+    $('#carLastOdo').textContent = odo ? comma(odo) + 'km' : '—';
+    $('#carInfoSum').textContent = (CAR.meta.name || '우리 차') + (odo ? ' · ' + comma(odo) + 'km' : '');
+
+    /* 🔔 다가오는 교체·점검 */
+    var alerts = carAlerts();
+    var box = $('#carAlerts');
+    if (!alerts.length) {
+      box.hidden = true;
+      $('#carAlertList').innerHTML = '';
+    } else {
+      box.hidden = false;
+      $('#carAlertList').innerHTML = alerts.map(function (a) {
+        var it = a.it, c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        var lines = '';
+        if (a.dd !== null) {
+          var cls = a.dd < 0 ? 'over' : 'soon';
+          var dtxt = a.dd < 0 ? carDateDot(it.nextDate) + ' 예정 · ' + (-a.dd) + '일 지났어요'
+            : a.dd === 0 ? carDateDot(it.nextDate) + ' 오늘 · D-0' : carDateDot(it.nextDate) + ' 예정 · ' + a.dd + '일 남았어요';
+          lines += '<div class="cal-line"><span class="dday ' + cls + '">' + carDday(it.nextDate) + '</span><span>' + esc(dtxt) + '</span></div>';
+        }
+        if (a.rem !== null) {
+          var cls2 = a.rem <= 0 ? 'over' : 'soon';
+          var ktxt = comma(it.nextKm) + 'km 예정 · ' + (a.rem <= 0 ? comma(-a.rem) + 'km 지났어요' : comma(a.rem) + 'km 남았어요');
+          lines += '<div class="cal-line"><span class="dday ' + cls2 + '">' + (a.rem <= 0 ? '주행거리 초과' : '주행거리 임박') + '</span><span>' + esc(ktxt) + '</span></div>';
+        }
+        return '<div class="calert' + (a.over ? ' over' : '') + '">' +
+          '<div class="cal-top"><span class="cal-cat">' + c.e + ' ' + esc(c.n) + '</span><b class="cal-title">' + esc(it.title) + '</b></div>' +
+          lines + '</div>';
+      }).join('');
+    }
+
+    /* 분류별 기록 건수 칩 */
+    var cnt = {};
+    CAR.items.forEach(function (it) { cnt[it.cat] = (cnt[it.cat] || 0) + 1; });
+    if (carFilter !== 'all' && !cnt[carFilter]) carFilter = 'all';
+    var chips = '<button type="button" data-cf="all" class="' + (carFilter === 'all' ? 'on' : '') + '" aria-pressed="' + (carFilter === 'all' ? 'true' : 'false') + '">전체 <b>' + CAR.items.length + '</b></button>';
+    chips += CAR_CATS.filter(function (c) { return cnt[c.k]; }).map(function (c) {
+      var on = carFilter === c.k;
+      return '<button type="button" data-cf="' + c.k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + c.e + ' ' + esc(c.n) + ' <b>' + cnt[c.k] + '</b></button>';
+    }).join('');
+    $('#carFilter').innerHTML = chips;
+
+    /* 거르기 + 찾기 */
+    var q = cleanLine($('#carSearch').value);
+    $('#carClear').hidden = !q;
+    var rows = CAR.items.slice().sort(carSortNewest);
+    if (carFilter !== 'all') rows = rows.filter(function (it) { return it.cat === carFilter; });
+    if (q) {
+      var ql = q.toLowerCase();
+      rows = rows.filter(function (it) {
+        var c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        return (it.title + ' ' + it.memo + ' ' + c.n + ' ' + c.e + ' ' + it.date + ' ' + carDateDot(it.date)).toLowerCase().indexOf(ql) >= 0;
+      });
+    }
+    var fsum = 0; rows.forEach(function (it) { fsum += it.amount; });
+    $('#carListSub').textContent = !CAR.items.length ? '최신순'
+      : (carFilter === 'all' ? '최신순 · ' : (CAR_CAT_MAP[carFilter] ? CAR_CAT_MAP[carFilter].n + ' · ' : '')) + rows.length + '건' + (rows.length ? ' · ' + won(fsum) : '');
+
+    var list = $('#carList'), empty = $('#carEmpty');
+    if (!rows.length) {
+      list.innerHTML = '';
+      empty.hidden = false;
+      $('#carEmptyTitle').textContent = !CAR.items.length ? '아직 차계부 기록이 없어요'
+        : q ? '‘' + q + '’로 찾은 기록이 없어요' : (CAR_CAT_MAP[carFilter] ? CAR_CAT_MAP[carFilter].e + ' ' + CAR_CAT_MAP[carFilter].n + ' 기록이 없어요' : '찾은 기록이 없어요');
+      $('#carEmptyDesc').innerHTML = CAR.items.length
+        ? '다른 말로 찾아보거나 분류를 ‘전체’로 바꿔 보세요.'
+        : '배터리 교체·엔진오일·타이어처럼<br />차에 쓴 돈과 다음 교체 시기를 남겨 보세요.';
+      $('#carEmptyAdd').hidden = CAR.items.length > 0;
+      return;
+    }
+    empty.hidden = true;
+    list.innerHTML = rows.map(function (it) {
+      var c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+      return '<div class="citem" data-cid="' + esc(it.id) + '">' +
+        '<div class="crow1"><span class="cbadge">' + c.e + ' ' + esc(c.n) + '</span>' +
+          '<b class="ctitle">' + esc(it.title) + '</b></div>' +
+        '<div class="crow2"><span class="cdate">📅 ' + esc(carDateDot(it.date)) + '</span>' +
+          (it.odo ? '<span class="codo">🛣️ ' + comma(it.odo) + 'km</span>' : '') +
+          '<b class="camt">' + comma(it.amount) + '원</b></div>' +
+        (it.memo ? '<p class="cmemo">📝 ' + esc(it.memo) + '</p>' : '') +
+        carNextHtml(it) +
+        '<div class="cacts">' +
+          '<button type="button" class="cact edit" data-cedit="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 수정">✏️ 수정</button>' +
+          '<button type="button" class="cact cdel" data-cdel="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 삭제">🗑 삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function deleteCar(id) {
+    var idx = -1, i;
+    for (i = 0; i < CAR.items.length; i++) if (CAR.items[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    var gone = CAR.items[idx];
+    CAR.items.splice(idx, 1);
+    saveCar(); renderCar();
+    toast('🚗 ‘' + gone.title + '’ 기록을 지웠어요', '되돌리기', function () {
+      if (CAR.items.some(function (x) { return x.id === gone.id; })) return;
+      CAR.items.splice(Math.min(idx, CAR.items.length), 0, gone);
+      saveCar(); renderCar();
+      toast('되돌렸어요');
+    }, 5200);
+  }
+  function saveCarMeta() {
+    var odoV = parseInt(digits($('#carOdo').value), 10);
+    if (!(odoV >= 0)) odoV = 0;
+    if (odoV > 9999999) { toast('주행거리가 너무 커요. 다시 확인해 주세요.'); return; }
+    CAR.meta = {
+      name: cleanLine($('#carName').value).slice(0, 20),
+      odo: odoV,
+      memo: cleanLine($('#carMemo').value).slice(0, 60)
+    };
+    saveCar(); renderCar(); fillCarMetaInputs();
+    setCarInfoOpen(false);
+    toast('🚙 내 차 정보를 저장했어요' + (CAR.meta.name ? ' · ' + CAR.meta.name : '') + (odoV ? ' · ' + comma(odoV) + 'km' : ''), null, null, 3800);
+  }
+  function setCarCat(k) {
+    if (!CAR_CAT_MAP[k]) return;
+    carCat = k;
+    paintCarCatGrid();
+  }
+  function openCar(id) {
+    editingCar = id || null;
+    var it = id ? CAR.items.filter(function (x) { return x.id === id; })[0] : null;
+    $('#carSheetTitle').textContent = it ? '🚗 차계부 고치기' : '🚗 차계부 기록';
+    $('#carSheetLead').textContent = it ? '틀린 곳만 고쳐 주세요.' : '배터리 교체·엔진오일처럼 차에 쓴 돈과 다음 교체 시기를 적어 둬요. 금액·주행거리는 안 써도 돼요.';
+    $('#cErr').hidden = true;
+    $('#cDelete').hidden = !it;
+    $('#cSave').textContent = it ? '수정 저장' : '저장하기';
+    if (it) {
+      setCarCat(it.cat);
+      $('#cDate').value = it.date;
+      $('#cTitle').value = it.title;
+      $('#cAmt').value = it.amount ? comma(it.amount) : '';
+      $('#cOdo').value = it.odo ? comma(it.odo) : '';
+      $('#cMemo').value = it.memo;
+      $('#cNextDate').value = it.nextDate || '';
+      $('#cNextKm').value = it.nextKm ? comma(it.nextKm) : '';
+    } else {
+      setCarCat('battery');
+      $('#cDate').value = isoDate(new Date());
+      $('#cTitle').value = '';
+      $('#cAmt').value = '';
+      $('#cOdo').value = '';
+      $('#cMemo').value = '';
+      $('#cNextDate').value = '';
+      $('#cNextKm').value = '';
+    }
+    openPanel('carSheet');
+    setTimeout(function () { try { $('#cTitle').focus(); } catch (e) {} }, 60);
+  }
+  function saveCarItem() {
+    var err = $('#cErr');
+    var amt = parseInt(digits($('#cAmt').value), 10); if (!(amt >= 0)) amt = 0;
+    if (amt > 100000000) { err.textContent = '금액이 너무 커요. 다시 확인해 주세요.'; err.hidden = false; return; }
+    var odo = parseInt(digits($('#cOdo').value), 10); if (!(odo >= 0)) odo = 0;
+    if (odo > 9999999) { err.textContent = '주행거리가 너무 커요. 다시 확인해 주세요.'; err.hidden = false; return; }
+    var nextKm = parseInt(digits($('#cNextKm').value), 10); if (!(nextKm >= 0)) nextKm = 0;
+    if (nextKm > 9999999) { err.textContent = '다음 예정 주행거리가 너무 커요. 다시 확인해 주세요.'; err.hidden = false; return; }
+    var dm = ($('#cDate').value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    var date = dm ? dm[0] : isoDate(new Date());
+    var nd = ($('#cNextDate').value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    var nextDate = nd ? nd[0] : '';
+    var title = cleanLine($('#cTitle').value).slice(0, 30) || CAR_CAT_MAP[carCat].n;
+    var memo = cleanLine($('#cMemo').value).slice(0, 60);
+    var payload = { cat: carCat, title: title, amount: amt, odo: odo, memo: memo, nextDate: nextDate, nextKm: nextKm, date: date };
+    var bumped = false;
+    if (editingCar) {
+      var it = CAR.items.filter(function (x) { return x.id === editingCar; })[0];
+      if (it) Object.keys(payload).forEach(function (k) { it[k] = payload[k]; });
+      if (odo > CAR.meta.odo) { CAR.meta.odo = odo; bumped = true; }
+      saveCar(); closePanel('carSheet'); renderCar(); if (bumped) fillCarMetaInputs();
+      toast('🚗 ‘' + title + '’ 고쳤어요.');
+    } else {
+      payload.id = 'c' + Date.now() + Math.random().toString(36).slice(2, 5);
+      payload.created = Date.now();
+      CAR.items.push(payload);
+      if (odo > CAR.meta.odo) { CAR.meta.odo = odo; bumped = true; }
+      saveCar(); closePanel('carSheet'); renderCar(); if (bumped) fillCarMetaInputs();
+      toast('🚗 ‘' + title + '’' + (amt ? ' ' + won(amt) : '') + ' 기록했어요.');
+    }
   }
 
   /* ── 지우기 · 되돌리기 ────────────────── */
@@ -2513,6 +3082,34 @@ main{padding:.58rem .6rem 0}
     if (gl.length > 40) L.push('· 그 밖에 ' + (gl.length - 40) + '건 더 있어요');
     if (!gl.length) L.push('· 아직 기록이 없어요');
     L.push('');
+    if (CAR.items.length) {
+      var cti = CAR.items.slice().sort(carSortNewest);
+      var ctot = carTotals(), codo = carLastOdo();
+      var ccs = {};
+      CAR.items.forEach(function (it) { ccs[it.cat] = (ccs[it.cat] || 0) + it.amount; });
+      var csum = 0; CAR.items.forEach(function (it) { csum += it.amount; });
+      L.push('■ 차계부 내역 (' + cti.length + '건 · 카드·현금 지출과 따로 집계)');
+      if (CAR.meta.name || CAR.meta.memo) {
+        L.push('· 내 차: ' + (CAR.meta.name || '우리 차') + (CAR.meta.memo ? ' · ' + CAR.meta.memo : ''));
+      }
+      L.push('· 올해 ' + won(ctot.year) + ' · 이번 달 ' + won(ctot.month) + ' · 마지막 주행거리 ' + (codo ? comma(codo) + 'km' : '—'));
+      L.push('· 분류별: ' + CAR_CATS.filter(function (c) { return ccs[c.k]; }).map(function (c) {
+        return c.e + ' ' + c.n + ' ' + won(ccs[c.k]);
+      }).join(' / '));
+      cti.slice(0, 40).forEach(function (it, i) {
+        var c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        var row = (i + 1) + '. ' + it.date + ' · ' + c.e + ' ' + c.n + ' · ' + it.title;
+        if (it.amount) row += ' · ' + comma(it.amount) + '원';
+        if (it.odo) row += ' · ' + comma(it.odo) + 'km';
+        if (it.memo) row += ' · ' + it.memo;
+        if (it.nextDate) row += ' · 다음 ' + it.nextDate + ' (' + carDday(it.nextDate) + ')';
+        if (it.nextKm) row += ' · 다음 ' + comma(it.nextKm) + 'km';
+        L.push(row);
+      });
+      if (cti.length > 40) L.push('… 그 밖에 ' + (cti.length - 40) + '건 더 있어요');
+      L.push('차계부 합계 ' + won(csum) + ' (따로 집계 · 이번 달 총 지출에 더하지 않음)');
+      L.push('');
+    }
     L.push('■ 사용 내역 (' + items.length + '건 · 최신순)');
     if (!items.length) L.push('· 아직 없어요');
     items.slice(0, 60).forEach(function (it, i) {
@@ -2541,6 +3138,7 @@ main{padding:.58rem .6rem 0}
       return k + ' ' + won(kg.map[k]);
     }).join(' / ') : '없음'));
     S2.push('경조사: 낸 돈 ' + won(gs.out) + ' / 받은 돈 ' + won(gs.inc));
+    if (CAR.items.length) S2.push('차계부: ' + CAR.items.length + '건 · 올해 ' + won(carTotals().year) + ' · 이번 달 ' + won(carTotals().month));
     S2.push('');
     S2.push('전체 내역은 복사해 두었어요 — 메일 본문에 붙여넣으면 모두 들어갑니다.');
 
@@ -2743,6 +3341,37 @@ main{padding:.58rem .6rem 0}
         '<tr><td colspan="4">받은 돈 합계 (' + gs.ic + '건)</td><td class="r">' + won(gs.inc) + '</td></tr></tfoot>'
       : '') + '</table>');
 
+    /* 🚗 차계부 — 따로 저장된 차량 기록(있을 때만 · 이번 달 총 지출에 더하지 않음) */
+    if (CAR.items.length) {
+      var carRows = CAR.items.slice().sort(function (a, b) {
+        return (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || ((a.created || 0) - (b.created || 0));
+      });
+      var carTotP = carTotals(), carOdoP = carLastOdo(), carSumP = 0;
+      carRows.forEach(function (it) { carSumP += it.amount; });
+      H.push('<h2 class="psec">🚗 차계부<span class="pcnt">전체 ' + carRows.length + '건 · 카드·현금 지출과 따로 집계(합산 안 함)</span></h2>');
+      H.push('<p class="pbudget">🚗 <b>' + esc(CAR.meta.name || '우리 차') + '</b> · 마지막 주행거리 <b>' +
+        (carOdoP ? comma(carOdoP) + 'km' : '—') + '</b>' +
+        (CAR.meta.memo ? ' · ' + esc(CAR.meta.memo) : '') +
+        ' · 올해 ' + won(carTotP.year) + ' · 이번 달 ' + won(carTotP.month) + '</p>');
+      H.push('<table class="pt ptcar"><colgroup><col style="width:21mm" /><col style="width:20mm" /><col />' +
+        '<col style="width:17mm" /><col style="width:23mm" /></colgroup>' +
+        '<thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="r">주행거리</th><th class="r">금액</th></tr></thead><tbody>');
+      carRows.forEach(function (it) {
+        var c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        var extra = [];
+        if (it.memo) extra.push(esc(it.memo));
+        if (it.nextDate) extra.push('다음 ' + it.nextDate + ' (' + carDday(it.nextDate) + ')');
+        if (it.nextKm) extra.push('다음 ' + comma(it.nextKm) + 'km');
+        H.push('<tr><td class="pdate">' + carDateDot(it.date) + '</td>' +
+          '<td class="pcat">' + c.e + ' ' + esc(c.n) + '</td>' +
+          '<td class="pmerch">' + esc(it.title) + (extra.length ? ' <span class="muted">· ' + extra.join(' · ') + '</span>' : '') + '</td>' +
+          '<td class="r">' + (it.odo ? comma(it.odo) + 'km' : '—') + '</td>' +
+          '<td class="r">' + comma(it.amount) + '원</td></tr>');
+      });
+      H.push('</tbody><tfoot><tr><td colspan="4">차계부 합계 (' + carRows.length + '건 · 별도 집계)</td><td class="r">' +
+        won(carSumP) + '</td></tr></tfoot></table>');
+    }
+
     H.push('<p class="pfoot">와글링 가계부 · ' + cur.y + '년 ' + cur.mo + '월 · 무료 · 광고 없음 · 내역은 이 기기에만 저장돼요.<br />' +
       '계산 결과는 참고용이에요. 실제 결제 금액은 카드사 앱에서 한 번 더 확인해 주세요.</p>');
 
@@ -2752,6 +3381,101 @@ main{padding:.58rem .6rem 0}
   function printLedger() {
     renderPrint();
     toast(cur.y + '년 ' + cur.mo + '월 가계부를 인쇄 화면으로 열어요 · ‘PDF로 저장’을 고르면 파일로 남아요.', null, null, 5600);
+    setTimeout(function () {
+      try { window.print(); }
+      catch (e) { toast('인쇄 창을 열지 못했어요. 브라우저 메뉴의 ‘인쇄’를 눌러 주세요.', null, null, 5200); }
+    }, 80);
+  }
+  /* ── 🚗 차계부 인쇄 / PDF 저장 ────────── */
+  function renderPrintCar() {
+    var area = $('#printArea');
+    if (!area) return 0;
+    var cti = CAR.items.slice().sort(function (a, b) {
+      return (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || ((a.created || 0) - (b.created || 0));
+    });
+    var t = carTotals(), odo = carLastOdo(), total = 0;
+    cti.forEach(function (it) { total += it.amount; });
+    var H = [];
+    H.push('<div class="phead"><h1>와글링 가계부 · <span class="pmon">🚗 차계부</span></h1>' +
+      '<p class="psub">' + printStamp() + ' · 이 기기에만 저장된 기록</p></div>');
+    H.push('<p class="pbudget">🚗 <b>' + esc(CAR.meta.name || '우리 차') + '</b> · 마지막 주행거리 <b>' +
+      (odo ? comma(odo) + 'km' : '—') + '</b>' +
+      (CAR.meta.memo ? ' · 한 줄 메모 <b>' + esc(CAR.meta.memo) + '</b>' : '') + '</p>');
+    var kpi = [
+      { cls: 'ptot', l: '📅 올해 차량 지출', v: won(t.year), s: new Date().getFullYear() + '년' },
+      { l: '🗓️ 이번 달', v: won(t.month), s: (new Date().getMonth() + 1) + '월' },
+      { l: '🧾 전체 기록', v: CAR.items.length + '건', s: '합계 ' + won(total) },
+      { l: '🛣️ 마지막 주행거리', v: odo ? comma(odo) + 'km' : '—', s: '현재 주행거리' }
+    ];
+    H.push('<table class="pkpi"><colgroup><col style="width:28%" /><col style="width:24%" /><col style="width:24%" /><col style="width:24%" /></colgroup>' +
+      '<tbody><tr>' + kpi.map(function (k) {
+        return '<td' + (k.cls ? ' class="' + k.cls + '"' : '') + '><span class="pl">' + k.l +
+          '</span><b>' + k.v + '</b><small>' + k.s + '</small></td>';
+      }).join('') + '</tr></tbody></table>');
+
+    var alerts = carAlerts();
+    if (alerts.length) {
+      H.push('<h2 class="psec">🔔 다가오는 교체·점검<span class="pcnt">' + alerts.length +
+        '건 · 예정일이 지났거나 30일 이내 또는 주행거리 1,000km 이내</span></h2>');
+      H.push('<table class="pt ptcaralert"><colgroup><col style="width:21mm" /><col /><col style="width:30mm" /><col style="width:38mm" /></colgroup>' +
+        '<thead><tr><th>분류</th><th>내용</th><th>예정일 (D-day)</th><th class="r">예정 주행거리</th></tr></thead><tbody>');
+      alerts.forEach(function (a) {
+        var it = a.it, c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        H.push('<tr><td class="pcat">' + c.e + ' ' + esc(c.n) + '</td><td class="pmerch">' + esc(it.title) + '</td>' +
+          '<td class="pdate">' + (it.nextDate ? it.nextDate + ' (' + carDday(it.nextDate) + ')' : '—') + '</td>' +
+          '<td class="r">' + (it.nextKm ? comma(it.nextKm) + 'km' + (a.rem !== null ? ' · ' + (a.rem <= 0 ? comma(-a.rem) + 'km 지남' : comma(a.rem) + 'km 남음') : '') : '—') + '</td></tr>');
+      });
+      H.push('</tbody></table>');
+    }
+
+    if (!cti.length) {
+      H.push('<p class="pempty">아직 차계부 기록이 없어요. 차계부 탭에서 배터리 교체·엔진오일 등을 기록해 보세요.</p>');
+    } else {
+      var cg = {}, ccnt = {}, corder = [];
+      cti.forEach(function (it) {
+        var k = it.cat || 'etc';
+        if (!Object.prototype.hasOwnProperty.call(cg, k)) { cg[k] = 0; ccnt[k] = 0; corder.push(k); }
+        cg[k] += it.amount; ccnt[k]++;
+      });
+      corder = CAR_CATS.map(function (c) { return c.k; }).filter(function (k) { return cg[k] !== undefined; });
+      H.push('<h2 class="psec">분류별 합계<span class="pcnt">' + cti.length + '건 · 합계 ' + won(total) + '</span></h2>');
+      H.push('<table class="pt ptcarcat"><colgroup><col /><col style="width:30mm" /><col style="width:16mm" /></colgroup>' +
+        '<thead><tr><th>분류</th><th class="r">금액</th><th class="r">건수</th></tr></thead><tbody>' +
+        corder.map(function (k) {
+          var c = CAR_CAT_MAP[k] || CAR_CAT_MAP.etc;
+          return '<tr><td class="pcat">' + c.e + ' ' + esc(c.n) + '</td><td class="r">' + won(cg[k]) +
+            '</td><td class="r muted">' + ccnt[k] + '건</td></tr>';
+        }).join('') + '</tbody><tfoot><tr><td>합계</td><td class="r">' + won(total) +
+        '</td><td class="r">' + cti.length + '건</td></tr></tfoot></table>');
+
+      H.push('<h2 class="psec">차계부 내역<span class="pcnt">' + cti.length + '건 · 날짜 순</span></h2>');
+      H.push('<table class="pt ptcar"><colgroup><col style="width:20mm" /><col style="width:20mm" /><col />' +
+        '<col style="width:17mm" /><col style="width:22mm" /><col style="width:31mm" /></colgroup>' +
+        '<thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="r">주행거리</th><th class="r">금액</th><th>다음 예정</th></tr></thead><tbody>');
+      cti.forEach(function (it) {
+        var c = CAR_CAT_MAP[it.cat] || CAR_CAT_MAP.etc;
+        var nextHtml = '';
+        if (it.nextDate) nextHtml += '<span class="pdate">' + it.nextDate + ' (' + carDday(it.nextDate) + ')</span>';
+        if (it.nextDate && it.nextKm) nextHtml += '<br />';
+        if (it.nextKm) nextHtml += comma(it.nextKm) + 'km';
+        H.push('<tr><td class="pdate">' + carDateDot(it.date) + '</td>' +
+          '<td class="pcat">' + c.e + ' ' + esc(c.n) + '</td>' +
+          '<td class="pmerch">' + esc(it.title) + (it.memo ? ' <span class="muted">· ' + esc(it.memo) + '</span>' : '') + '</td>' +
+          '<td class="r">' + (it.odo ? comma(it.odo) + 'km' : '—') + '</td>' +
+          '<td class="r">' + comma(it.amount) + '원</td>' +
+          '<td class="pnext">' + (nextHtml || '—') + '</td></tr>');
+      });
+      H.push('</tbody><tfoot><tr><td colspan="4">차계부 합계 (' + cti.length + '건)</td><td class="r">' + won(total) + '</td><td></td></tr></tfoot></table>');
+    }
+
+    H.push('<p class="pfoot">🚗 차계부는 카드·현금 지출과 따로 집계돼요 (이중 계산 방지).<br />' +
+      '와글링 가계부 · 무료 · 광고 없음 · 내역은 이 기기에만 저장돼요.</p>');
+    area.innerHTML = H.join('');
+    return cti.length;
+  }
+  function printCarLedger() {
+    renderPrintCar();
+    toast('🚗 차계부를 인쇄 화면으로 열어요 · ‘PDF로 저장’을 고르면 파일로 남아요.', null, null, 5600);
     setTimeout(function () {
       try { window.print(); }
       catch (e) { toast('인쇄 창을 열지 못했어요. 브라우저 메뉴의 ‘인쇄’를 눌러 주세요.', null, null, 5200); }
@@ -3083,6 +3807,50 @@ main{padding:.58rem .6rem 0}
       if (row) { e.preventDefault(); openGift(row.getAttribute('data-gid')); }
     });
 
+    /* 🚗 차계부 */
+    $('#carInfoToggle').addEventListener('click', function () { setCarInfoOpen($('#carInfoBody').hidden); });
+    $('#carMetaSave').addEventListener('click', saveCarMeta);
+    ['carName', 'carOdo', 'carMemo'].forEach(function (id) {
+      $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveCarMeta(); } });
+    });
+    $('#carOdo').addEventListener('input', function () {
+      var v = digits(this.value).slice(0, 7); this.value = v ? comma(parseInt(v, 10)) : '';
+    });
+    $('#carAdd').addEventListener('click', function () { openCar(null); });
+    $('#carEmptyAdd').addEventListener('click', function () { openCar(null); });
+    $('#carPrint').addEventListener('click', printCarLedger);
+    $('#carSearch').addEventListener('input', renderCar);
+    $('#carClear').addEventListener('click', function () { $('#carSearch').value = ''; renderCar(); });
+    $('#carFilter').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cf]');
+      if (!b) return;
+      carFilter = b.getAttribute('data-cf');
+      renderCar();
+    });
+    $('#carCatGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ccat]');
+      if (b) setCarCat(b.getAttribute('data-ccat'));
+    });
+    $('#cSave').addEventListener('click', saveCarItem);
+    $('#cClose').addEventListener('click', function () { closePanel('carSheet'); });
+    $('#cDelete').addEventListener('click', function () {
+      if (!editingCar) return;
+      var id = editingCar;
+      closePanel('carSheet');
+      setTimeout(function () { deleteCar(id); }, 120);
+    });
+    ['cAmt', 'cOdo', 'cNextKm'].forEach(function (id) {
+      $('#' + id).addEventListener('input', function () {
+        var v = digits(this.value).slice(0, 9); this.value = v ? comma(parseInt(v, 10)) : '';
+      });
+    });
+    $('#carList').addEventListener('click', function (e) {
+      var eb = e.target.closest('[data-cedit]');
+      if (eb) { openCar(eb.getAttribute('data-cedit')); return; }
+      var db = e.target.closest('[data-cdel]');
+      if (db) deleteCar(db.getAttribute('data-cdel'));
+    });
+
     /* 메일 */
     $('#mailBtn').addEventListener('click', function () { if (S.mail) sendMail(); else openMailSheet(); });
     $('#mailBtn2').addEventListener('click', function () { if (S.mail) sendMail(); else openMailSheet(); });
@@ -3118,10 +3886,14 @@ main{padding:.58rem .6rem 0}
   function boot() {
     load();
     loadGifts();
+    loadCar();
     cur = nowMonth();
     paintCats();
     paintCards();
     fillSelects();
+    paintCarCatGrid();
+    fillCarMetaInputs();
+    setCarInfoOpen(!(CAR.meta.name || CAR.meta.odo || CAR.meta.memo));
     try { $('#qDate').value = isoDate(new Date()); } catch (e) {}
     loadWxCache();
     bind();
@@ -3146,8 +3918,9 @@ main{padding:.58rem .6rem 0}
   window.__wagleCard = {
     parseMessage: parseMessage, splitMessages: splitMessages, ingest: ingest, guessCat: guessCat,
     buildMail: buildMail, giftSums: giftSums, mailHref: mailHref, payKind: payKind, paySums: paySums,
-    renderPrint: renderPrint, printLedger: printLedger,
-    state: function () { return { items: S.items, fixed: S.fixed, gifts: S.gifts, budget: S.budget, mail: S.mail, cur: cur, tab: curTab, filter: listFilter }; },
+    renderPrint: renderPrint, renderPrintCar: renderPrintCar, printLedger: printLedger, printCarLedger: printCarLedger,
+    carAlerts: carAlerts, carLastOdo: carLastOdo, carDday: carDday, CAR_CATS: CAR_CATS,
+    state: function () { return { items: S.items, fixed: S.fixed, gifts: S.gifts, budget: S.budget, mail: S.mail, cur: cur, tab: curTab, filter: listFilter, car: CAR }; },
     goTab: goTab,
     setFilter: function (f) { listFilter = f; renderList(monthItems()); }
   };
