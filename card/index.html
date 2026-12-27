@@ -10,7 +10,8 @@
      · 내 차 정보(별칭·현재 주행거리·한 줄 메모) 접기/펼치기 · 한눈에 요약(올해·이번 달·전체 건수·마지막 주행거리)
      · 🔔 다가오는 교체·점검: 예정일이 지났거나(D+N) 30일 이내(D-N), 예정 주행거리가 현재 주행거리 이하/1,000km 이내
      · 🖨️ 차계부 인쇄/PDF · 월별 가계부 인쇄·메일에도 차계부 기록이 있으면 별도 섹션으로 포함
-     · 차계부는 localStorage 별도 키(waglingCar.v1)에 저장 — 카드·현금·고정·경조사비와 이중 집계하지 않아요 · 캐시 v5
+     · 차계부는 localStorage 별도 키(waglingCar.v1)에 저장 — 카드·현금·고정·경조사비와 이중 집계하지 않아요 · 캐시 v6
+     · (v6) 🔔 다가오는 교체·점검: 날짜 알림 때문에 올라온 항목이라도 예정 주행거리가 1,000km 넘게 남았으면 '주행거리 참고'(차분한 정보색)로 표시
      · (v5) 🖨️ 인쇄/PDF: 입력 화면 ‘이번 달 총 지출’ 카드와 📊 이번 달 화면의 단추 → 지금 보고 있는 달 가계부를 A4 지면으로
        (제목·출력 날짜, 총 지출·카드/현금/계좌/고정·목표 대비 남은 돈, 분류별·카드사별 합계, 사용 내역 표, 고정 지출, 경조사비 전체, 바닥 안내)
      · 인쇄에서 머리말·탭바·단추·창·알림은 숨기고 #printArea 지면만 찍힘 · @page A4 12mm · 색·줄나눔 안 깨지게
@@ -763,6 +764,7 @@ main{padding:.58rem .6rem 0}
 .dday.over{border-color:var(--redline);background:var(--redbg);color:var(--red)}
 .dday.soon{border-color:var(--orangeline);background:var(--orangebg);color:var(--orange2)}
 .dday.far{border-color:var(--tealline);background:var(--tealbg);color:var(--teal2)}
+.dday.info{border-color:var(--tealline);background:var(--tealbg);color:var(--teal2)}
 .carnote{margin:.44rem 0 0;padding:.34rem .46rem;border-radius:.62rem;background:#EAF3F6;border:1.5px solid var(--tealline);
   font-size:calc(13.5px * var(--ts));font-weight:800;color:#2F4A53;line-height:1.45;letter-spacing:-.01em}
 .carinfo{margin-top:.55rem;background:var(--card);border:2px solid var(--line);border-radius:.95rem;box-shadow:var(--shadow);overflow:hidden}
@@ -2470,9 +2472,10 @@ html.big .cargrid button{min-height:3.4rem}
           lines += '<div class="cal-line"><span class="dday ' + cls + '">' + carDday(it.nextDate) + '</span><span>' + esc(dtxt) + '</span></div>';
         }
         if (a.rem !== null) {
-          var cls2 = a.rem <= 0 ? 'over' : 'soon';
+          var cls2 = a.rem <= 0 ? 'over' : (a.rem <= 1000 ? 'soon' : 'info');
+          var lab2 = a.rem <= 0 ? '주행거리 초과' : (a.rem <= 1000 ? '주행거리 임박' : '주행거리 참고');
           var ktxt = comma(it.nextKm) + 'km 예정 · ' + (a.rem <= 0 ? comma(-a.rem) + 'km 지났어요' : comma(a.rem) + 'km 남았어요');
-          lines += '<div class="cal-line"><span class="dday ' + cls2 + '">' + (a.rem <= 0 ? '주행거리 초과' : '주행거리 임박') + '</span><span>' + esc(ktxt) + '</span></div>';
+          lines += '<div class="cal-line"><span class="dday ' + cls2 + '">' + lab2 + '</span><span>' + esc(ktxt) + '</span></div>';
         }
         return '<div class="calert' + (a.over ? ' over' : '') + '">' +
           '<div class="cal-top"><span class="cal-cat">' + c.e + ' ' + esc(c.n) + '</span><b class="cal-title">' + esc(it.title) + '</b></div>' +
