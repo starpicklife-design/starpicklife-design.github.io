@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#35327E">
+<!-- build: 2026-12-28 🌼 와글링 색깔 구역 퍼즐 v1 (정식 첫 배포 · /color-puzzle/)
+     · 규칙: 색깔 구역마다 1개 · 가로·세로 줄마다 1개 · 서로 붙으면 안 돼요(8방 인접 금지)
+     · 난이도: 4×4 쉬움 · 5×5 보통 (👴 어르신 큰 칸) / 6×6 도전 · 7×7 고수 · 8×8 달인
+     · 기본 50판(난이도마다 10판) — 모두 '정확히 해 1개' 유일해 검증판 · 다 풀면 같은 검증기로 새 퍼즐 계속 생성
+     · 아이콘 3종(꽃·별·나비) 인라인 SVG · 자동 ✕ · 힌트 · 되돌리기 · 5초 되돌리기 토스트
+     · 소리(합성음) 0% — 시각 애니메이션 + 진동만 · 광고 0 · 결제 0 · 오프라인 PWA
+     · 한/EN · 오늘 날짜 · 게임방·와글링 홈 · 공유 · 홈 화면 설치 · 카톡 안내 · 폰 뒤로가기 -->
+<meta name="description" content="🌼 와글링 색깔 구역 퍼즐 — 색깔 구역마다 하나씩, 가로·세로 줄마다 하나씩, 서로 붙지 않게 아이콘을 놓는 무료 두뇌 퍼즐. 4×4부터 8×8까지, 모두 정답이 하나뿐인 판. 설치·광고 없이 폰에서 바로.">
+<title>🌼 와글링 색깔 구역 퍼즐 · 무료 두뇌 퍼즐</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="색깔 구역 퍼즐">
+<!-- 링크 미리보기(카카오톡·문자·SNS) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="와글링 색깔 구역 퍼즐">
+<meta property="og:title" content="🌼 와글링 색깔 구역 퍼즐">
+<meta property="og:description" content="색깔 구역마다 하나씩 · 가로·세로 줄마다 하나씩 · 서로 붙지 않게! 4×4부터 8×8까지 무료 두뇌 퍼즐.">
+<meta property="og:url" content="https://starpicklife-design.github.io/color-puzzle/">
+<meta property="og:image" content="https://starpicklife-design.github.io/color-puzzle/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="와글링 색깔 구역 퍼즐 — 꽃·별·나비가 든 파스텔 4칸 퍼즐 아이콘">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🌼 와글링 색깔 구역 퍼즐">
+<meta name="twitter:description" content="색깔 구역마다 하나씩 · 가로·세로 줄마다 하나씩 · 서로 붙지 않게! 무료 두뇌 퍼즐.">
+<meta name="twitter:image" content="https://starpicklife-design.github.io/color-puzzle/icon-512.png">
+<style>
+  :root{
+    --ink:#141824; --ink2:#1A1D2B; --ink3:#3A3F58;
+    --paper:#FFF9EC; --card:#FFFDF7; --line:#E3D6BA;
+    --gold:#FFE17A; --gold2:#C98A00; --indigo:#1A1D2B;
+    --blue:#1B64D8; --red:#B3261E; --green:#0F5B37;
+    --cs:64px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--paper)}
+  body{margin:0;min-height:100dvh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+    line-height:1.35;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+    background:
+      radial-gradient(circle at 6% 0%, rgba(255,226,140,.55) 0, transparent 40%),
+      radial-gradient(circle at 98% 6%, rgba(169,210,255,.50) 0, transparent 40%),
+      radial-gradient(circle at 0% 80%, rgba(255,190,205,.34) 0, transparent 38%),
+      radial-gradient(circle at 100% 88%, rgba(189,238,142,.40) 0, transparent 40%),
+      var(--paper)}
+  [hidden]{display:none !important}
+  button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+  button:focus-visible,a:focus-visible{outline:3px solid #1B64D8;outline-offset:2px}
+  a{color:inherit;text-decoration:none}
+  p{margin:0}
+
+  .app{max-width:480px;margin:0 auto;padding:calc(.42rem + env(safe-area-inset-top)) .7rem calc(1rem + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:.44rem}
+
+  /* ── 오늘 날짜 ── */
+  .datebar{display:flex;align-items:center;justify-content:center;gap:.34rem;min-height:1.8rem;padding:.14rem .6rem;
+    border-radius:.7rem;background:#fff;border:1.5px solid #E3D3AE;color:#4A3410;
+    font-size:.86rem;font-weight:900;letter-spacing:-.01em;box-shadow:0 1px 0 #EADFC6}
+
+  /* ── 머리말 ── */
+  .head{display:flex;align-items:center;gap:.5rem}
+  .badge{width:2.7rem;height:2.7rem;border-radius:.85rem;overflow:hidden;flex:0 0 auto;
+    border:2px solid var(--ink2);background:#FFE680;box-shadow:0 3px 0 rgba(26,29,43,.18),0 5px 12px rgba(80,60,20,.18)}
+  .badge img{width:100%;height:100%;display:block}
+  .ttl{flex:1 1 auto;min-width:0}
+  .ttl h1{margin:0;font-size:clamp(1.04rem,4.95vw,1.32rem);line-height:1.14;letter-spacing:-.035em;font-weight:900;color:var(--ink)}
+  .ttl .sub{margin:.14rem 0 0;font-size:.8rem;font-weight:900;color:#343A52;line-height:1.2;letter-spacing:-.01em}
+  .langbtn{flex:0 0 auto;height:2.3rem;padding:0 .62rem;border-radius:.75rem;background:var(--ink2);color:#FFF9EC;
+    font-weight:900;font-size:.8rem;display:inline-flex;align-items:center;gap:.12rem;box-shadow:0 2px 0 #000}
+  .langbtn .off2{opacity:.42}
+
+  /* ── 큰 탭: 어르신 큰 칸 / 도전 ── */
+  .bigtabs{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;background:#fff;border:2px solid var(--ink2);
+    border-radius:1rem;padding:.2rem;box-shadow:0 3px 0 rgba(26,29,43,.16)}
+  .bigtab{height:2.5rem;border-radius:.78rem;font-weight:900;font-size:.96rem;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;gap:.26rem;letter-spacing:-.02em}
+  .bigtab[aria-selected="true"]{background:var(--ink2);color:#FFF9EC;box-shadow:0 2px 0 #000}
+
+  /* ── 난이도 ── */
+  .levels{display:flex;gap:.36rem}
+  .level{flex:1 1 0;min-height:2.8rem;padding:.22rem .08rem;border-radius:.9rem;background:#fff;
+    border:2px solid #C9BC9F;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    line-height:1.08;box-shadow:0 3px 0 #D9CCB2;transition:transform .08s,box-shadow .08s}
+  .level b{font-size:1.08rem;font-weight:900;letter-spacing:-.02em}
+  .level i{font-style:normal;font-size:.72rem;font-weight:900;color:#343A52;margin-top:.08rem}
+  .level[aria-pressed="true"]{background:var(--gold);border-color:var(--ink2);box-shadow:0 3px 0 var(--gold2)}
+  .level[aria-pressed="true"] i{color:#4A3410}
+
+  /* ── 퍼즐 판 ── */
+  .boardwrap{width:100%;display:flex;justify-content:center}
+  .board{position:relative;width:100%;max-width:430px;aspect-ratio:1/1;border:3px solid var(--ink2);border-radius:1.15rem;
+    overflow:hidden;background:#F5ECDC;box-shadow:0 5px 0 rgba(26,29,43,.18),0 12px 26px rgba(70,50,20,.18);
+    touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n,4),1fr);grid-template-rows:repeat(var(--n,4),1fr)}
+  .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:block}
+  .cell{position:relative;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:0;
+    background:#fff;color:var(--ink);overflow:hidden;cursor:pointer;font-family:inherit;
+    transition:filter .12s ease,transform .08s ease}
+  .cell:active{filter:brightness(.92);transform:scale(.965)}
+  .cell .ic{width:72%;height:72%;display:none;pointer-events:none;filter:drop-shadow(0 2px 1.5px rgba(40,25,0,.22))}
+  .cell.v-icon .ic{display:block}
+  .cell .xm{display:none;font-size:calc(var(--cs,48px) * .44);font-weight:900;line-height:1;color:#20263A;
+    pointer-events:none;transform:translateY(-1px)}
+  .cell.v-x .xm{display:block}
+  .cell.bad{box-shadow:inset 0 0 0 4px #D32F2F;z-index:5;animation:cpShake .45s ease}
+  .cell.wrong{box-shadow:inset 0 0 0 4px #D32F2F;z-index:5}
+  .cell.wrong::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(45deg,rgba(211,47,47,.22) 0 6px,transparent 6px 12px)}
+  .cell.hint{z-index:6}
+  .cell.hint::after{content:"";position:absolute;inset:5%;border-radius:16%;border:4px solid var(--blue);
+    box-shadow:0 0 0 3px rgba(255,255,255,.95),inset 0 0 0 2px rgba(255,255,255,.9);
+    animation:cpHint 1s ease-in-out infinite;pointer-events:none}
+  @keyframes cpShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+  @keyframes cpHint{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.7}}
+
+  /* ── 상태·안내 문장 ── */
+  .statusbar{display:flex;align-items:center;justify-content:space-between;gap:.28rem;font-size:.84rem;font-weight:900;
+    color:var(--ink2);padding:0 .08rem;line-height:1.2}
+  .statusbar .chip{background:#fff;border:1.5px solid #D8CBB0;border-radius:.6rem;padding:.12rem .44rem;white-space:nowrap}
+  .msg{min-height:1.34rem;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:.93rem;font-weight:900;color:#1B3E86;letter-spacing:-.01em;line-height:1.25;padding:0 .15rem}
+  .msg.warn{color:var(--red)}
+  .msg.ok{color:var(--green)}
+
+  /* ── 큰 도구 단추 3개 ── */
+  .tools{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:.36rem}
+  .tbtn{min-height:2.95rem;border-radius:.95rem;border:2px solid #C9BC9F;background:#fff;color:var(--ink);
+    font-weight:900;font-size:.97rem;display:flex;align-items:center;justify-content:center;gap:.24rem;
+    box-shadow:0 3px 0 #D9CCB2;letter-spacing:-.02em;transition:transform .08s,box-shadow .08s}
+  .tbtn.hint{background:var(--gold);border-color:#A96E00;box-shadow:0 3px 0 var(--gold2);color:#2A1B00}
+  .tbtn.new{background:#EDEBFF;border-color:#7772C9;box-shadow:0 3px 0 #B4B0E8}
+  .tbtn:active,.level:active,.mbtn:active,.thbtn:active,.act:active,.bigtab:active{transform:translateY(2px);box-shadow:none}
+
+  /* ── 조작 모드 ── */
+  .modes{display:grid;grid-template-columns:1fr 1fr 1.22fr;gap:.36rem}
+  .mbtn{min-height:2.9rem;border-radius:.95rem;border:2px solid #C9BC9F;background:#fff;font-weight:900;font-size:.92rem;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;gap:.24rem;box-shadow:0 3px 0 #D9CCB2;
+    letter-spacing:-.02em;transition:transform .08s,box-shadow .08s}
+  #toolPlace[aria-pressed="true"],#toolX[aria-pressed="true"]{background:var(--ink2);color:#FFF9EC;border-color:var(--ink2);box-shadow:0 3px 0 #000}
+  #autoBtn[aria-pressed="true"]{background:#D6F5E3;color:var(--green);border-color:#1E8E5A;box-shadow:0 3px 0 #8ED3AF}
+  #autoBtn .st{font-size:.72rem;background:rgba(0,0,0,.10);border-radius:.4rem;padding:.06rem .3rem;font-weight:900}
+  #autoBtn[aria-pressed="true"] .st{background:#1E8E5A;color:#fff}
+
+  /* ── 아이콘 고르기 ── */
+  .themes{display:flex;align-items:center;gap:.36rem}
+  .themes .tlabel{font-size:.8rem;font-weight:900;color:#343A52;white-space:nowrap;padding-left:.12rem}
+  .thbtn{flex:1 1 0;min-height:2.55rem;border-radius:.85rem;border:2px solid #C9BC9F;background:#fff;font-weight:900;
+    font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:.2rem;color:var(--ink);
+    box-shadow:0 2px 0 #D9CCB2;transition:transform .08s,box-shadow .08s}
+  .thbtn[aria-pressed="true"]{background:#FFF3C4;border-color:var(--ink2);box-shadow:0 3px 0 #D9A400}
+
+  /* ── 규칙 ── */
+  .rulesbtn{width:100%;min-height:2.55rem;border-radius:.85rem;border:2px dashed #A99B7F;background:#FFFDF7;font-weight:900;
+    font-size:.9rem;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:.3rem}
+  .rulesBox{background:#fff;border:2px solid var(--ink2);border-radius:1rem;padding:.7rem .72rem;display:flex;
+    flex-direction:column;gap:.6rem;box-shadow:0 4px 0 rgba(26,29,43,.14)}
+  .rule{display:flex;align-items:center;gap:.58rem}
+  .rule svg{flex:0 0 auto;width:4.7rem;height:3.5rem;border-radius:.7rem;background:#FFF6DE;border:1.5px solid #E1D3B5}
+  .rule .rt{font-size:.94rem;font-weight:900;line-height:1.28;color:var(--ink)}
+  .rule .rt b{color:#0F2F7A}
+  .rule .rt small{display:block;font-size:.78rem;font-weight:800;color:#343A52;margin-top:.1rem;line-height:1.3}
+  .ruleNote{font-size:.8rem;font-weight:800;color:#343A52;line-height:1.4;background:#FFF6DE;border-radius:.62rem;padding:.42rem .52rem}
+  .linkbtn{align-self:flex-start;font-size:.82rem;font-weight:900;color:#1B4FA8;text-decoration:underline;padding:.18rem .1rem}
+
+  /* ── 아래 단추 ── */
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:.36rem;margin-top:.08rem}
+  .act{min-height:2.8rem;border-radius:.9rem;border:2px solid #C9BC9F;background:#fff;display:flex;align-items:center;
+    justify-content:center;gap:.3rem;font-weight:900;font-size:.92rem;color:var(--ink);box-shadow:0 2px 0 #D9CCB2;
+    letter-spacing:-.02em;transition:transform .08s,box-shadow .08s}
+  .act.inst{background:#EDEBFF;border-color:#7772C9;box-shadow:0 2px 0 #B4B0E8}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem .5rem;font-size:.82rem;
+    font-weight:900;color:#2B3045;text-align:center;padding-top:.08rem}
+  .foot .pill{background:#fff;border:1.5px solid #D8CBB0;border-radius:99rem;padding:.16rem .62rem}
+
+  /* ── 카톡 안내 띠 ── */
+  .kakaobar{display:flex;gap:.42rem;align-items:flex-start;background:#FFF0D6;border:2px solid #E08A00;border-radius:.85rem;
+    padding:.42rem .56rem;font-size:.82rem;font-weight:900;color:#5A3400;line-height:1.32}
+  .kakaobar .kk{flex:0 0 auto;font-size:1.05rem;line-height:1.1}
+
+  /* ── 겹침 판(규칙·설치·완성) ── */
+  .sheet{position:fixed;inset:0;z-index:60;background:rgba(20,24,36,.56);display:flex;align-items:center;justify-content:center;
+    padding:1rem}
+  .sheetCard{position:relative;width:100%;max-width:22rem;max-height:92dvh;overflow:auto;background:var(--card);
+    border:2.5px solid var(--ink2);border-radius:1.4rem;padding:1.05rem .92rem .92rem;
+    box-shadow:0 8px 0 rgba(26,29,43,.25),0 24px 50px rgba(20,15,5,.35)}
+  .sheetCard h2{margin:0 0 .3rem;font-size:1.34rem;font-weight:900;text-align:center;letter-spacing:-.03em;color:var(--ink)}
+  .sheetCard .lead{margin:0 0 .7rem;font-size:.9rem;font-weight:900;text-align:center;color:#343A52;line-height:1.35}
+  .btn{min-height:3rem;border-radius:1rem;border:2px solid var(--ink2);background:var(--gold);color:var(--ink);
+    font-weight:900;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:.3rem;
+    box-shadow:0 4px 0 var(--gold2);letter-spacing:-.02em;width:100%;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(3px);box-shadow:none}
+  .btn.ghost{background:#fff;box-shadow:0 3px 0 #D9CCB2;border-color:#C9BC9F}
+  .btn.primary{background:var(--ink2);color:#FFF9EC;box-shadow:0 4px 0 #000;border-color:#000}
+
+  /* ── 완성 축하 ── */
+  .winCard{text-align:center;overflow:hidden;padding-top:1.2rem}
+  .winCard .crown{font-size:3rem;line-height:1;margin-bottom:.2rem;animation:cpPop .5s ease both}
+  @keyframes cpPop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+  .winCard .winSub{margin:.1rem 0 .24rem;font-size:1rem;font-weight:900;color:#343A52}
+  .winCard .winRank{margin:0 0 .8rem;font-size:1.02rem;font-weight:900;color:#7A4E00}
+  .winActs{display:flex;flex-direction:column;gap:.5rem;position:relative;z-index:66}
+  .winActs .row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:65}
+  .confetti i{position:absolute;top:-8vh;border-radius:.14rem;opacity:.95;animation:cpFall linear forwards}
+  @keyframes cpFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(118vh) rotate(720deg)}}
+
+  /* ── 설치 안내 ── */
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.44rem}
+  .steps li{display:flex;align-items:center;gap:.5rem;background:#fff;border:2px solid #D9CCB2;border-radius:.8rem;
+    padding:.44rem .55rem;font-size:.9rem;font-weight:800;color:var(--ink);line-height:1.3}
+  .steps .num{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink2);color:#fff;font-weight:900;
+    display:grid;place-items:center;flex:0 0 auto;font-size:.82rem}
+  .steps .txt{flex:1 1 auto;min-width:0}
+  .steps .ui{margin-left:auto;font-size:1.15rem;flex:0 0 auto}
+  .dotchip{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:.35em;background:var(--ink2);
+    color:#fff;font-weight:900;vertical-align:-.22em;font-size:.9em}
+  .instTip{margin:.6rem 0 .5rem;font-size:.8rem;font-weight:800;color:#343A52;line-height:1.38}
+  .instCopy{width:100%;min-height:2.8rem;border-radius:.9rem;border:2px solid #7772C9;background:#EDEBFF;font-weight:900;
+    font-size:.96rem;display:flex;align-items:center;justify-content:center;gap:.3rem;margin-bottom:.5rem;color:var(--ink)}
+  .instOk{width:100%;min-height:2.9rem;border-radius:.9rem;border:2px solid var(--ink2);background:var(--gold);font-weight:900;
+    font-size:1rem;box-shadow:0 3px 0 var(--gold2);color:var(--ink)}
+
+  /* ── 토스트(되돌리기 단추 포함) ── */
+  #toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translate(-50%,1.4rem);z-index:80;
+    width:max-content;max-width:calc(100vw - 1.4rem);display:flex;align-items:center;gap:.5rem;background:var(--ink2);color:#FFF9EC;
+    font-weight:900;font-size:.92rem;padding:.58rem .62rem .58rem .9rem;border-radius:99rem;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;line-height:1.3}
+  #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #toast button{background:var(--gold);color:var(--ink);border-radius:99rem;padding:.36rem .72rem;font-weight:900;font-size:.88rem;flex:0 0 auto}
+  #toast button[hidden]{display:none}
+
+  @media (prefers-reduced-motion: reduce){
+    .cell,.tbtn,.mbtn,.thbtn,.act,.level,.btn{transition:none}
+    .cell.bad,.cell.hint::after,.winCard .crown{animation:none}
+    .confetti i{display:none}
+  }
+  @media (min-width: 700px){
+    .app{padding-top:1rem}
+    .board{max-width:430px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 인라인 SVG 아이콘 3종 (자체 창작 · 외부 이미지 0) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-flower" viewBox="0 0 64 64">
+      <g>
+        <g transform="rotate(0 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="2.8"/><ellipse cx="32" cy="19.6" rx="4.4" ry="6.4" fill="#FFC4B4"/></g>
+        <g transform="rotate(72 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="2.8"/><ellipse cx="32" cy="19.6" rx="4.4" ry="6.4" fill="#FFC4B4"/></g>
+        <g transform="rotate(144 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="2.8"/><ellipse cx="32" cy="19.6" rx="4.4" ry="6.4" fill="#FFC4B4"/></g>
+        <g transform="rotate(216 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="2.8"/><ellipse cx="32" cy="19.6" rx="4.4" ry="6.4" fill="#FFC4B4"/></g>
+        <g transform="rotate(288 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="2.8"/><ellipse cx="32" cy="19.6" rx="4.4" ry="6.4" fill="#FFC4B4"/></g>
+        <circle cx="32" cy="32" r="10.2" fill="#FFC93C" stroke="#C47A00" stroke-width="2.8"/>
+        <circle cx="32" cy="32" r="3.5" fill="#B45C00"/>
+      </g>
+    </symbol>
+    <symbol id="ic-star" viewBox="0 0 64 64">
+      <path d="M32 6 L39.1 23.3 L57.7 24.7 L43.4 36.7 L47.9 54.8 L32 45 L16.1 54.8 L20.6 36.7 L6.3 24.7 L25 23.3 Z"
+        fill="#FFD84D" stroke="#C47A00" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M32 13 L36.2 24.5 L32 27.5 L27.8 24.5 Z" fill="#FFF8CC"/>
+      <path d="M54 3 L56.2 8 L61 10 L56.2 12 L54 17 L51.8 12 L47 10 L51.8 8 Z" fill="#FFFFFF" stroke="#C47A00" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-butterfly" viewBox="0 0 64 64">
+      <g stroke="#1D5C9E" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M29 30 C24 14 12 6 6 12 C0 18 6 34 22 36 C25 36.6 27 35.2 29 34 Z" fill="#9FD8FF"/>
+        <path d="M35 30 C40 14 52 6 58 12 C64 18 58 34 42 36 C39 36.6 37 35.2 35 34 Z" fill="#9FD8FF"/>
+        <path d="M29 37 C22 42 10 50 13 56 C17 61 27 54 31 42 Z" fill="#B8F2D8"/>
+        <path d="M35 37 C42 42 54 50 51 56 C47 61 37 54 33 42 Z" fill="#B8F2D8"/>
+      </g>
+      <circle cx="15.5" cy="22" r="4.2" fill="#FFD24D" stroke="#C47A00" stroke-width="1.4"/>
+      <circle cx="48.5" cy="22" r="4.2" fill="#FFD24D" stroke="#C47A00" stroke-width="1.4"/>
+      <circle cx="20.5" cy="50" r="3" fill="#FFD24D"/>
+      <circle cx="43.5" cy="50" r="3" fill="#FFD24D"/>
+      <ellipse cx="32" cy="35" rx="3.3" ry="12" fill="#23324A"/>
+      <circle cx="32" cy="22" r="3.9" fill="#23324A"/>
+      <path d="M30 20 C28 14 24 10 21 8" fill="none" stroke="#23324A" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M34 20 C36 14 40 10 43 8" fill="none" stroke="#23324A" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="21" cy="8" r="1.9" fill="#23324A"/><circle cx="43" cy="8" r="1.9" fill="#23324A"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+
+  <div class="datebar"><span aria-hidden="true">📅</span><span id="todayDate">오늘</span></div>
+
+  <div class="kakaobar" id="kakaoBar" hidden>
+    <span class="kk" aria-hidden="true">💬</span>
+    <span data-en="In KakaoTalk, tap ⋮ at the top → Open in another browser → Chrome to install.">카톡에서는 설치가 안 돼요. 위쪽 ⋮ → 다른 브라우저로 열기 → 크롬을 눌러 주세요.</span>
+  </div>
+
+  <header class="head">
+    <div class="badge" aria-hidden="true"><img src="./icon-192.png" alt=""></div>
+    <div class="ttl">
+      <h1 data-en="Wagling Color Region Puzzle">와글링 색깔 구역 퍼즐</h1>
+      <p class="sub" data-en="One in each color · no touching!">색깔 구역마다 하나씩 · 붙지 않게!</p>
+    </div>
+    <button type="button" class="langbtn" id="langBtn" aria-pressed="false" aria-label="영어로 보기">
+      <span class="lg"><i id="lgKo" style="font-style:normal">한</i><span style="opacity:.45">/</span><i id="lgEn" class="off2" style="font-style:normal">EN</i></span>
+    </button>
+  </header>
+
+  <!-- 큰 탭: 어르신 큰 칸(기본) / 도전 -->
+  <div class="bigtabs" role="tablist" aria-label="난이도 갈래">
+    <button type="button" class="bigtab" id="tabElder" data-mode="elder" role="tab" aria-selected="true"
+      data-en="👴 Big cells">👴 어르신 큰 칸</button>
+    <button type="button" class="bigtab" id="tabChallenge" data-mode="challenge" role="tab" aria-selected="false"
+      data-en="🧠 Challenge">🧠 도전</button>
+  </div>
+
+  <div class="levels" id="lvElder" role="group" aria-label="어르신 큰 칸 난이도">
+    <button type="button" class="level" data-size="4" aria-pressed="true"
+      aria-label="4×4 쉬움 — 어르신 추천" data-en-aria="4×4 Easy — recommended for seniors">
+      <b>4×4</b><i data-en="Easy · Pick">쉬움·추천</i>
+    </button>
+    <button type="button" class="level" data-size="5" aria-pressed="false"
+      aria-label="5×5 보통 — 어르신 추천" data-en-aria="5×5 Normal — recommended for seniors">
+      <b>5×5</b><i data-en="Normal · Pick">보통·추천</i>
+    </button>
+  </div>
+  <div class="levels" id="lvChallenge" role="group" aria-label="도전 난이도" hidden>
+    <button type="button" class="level" data-size="6" aria-pressed="false"
+      aria-label="6×6 도전" data-en-aria="6×6 Challenge">
+      <b>6×6</b><i data-en="Challenge">도전</i>
+    </button>
+    <button type="button" class="level" data-size="7" aria-pressed="false"
+      aria-label="7×7 고수" data-en-aria="7×7 Expert">
+      <b>7×7</b><i data-en="Expert">고수</i>
+    </button>
+    <button type="button" class="level" data-size="8" aria-pressed="false"
+      aria-label="8×8 달인" data-en-aria="8×8 Master">
+      <b>8×8</b><i data-en="Master">달인</i>
+    </button>
+  </div>
+
+  <!-- 퍼즐 판 -->
+  <div class="boardwrap">
+    <div class="board" id="board" role="grid" aria-label="색깔 구역 퍼즐 판">
+      <div class="grid" id="grid"></div>
+      <svg class="lines" id="lines" aria-hidden="true" focusable="false"></svg>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span class="chip" id="progText">기본 1 / 10</span>
+    <span class="chip" id="countText">🌼 0 / 4개</span>
+    <span class="chip" id="timer">⏱ 00:00</span>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">빈칸을 눌러 아이콘을 놓아요</div>
+
+  <div class="tools">
+    <button type="button" class="tbtn hint" id="hintBtn" data-en="💡 Hint">💡 힌트</button>
+    <button type="button" class="tbtn" id="undoBtn" data-en="↩ Undo">↩ 되돌리기</button>
+    <button type="button" class="tbtn new" id="newBtn" data-en="🎲 New puzzle">🎲 새 퍼즐</button>
+  </div>
+
+  <div class="modes">
+    <button type="button" class="mbtn" id="toolPlace" data-tool="place" aria-pressed="true">🌼 놓기</button>
+    <button type="button" class="mbtn" id="toolX" data-tool="x" aria-pressed="false" data-en="✕ Mark">✕ 표시</button>
+    <button type="button" class="mbtn" id="autoBtn" aria-pressed="true">✨ <span id="autoTx">자동 ✕</span> <span class="st" id="autoSt">켜짐</span></button>
+  </div>
+
+  <div class="themes">
+    <span class="tlabel" data-en="Icon">놓을 그림</span>
+    <button type="button" class="thbtn" data-theme="flower" aria-pressed="true" data-en="🌼 Flower">🌼 꽃</button>
+    <button type="button" class="thbtn" data-theme="star" aria-pressed="false" data-en="⭐ Star">⭐ 별</button>
+    <button type="button" class="thbtn" data-theme="butterfly" aria-pressed="false" data-en="🦋 Butterfly">🦋 나비</button>
+  </div>
+
+  <button type="button" class="rulesbtn" id="rulesBtn" aria-expanded="false" aria-controls="rulesBox">📋 규칙 보기 ▾</button>
+
+  <section class="rulesBox" id="rulesBox" hidden aria-label="규칙">
+    <div class="rule">
+      <svg viewBox="0 0 76 56" aria-hidden="true">
+        <rect x="6" y="4" width="64" height="48" rx="7" fill="#fff" stroke="#1A1D2B" stroke-width="2.5"/>
+        <rect x="9" y="7" width="20" height="42" fill="#FFE680"/>
+        <rect x="29" y="7" width="38" height="42" fill="#A9D2FF"/>
+        <path d="M29 7V49" stroke="#1A1D2B" stroke-width="2.5"/>
+        <g transform="translate(48 28) scale(0.34) translate(-32 -32)">
+          <g transform="rotate(0 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3"/></g>
+          <g transform="rotate(72 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3"/></g>
+          <g transform="rotate(144 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3"/></g>
+          <g transform="rotate(216 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3"/></g>
+          <g transform="rotate(288 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3"/></g>
+          <circle cx="32" cy="32" r="10.2" fill="#FFC93C" stroke="#C47A00" stroke-width="3"/>
+        </g>
+      </svg>
+      <span class="rt" id="ruleTx1"></span>
+    </div>
+    <div class="rule">
+      <svg viewBox="0 0 76 56" aria-hidden="true">
+        <rect x="6" y="4" width="64" height="48" rx="7" fill="#fff" stroke="#1A1D2B" stroke-width="2.5"/>
+        <rect x="9" y="7" width="58" height="13" fill="#FFE17A" opacity=".9"/>
+        <rect x="28.5" y="7" width="19" height="42" fill="#FFE17A" opacity=".9"/>
+        <path d="M28.5 7V49M47.5 7V49" stroke="#1A1D2B" stroke-width="2"/>
+        <path d="M9 20H67" stroke="#1A1D2B" stroke-width="2"/>
+        <g transform="translate(38 13.5) scale(0.24) translate(-32 -32)">
+          <g transform="rotate(0 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.4"/></g>
+          <g transform="rotate(72 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.4"/></g>
+          <g transform="rotate(144 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.4"/></g>
+          <g transform="rotate(216 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.4"/></g>
+          <g transform="rotate(288 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.4"/></g>
+          <circle cx="32" cy="32" r="10.2" fill="#FFC93C" stroke="#C47A00" stroke-width="3.4"/>
+        </g>
+      </svg>
+      <span class="rt" id="ruleTx2"></span>
+    </div>
+    <div class="rule">
+      <svg viewBox="0 0 76 56" aria-hidden="true">
+        <rect x="6" y="4" width="64" height="48" rx="7" fill="#fff" stroke="#1A1D2B" stroke-width="2.5"/>
+        <path d="M27.3 7V49M49.7 7V49M9 20.3H67M9 36.6H67" stroke="#1A1D2B" stroke-width="1.6"/>
+        <g font-size="11" font-weight="900" fill="#C62828" text-anchor="middle" dominant-baseline="central">
+          <text x="18" y="13.6">✕</text><text x="38.5" y="13.6">✕</text><text x="58.5" y="13.6">✕</text>
+          <text x="18" y="28.4">✕</text><text x="58.5" y="28.4">✕</text>
+          <text x="18" y="43">✕</text><text x="38.5" y="43">✕</text><text x="58.5" y="43">✕</text>
+        </g>
+        <g transform="translate(38.5 28.4) scale(0.28) translate(-32 -32)">
+          <g transform="rotate(0 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.2"/></g>
+          <g transform="rotate(72 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.2"/></g>
+          <g transform="rotate(144 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.2"/></g>
+          <g transform="rotate(216 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.2"/></g>
+          <g transform="rotate(288 32 32)"><ellipse cx="32" cy="16.5" rx="9.2" ry="12.6" fill="#FFFCF8" stroke="#D6482F" stroke-width="3.2"/></g>
+          <circle cx="32" cy="32" r="10.2" fill="#FFC93C" stroke="#C47A00" stroke-width="3.2"/>
+        </g>
+      </svg>
+      <span class="rt" id="ruleTx3"></span>
+    </div>
+    <p class="ruleNote" id="ruleNote"></p>
+    <button type="button" class="linkbtn" id="restartLevel">↺ 이 난이도 기본 10판 처음부터 다시 보기</button>
+  </section>
+
+  <nav class="acts" aria-label="다른 곳으로 가기">
+    <a class="act" href="../games/" data-en="🎮 Game room">🎮 게임방</a>
+    <a class="act" href="../" data-en="🏠 Wagling Home">🏠 와글링 홈</a>
+    <button type="button" class="act" id="shareBtn" data-en="📤 Share">📤 공유</button>
+    <button type="button" class="act inst" id="installBtn" data-en="📲 Home screen install">📲 홈 화면 설치</button>
+  </nav>
+
+  <footer class="foot">
+    <span class="pill" id="footSolved">🏆 푼 퍼즐 수 0</span>
+    <span data-en="No ads · Free · Works offline">광고 0 · 0원 · 오프라인</span>
+  </footer>
+</div>
+
+<!-- 완성 축하 -->
+<div class="sheet" id="winSheet" hidden>
+  <div class="sheetCard winCard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="crown" aria-hidden="true">🎉</div>
+    <h2 id="winTitle">🎉 퍼즐 완성!</h2>
+    <p class="winSub" id="winSub">4×4 · 걸린 시간 00:42</p>
+    <p class="winRank" id="winRank">🏆 푼 퍼즐 수 1</p>
+    <div class="winActs">
+      <button type="button" class="btn primary" id="winNext">다음 퍼즐 ▶</button>
+      <div class="row">
+        <button type="button" class="btn ghost" id="winShare">📤 공유</button>
+        <button type="button" class="btn ghost" id="winClose">이 판 보기</button>
+      </div>
+    </div>
+  </div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</div>
+
+<!-- 홈 화면 설치 안내 -->
+<div class="sheet" id="installSheet" hidden>
+  <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <h2 id="instTitle">📲 홈 화면에 추가</h2>
+    <p class="lead" id="instLead">한 번만 담아 두면 다음부터 앱처럼 바로 열려요</p>
+    <ol class="steps" id="instSteps"></ol>
+    <p class="instTip" id="instTip"></p>
+    <button type="button" class="instCopy" id="instCopy"><span aria-hidden="true">📋</span><span id="instCopyTx">주소 복사하기</span></button>
+    <button type="button" class="instOk" id="instOk" data-en="Got it">알겠어요</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"><span id="toastTx"></span><button type="button" id="toastAct" hidden>되돌리기</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ═════════════════════════════ 날짜 ═════════════════════════════ */
+  var KO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  var EN_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var EN_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ═════════════════════════════ 저장 ═════════════════════════════ */
+  var LS = 'wagleColorPuzzle.';
+  function lsGet(k) { try { return localStorage.getItem(LS + k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(LS + k, v); } catch (e) {} }
+
+  /* ═════════════════════════════ 언어 ═════════════════════════════ */
+  var LANG = 'ko';
+  try {
+    var lsv = lsGet('lang');
+    if (lsv === 'en' || lsv === 'ko') LANG = lsv;
+    var mq = (location.search || '').match(/[?&]lang=(ko|en)\b/i);
+    if (mq) LANG = mq[1].toLowerCase();
+  } catch (e) {}
+
+  var STR = {
+    ko: {
+      dateFmt: function (d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')'; },
+      toolPlace: '놓기', autoTx: '자동 ✕', autoOn: '켜짐', autoOff: '꺼짐',
+      progPreset: function (i) { return '기본 ' + (i + 1) + ' / 10'; },
+      progNew: '새 퍼즐', progMaking: '새 퍼즐 준비 중…',
+      countIcon: function (a, n) { return a + ' / ' + n + '개'; },
+      timer: function (s) { return '⏱ ' + s; },
+      msgStart: '빈칸을 눌러 아이콘을 놓아요',
+      msgX: '✕ 표시 모드 — 칸을 눌러 ✕를 찍어요',
+      sameRow: '같은 가로줄에는 하나만 놓아요!', sameCol: '같은 세로줄에는 하나만 놓아요!',
+      sameReg: '같은 색 구역에는 하나만 놓아요!', tooClose: '가까이 붙으면 안 돼요! (주변 8칸)',
+      hintWrong: '이 아이콘은 정답 칸이 아니에요. 살펴보고 옮겨 보세요.',
+      hintRow: '이 가로줄에는 놓을 수 있는 곳이 여기 하나뿐이에요!',
+      hintCol: '이 세로줄에는 놓을 수 있는 곳이 여기 하나뿐이에요!',
+      hintReg: '이 색 구역에는 놓을 수 있는 곳이 여기 하나뿐이에요!',
+      hintAnswer: '이 칸이 정답이에요 — 줄과 색 구역을 하나씩 지워 보세요.',
+      hintWasX: '여기 ✕가 잘못 찍혔어요. ✕를 지우고 다시 놓아 보세요.',
+      hintDone: '이미 다 풀었어요!',
+      undone: '되돌렸어요', nothingUndo: '되돌릴 것이 없어요',
+      newToast: '새 퍼즐이에요!', restoreToast: '기본 10판 처음부터 다시 시작했어요',
+      autoOnToast: '자동 ✕를 켰어요 — 아이콘 주변에 ✕가 붙어요',
+      autoOffToast: '자동 ✕를 껐어요',
+      alreadyDone: '이미 완성한 퍼즐이에요',
+      genFail: '새 퍼즐을 만들지 못했어요. 다시 눌러 주세요.',
+      winTitle: '🎉 퍼즐 완성!',
+      winSub: function (nm, tm) { return nm + '×' + nm + ' · 걸린 시간 ' + tm; },
+      winRank: function (s) { return '🏆 푼 퍼즐 수 ' + s; },
+      winNext: '다음 퍼즐 ▶', winShare: '📤 공유', winClose: '이 판 보기',
+      footSolved: function (s) { return '🏆 푼 퍼즐 수 ' + s; },
+      rulesTitle: '📋 규칙 보기 ▾', rulesHide: '📋 규칙 접기 ▴',
+      rules: [
+        ['🌈', '색깔 구역마다 <b>딱 1개!</b>', '같은 색 칸에는 아이콘을 하나만 놓아요.'],
+        ['↔️', '가로줄·세로줄마다 <b>딱 1개!</b>', '한 줄에 아이콘이 두 개면 안 돼요.'],
+        ['🚫', '서로 <b>붙으면 안 돼요!</b>', '위·아래·좌·우·대각선 8칸 모두 금지!']
+      ],
+      rulesNote: '기본 퍼즐은 난이도마다 10판(모두 정답이 하나뿐인 판이에요). 다 풀면 새 퍼즐을 계속 만들어 드려요.',
+      restartLevel: '↺ 이 난이도 기본 10판 처음부터 다시 보기',
+      shareTitle: '🌼 와글링 색깔 구역 퍼즐',
+      shareText: '색깔 구역마다 하나씩, 붙지 않게! 두뇌 퍼즐 같이 풀어 봐요.',
+      shareCopy: '링크를 복사했어요. 붙여넣어 보내 주세요!',
+      shareFail: '공유 창을 열지 못했어요.',
+      noShare: '이 브라우저에서는 공유를 쓸 수 없어요.',
+      alreadyHome: '이미 홈 화면에서 열고 있어요!',
+      added: '홈 화면에 추가하는 중이에요!',
+      later: '언제든 다시 눌러 주세요.',
+      instTitle: '📲 홈 화면에 추가', instTitleK: '📲 이렇게 설치해요!',
+      instLead: '한 번만 담아 두면 다음부터 앱처럼 바로 열려요',
+      instLeadK: '카톡 안에서는 바로 설치가 안 돼요. 먼저 크롬으로 열어 주세요.',
+      instCopy: '주소 복사하기', instOk: '알겠어요',
+      instTip: '안 보이면 아래 「주소 복사하기」로 크롬에 붙여넣어 주세요.',
+      copyOk: '주소를 복사했어요!', copyFail: '주소를 복사하지 못했어요.'
+    },
+    en: {
+      dateFmt: function (d) { return EN_M[d.getMonth()] + ' ' + d.getDate() + ' (' + EN_DOW[d.getDay()] + ')'; },
+      toolPlace: 'Place', autoTx: 'Auto ✕', autoOn: 'On', autoOff: 'Off',
+      progPreset: function (i) { return 'Basic ' + (i + 1) + ' / 10'; },
+      progNew: 'New puzzle', progMaking: 'Making a new puzzle…',
+      countIcon: function (a, n) { return a + ' / ' + n; },
+      timer: function (s) { return '⏱ ' + s; },
+      msgStart: 'Tap an empty cell to place an icon',
+      msgX: '✕ mode — tap a cell to mark ✕',
+      sameRow: 'Only one icon in each row!', sameCol: 'Only one icon in each column!',
+      sameReg: 'Only one icon in each color region!', tooClose: 'Too close — no touching (8 around)!',
+      hintWrong: 'This icon is not on the answer. Look again and move it.',
+      hintRow: 'Only one place is left in this row!',
+      hintCol: 'Only one place is left in this column!',
+      hintReg: 'Only one place is left in this color region!',
+      hintAnswer: 'This cell is the answer — cross out each row and color region.',
+      hintWasX: 'This ✕ was marked by mistake. Erase it and look again.',
+      hintDone: 'Already solved!',
+      undone: 'Undone', nothingUndo: 'Nothing to undo',
+      newToast: 'Here is a new puzzle!', restoreToast: 'Back to the first of the 10 basic puzzles',
+      autoOnToast: 'Auto ✕ is on — ✕ marks around each icon',
+      autoOffToast: 'Auto ✕ is off',
+      alreadyDone: 'This puzzle is already solved',
+      genFail: 'Could not make a new puzzle. Please tap again.',
+      winTitle: '🎉 Puzzle solved!',
+      winSub: function (nm, tm) { return nm + '×' + nm + ' · Time ' + tm; },
+      winRank: function (s) { return '🏆 Puzzles solved ' + s; },
+      winNext: 'Next puzzle ▶', winShare: '📤 Share', winClose: 'View board',
+      footSolved: function (s) { return '🏆 Puzzles solved ' + s; },
+      rulesTitle: '📋 How to play ▾', rulesHide: '📋 Hide rules ▴',
+      rules: [
+        ['🌈', '<b>One</b> in every color region!', 'Put just one icon in each same-colored area.'],
+        ['↔️', '<b>One</b> in every row and column!', 'No row or column can have two icons.'],
+        ['🚫', 'No <b>touching!</b>', 'No icons in the 8 cells around each other.']
+      ],
+      rulesNote: 'There are 10 basic puzzles per level (every one has exactly one answer). Solve them all and new puzzles keep coming.',
+      restartLevel: '↺ Start the 10 basic puzzles of this level again',
+      shareTitle: '🌼 Wagling Color Region Puzzle',
+      shareText: 'One in each color region, and never touching! Solve this brain puzzle with me.',
+      shareCopy: 'Link copied. Paste it to send!',
+      shareFail: 'Could not open the share window.',
+      noShare: 'Sharing is not available in this browser.',
+      alreadyHome: 'Already opened from the Home Screen!',
+      added: 'Adding to the Home Screen!',
+      later: 'Tap again anytime.',
+      instTitle: '📲 Add to Home Screen', instTitleK: '📲 How to install',
+      instLead: 'Add it once and it opens like an app next time.',
+      instLeadK: 'You cannot install from inside KakaoTalk. Open it in Chrome first.',
+      instCopy: 'Copy link', instOk: 'Got it',
+      instTip: 'If the menu is not there, tap Copy link below and paste it into Chrome.',
+      copyOk: 'Link copied!', copyFail: 'Could not copy the link.'
+    }
+  };
+  function t(k, a) {
+    var v = STR[LANG][k];
+    if (typeof v === 'function') return v.apply(null, a || []);
+    return v === undefined ? k : v;
+  }
+
+  /* ═════════════════════════════ 공통 값 ═════════════════════════════ */
+  var PALETTE = ['#FFE680', '#A9D2FF', '#FFB3BA', '#BDEE8E', '#C9B6FF', '#FFC59A', '#9FEBE0', '#F3B7E8'];
+  var THEME_EMOJI = { flower: '🌼', star: '⭐', butterfly: '🦋' };
+  var SIZES = [4, 5, 6, 7, 8];
+
+/* ══════════ 색깔 구역 퍼즐 핵심 엔진 (유일해 검증·생성) ══════════
+   규칙: 색깔 구역마다 1개 · 가로줄마다 1개 · 세로줄마다 1개 · 8방(위·아래·좌·우·대각선) 인접 금지
+   - reg: 길이 n*n 배열, reg[r*n+c] = 그 칸의 색깔 구역 번호(0..n-1)
+   - 해: 행마다 열 번호 하나 (sol[r] = 열) */
+function cpMakeRng(seed) {
+  var a = (seed >>> 0) || 1;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* 해의 개수 — limit 에 닿으면 바로 멈춤 (유일해 검증은 limit=2) */
+function cpCountSolutions(n, reg, limit) {
+  var cnt = 0, lim = limit || 2;
+  function rec(r, usedc, usedreg, prev) {
+    if (cnt >= lim) return;
+    if (r === n) { cnt++; return; }
+    var off = r * n;
+    for (var c = 0; c < n; c++) {
+      var b = 1 << c;
+      if (usedc & b) continue;
+      if (r > 0 && c >= prev - 1 && c <= prev + 1) continue;
+      var rb = 1 << reg[off + c];
+      if (usedreg & rb) continue;
+      rec(r + 1, usedc | b, usedreg | rb, c);
+      if (cnt >= lim) return;
+    }
+  }
+  rec(0, 0, 0, -1);
+  return cnt;
+}
+
+/* 첫 번째(유일한) 해 — sol[r] = 열 */
+function cpFirstSolution(n, reg) {
+  var sol = null, cur = [];
+  function rec(r, usedc, usedreg, prev) {
+    if (sol) return;
+    if (r === n) { sol = cur.slice(); return; }
+    var off = r * n;
+    for (var c = 0; c < n; c++) {
+      var b = 1 << c;
+      if (usedc & b) continue;
+      if (r > 0 && c >= prev - 1 && c <= prev + 1) continue;
+      var rb = 1 << reg[off + c];
+      if (usedreg & rb) continue;
+      cur.push(c);
+      rec(r + 1, usedc | b, usedreg | rb, c);
+      cur.pop();
+      if (sol) return;
+    }
+  }
+  rec(0, 0, 0, -1);
+  return sol;
+}
+
+/* 모든 가능한 해(인접 금지 포함) 목록 — 난이도별 최대 5,242개(8×8) */
+var cpPlaceCache = {};
+function cpPlacements(n) {
+  if (cpPlaceCache[n]) return cpPlaceCache[n];
+  var out = [], cur = [];
+  function rec(r, usedc, prev) {
+    if (r === n) { out.push(cur.slice()); return; }
+    for (var c = 0; c < n; c++) {
+      var b = 1 << c;
+      if (usedc & b) continue;
+      if (r > 0 && c >= prev - 1 && c <= prev + 1) continue;
+      cur.push(c);
+      rec(r + 1, usedc | b, c);
+      cur.pop();
+    }
+  }
+  rec(0, 0, -1);
+  cpPlaceCache[n] = out;
+  return out;
+}
+
+function cpIsConnected(n, reg, rg) {
+  var start = -1, total = 0, i;
+  for (i = 0; i < n * n; i++) if (reg[i] === rg) { total++; if (start < 0) start = i; }
+  if (start < 0) return false;
+  var seen = new Uint8Array(n * n), stack = [start], got = 0;
+  seen[start] = 1;
+  while (stack.length) {
+    var p = stack.pop(); got++;
+    var r = (p / n) | 0, c = p % n;
+    if (r > 0) { var u = p - n; if (!seen[u] && reg[u] === rg) { seen[u] = 1; stack.push(u); } }
+    if (r < n - 1) { var d = p + n; if (!seen[d] && reg[d] === rg) { seen[d] = 1; stack.push(d); } }
+    if (c > 0) { var l = p - 1; if (!seen[l] && reg[l] === rg) { seen[l] = 1; stack.push(l); } }
+    if (c < n - 1) { var rt = p + 1; if (!seen[rt] && reg[rt] === rg) { seen[rt] = 1; stack.push(rt); } }
+  }
+  return got === total;
+}
+
+/* 해 위치에서 씨앗을 심고 구역을 키워 첫 구역 배치를 만든다 (항상 연결·해 유지) */
+function cpGrowRegions(n, sol, rng) {
+  var reg = new Array(n * n).fill(-1);
+  var sizes = new Array(n).fill(1);
+  var frontier = [], i;
+  for (i = 0; i < n; i++) frontier.push([]);
+  var seeds = [];
+  for (i = 0; i < n; i++) { var p = i * n + sol[i]; seeds.push(p); reg[p] = i; }
+  function addF(i, p) {
+    var r = (p / n) | 0, c = p % n;
+    if (r > 0 && reg[p - n] < 0) frontier[i].push(p - n);
+    if (r < n - 1 && reg[p + n] < 0) frontier[i].push(p + n);
+    if (c > 0 && reg[p - 1] < 0) frontier[i].push(p - 1);
+    if (c < n - 1 && reg[p + 1] < 0) frontier[i].push(p + 1);
+  }
+  for (i = 0; i < n; i++) addF(i, seeds[i]);
+  var left = n * n - n;
+  while (left > 0) {
+    var opts = [];
+    for (i = 0; i < n; i++) {
+      if (!frontier[i].length) continue;
+      /* 이미 채운 칸은 걸러냄 */
+      var nf = [];
+      for (var k = 0; k < frontier[i].length; k++) if (reg[frontier[i][k]] < 0) nf.push(frontier[i][k]);
+      frontier[i] = nf;
+      if (nf.length) opts.push(i);
+    }
+    if (!opts.length) return null;
+    var pick = -1;
+    if (rng() < 0.5) {
+      var mn = 1e9, j;
+      for (j = 0; j < opts.length; j++) if (sizes[opts[j]] < mn) mn = sizes[opts[j]];
+      var small = [];
+      for (j = 0; j < opts.length; j++) if (sizes[opts[j]] <= mn + 1) small.push(opts[j]);
+      pick = small[(rng() * small.length) | 0];
+    } else {
+      pick = opts[(rng() * opts.length) | 0];
+    }
+    var f = frontier[pick];
+    var cell = f[(rng() * f.length) | 0];
+    reg[cell] = pick; sizes[pick]++; left--;
+    addF(pick, cell);
+  }
+  return reg;
+}
+
+/* 구역 배치를 조금씩 바꿔 가며 '정확히 해 1개'가 되도록 찾기 (담금질) */
+function cpAnneal(n, reg, sol, rng, iters) {
+  var lo = 2, hi = n + 3;
+  var seeds = new Uint8Array(n * n);
+  for (var i = 0; i < n; i++) seeds[i * n + sol[i]] = 1;
+  var sizes = new Array(n).fill(0);
+  for (i = 0; i < n * n; i++) sizes[reg[i]]++;
+  var cur = cpCountSolutions(n, reg, 999999);
+  var T0 = 1.6, T1 = 0.05, range = Math.max(1, iters);
+  for (var it = 0; it < iters; it++) {
+    if (cur === 1) {
+      var ok = true;
+      for (i = 0; i < n; i++) if (sizes[i] < lo || sizes[i] > hi) { ok = false; break; }
+      if (ok) return cur;
+    }
+    var p = (rng() * n * n) | 0;
+    if (seeds[p]) continue;
+    var old = reg[p];
+    var r = (p / n) | 0, c = p % n, nbrs = [];
+    if (r > 0 && reg[p - n] !== old) nbrs.push(reg[p - n]);
+    if (r < n - 1 && reg[p + n] !== old) nbrs.push(reg[p + n]);
+    if (c > 0 && reg[p - 1] !== old) nbrs.push(reg[p - 1]);
+    if (c < n - 1 && reg[p + 1] !== old) nbrs.push(reg[p + 1]);
+    if (!nbrs.length) continue;
+    var ng = nbrs[(rng() * nbrs.length) | 0];
+    if (sizes[old] - 1 < lo || sizes[ng] + 1 > hi + 2) continue;
+    reg[p] = ng;
+    if (!cpIsConnected(n, reg, old)) { reg[p] = old; continue; }
+    sizes[old]--; sizes[ng]++;
+    var next = cpCountSolutions(n, reg, cur < 50 ? cur + 4 : 60);
+    var T = T0 * Math.pow(T1 / T0, it / range);
+    if (next <= cur || rng() < Math.exp(-(next - cur) / T)) {
+      cur = next;
+    } else {
+      reg[p] = old; sizes[old]++; sizes[ng]--;
+    }
+  }
+  return cur;
+}
+
+/* 유일해 퍼즐 하나 만들기 (실패하면 null) */
+function cpGenerate(n, rng, maxAttempts) {
+  var pls = cpPlacements(n), tries = maxAttempts || 400;
+  var iters = n <= 6 ? 3000 : (n === 7 ? 6000 : 12000);
+  for (var t = 0; t < tries; t++) {
+    var sol = pls[(rng() * pls.length) | 0];
+    var reg = cpGrowRegions(n, sol, rng);
+    if (!reg) continue;
+    var left = cpAnneal(n, reg, sol, rng, iters);
+    if (left !== 1) continue;
+    /* 최종 검증: 정확히 1개 + 그 해가 처음 고른 해 + 구역 연결·크기 */
+    if (cpCountSolutions(n, reg, 2) !== 1) continue;
+    var fs = cpFirstSolution(n, reg);
+    if (!fs) continue;
+    var same = true;
+    for (var i = 0; i < n; i++) if (fs[i] !== sol[i]) { same = false; break; }
+    if (!same) continue;
+    var ok = true;
+    for (var g = 0; g < n; g++) if (!cpIsConnected(n, reg, g)) { ok = false; break; }
+    if (!ok) continue;
+    return { n: n, reg: reg, sol: fs };
+  }
+  return null;
+}
+
+  var PRESETS = {"4":[["0002113231323333","2031"],["1100110213221332","2031"],["0001001122212333","1302"],["1100111213123333","2031"],["1100110213223322","2031"],["0001000122332233","1302"],["1102110211323333","2031"],["1000110013223322","2031"],["0000020122212331","1302"],["0000201120332333","1302"]],"5":[["1100411444311423334233344","20413"],["2000121111221112233322443","13042"],["3021130221332113322244444","14203"],["2200021110222304223044433","42031"],["1000011020130203342234422","41302"],["0011122114223142234422444","13024"],["0000011200312203422244442","41302"],["2003321113222232433344443","13042"],["0001121114223342234422444","13024"],["4200142111422224443244332","24130"]],"6":[["300000311040312240333445533345555555","513042"],["000224110244112224335224555244555554","204153"],["200011222211332411344414333444553334","352041"],["100002104332444332433355444335455555","205314"],["200111223111233314233314533414554444","240351"],["011111000133222133544133554133555553","031524"],["222000222100211104113404153444155444","530241"],["333220132220135222335442355444355555","503142"],["222000112203113203133333114443115544","503142"],["000000033311022331222334252234255555","041352"]],"7":[["2100003211033321003362440366444536655553365556666","5204136"],["0001111220314132031413333444333446455446665566666","2413605"],["0000002104020214402221443322144466611446551111666","2053164"],["2200014222111423333442353544335554655566665566666","2403516"],["1333000111300021130002113330244453322245552664455","4205361"],["0000000002011452222245332244555524455444465566666","2531604"],["2000044211111421311443331144355554433335453665555","3502641"],["0000003101000311122231112333644222366552236665233","5246130"],["0033311223333122223662422336244444654555565555566","0624135"],["6000001600110162011116222131624233364445536663333","3615240"]],"8":[["0000111100001111220212212222223146775333467753536677555567777755","27360415"],["2222100021111700222217003211170032517740335557463337574633377766","51306274"],["0000000130000111322221113332211163222444636625746336657466667774","26317504"],["0332222200311125333322253443355537446665777444657774466577774466","03642751"],["1333000011133000113330421135344251553444515566445556664756666677","41725036"],["0001111102213314020131140003314405533344055353346555544466557777","26137405"],["7711120071111220712222007332240073342466733444657333466577734466","62413750"],["0000011122011111220001112445033324550333244555532246553322667733","24071635"],["0012222203111222335142263551442635444466355544663335466637755566","14605372"],["1000007711110007140003271444332714443227144533771455337614553776","20641375"]]};
+  var PRESET_MAP = {};
+  SIZES.forEach(function (n) {
+    PRESET_MAP[n] = (PRESETS[String(n)] || PRESETS[n] || []).map(function (p) {
+      var reg = [], sol = [], i;
+      for (i = 0; i < n * n; i++) reg.push(p[0].charCodeAt(i) - 48);
+      for (i = 0; i < n; i++) sol.push(p[1].charCodeAt(i) - 48);
+      return { reg: reg, sol: sol };
+    });
+  });
+
+  /* ═════════════════════════════ 상태 ═════════════════════════════ */
+  var S = {
+    n: 4, reg: [], sol: [], board: [],
+    presetIdx: 0, generated: false,
+    tool: 'place', autoX: true, theme: 'flower',
+    hintCell: -1, wrongCell: -1,
+    hist: [], solvedFlag: false, elapsed: 0, t0: 0, timerId: 0
+  };
+  var ptr = [0, 0, 0, 0, 0, 0, 0, 0, 0];   /* ptr[n] = 다음에 볼 기본 퍼즐 번호 (10이면 새 퍼즐 생성) */
+  var solvedTotal = 0;
+  var busy = false;
+
+  try {
+    var pj = JSON.parse(lsGet('ptr') || 'null');
+    if (pj && pj.length === 9) {
+      for (var pi = 0; pi < 9; pi++) {
+        var pv = Number(pj[pi]);
+        if (pv >= 0 && pv <= 10) ptr[pi] = Math.floor(pv);
+      }
+    }
+  } catch (e) {}
+  try { solvedTotal = Math.max(0, parseInt(lsGet('solved') || '0', 10) || 0); } catch (e) {}
+  try {
+    var th = lsGet('theme'); if (th === 'flower' || th === 'star' || th === 'butterfly') S.theme = th;
+    S.autoX = lsGet('autoX') !== '0';
+    var sz = parseInt(lsGet('size') || '4', 10);
+    if (SIZES.indexOf(sz) === -1) sz = 4;
+    S.n = sz;
+  } catch (e) {}
+
+  function savePtr() { lsSet('ptr', JSON.stringify(ptr)); }
+  function saveSolved() { lsSet('solved', String(solvedTotal)); }
+
+  /* ═════════════════════════════ 작은 도우미 ═════════════════════════════ */
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function fmtTime(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function renderToday() {
+    var el = $('#todayDate');
+    if (el) el.textContent = t('dateFmt', [new Date()]);
+  }
+
+  /* ═════════════════════════════ 판 만들기 ═════════════════════════════ */
+  function updateCellSize() {
+    var b = $('#board');
+    if (!b) return;
+    var w = b.clientWidth;
+    if (w > 0) document.documentElement.style.setProperty('--cs', (w / S.n) + 'px');
+  }
+
+  function buildBoard() {
+    var n = S.n, reg = S.reg, i;
+    var grid = $('#grid');
+    grid.style.setProperty('--n', n);
+    var html = '';
+    for (i = 0; i < n * n; i++) {
+      html += '<button type="button" class="cell" data-i="' + i + '" role="gridcell" style="background:' + PALETTE[reg[i] % PALETTE.length] + '">' +
+        '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#ic-' + S.theme + '"></use></svg>' +
+        '<span class="xm" aria-hidden="true">✕</span></button>';
+    }
+    grid.innerHTML = html;
+    var d = '';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        var id = r * n + c;
+        if (c < n - 1 && reg[id] !== reg[id + 1]) d += 'M' + (c + 1) + ' ' + r + 'V' + (r + 1);
+        if (r < n - 1 && reg[id] !== reg[id + n]) d += 'M' + c + ' ' + (r + 1) + 'H' + (c + 1);
+      }
+    }
+    var svg = $('#lines');
+    svg.setAttribute('viewBox', '0 0 ' + n + ' ' + n);
+    svg.innerHTML = '<path d="' + d + '" fill="none" stroke="#1A1D2B" stroke-width="2.8" stroke-linecap="square" vector-effect="non-scaling-stroke"/>';
+    updateCellSize();
+  }
+
+  function paintCells() {
+    var cells = $$('#grid .cell');
+    var n = S.n, en = LANG === 'en';
+    for (var i = 0; i < cells.length; i++) {
+      var el = cells[i], v = S.board[i];
+      el.classList.toggle('v-icon', v === 1);
+      el.classList.toggle('v-x', v === 2);
+      el.classList.toggle('hint', i === S.hintCell);
+      el.classList.toggle('wrong', i === S.wrongCell);
+      var r = (i / n) | 0, c = i % n;
+      var st = v === 1 ? (en ? 'icon' : '아이콘') : (v === 2 ? '✕' : (en ? 'empty' : '빈칸'));
+      el.setAttribute('aria-label', (en ? ('Row ' + (r + 1) + ', column ' + (c + 1) + ', region ') : ((r + 1) + '행 ' + (c + 1) + '열, 구역 ')) + (S.reg[i] + 1) + ' · ' + st);
+    }
+  }
+
+  function updateStatus() {
+    var icons = 0;
+    for (var i = 0; i < S.board.length; i++) if (S.board[i] === 1) icons++;
+    $('#progText').textContent = S.presetIdx >= 0 ? t('progPreset', [S.presetIdx]) : t('progNew');
+    $('#countText').textContent = THEME_EMOJI[S.theme] + ' ' + t('countIcon', [icons, S.n]);
+    $('#timer').textContent = t('timer', [fmtTime(S.elapsed)]);
+    $('#footSolved').textContent = t('footSolved', [solvedTotal]);
+  }
+
+  function syncControls() {
+    var elder = S.n <= 5;
+    $('#tabElder').setAttribute('aria-selected', elder ? 'true' : 'false');
+    $('#tabChallenge').setAttribute('aria-selected', elder ? 'false' : 'true');
+    $('#lvElder').hidden = !elder;
+    $('#lvChallenge').hidden = elder;
+    $$('.level').forEach(function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-size')) === S.n ? 'true' : 'false');
+    });
+    $('#toolPlace').setAttribute('aria-pressed', S.tool === 'place' ? 'true' : 'false');
+    $('#toolX').setAttribute('aria-pressed', S.tool === 'x' ? 'true' : 'false');
+    $('#toolPlace').textContent = THEME_EMOJI[S.theme] + ' ' + t('toolPlace');
+    $('#autoBtn').setAttribute('aria-pressed', S.autoX ? 'true' : 'false');
+    $('#autoTx').textContent = t('autoTx');
+    $('#autoSt').textContent = S.autoX ? t('autoOn') : t('autoOff');
+    $$('.thbtn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-theme') === S.theme ? 'true' : 'false');
+    });
+    var rb = $('#rulesBtn');
+    var open = !$('#rulesBox').hidden;
+    rb.textContent = open ? t('rulesHide') : t('rulesTitle');
+    rb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    updateStatus();
+  }
+
+  /* ═════════════════════════════ 퍼즐 불러오기 ═════════════════════════════ */
+  function loadPuzzleData(n, reg, sol, idx) {
+    S.n = n; S.reg = reg; S.sol = sol; S.presetIdx = idx;
+    S.board = new Array(n * n).fill(0);
+    S.hist = []; S.hintCell = -1; S.wrongCell = -1;
+    S.solvedFlag = false; S.elapsed = 0;
+    clearTimeout(msgTimer); resetMsg();
+    buildBoard(); paintCells(); syncControls();
+    startTimer();
+    try { lsSet('size', String(n)); } catch (e) {}
+  }
+
+  function loadPreset(n, idx) {
+    var p = PRESET_MAP[n][idx];
+    S.generated = false;
+    loadPuzzleData(n, p.reg.slice(), p.sol.slice(), idx);
+  }
+
+  function loadGeneratedWithUI(n, after) {
+    busy = true;
+    var m = $('#msg');
+    if (m) { m.textContent = t('progMaking'); m.className = 'msg'; }
+    setTimeout(function () {
+      var puz = null;
+      var seed = (Date.now() ^ ((Math.random() * 0x7fffffff) | 0)) >>> 0;
+      for (var k = 0; k < 3 && !puz; k++) puz = cpGenerate(n, cpMakeRng((seed + k * 7919) >>> 0), 400);
+      busy = false;
+      if (!puz) { showToast(t('genFail')); resetMsg(); return; }
+      S.generated = true;
+      loadPuzzleData(n, puz.reg.slice(), puz.sol.slice(), -1);
+      if (after) after();
+    }, 50);
+  }
+
+  function loadForSize(n) {
+    S.n = n;
+    if (ptr[n] < 10 && PRESET_MAP[n] && PRESET_MAP[n][ptr[n]]) loadPreset(n, ptr[n]);
+    else loadGeneratedWithUI(n);
+  }
+
+  /* ═════════════════════════════ 타이머 ═════════════════════════════ */
+  function startTimer() {
+    if (S.timerId) { clearInterval(S.timerId); S.timerId = 0; }
+    S.t0 = Date.now() - (S.elapsed || 0);
+    if (S.solvedFlag) { updateStatus(); return; }
+    S.timerId = setInterval(function () {
+      if (S.solvedFlag) return;
+      S.elapsed = Date.now() - S.t0;
+      $('#timer').textContent = t('timer', [fmtTime(S.elapsed)]);
+    }, 500);
+  }
+
+  /* ═════════════════════════════ 안내 문장 ═════════════════════════════ */
+  var msgTimer = 0;
+  function resetMsg() {
+    var el = $('#msg');
+    if (!el) return;
+    el.textContent = t(S.tool === 'x' ? 'msgX' : 'msgStart');
+    el.className = 'msg';
+  }
+  function say(key, kind) {
+    var el = $('#msg');
+    el.textContent = t(key);
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () {
+      if (!S.hintCell && S.wrongCell < 0) resetMsg();
+    }, kind === 'warn' ? 2600 : 5000);
+  }
+
+  /* ═════════════════════════════ 토스트 ═════════════════════════════ */
+  var toastTo = 0, toastAct = null;
+  function showToast(msg, actionLabel, action) {
+    var el = $('#toast'), btn = $('#toastAct');
+    $('#toastTx').textContent = msg;
+    if (actionLabel && action) {
+      btn.hidden = false; btn.textContent = actionLabel;
+      toastAct = action;
+    } else {
+      btn.hidden = true; toastAct = null;
+    }
+    el.classList.add('show');
+    clearTimeout(toastTo);
+    toastTo = setTimeout(hideToast, actionLabel ? 5000 : 2200);
+  }
+  function hideToast() {
+    $('#toast').classList.remove('show');
+    toastAct = null;
+  }
+  $('#toastAct').addEventListener('click', function () {
+    if (typeof toastAct === 'function') { var f = toastAct; hideToast(); f(); }
+  });
+
+  /* ═════════════════════════════ 되돌리기(칸) ═════════════════════════════ */
+  function pushHist() {
+    S.hist.push(S.board.slice());
+    if (S.hist.length > 80) S.hist.shift();
+  }
+  function clearMarks() { S.hintCell = -1; S.wrongCell = -1; }
+
+  /* ═════════════════════════════ 칸 누르기 ═════════════════════════════ */
+  function findConflicts(i, board) {
+    var n = S.n, r = (i / n) | 0, c = i % n, reg = S.reg, out = [];
+    for (var j = 0; j < n * n; j++) {
+      if (j === i || board[j] !== 1) continue;
+      var rr = (j / n) | 0, cc = j % n;
+      if (rr === r) out.push({ j: j, why: 'row' });
+      else if (cc === c) out.push({ j: j, why: 'col' });
+      else if (reg[j] === reg[i]) out.push({ j: j, why: 'reg' });
+      else if (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1) out.push({ j: j, why: 'adj' });
+    }
+    return out;
+  }
+
+  var badTimer = 0;
+  function showConflict(i, cf) {
+    var cells = $$('#grid .cell');
+    if (cells[i]) cells[i].classList.add('bad');
+    if (cells[cf.j]) cells[cf.j].classList.add('bad');
+    say(cf.why === 'row' ? 'sameRow' : cf.why === 'col' ? 'sameCol' : cf.why === 'reg' ? 'sameReg' : 'tooClose', 'warn');
+    buzz(26);
+    clearTimeout(badTimer);
+    badTimer = setTimeout(function () {
+      if (cells[i]) cells[i].classList.remove('bad');
+      if (cells[cf.j]) cells[cf.j].classList.remove('bad');
+    }, 640);
+  }
+
+  function autoMarkFrom(i) {
+    var n = S.n, r = (i / n) | 0, c = i % n, reg = S.reg[i];
+    for (var j = 0; j < n * n; j++) {
+      if (S.board[j] !== 0) continue;
+      var rr = (j / n) | 0, cc = j % n;
+      if (rr === r || cc === c || S.reg[j] === reg || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) S.board[j] = 2;
+    }
+  }
+  function autoMarkAll() {
+    var n = S.n;
+    for (var i = 0; i < n * n; i++) if (S.board[i] === 1) autoMarkFrom(i);
+  }
+
+  function isSolved() {
+    var n = S.n, icons = [], rows = {}, cols = {}, regs = {}, i;
+    for (i = 0; i < n * n; i++) if (S.board[i] === 1) icons.push(i);
+    if (icons.length !== n) return false;
+    for (var k = 0; k < icons.length; k++) {
+      i = icons[k];
+      var r = (i / n) | 0, c = i % n, g = S.reg[i];
+      if (rows[r] || cols[c] || regs[g]) return false;
+      rows[r] = cols[c] = regs[g] = 1;
+    }
+    for (var a = 0; a < icons.length; a++) {
+      for (var b = a + 1; b < icons.length; b++) {
+        var ra = (icons[a] / n) | 0, ca = icons[a] % n, rb = (icons[b] / n) | 0, cb = icons[b] % n;
+        if (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1) return false;
+      }
+    }
+    return true;
+  }
+
+  function afterChange() {
+    paintCells();
+    updateStatus();
+    buzz(12);
+    if (!S.solvedFlag && isSolved()) {
+      S.solvedFlag = true;
+      S.elapsed = Date.now() - S.t0;
+      if (S.timerId) { clearInterval(S.timerId); S.timerId = 0; }
+      solvedTotal++; saveSolved(); updateStatus();
+      setTimeout(function () { openedByWin(); }, 320);
+    }
+  }
+
+  function tapCell(i) {
+    if (busy) return;
+    if (S.solvedFlag) { showToast(t('alreadyDone')); return; }
+    clearMarks();
+    var n = S.n, v = S.board[i];
+    if (S.tool === 'place') {
+      if (v === 1) { pushHist(); S.board[i] = 0; afterChange(); return; }
+      var cf = findConflicts(i, S.board);
+      if (cf.length) { showConflict(i, cf[0]); return; }
+      pushHist();
+      S.board[i] = 1;
+      if (S.autoX) autoMarkFrom(i);
+      afterChange();
+    } else {
+      pushHist();
+      S.board[i] = (v === 2) ? 0 : 2;
+      afterChange();
+    }
+  }
+
+  $('#grid').addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!el) return;
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    if (isNaN(i)) return;
+    tapCell(i);
+  });
+
+  /* ═════════════════════════════ 힌트 ═════════════════════════════ */
+  function setHintCell(i, key) {
+    S.hintCell = i; S.wrongCell = -1;
+    paintCells();
+    say(key, 'info');
+    buzz(12);
+  }
+
+  function doHint() {
+    if (busy) return;
+    if (S.solvedFlag) { showToast(t('hintDone')); return; }
+    S.hintCell = -1; S.wrongCell = -1;
+    var n = S.n, reg = S.reg, sol = S.sol, b = S.board, i, r, c;
+    var icons = [];
+    for (i = 0; i < n * n; i++) if (b[i] === 1) icons.push(i);
+
+    /* 1) 정답이 아닌 곳에 놓인 아이콘 */
+    for (var k = 0; k < icons.length; k++) {
+      i = icons[k]; r = (i / n) | 0; c = i % n;
+      if (sol[r] !== c) {
+        S.wrongCell = i; S.hintCell = -1;
+        paintCells();
+        say('hintWrong', 'warn');
+        buzz(18);
+        return;
+      }
+    }
+    function possible(idx) {
+      if (b[idx] !== 0) return false;
+      var rr0 = (idx / n) | 0, cc0 = idx % n, g0 = reg[idx];
+      for (var q = 0; q < icons.length; q++) {
+        var j = icons[q], rj = (j / n) | 0, cj = j % n;
+        if (rj === rr0 || cj === cc0 || reg[j] === g0) return false;
+        if (Math.abs(rj - rr0) <= 1 && Math.abs(cj - cc0) <= 1) return false;
+      }
+      return true;
+    }
+    function rowHasIcon(rr) { for (var cc = 0; cc < n; cc++) if (b[rr * n + cc] === 1) return true; return false; }
+    function colHasIcon(cc) { for (var rr = 0; rr < n; rr++) if (b[rr * n + cc] === 1) return true; return false; }
+    function regHasIcon(g) { for (var idx = 0; idx < n * n; idx++) if (b[idx] === 1 && reg[idx] === g) return true; return false; }
+
+    /* 2a) 가로줄에 놓을 곳이 하나뿐 */
+    for (r = 0; r < n; r++) {
+      if (rowHasIcon(r)) continue;
+      var rc = [];
+      for (c = 0; c < n; c++) if (possible(r * n + c)) rc.push(c);
+      if (rc.length === 1 && rc[0] === sol[r]) { setHintCell(r * n + rc[0], 'hintRow'); return; }
+    }
+    /* 2b) 세로줄에 놓을 곳이 하나뿐 */
+    for (c = 0; c < n; c++) {
+      if (colHasIcon(c)) continue;
+      var cr = [];
+      for (r = 0; r < n; r++) if (possible(r * n + c)) cr.push(r);
+      if (cr.length === 1 && sol[cr[0]] === c) { setHintCell(cr[0] * n + c, 'hintCol'); return; }
+    }
+    /* 2c) 색 구역에 놓을 곳이 하나뿐 */
+    for (var g = 0; g < n; g++) {
+      if (regHasIcon(g)) continue;
+      var cg = [];
+      for (i = 0; i < n * n; i++) if (reg[i] === g && possible(i)) cg.push(i);
+      if (cg.length === 1) {
+        var gi = cg[0], gr = (gi / n) | 0, gc = gi % n;
+        if (sol[gr] === gc) { setHintCell(gi, 'hintReg'); return; }
+      }
+    }
+    /* 3) 그래도 없으면: 첫 빈 줄의 정답 칸 */
+    for (r = 0; r < n; r++) {
+      if (rowHasIcon(r)) continue;
+      i = r * n + sol[r];
+      if (b[i] === 2) { setHintCell(i, 'hintWasX'); return; }
+      if (b[i] === 0) { setHintCell(i, 'hintAnswer'); return; }
+    }
+    showToast(t('hintDone'));
+  }
+
+  /* ═════════════════════════════ 되돌리기 · 새 퍼즐 ═════════════════════════════ */
+  function doUndo() {
+    if (busy) return;
+    if (S.solvedFlag) { showToast(t('alreadyDone')); return; }
+    if (!S.hist.length) { showToast(t('nothingUndo')); return; }
+    S.board = S.hist.pop();
+    clearMarks();
+    clearTimeout(badTimer);
+    $$('#grid .cell.bad').forEach(function (el) { el.classList.remove('bad'); });
+    paintCells();
+    updateStatus();
+    say('undone', 'ok');
+    buzz(10);
+  }
+
+  function takeSnap() {
+    return {
+      n: S.n, reg: S.reg.slice(), sol: S.sol.slice(), board: S.board.slice(),
+      presetIdx: S.presetIdx, generated: S.generated, solvedFlag: S.solvedFlag,
+      elapsed: S.solvedFlag ? S.elapsed : (Date.now() - S.t0), ptr: ptr.slice()
+    };
+  }
+  function restoreSnap(sn) {
+    ptr = sn.ptr.slice(); savePtr();
+    S.n = sn.n; S.reg = sn.reg.slice(); S.sol = sn.sol.slice(); S.board = sn.board.slice();
+    S.presetIdx = sn.presetIdx; S.generated = sn.generated; S.solvedFlag = sn.solvedFlag;
+    S.elapsed = sn.elapsed || 0;
+    S.hist = []; S.hintCell = -1; S.wrongCell = -1;
+    clearTimeout(badTimer);
+    buildBoard(); paintCells(); syncControls(); resetMsg();
+    startTimer();
+    try { lsSet('size', String(S.n)); } catch (e) {}
+  }
+
+  function newPuzzle() {
+    if (busy) return;
+    var snap = takeSnap();
+    var n = S.n;
+    if (ptr[n] < 10) { ptr[n] = Math.min(10, ptr[n] + 1); savePtr(); }
+    if (ptr[n] < 10) {
+      loadPreset(n, ptr[n]);
+      showToast(t('newToast'), LANG === 'en' ? 'Undo' : '되돌리기', function () { restoreSnap(snap); });
+    } else {
+      loadGeneratedWithUI(n, function () {
+        showToast(t('newToast'), LANG === 'en' ? 'Undo' : '되돌리기', function () { restoreSnap(snap); });
+      });
+    }
+  }
+
+  function restartLevel() {
+    if (busy) return;
+    var snap = takeSnap();
+    var n = S.n;
+    ptr[n] = 0; savePtr();
+    loadPreset(n, 0);
+    showToast(t('restoreToast'), LANG === 'en' ? 'Undo' : '되돌리기', function () { restoreSnap(snap); });
+  }
+
+  /* ═════════════════════════════ 완성 축하 ═════════════════════════════ */
+  function spawnConfetti() {
+    var cf = $('#confetti'); cf.innerHTML = '';
+    var cols = ['#FFC93C', '#FF8A65', '#4FA8FF', '#7ED957', '#B388FF', '#FF7EB6', '#4FD1C5'];
+    for (var i = 0; i < 38; i++) {
+      var el = document.createElement('i');
+      el.style.left = (Math.random() * 100) + 'vw';
+      el.style.background = cols[i % cols.length];
+      el.style.animationDuration = (2.1 + Math.random() * 1.9) + 's';
+      el.style.animationDelay = (Math.random() * 0.9) + 's';
+      el.style.width = (6 + Math.random() * 6) + 'px';
+      el.style.height = (10 + Math.random() * 8) + 'px';
+      cf.appendChild(el);
+    }
+  }
+
+  function openedByWin() {
+    if (!S.solvedFlag) return;
+    $('#winTitle').textContent = t('winTitle');
+    $('#winSub').textContent = t('winSub', [S.n, fmtTime(S.elapsed)]);
+    $('#winRank').textContent = t('winRank', [solvedTotal]);
+    $('#winNext').textContent = t('winNext');
+    $('#winShare').textContent = t('winShare');
+    $('#winClose').textContent = t('winClose');
+    spawnConfetti();
+    openSheet('win');
+    buzz([40, 50, 40, 50, 90]);
+  }
+
+  /* ═════════════════════════════ 겹침 판 · 뒤로가기 ═════════════════════════════ */
+  var SHEETS = { win: '#winSheet', install: '#installSheet' };
+  var openSheetName = null;
+  function openSheet(name) {
+    if (openSheetName) return;
+    openSheetName = name;
+    $(SHEETS[name]).hidden = false;
+    try { history.pushState({ ov: name }, ''); } catch (e) {}
+  }
+  function closeSheetDom(name) {
+    if (!name) return;
+    var el = $(SHEETS[name]);
+    if (el) el.hidden = true;
+    if (name === 'win') { var cf = $('#confetti'); if (cf) cf.innerHTML = ''; }
+    if (openSheetName === name) openSheetName = null;
+  }
+  function closeSheet(name) {
+    if (openSheetName !== name) return;
+    if (history.state && history.state.ov === name) {
+      try { history.back(); } catch (e) { closeSheetDom(name); }
+    } else closeSheetDom(name);
+  }
+  window.addEventListener('popstate', function (e) {
+    if (openSheetName) { closeSheetDom(openSheetName); }
+  });
+
+  /* ═════════════════════════════ 공유 ═════════════════════════════ */
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).then(function () { return true; }).catch(function () { return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+  function shareUrlNow() {
+    return location.href.split('#')[0].split('?')[0] + (LANG === 'en' ? '?lang=en' : '');
+  }
+  function shareApp() {
+    var url = shareUrlNow();
+    var data = { title: t('shareTitle'), text: t('shareText'), url: url };
+    if (navigator.share) {
+      try {
+        navigator.share(data).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyText(url).then(function (ok) { showToast(ok ? t('shareCopy') : t('shareFail')); });
+        });
+        return;
+      } catch (e) {}
+    }
+    copyText(url).then(function (ok) { showToast(ok ? t('shareCopy') : t('noShare')); });
+  }
+
+  /* ═════════════════════════════ 홈 화면 설치 ═════════════════════════════ */
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+  function uaIsKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+  function uaIsIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  }
+  function uaIsSamsung() { return /SamsungBrowser/i.test(navigator.userAgent || ''); }
+  function uaIsAndroid() { return /Android/i.test(navigator.userAgent || ''); }
+  function isStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    } catch (e) {}
+    return navigator.standalone === true;
+  }
+  function installSteps() {
+    var k = uaIsKakao();
+    if (LANG === 'en') {
+      if (k) return [['Tap <b>⋮ (three dots)</b> at the bottom', '⋮'], ['<b>Open in another browser</b> → <b>Chrome</b>', '🌐'], ['Tap <b>Install</b> in Chrome — done!', '✅']];
+      if (uaIsIOS()) return [['Tap <b>Share ⤴</b> at the bottom', '⤴'], ['<b>Add to Home Screen</b>', '➕'], ['Tap <b>Add</b> — done!', '✅']];
+      if (uaIsSamsung()) return [['Tap <b>≡</b> at the bottom right', '≡'], ['<b>Add page</b> → <b>Home screen</b>', '➕'], ['Tap <b>Add</b> — done!', '✅']];
+      if (uaIsAndroid()) return [['Tap <b>⋮</b> at the top right', '⋮'], ['<b>Add to Home screen</b> or Install app', '➕'], ['Tap <b>Add</b> — done!', '✅']];
+      return [['Tap the <b>Install</b> icon in the address bar', '⬇'], ['Tap <b>Install</b> — done!', '✅']];
+    }
+    if (k) return [['<b>아래 점 세 개 <span class="dotchip">⋮</span></b>를 눌러요', '⋮'], ['<b>다른 브라우저로 열기</b> → <b>크롬</b>', '🌐'], ['크롬에서 <b>설치</b>를 누르면 끝!', '✅']];
+    if (uaIsIOS()) return [['화면 아래 <b>공유 ⤴</b>를 눌러요', '⤴'], ['<b>홈 화면에 추가</b>를 눌러요', '➕'], ['<b>추가</b>를 누르면 끝!', '✅']];
+    if (uaIsSamsung()) return [['오른쪽 아래 <b>≡</b>를 눌러요', '≡'], ['<b>현재 페이지 추가</b> → <b>홈 화면</b>', '➕'], ['<b>추가</b>를 누르면 끝!', '✅']];
+    if (uaIsAndroid()) return [['오른쪽 위 <b>점 세 개 ⋮</b>를 눌러요', '⋮'], ['<b>홈 화면에 추가</b>(또는 앱 설치)', '➕'], ['<b>추가</b>를 누르면 끝!', '✅']];
+    return [['주소창 오른쪽 <b>설치 아이콘</b>을 눌러요', '⬇'], ['<b>설치</b>를 누르면 끝!', '✅']];
+  }
+  function buildInstallSheet() {
+    var k = uaIsKakao();
+    $('#instTitle').textContent = k ? t('instTitleK') : t('instTitle');
+    $('#instLead').textContent = k ? t('instLeadK') : t('instLead');
+    $('#instSteps').innerHTML = installSteps().map(function (r, i) {
+      return '<li><span class="num">' + (i + 1) + '</span><span class="txt">' + r[0] + '</span><span class="ui" aria-hidden="true">' + r[1] + '</span></li>';
+    }).join('');
+    $('#instTip').textContent = t('instTip');
+    $('#instCopyTx').textContent = t('instCopy');
+    $('#instOk').textContent = t('instOk');
+  }
+  function doInstall() {
+    if (isStandalone()) { showToast(t('alreadyHome')); return; }
+    if (deferredPrompt && !uaIsKakao()) {
+      var dp = deferredPrompt; deferredPrompt = null;
+      try {
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then) dp.userChoice.then(function (r) {
+          showToast(r && r.outcome === 'accepted' ? t('added') : t('later'));
+        }).catch(function () {});
+        return;
+      } catch (e) {}
+    }
+    buildInstallSheet();
+    openSheet('install');
+  }
+
+  /* ═════════════════════════════ 규칙 문장 ═════════════════════════════ */
+  function renderRules() {
+    var arr = STR[LANG].rules;
+    for (var i = 0; i < 3; i++) {
+      $('#ruleTx' + (i + 1)).innerHTML = '<span aria-hidden="true">' + arr[i][0] + '</span> ' + arr[i][1] + '<small>' + arr[i][2] + '</small>';
+    }
+    $('#ruleNote').textContent = t('rulesNote');
+    $('#restartLevel').textContent = t('restartLevel');
+  }
+
+  /* ═════════════════════════════ 언어 적용 ═════════════════════════════ */
+  function applyLang() {
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'ko';
+    $$('[data-en]').forEach(function (el) {
+      if (el.getAttribute('data-ko') === null) el.setAttribute('data-ko', el.textContent);
+      el.textContent = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-ko');
+    });
+    $$('[data-en-aria]').forEach(function (el) {
+      if (el.getAttribute('data-ko-aria') === null) el.setAttribute('data-ko-aria', el.getAttribute('aria-label') || '');
+      el.setAttribute('aria-label', LANG === 'en' ? el.getAttribute('data-en-aria') : el.getAttribute('data-ko-aria'));
+    });
+    document.title = LANG === 'en' ? '🌼 Wagling Color Region Puzzle · Free Brain Puzzle' : '🌼 와글링 색깔 구역 퍼즐 · 무료 두뇌 퍼즐';
+    var lb = $('#langBtn');
+    if (lb) {
+      $('#lgKo').classList.toggle('off2', LANG === 'en');
+      $('#lgEn').classList.toggle('off2', LANG !== 'en');
+      lb.setAttribute('aria-pressed', LANG === 'en' ? 'true' : 'false');
+      lb.setAttribute('aria-label', LANG === 'en' ? '한국어로 보기' : 'View in English');
+    }
+    renderToday();
+    renderRules();
+    resetMsg();
+    syncControls();
+    paintCells();
+  }
+  function setLang(l) {
+    LANG = l;
+    lsSet('lang', LANG);
+    applyLang();
+  }
+
+  /* ═════════════════════════════ 이벤트 묶기 ═════════════════════════════ */
+  $('#langBtn').addEventListener('click', function () { setLang(LANG === 'en' ? 'ko' : 'en'); });
+  $('#tabElder').addEventListener('click', function () {
+    if (S.n <= 5) return;
+    ptr[S.n] = ptr[S.n];
+    loadForSize(4);
+    syncControls();
+  });
+  $('#tabChallenge').addEventListener('click', function () {
+    if (S.n >= 6) return;
+    loadForSize(6);
+    syncControls();
+  });
+  $$('.level').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = parseInt(b.getAttribute('data-size'), 10);
+      if (n === S.n) return;
+      loadForSize(n);
+      syncControls();
+    });
+  });
+  $('#hintBtn').addEventListener('click', doHint);
+  $('#undoBtn').addEventListener('click', doUndo);
+  $('#newBtn').addEventListener('click', newPuzzle);
+  $('#toolPlace').addEventListener('click', function () {
+    S.tool = 'place'; resetMsg(); syncControls();
+  });
+  $('#toolX').addEventListener('click', function () {
+    S.tool = 'x'; resetMsg(); syncControls();
+  });
+  $('#autoBtn').addEventListener('click', function () {
+    if (busy) return;
+    S.autoX = !S.autoX; lsSet('autoX', S.autoX ? '1' : '0');
+    if (S.autoX && !S.solvedFlag) {
+      pushHist();
+      autoMarkAll();
+      paintCells();
+    }
+    syncControls();
+    showToast(t(S.autoX ? 'autoOnToast' : 'autoOffToast'));
+  });
+  $$('.thbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.theme = b.getAttribute('data-theme'); lsSet('theme', S.theme);
+      $$('#grid use').forEach(function (u) { u.setAttribute('href', '#ic-' + S.theme); });
+      syncControls();
+      say('msgStart', 'info');
+    });
+  });
+  $('#rulesBtn').addEventListener('click', function () {
+    var box = $('#rulesBox');
+    box.hidden = !box.hidden;
+    syncControls();
+  });
+  $('#restartLevel').addEventListener('click', restartLevel);
+  $('#shareBtn').addEventListener('click', shareApp);
+  $('#winShare').addEventListener('click', shareApp);
+  $('#installBtn').addEventListener('click', doInstall);
+  $('#winNext').addEventListener('click', function () {
+    closeSheetDom('win');
+    try { if (history.state && history.state.ov === 'win') history.replaceState({}, ''); } catch (e) {}
+    newPuzzle();
+  });
+  $('#winClose').addEventListener('click', function () { closeSheet('win'); });
+  $('#winSheet').addEventListener('click', function (e) { if (e.target === this) closeSheet('win'); });
+  $('#installSheet').addEventListener('click', function (e) { if (e.target === this) closeSheet('install'); });
+  $('#instOk').addEventListener('click', function () { closeSheet('install'); });
+  $('#instCopy').addEventListener('click', function () {
+    copyText(shareUrlNow()).then(function (ok) { showToast(ok ? t('copyOk') : t('copyFail')); });
+  });
+  window.addEventListener('resize', updateCellSize);
+  window.addEventListener('orientationchange', function () { setTimeout(updateCellSize, 120); });
+
+  /* ═════════════════════════════ 시작 ═════════════════════════════ */
+  if (uaIsKakao()) $('#kakaoBar').hidden = false;
+  applyLang();
+  loadForSize(S.n);
+  setInterval(renderToday, 60000);
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+  }
+
+  /* 검증용 작은 창구(개인정보 없음) */
+  window.__colorPuzzle = {
+    S: S,
+    ptr: function () { return ptr.slice(); },
+    solved: function () { return solvedTotal; },
+    state: function () {
+      return { n: S.n, presetIdx: S.presetIdx, generated: S.generated, board: S.board.slice(), sol: S.sol.slice(),
+        reg: S.reg.slice(), tool: S.tool, autoX: S.autoX, theme: S.theme, solvedFlag: S.solvedFlag,
+        hintCell: S.hintCell, wrongCell: S.wrongCell, hist: S.hist.length };
+    },
+    solution: function () { return S.sol.slice(); },
+    tap: function (i) { tapCell(i); },
+    hint: doHint, undo: doUndo, newPuzzle: newPuzzle, restartLevel: restartLevel,
+    setSize: function (n) { loadForSize(n); syncControls(); },
+    forceGenerate: function (n) { ptr[n] = 10; savePtr(); S.n = n; loadGeneratedWithUI(n); syncControls(); },
+    toggleAuto: function () { $('#autoBtn').click(); }
+  };
+})();
+</script>
+</body>
+</html>
