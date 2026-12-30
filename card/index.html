@@ -4,7 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#1D3D4A" />
-<!-- build: 2026-12-27 와글링 가계부 (Waggling Ledger) v6 — 🚗 차계부 추가
+<!-- build: 2026-12-30 와글링 가계부 (Waggling Ledger) v7 — 🔁 자동이체 탭 통합
+     · 🔁 자동이체: 예전 ‘와글링 자동이체’(/autopay/)를 가계부 안 탭으로 통합 — 같은 저장 키(autopay.items.v1 · autopay.settings.v1)를 그대로 읽고 써서 기존 기록 100% 보존·/autopay/와 자동 동기화
+     · 이번 달 총 예정 · 완료 · 남은 금액 · D-day(오늘·내일·3일 안·지난 항목) · 목록/달력 보기 · 달마다 따로 이체 완료 체크 · 통장별 합계 · 등록/수정/삭제(5초 되돌리기) · .ics 캘린더 알림 · JSON 백업 · 예시
+     · 자동이체 금액은 카드·현금 총 지출·고정 지출과 섞지 않고 별도로만 집계(이중 집계 금지) · 인쇄/PDF·메일 요약에도 있을 때만 별도 섹션
+     · ?tab=autopay 로 바로 열기 · 아래 탭 6칸(좁은 폰 3×2) · 캐시 v7
+     ----------------------------------------------------------------
+     (v6) 2026-12-27 와글링 가계부 (Waggling Ledger) v6 — 🚗 차계부 추가
      · 🚗 차계부: 분류(🔋 배터리 맨 앞 · 🛢️ 엔진오일 · 🛞 타이어 · ⛽ 주유 · 🛠️ 정비·수리 · 🧼 세차 · 📋 검사·보험 · 🅿️ 주차·통행 · ✨ 기타)
      · 날짜·내용·금액(선택)·주행거리(선택)·정비소/메모·다음 교체 예정일·예정 주행거리 저장 · 수정 · 삭제는 확인창 없이 5초 되돌리기 · 분류 거르기·검색
      · 내 차 정보(별칭·현재 주행거리·한 줄 메모) 접기/펼치기 · 한눈에 요약(올해·이번 달·전체 건수·마지막 주행거리)
@@ -36,7 +42,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="와글링 가계부" />
-<meta name="description" content="와글링 가계부 — 분류와 결제 수단(카드·현금·계좌이체)을 고르고 금액만 넣으면 바로 기록되고, 카드 결제 문자나 현금·계좌이체 내역을 붙여넣으면 자동으로 나눠 담아요. 이번 달 총 지출(카드+현금)과 결제 수단별·분류별·카드사별 합계, 고정 지출, 경조사비, 차계부(배터리 교체·엔진오일·타이어 등 차량 기록과 다음 교체 시기 알림)를 한눈에 보고 인쇄·PDF나 메일로도 보낼 수 있어요. 내역은 이 기기에만 저장되고 광고·회원가입이 없어요." />
+<meta name="description" content="와글링 가계부 — 분류와 결제 수단(카드·현금·계좌이체)을 고르고 금액만 넣으면 바로 기록되고, 카드 결제 문자나 현금·계좌이체 내역을 붙여넣으면 자동으로 나눠 담아요. 이번 달 총 지출(카드+현금)과 결제 수단별·분류별·카드사별 합계, 고정 지출, 경조사비, 차계부(배터리 교체·엔진오일·타이어 등 차량 기록과 다음 교체 시기 알림), 자동이체(매달 나갈 돈 D-day·달력 보기·달마다 따로 이체 완료 체크)를 한눈에 보고 인쇄·PDF나 메일로도 보낼 수 있어요. 내역은 이 기기에만 저장되고 광고·회원가입이 없어요." />
 <title>와글링 가계부 · 카드·현금 이번 달 한눈에</title>
 <style>
 :root{
@@ -851,6 +857,158 @@ html.big .cargrid button{min-height:3.4rem}
 .shopstrip .ss-txt small{font-size:.66rem;font-weight:800;color:#7A4A12;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shopstrip .ss-go{flex:0 0 auto;font-size:1.3rem;font-weight:900;color:#B5561C;line-height:1}
 html.big .shopstrip .ss-txt small{display:none}
+
+/* ══════════════════════════════════════════════════════════════
+   v7 · 2026-12-30 — 🔁 자동이체 탭 (예전 ‘와글링 자동이체’를 가계부 안으로 통합)
+   · 저장 키는 예전과 똑같은 autopay.items.v1 · autopay.settings.v1 → 기록 100% 그대로
+   · 카드·현금·고정·경조사·차계부와 섞지 않고 따로만 집계(이중 계산 방지)
+   · 글씨 크기(--ts)는 어디서나 calc(px * var(--ts)) 로 함께 커져요
+   ══════════════════════════════════════════════════════════════ */
+.apsample{display:flex;gap:.5rem;align-items:flex-start;background:var(--tealbg);border:2px solid var(--tealline);border-radius:.85rem;padding:.5rem .55rem;margin:0 0 .5rem}
+.apsample p{margin:0;flex:1 1 auto;min-width:0;font-size:calc(14px * var(--ts));font-weight:800;color:#174E75;line-height:1.45}
+.apsample button{flex:0 0 auto;font-size:calc(13.5px * var(--ts));font-weight:900;color:#174E75;border:1.5px solid #9CC4DD;background:#fff;border-radius:.6rem;padding:.3rem .5rem;white-space:nowrap}
+.apsum{background:var(--card);border:2px solid var(--line);border-radius:1.05rem;padding:.62rem .65rem .6rem;box-shadow:var(--shadow)}
+.apbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;row-gap:.3rem;margin-bottom:.42rem;min-width:0}
+.apbar h2{margin:0;font-size:calc(21px * var(--ts));line-height:1.25;font-weight:900;letter-spacing:-.03em;color:var(--teal);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.apmonth{display:flex;align-items:center;gap:.08rem;flex:0 0 auto;margin-left:auto;background:#FFFDF7;border:1.5px solid var(--line);border-radius:.75rem;padding:.1rem}
+.apmonth button{width:2.25rem;height:2.25rem;border-radius:.55rem;font-size:calc(20px * var(--ts));font-weight:900;color:var(--teal);line-height:1;display:grid;place-items:center}
+.apmonth button:active{background:var(--tealbg)}
+.apmonth b{font-size:calc(15.5px * var(--ts));font-weight:900;min-width:3.1rem;text-align:center;white-space:nowrap;color:var(--teal)}
+.apurgent{border:2px solid var(--redline);border-radius:.9rem;background:#FFF8F5;padding:.5rem .55rem .45rem;margin:0 0 .52rem}
+.apurgent.none{border-color:var(--greenline);background:#F4FBF6}
+.apchd{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.26rem;min-width:0}
+.apchd h2{margin:0;font-size:calc(16px * var(--ts));font-weight:900;letter-spacing:-.02em;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apcnt{flex:0 0 auto;font-size:calc(13px * var(--ts));font-weight:900;color:var(--ink2);background:#F1EADC;border-radius:999px;padding:.1rem .5rem;white-space:nowrap}
+.apurow{display:grid;grid-template-columns:3.15rem minmax(0,1fr) 2.95rem;gap:.45rem;align-items:center;padding:.4rem 0;border-top:1px dashed #E7DCC8}
+.apurow:first-child{border-top:0}
+.apbadge{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.65rem;border-radius:.6rem;color:#fff;font-weight:900;line-height:1.05;padding:.1rem .05rem}
+.apbadge b{font-size:calc(13.5px * var(--ts));white-space:nowrap;letter-spacing:-.02em}
+.apbadge small{font-size:calc(11px * var(--ts));font-weight:800}
+.apbadge.d0{background:linear-gradient(180deg,#CC3B31,#A2261F)}
+.apbadge.d1{background:linear-gradient(180deg,#E07622,#BC5A10)}
+.apbadge.d2{background:linear-gradient(180deg,#E9A63A,#C4831A)}
+.apbadge.late{background:#6C7A84}
+.apuinfo{min-width:0;text-align:left;padding:0}
+.apuinfo b{display:block;font-size:calc(16px * var(--ts));font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.apusub{display:block;font-size:calc(12.5px * var(--ts));color:var(--ink2);font-weight:800;margin-top:.04rem;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.apuamt{display:block;font-size:calc(15px * var(--ts));font-weight:900;color:var(--red);margin-top:.03rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apuok{width:2.95rem;height:2.95rem;border-radius:.7rem;border:2px solid #CFC3AC;background:#FFFDF8;color:#B6A78C;font-size:calc(18px * var(--ts));font-weight:900;display:grid;place-items:center}
+.apuok:active{background:var(--greenbg)}
+.apemptygood{display:flex;align-items:center;gap:.5rem;padding:.1rem 0}
+.apemptygood p{margin:0;font-size:calc(14px * var(--ts));font-weight:800;color:#246347;line-height:1.45}
+.apsumhero{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .4rem;margin:.05rem 0 .46rem}
+.apsumhero .apsl{font-size:calc(14px * var(--ts));font-weight:900;color:var(--ink2)}
+.apsumhero b{font-size:calc(clamp(25px,6.8vw,32px) * var(--ts));font-weight:900;color:var(--teal);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aphsub{font-size:calc(13px * var(--ts));font-weight:900;color:var(--red);background:var(--redbg);border:1.5px solid var(--redline);border-radius:999px;padding:.08rem .45rem;white-space:nowrap}
+.apsumrow{display:grid;grid-template-columns:1fr 1fr;gap:.36rem}
+.apsc{background:#FFFDF7;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .5rem .44rem;min-width:0}
+.apsc .apsl{display:block;font-size:calc(13px * var(--ts));font-weight:900;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apsc b{display:block;margin-top:.03rem;font-size:calc(18px * var(--ts));font-weight:900;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apsc.tot{border-color:var(--tealline);background:var(--tealbg)}
+.apsc.tot b{color:var(--teal)}
+.apsc.ok{border-color:var(--greenline);background:var(--greenbg)}
+.apsc.ok b{color:var(--green)}
+.approg{height:.55rem;border-radius:999px;background:#E3D5BC;margin-top:.5rem;overflow:hidden}
+.approg i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3E9A70,#2C7A57);transition:width .25s}
+.approgtx{margin:.26rem 0 0;font-size:calc(13px * var(--ts));font-weight:800;color:var(--ink2)}
+.apnote{margin:.3rem 0 0;font-size:calc(12.5px * var(--ts));font-weight:800;color:#5E3A0C;background:#FFF4E6;border:1.5px solid var(--orangeline);border-radius:.6rem;padding:.28rem .45rem;line-height:1.4}
+.apacct{margin-top:.55rem;background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.58rem .62rem .5rem;box-shadow:var(--shadow)}
+.apaccrow{display:flex;align-items:center;justify-content:space-between;gap:.55rem;padding:.4rem 0;border-top:1px dashed #E7DCC8}
+.apaccrow:first-child{border-top:0}
+.apaccn{min-width:0}
+.apaccn b{display:block;font-size:calc(15.5px * var(--ts));font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.apaccn span{display:block;font-size:calc(12.5px * var(--ts));color:var(--ink2);font-weight:800;margin-top:.02rem}
+.apaccv{text-align:right;flex:0 0 auto;max-width:55%}
+.apaccv b{display:block;font-size:calc(17px * var(--ts));font-weight:900;color:var(--teal);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.apaccv span{display:block;font-size:calc(12px * var(--ts));color:var(--ink2);font-weight:800}
+.apaccrow.done .apaccv b{color:var(--green)}
+.apadd{display:flex;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:3.2rem;margin-top:.55rem;border-radius:.8rem;background:linear-gradient(165deg,#BC5703,#96430A);border:1.5px solid #7A3403;color:#FFFDF6;font-size:calc(18px * var(--ts));font-weight:900;letter-spacing:-.02em;box-shadow:0 2px 0 rgba(120,60,10,.2)}
+.apadd:active{transform:translateY(1px);filter:brightness(.97)}
+.apviewbar{display:flex;align-items:center;gap:.4rem;margin:.55rem 0 .45rem}
+.apseg{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:.3rem}
+.apseg button{border-radius:.72rem;border:2px solid var(--line);background:#FFFDF7;color:var(--ink2);font-size:calc(15.5px * var(--ts));font-weight:900;letter-spacing:-.02em;min-height:2.8rem;white-space:nowrap}
+.apseg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#FFFDF6}
+.apmhead{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:0 .15rem .34rem}
+.apmhead b{font-size:calc(16px * var(--ts));font-weight:900;color:var(--teal)}
+.apmhead span{font-size:calc(13.5px * var(--ts));font-weight:800;color:var(--ink2)}
+.aprow{display:grid;grid-template-columns:2.95rem minmax(0,1fr) auto;gap:.5rem;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:.9rem;padding:.46rem .5rem;margin:0 0 .4rem;box-shadow:var(--shadow);min-width:0}
+.aprow.soon{border-color:var(--orangeline);background:#FFFCF5}
+.aprow.today{border-color:var(--redline);background:#FFF8F5}
+.aprow.paid{background:#F6F1E5;border-color:#E5DAC3}
+.apchk{width:2.95rem;height:2.95rem;border-radius:.72rem;border:2px solid #CFC3AC;background:#FFFDF8;color:#B6A78C;font-size:calc(19px * var(--ts));font-weight:900;display:grid;place-items:center;line-height:1}
+.apchk[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.aprmain{min-width:0;text-align:left;padding:0}
+.aprmain b{display:block;font-size:calc(17px * var(--ts));font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.aprow.paid .aprmain b{text-decoration:line-through;color:#8C7F68}
+.apramt{text-align:right;font-size:calc(17px * var(--ts));font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--teal)}
+.aprow.paid .apramt{color:#8C7F68}
+.apchip{display:inline-block;font-size:calc(11.5px * var(--ts));font-weight:900;border-radius:999px;padding:.02rem .34rem;background:#F2EBDC;color:#6B5A3E;white-space:nowrap}
+.apchip.sample{background:var(--tealbg);color:var(--teal2);border:1px solid var(--tealline)}
+.apchip.done{background:var(--greenbg);color:var(--green);border:1px solid var(--greenline)}
+.apempty{margin:.1rem 0 .3rem;padding:.9rem .7rem;border-radius:.9rem;background:#FFFDF7;border:2px dashed #C6B594;text-align:center}
+.apempty .ape{display:block;font-size:30px;line-height:1.2}
+.apempty b{display:block;margin-top:.12rem;font-size:calc(18px * var(--ts));font-weight:900;color:var(--teal);letter-spacing:-.02em}
+.apempty p{margin:.18rem 0 .55rem;font-size:calc(14px * var(--ts));font-weight:800;color:var(--ink2);line-height:1.55}
+.apempty .primary{margin-top:0}
+.apempty .ghost{margin-top:.36rem}
+.apdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:.2rem}
+.apdow span{text-align:center;font-size:calc(12px * var(--ts));font-weight:900;color:var(--ink2);padding:.1rem 0}
+.apdow span:first-child{color:var(--red)}
+.apdow span:last-child{color:#1F6FA8}
+.apcgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.apcday{position:relative;min-width:0;min-height:3.1rem;border-radius:.5rem;border:1.5px solid #E5DAC3;background:#FFFDF8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:.16rem 0 .1rem;font-size:calc(13.5px * var(--ts));font-weight:800;color:var(--ink);line-height:1.1}
+.apcday.blank{background:transparent;border-color:transparent;visibility:hidden}
+.apdn{font-variant-numeric:tabular-nums}
+.apcday.sun .apdn{color:var(--red)}
+.apcday.sat .apdn{color:#1F6FA8}
+.apcday.has{background:#fff;border-color:#D6C8AC}
+.apcday.today{border:2px solid var(--red);background:#FFF4F1}
+.apcday.sel{background:var(--teal);border-color:var(--teal);color:#FFFDF6;box-shadow:0 2px 6px rgba(18,50,64,.3)}
+.apcday.sel .apdn{color:#FFFDF6}
+.apdots{display:flex;gap:1.5px;flex-wrap:wrap;justify-content:center;margin-top:.14rem;max-width:100%;padding:0 1px}
+.apdots i{display:block;width:.34rem;height:.34rem;border-radius:50%;background:#999}
+.apcday.sel .apdots i{outline:1px solid rgba(255,255,255,.7)}
+.apcamt{font-size:calc(10.5px * var(--ts));font-weight:900;color:var(--ink2);margin-top:.05rem;white-space:nowrap;letter-spacing:-.03em}
+.apcday.sel .apcamt{color:#FFF3D0}
+.apdaypanel{margin-top:.55rem;border-top:1.5px dashed #D6C8AC;padding-top:.5rem}
+.apdayhead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.3rem}
+.apdayhead b{font-size:calc(16px * var(--ts));font-weight:900;color:var(--teal)}
+.apdayhead span{font-size:calc(14px * var(--ts));font-weight:900;color:var(--teal2)}
+.apdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:center;width:100%;padding:.34rem 0;border-top:1px dashed #E7DCC8;text-align:left}
+.apdrow:first-child{border-top:0}
+.apdmain{min-width:0}
+.apdmain b{display:block;font-size:calc(15.5px * var(--ts));font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.apdmain span{display:block;font-size:calc(12.5px * var(--ts));color:var(--ink2);font-weight:800}
+.apdamt{font-size:calc(15.5px * var(--ts));font-weight:900;white-space:nowrap;letter-spacing:-.02em;color:var(--teal)}
+.apdamt.done{color:var(--green)}
+.apdempty{margin:0;font-size:calc(14px * var(--ts));color:var(--ink2);font-weight:800;padding:.35rem 0}
+.apmorebtn{display:flex;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:2.95rem;margin-top:.5rem;border-radius:.8rem;background:#FFFDF7;border:2px solid var(--tealline);color:var(--teal2);font-size:calc(16px * var(--ts));font-weight:900;letter-spacing:-.02em}
+.apmorebtn:active{transform:translateY(1px);background:var(--tealbg)}
+.apfoot{margin:.5rem .1rem .2rem;font-size:calc(13px * var(--ts));font-weight:800;color:var(--ink2);text-align:center;line-height:1.5}
+.apchips{display:flex;flex-wrap:wrap;gap:.32rem;margin-top:.12rem}
+.apchips button{min-height:2.6rem;padding:.32rem .6rem;border-radius:.68rem;border:1.5px solid #B7A98F;background:#FFFDF7;font-size:calc(15px * var(--ts));font-weight:900;color:var(--ink2);display:inline-flex;align-items:center;gap:.22rem}
+.apchips button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#FFFDF6}
+.sheet .check.apcheck{background:#F2FAF5;border-color:var(--greenline);color:var(--green)}
+.sheet .check.apcheck input{accent-color:var(--green)}
+.apfilebtn{position:relative;overflow:hidden;cursor:pointer}
+.apfilebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* 토스트는 내용만큼만 — 반화면(50vw)에서 줄바꿈되지 않고 컴팩트한 한 줄 알약으로 */
+#toast{width:max-content}
+
+/* 아래 탭 6칸 — 좁은 폰에서는 3칸 × 2줄(아이콘 옆 글자)로 글자 잘림 없이 */
+.tabbar{grid-template-columns:repeat(3,1fr);row-gap:.1rem;padding-bottom:calc(.3rem + env(safe-area-inset-bottom))}
+.tbtn{flex-direction:row;gap:.24rem;min-height:2.6rem;font-size:calc(15px * var(--ts));letter-spacing:-.03em}
+.tbtn .te{font-size:calc(19px * var(--ts))}
+body{padding-bottom:calc(6.6rem + env(safe-area-inset-bottom))}
+#toast{bottom:calc(6.5rem + env(safe-area-inset-bottom))}
+@media (min-width:700px){
+  .tabbar{grid-template-columns:repeat(6,1fr);row-gap:0;padding-bottom:calc(.26rem + env(safe-area-inset-bottom))}
+  .tbtn{flex-direction:column;gap:.1rem;min-height:3.35rem;font-size:calc(14px * var(--ts));letter-spacing:-.02em}
+  .tbtn .te{font-size:calc(22px * var(--ts))}
+  body{padding-bottom:calc(5.4rem + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(5.6rem + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -1100,6 +1258,79 @@ html.big .shopstrip .ss-txt small{display:none}
     <p class="gnote">경조사비는 <b>카드·현금 내역, 고정 지출과 섞지 않고</b> 따로 모아 둬요. 낸 돈과 받은 돈을 함께 계산해서 보여 드려요.</p>
   </section>
 
+  <!-- ═══════════ 🔁 자동이체 (2026-12-30 통합 — autopay.items.v1 공유) ═══════════ -->
+  <section id="tab-autopay" hidden>
+    <div class="apsample" id="apSampleNote" hidden>
+      <p id="apSampleNoteTx"></p>
+      <button type="button" id="apSampleClear">예시 지우기</button>
+    </div>
+
+    <div class="apsum">
+      <div class="apbar">
+        <h2>🔁 자동이체</h2>
+        <div class="apmonth" role="group" aria-label="자동이체 달 고르기">
+          <button type="button" id="apPrev" aria-label="이전 달 자동이체">‹</button>
+          <b id="apMonthLabel">12월</b>
+          <button type="button" id="apNext" aria-label="다음 달 자동이체">›</button>
+        </div>
+      </div>
+
+      <section class="apurgent" id="apUrgentCard" aria-labelledby="apUrgentTitle">
+        <div class="apchd">
+          <h2 id="apUrgentTitle">⏰ 지금 챙길 자동이체</h2>
+          <span class="apcnt" id="apUrgentCnt">0건</span>
+        </div>
+        <div id="apUrgentList"></div>
+      </section>
+
+      <div class="apsumhero">
+        <span class="apsl">앞으로 필요한 돈</span>
+        <b id="apLeft">0원</b>
+        <span class="aphsub" id="apLeftCnt">0건 남음</span>
+      </div>
+      <div class="apsumrow">
+        <div class="apsc tot">
+          <span class="apsl">이번 달 총 예정</span>
+          <b id="apTotal">0원</b>
+        </div>
+        <div class="apsc ok">
+          <span class="apsl">빠져나간 돈</span>
+          <b id="apPaid">0원</b>
+        </div>
+      </div>
+      <div class="approg"><i id="apBar"></i></div>
+      <p class="approgtx" id="apProgTx"></p>
+      <p class="apnote">ℹ️ 자동이체는 카드·현금·고정 지출과 따로 집계돼요 (이중 계산 방지)</p>
+    </div>
+
+    <div class="apacct" id="apAcctCard">
+      <div class="apchd"><h2>🏦 통장별로 앞으로 나갈 돈</h2></div>
+      <div id="apAcctList"></div>
+    </div>
+
+    <button type="button" class="apadd" id="apAdd">➕ 자동이체 추가</button>
+
+    <div class="apviewbar">
+      <div class="apseg" role="group" aria-label="자동이체 보기 방식">
+        <button type="button" id="apTabList" aria-pressed="true">📋 목록</button>
+        <button type="button" id="apTabCal" aria-pressed="false">📅 달력</button>
+      </div>
+    </div>
+
+    <div id="apViewList"></div>
+
+    <div id="apViewCal" hidden>
+      <div class="apacct" style="margin-top:0">
+        <div class="apdow" id="apCalDow"></div>
+        <div class="apcgrid" id="apCalGrid"></div>
+        <div class="apdaypanel" id="apDayPanel"></div>
+      </div>
+    </div>
+
+    <button type="button" class="apmorebtn" id="apMore">⚙️ 캘린더 알림(.ics) · 백업 · 예시</button>
+    <p class="apfoot">🔒 통장 별명만 이 기기에 저장돼요. 계좌번호·비밀번호는 받지 않아요.</p>
+  </section>
+
   <!-- ═══════════ 🚗 차계부 ═══════════ -->
   <section id="tab-car" hidden>
     <div class="carsum">
@@ -1195,6 +1426,9 @@ html.big .shopstrip .ss-txt small{display:none}
   </button>
   <button type="button" class="tbtn" id="nav-car" role="tab" aria-selected="false" data-tab="car">
     <span class="te" aria-hidden="true">🚗</span>차계부
+  </button>
+  <button type="button" class="tbtn" id="nav-autopay" role="tab" aria-selected="false" data-tab="autopay">
+    <span class="te" aria-hidden="true">🔁</span>자동이체
   </button>
 </nav>
 
@@ -1364,6 +1598,61 @@ html.big .shopstrip .ss-txt small{display:none}
     <button type="button" class="primary" id="cSave">저장하기</button>
     <button type="button" class="ghost danger" id="cDelete" hidden>이 기록 지우기</button>
     <button type="button" class="ghost" id="cClose">닫기</button>
+  </div>
+</div>
+
+<!-- ═══ 🔁 자동이체 등록 / 고치기 ═══ -->
+<div class="sheetwrap" id="apSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="apSheetTitle">
+    <h2 id="apSheetTitle">🔁 새 자동이체</h2>
+    <p class="lead" id="apSheetLead">매달 나가는 휴대폰 요금·보험·월세를 적어 두면 미리 알려 드려요.</p>
+    <label for="apName">항목 이름</label>
+    <input id="apName" type="text" maxlength="40" placeholder="예: 휴대폰 요금" autocomplete="off" />
+    <div class="two">
+      <div>
+        <label for="apAmt">금액(원)</label>
+        <input id="apAmt" type="text" inputmode="numeric" placeholder="55000" autocomplete="off" />
+      </div>
+      <div>
+        <label for="apDay">매월 출금일</label>
+        <select id="apDay"></select>
+      </div>
+    </div>
+    <div class="quicknums" id="apQuickAmt">
+      <button type="button" data-ap-add="10000">+1만</button>
+      <button type="button" data-ap-add="50000">+5만</button>
+      <button type="button" data-ap-add="100000">+10만</button>
+    </div>
+    <label for="apAcct">출금 통장 별명</label>
+    <input id="apAcct" type="text" maxlength="24" placeholder="예: 생활비 통장" autocomplete="off" />
+    <div class="apchips" id="apAcctChips"></div>
+    <label>분류</label>
+    <div class="apchips" id="apCatChips"></div>
+    <label>미리 알림</label>
+    <div class="apchips" id="apRemindChips"></div>
+    <p class="mini" id="apRemindHint"></p>
+    <label for="apMemo">메모 <span class="opt">선택</span></label>
+    <input id="apMemo" type="text" maxlength="120" placeholder="예: 자동이체 날짜가 맞는지 확인" autocomplete="off" />
+    <label class="check apcheck" id="apPaidRow" for="apPaidToggle" hidden><input type="checkbox" id="apPaidToggle" /><span id="apPaidLabel">이번 달 이체 완료</span></label>
+    <p class="err" id="apErr" hidden></p>
+    <button type="button" class="primary" id="apSave">저장하기</button>
+    <button type="button" class="ghost danger" id="apDelete" hidden>이 자동이체 지우기</button>
+    <button type="button" class="ghost" id="apClose">닫기</button>
+  </div>
+</div>
+
+<!-- ═══ 🔁 자동이체 더보기 ═══ -->
+<div class="sheetwrap" id="apMoreSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="apMoreTitle">
+    <h2 id="apMoreTitle">⚙️ 자동이체 더보기</h2>
+    <p class="lead">폰 캘린더에 매달 반복 알림을 넣는 파일(.ics), 백업 파일, 예시를 여기서 다뤄요.</p>
+    <button type="button" class="clipbtn" id="apIcsBtn">📅 이번 달 자동이체 캘린더 알림(.ics) 받기</button>
+    <p class="mini">내려받은 .ics 파일을 누르면 폰 캘린더(삼성·구글)에 매달 반복 알림으로 들어가요.</p>
+    <button type="button" class="ghost" id="apExportBtn">⬇️ 백업 파일로 저장</button>
+    <label class="ghost apfilebtn">⬆️ 백업 파일 불러오기<input type="file" id="apImportFile" accept=".json,application/json" /></label>
+    <button type="button" class="ghost" id="apSeedBtn">🧪 예시 3건 넣기</button>
+    <button type="button" class="ghost danger" id="apWipeBtn">🗑 자동이체 모두 지우기</button>
+    <button type="button" class="ghost" id="apMoreClose">닫기</button>
   </div>
 </div>
 
@@ -1910,7 +2199,7 @@ html.big .shopstrip .ss-txt small{display:none}
 
   /* ── 탭 ───────────────────────────────── */
   function paintTab() {
-    ['qin', 'dash', 'fix', 'gift', 'car'].forEach(function (k) {
+    ['qin', 'dash', 'fix', 'gift', 'car', 'autopay'].forEach(function (k) {
       var sec = $('#tab-' + k), btn = $('#nav-' + k);
       if (sec) sec.hidden = (k !== curTab);
       if (btn) btn.setAttribute('aria-selected', k === curTab ? 'true' : 'false');
@@ -1921,6 +2210,7 @@ html.big .shopstrip .ss-txt small{display:none}
     var fromHome = curTab === 'qin';
     curTab = name;
     paintTab();
+    if (name === 'autopay') { loadAp(); apRenderAll(); }
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
     if (fromHome && name !== 'qin') {
       navPushLayer('tab', function () { curTab = 'qin'; paintTab(); });
@@ -2365,6 +2655,7 @@ html.big .shopstrip .ss-txt small{display:none}
     renderFixed();
     renderGifts();
     renderCar();
+    apRenderAll();
     renderMailRow();
   }
 
@@ -2650,6 +2941,612 @@ html.big .shopstrip .ss-txt small{display:none}
       saveCar(); closePanel('carSheet'); renderCar(); if (bumped) fillCarMetaInputs();
       toast('🚗 ‘' + title + '’' + (amt ? ' ' + won(amt) : '') + ' 기록했어요.');
     }
+  }
+
+  /* ══════════ 🔁 자동이체 (2026-12-30 통합) ══════════
+     · 저장 키는 예전 ‘와글링 자동이체’(/autopay/)와 똑같은 autopay.items.v1 · autopay.settings.v1
+       → 기존 기록 100% 그대로 살아나고, 두 화면이 같은 기록을 함께 씀
+     · 카드·현금·고정·경조사·차계부와 섞지 않고 따로만 집계(이중 계산 방지) */
+  var LS_AP_ITEMS = 'autopay.items.v1';
+  var LS_AP_SET = 'autopay.settings.v1';
+  var AP_CATS = [
+    { id: 'tel', n: '통신', e: '📱', color: '#1F6FA8' },
+    { id: 'home', n: '주거', e: '🏠', color: '#2C7A57' },
+    { id: 'ins', n: '보험', e: '🛡️', color: '#7A5AA8' },
+    { id: 'loan', n: '대출·카드', e: '💳', color: '#A81B1B' },
+    { id: 'sub', n: '구독', e: '🎬', color: '#BC5703' },
+    { id: 'etc', n: '기타', e: '📦', color: '#6B7A85' }
+  ];
+  var AP_CAT_IDS = AP_CATS.map(function (c) { return c.id; });
+  var AP_REMINDS = [0, 1, 3, 7];
+  var AP = { items: [], set: {} };
+  var apCur = { y: 0, m: 0 };      /* m 은 0부터(1월=0) — 화면 달력·목록이 보는 달 */
+  var apSelDay = 1, apView = 'list';
+  var editingAp = null, apDraft = { cat: 'etc', remind: 3 };
+  var apUndoTimer = null;
+
+  function apCat(id) { for (var i = 0; i < AP_CATS.length; i++) if (AP_CATS[i].id === id) return AP_CATS[i]; return AP_CATS[AP_CATS.length - 1]; }
+  function apToday() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function apDim(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function apKey(y, m) { return y + '-' + pad2(m + 1); }
+  function apUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function apFind(id) { for (var i = 0; i < AP.items.length; i++) if (AP.items[i].id === id) return AP.items[i]; return null; }
+
+  /* 예전 autopay 와 똑같은 규칙으로 정리 — 스키마 100% 호환 */
+  function apNormItem(o) {
+    if (!o || typeof o !== 'object') return null;
+    var name = String(o.name == null ? '' : o.name).trim().slice(0, 40);
+    if (!name) return null;
+    var amount = Math.round(Number(o.amount));
+    if (!isFinite(amount) || amount < 0) amount = 0;
+    var day = (o.day === 'last' || Number(o.day) === 0) ? 0 : Math.min(31, Math.max(1, parseInt(o.day, 10) || 1));
+    var cat = AP_CAT_IDS.indexOf(o.cat) >= 0 ? o.cat : 'etc';
+    var remind = AP_REMINDS.indexOf(Number(o.remind)) >= 0 ? Number(o.remind) : 3;
+    var paid = {};
+    if (o.paid && typeof o.paid === 'object') {
+      Object.keys(o.paid).forEach(function (k) { if (/^\d{4}-\d{2}$/.test(k) && o.paid[k]) paid[k] = o.paid[k]; });
+    }
+    return {
+      id: typeof o.id === 'string' && o.id ? o.id.slice(0, 40) : apUid(),
+      name: name, amount: amount, day: day,
+      account: String(o.account == null ? '' : o.account).trim().slice(0, 24),
+      cat: cat, remind: remind,
+      memo: String(o.memo == null ? '' : o.memo).slice(0, 120),
+      paid: paid, samples: !!o.samples, createdAt: o.createdAt || new Date().toISOString()
+    };
+  }
+
+  function loadAp() {
+    var rawI = null, rawS = null;
+    try { rawI = localStorage.getItem(LS_AP_ITEMS); rawS = localStorage.getItem(LS_AP_SET); } catch (e) {}
+    AP.set = {};
+    if (rawS) { try { var s = JSON.parse(rawS); if (s && typeof s === 'object' && !Array.isArray(s)) AP.set = s; } catch (e) {} }
+    apView = AP.set.view === 'cal' ? 'cal' : 'list';
+    var arr = [];
+    if (rawI !== null) {
+      try { var a = JSON.parse(rawI); if (Array.isArray(a)) arr = a.map(apNormItem).filter(Boolean); } catch (e) { arr = []; }
+    }
+    AP.items = arr;
+  }
+  /* 저장: 자동이체 기록은 autopay.items.v1 그대로, 설정은 기존 열쇠를 보존한 채 view·seeded만 갱신 */
+  function saveAp() {
+    try { localStorage.setItem(LS_AP_ITEMS, JSON.stringify(AP.items)); } catch (e) {}
+    try {
+      var st = (AP.set && typeof AP.set === 'object' && !Array.isArray(AP.set)) ? AP.set : {};
+      st.seeded = true; st.view = apView === 'cal' ? 'cal' : 'list';
+      AP.set = st;
+      localStorage.setItem(LS_AP_SET, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function saveApSet() {
+    /* 기록이 없을 때는 설정 파일을 새로 만들지 않아요 — 예전 /autopay/ 가 ‘처음’으로 오해해 예시를 넣지 않게 */
+    if (!AP.items.length) return;
+    try {
+      var st = (AP.set && typeof AP.set === 'object' && !Array.isArray(AP.set)) ? AP.set : {};
+      st.view = apView === 'cal' ? 'cal' : 'list';
+      AP.set = st;
+      localStorage.setItem(LS_AP_SET, JSON.stringify(st));
+    } catch (e) {}
+  }
+
+  /* ── 날짜 계산(예전 autopay 로직 그대로) ── */
+  function apDueDay(it, y, m) { var L = apDim(y, m); return it.day === 0 ? L : Math.min(it.day, L); }
+  function apDueDate(it, y, m) { return new Date(y, m, apDueDay(it, y, m)); }
+  function apIsPaid(it, y, m) { return !!(it.paid && it.paid[apKey(y, m)]); }
+  function apMonthItems(y, m) {
+    var out = AP.items.map(function (it) {
+      var d = apDueDate(it, y, m);
+      return { it: it, day: d.getDate(), date: d, paid: apIsPaid(it, y, m) };
+    });
+    out.sort(function (a, b) { return a.day - b.day || a.it.amount - b.it.amount || a.it.name.localeCompare(b.it.name); });
+    return out;
+  }
+  function apSums(y, m) {
+    var list = apMonthItems(y, m), total = 0, paid = 0, pn = 0;
+    list.forEach(function (x) { total += x.it.amount; if (x.paid) { paid += x.it.amount; pn++; } });
+    return { total: total, paid: paid, left: Math.max(0, total - paid), count: list.length, paidCount: pn, list: list };
+  }
+  function apUpcoming(days) {
+    var t0 = apToday(), out = [];
+    var nm = new Date(t0.getFullYear(), t0.getMonth() + 1, 1);
+    var cands = [{ y: t0.getFullYear(), m: t0.getMonth() }, { y: nm.getFullYear(), m: nm.getMonth() }];
+    cands.forEach(function (c) {
+      AP.items.forEach(function (it) {
+        var d = apDueDate(it, c.y, c.m);
+        var diff = Math.round((d - t0) / 86400000);
+        if (diff < 0 || diff > days) return;
+        if (apIsPaid(it, c.y, c.m)) return;
+        out.push({ it: it, y: c.y, m: c.m, date: d, diff: diff });
+      });
+    });
+    out.sort(function (a, b) { return a.diff - b.diff || a.it.amount - b.it.amount; });
+    return out;
+  }
+  function apOverdueNow() {
+    var t0 = apToday(), y = t0.getFullYear(), m = t0.getMonth();
+    return apMonthItems(y, m).filter(function (x) { return !x.paid && x.date < t0; });
+  }
+  function apShortMoney(n) {
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return '0';
+    if (n >= 10000) { var v = Math.round(n / 1000) / 10; return (v % 1 === 0 ? String(v) : v.toFixed(1)) + '만'; }
+    return comma(n);
+  }
+
+  /* 되돌리기: 누를 수 있는 시간 5초 · 토는 컴팩트하게 3초만 보였다 사라짐 */
+  function apUndoToast(msg, fn) {
+    var valid = true;
+    clearTimeout(apUndoTimer);
+    apUndoTimer = setTimeout(function () { valid = false; }, 5000);
+    toast(msg, '되돌리기', function () { if (valid) fn(); }, 3000);
+  }
+
+  /* ── 그리기 ── */
+  function apRenderSamples() {
+    var n = AP.items.filter(function (x) { return x.samples; }).length;
+    var box = $('#apSampleNote');
+    if (!box) return;
+    box.hidden = n === 0;
+    if (n) $('#apSampleNoteTx').textContent = '지금은 예시 ' + n + '건이에요. 항목을 눌러 이름과 금액을 내 것으로 바꿔 주세요.';
+  }
+  function apBadgeHTML(diff) {
+    var cls = diff === 0 ? 'd0' : (diff === 1 ? 'd1' : 'd2');
+    var small = diff === 0 ? '오늘' : (diff === 1 ? '내일' : '3일 안');
+    return '<span class="apbadge ' + cls + '"><b>D-' + (diff === 0 ? 'DAY' : diff) + '</b><small>' + small + '</small></span>';
+  }
+  function apUrgentRowHTML(o) {
+    var it = o.it, c = apCat(it.cat);
+    var when = o.diff === 0 ? '오늘' : (o.diff === 1 ? '내일' : o.diff + '일 뒤');
+    return '<div class="apurow">' + apBadgeHTML(o.diff) +
+      '<button type="button" class="apuinfo" data-apedit="' + esc(it.id) + '">' +
+        '<b>' + esc(it.name) + '</b>' +
+        '<span class="apusub">' + esc(when) + ' · ' + esc(it.account || '통장 미지정') + ' · ' + c.e + ' ' + esc(c.n) + '</span>' +
+        '<span class="apuamt">' + won(it.amount) + '</span>' +
+      '</button>' +
+      '<button type="button" class="apuok" data-appaid="' + esc(it.id) + '" data-apy="' + o.y + '" data-apm="' + o.m + '" aria-label="' + esc(it.name) + ' 이체 완료로 표시">✓</button>' +
+    '</div>';
+  }
+  function apLateRowHTML(x) {
+    var c = apCat(x.it.cat);
+    return '<div class="apurow">' +
+      '<span class="apbadge late"><b>지남</b><small>' + x.day + '일</small></span>' +
+      '<button type="button" class="apuinfo" data-apedit="' + esc(x.it.id) + '">' +
+        '<b>' + esc(x.it.name) + '</b>' +
+        '<span class="apusub">' + esc(x.it.account || '통장 미지정') + ' · ' + c.e + ' ' + esc(c.n) + '</span>' +
+        '<span class="apuamt">' + won(x.it.amount) + '</span>' +
+      '</button>' +
+      '<button type="button" class="apuok" data-appaid="' + esc(x.it.id) + '" aria-label="' + esc(x.it.name) + ' 이체 완료로 표시">✓</button>' +
+    '</div>';
+  }
+  function apRenderUrgent() {
+    var up = apUpcoming(3), od = apOverdueNow();
+    var n = up.length + od.length;
+    $('#apUrgentCnt').textContent = n + '건';
+    $('#apUrgentCard').classList.toggle('none', n === 0);
+    var html = '';
+    if (n === 0) {
+      html = '<div class="apemptygood"><span style="font-size:1.5rem" aria-hidden="true">🌤️</span>' +
+        '<p>3일 안에 빠져나갈 자동이체가 없어요.<br><span style="font-weight:700;color:#5C6E7B">이번 달 남은 돈은 아래에서 볼 수 있어요.</span></p></div>';
+    } else {
+      html = up.map(apUrgentRowHTML).join('');
+      if (od.length) {
+        html += '<p class="aphint" style="margin:.5rem 0 .1rem;font-weight:900;color:#8E211B">이번 달 확인 안 한 지난 항목</p>';
+        html += od.map(apLateRowHTML).join('');
+      }
+    }
+    $('#apUrgentList').innerHTML = html;
+  }
+  function apRenderSum() {
+    var s = apSums(apCur.y, apCur.m);
+    var n = nowMonth();
+    var isThis = (apCur.y === n.y && apCur.m === n.mo - 1);
+    $('#apMonthLabel').textContent = apCur.y === n.y ? (apCur.m + 1) + '월' : apCur.y + '년 ' + (apCur.m + 1) + '월';
+    $('#apTotal').textContent = won(s.total);
+    $('#apPaid').textContent = won(s.paid);
+    $('#apLeft').textContent = won(s.left);
+    $('#apLeftCnt').textContent = (s.count - s.paidCount) + '건 남음';
+    var pct = s.total > 0 ? Math.round(s.paid / s.total * 100) : 0;
+    $('#apBar').style.width = pct + '%';
+    $('#apProgTx').textContent = s.total > 0
+      ? (isThis ? '이번 달 ' : (apCur.m + 1) + '월 ') + s.count + '건 중 ' + s.paidCount + '건 완료 (' + pct + '%)'
+      : '이 달에는 적어 둔 자동이체가 없어요.';
+  }
+  function apRenderAccts() {
+    var s = apSums(apCur.y, apCur.m);
+    var map = {}, order = [];
+    s.list.forEach(function (x) {
+      var name = x.it.account || '통장 미지정';
+      if (!map[name]) { map[name] = { name: name, left: 0, total: 0, paid: 0, count: 0, paidCount: 0 }; order.push(name); }
+      var a = map[name];
+      a.count++; a.total += x.it.amount;
+      if (x.paid) { a.paid += x.it.amount; a.paidCount++; } else { a.left += x.it.amount; }
+    });
+    var rows = order.map(function (k) { return map[k]; });
+    rows.sort(function (a, b) { return b.left - a.left || b.total - a.total; });
+    if (!rows.length) {
+      $('#apAcctList').innerHTML = '<p class="apdempty">통장 별명을 적으면 통장별로 모아 보여 드려요.</p>';
+      return;
+    }
+    $('#apAcctList').innerHTML = rows.map(function (a) {
+      return '<div class="apaccrow' + (a.left === 0 ? ' done' : '') + '">' +
+        '<div class="apaccn"><b>' + esc(a.name) + '</b><span>' + a.count + '건 · 완료 ' + a.paidCount + '건</span></div>' +
+        '<div class="apaccv"><b>' + won(a.left) + '</b><span>' + (a.left === 0 ? '다 나갔어요' : '이번 달 ' + won(a.total)) + '</span></div>' +
+      '</div>';
+    }).join('');
+  }
+  function apRowSub(x) {
+    var c = apCat(x.it.cat);
+    var tags = '';
+    if (x.it.samples) tags += ' <span class="apchip sample">예시</span>';
+    if (x.paid) tags += ' <span class="apchip done">완료</span>';
+    return x.day + '일 · ' + esc(x.it.account || '통장 미지정') + ' · ' + c.e + ' ' + esc(c.n) + tags;
+  }
+  function apRenderList() {
+    var s = apSums(apCur.y, apCur.m);
+    var t0 = apToday();
+    if (!AP.items.length) {
+      $('#apViewList').innerHTML = '<div class="apempty"><span class="ape" aria-hidden="true">📝</span><b>아직 적은 자동이체가 없어요.</b>' +
+        '<p>휴대폰 요금·보험·월세처럼 매달 나가는 돈을 적어 두면 3일 전부터 알려 드려요.</p>' +
+        '<button type="button" class="primary" data-apact="add">➕ 첫 자동이체 적기</button>' +
+        '<button type="button" class="ghost" data-apact="seed">🧪 예시로 먼저 둘러보기</button></div>';
+      return;
+    }
+    var html = '<div class="apmhead"><b>' + apCur.y + '년 ' + (apCur.m + 1) + '월</b><span>' + s.count + '건 · ' + won(s.total) + '</span></div>';
+    s.list.forEach(function (x) {
+      var diff = Math.round((x.date - t0) / 86400000);
+      var cls = 'aprow' + (x.paid ? ' paid' : (diff === 0 ? ' today' : (diff > 0 && diff <= 3 ? ' soon' : '')));
+      html += '<div class="' + cls + '">' +
+        '<button type="button" class="apchk" data-appaid="' + esc(x.it.id) + '" data-apy="' + apCur.y + '" data-apm="' + apCur.m + '" aria-pressed="' + (x.paid ? 'true' : 'false') + '" aria-label="' + esc(x.it.name + (x.paid ? ' 완료 풀기' : ' 이체 완료')) + '">✓</button>' +
+        '<button type="button" class="aprmain" data-apedit="' + esc(x.it.id) + '"><b>' + esc(x.it.name) + '</b><span class="apusub">' + apRowSub(x) + '</span></button>' +
+        '<span class="apramt">' + won(x.it.amount) + '</span>' +
+      '</div>';
+    });
+    $('#apViewList').innerHTML = html;
+  }
+  function apRenderCal() {
+    var dow = ['일', '월', '화', '수', '목', '금', '토'];
+    $('#apCalDow').innerHTML = dow.map(function (w) { return '<span>' + w + '</span>'; }).join('');
+    var first = new Date(apCur.y, apCur.m, 1), lead = first.getDay(), L = apDim(apCur.y, apCur.m);
+    var list = apMonthItems(apCur.y, apCur.m), byDay = {};
+    list.forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
+    var t0 = apToday();
+    var isThis = (t0.getFullYear() === apCur.y && t0.getMonth() === apCur.m);
+    var cells = [], total = lead + L, rows = Math.ceil(total / 7), n = rows * 7;
+    for (var i = 0; i < n; i++) {
+      var dnum = i - lead + 1;
+      if (dnum < 1 || dnum > L) { cells.push('<span class="apcday blank" aria-hidden="true"></span>'); continue; }
+      var wd = (lead + dnum - 1) % 7;
+      var arr = byDay[dnum] || [];
+      var cls = 'apcday' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (arr.length ? ' has' : '') +
+        (isThis && t0.getDate() === dnum ? ' today' : '') + (apSelDay === dnum ? ' sel' : '');
+      var sum = 0, dots = '', k = 0;
+      arr.forEach(function (x) {
+        sum += x.it.amount;
+        if (k < 5) { dots += '<i style="background:' + apCat(x.it.cat).color + ';' + (x.paid ? 'opacity:.35' : '') + '"></i>'; k++; }
+      });
+      cells.push('<button type="button" class="' + cls + '" data-apday="' + dnum + '" aria-label="' + (apCur.m + 1) + '월 ' + dnum + '일' + (arr.length ? ', ' + arr.length + '건' : '') + '">' +
+        '<span class="apdn">' + dnum + '</span>' +
+        (dots ? '<span class="apdots">' + dots + '</span>' : '') +
+        (sum ? '<span class="apcamt">' + apShortMoney(sum) + '</span>' : '') +
+      '</button>');
+    }
+    $('#apCalGrid').innerHTML = cells.join('');
+    apRenderDayPanel(byDay);
+  }
+  function apRenderDayPanel(byDay) {
+    if (!byDay) {
+      byDay = {};
+      apMonthItems(apCur.y, apCur.m).forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
+    }
+    var arr = byDay[apSelDay] || [];
+    var d = new Date(apCur.y, apCur.m, apSelDay);
+    var total = 0; arr.forEach(function (x) { total += x.it.amount; });
+    var html = '<div class="apdayhead"><b>' + (apCur.m + 1) + '월 ' + apSelDay + '일 (' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + ')</b>' +
+      '<span>' + (arr.length ? '합계 ' + won(total) : '') + '</span></div>';
+    if (!arr.length) {
+      html += '<p class="apdempty">이 날은 나가는 돈이 없어요.</p>';
+    } else {
+      arr.forEach(function (x) {
+        var c = apCat(x.it.cat);
+        html += '<button type="button" class="apdrow" data-apedit="' + esc(x.it.id) + '">' +
+          '<span class="apdmain"><b>' + esc(x.it.name) + '</b><span>' + esc(x.it.account || '통장 미지정') + ' · ' + c.e + ' ' + esc(c.n) + (x.paid ? ' · 완료' : '') + '</span></span>' +
+          '<span class="apdamt' + (x.paid ? ' done' : '') + '">' + won(x.it.amount) + '</span>' +
+        '</button>';
+      });
+    }
+    $('#apDayPanel').innerHTML = html;
+  }
+  function apRenderView() {
+    var isList = apView !== 'cal';
+    $('#apViewList').hidden = !isList;
+    $('#apViewCal').hidden = isList;
+    $('#apTabList').setAttribute('aria-pressed', isList ? 'true' : 'false');
+    $('#apTabCal').setAttribute('aria-pressed', isList ? 'false' : 'true');
+    if (isList) apRenderList(); else apRenderCal();
+  }
+  function apRenderAll() {
+    if (!$('#tab-autopay')) return;
+    apRenderSamples();
+    apRenderUrgent();
+    apRenderSum();
+    apRenderAccts();
+    apRenderView();
+  }
+  function apShiftMonth(delta) {
+    apCur.m += delta;
+    if (apCur.m < 0) { apCur.m = 11; apCur.y--; }
+    if (apCur.m > 11) { apCur.m = 0; apCur.y++; }
+    var n = nowMonth();
+    apSelDay = (apCur.y === n.y && apCur.m === n.mo - 1) ? new Date().getDate() : 1;
+    apRenderAll();
+  }
+
+  /* ── 등록 · 고치기 시트 ── */
+  function apBuildDaySelect() {
+    var sel = $('#apDay');
+    if (!sel) return;
+    var curVal = sel.value;
+    var html = '';
+    for (var i = 1; i <= 31; i++) html += '<option value="' + i + '">' + i + '일</option>';
+    html += '<option value="0">말일</option>';
+    sel.innerHTML = html;
+    if (curVal !== undefined && curVal !== '') sel.value = curVal;
+  }
+  function apPaintChips() {
+    $('#apCatChips').innerHTML = AP_CATS.map(function (c) {
+      return '<button type="button" data-apcat="' + c.id + '" aria-pressed="' + (apDraft.cat === c.id ? 'true' : 'false') + '"><span aria-hidden="true">' + c.e + '</span>' + esc(c.n) + '</button>';
+    }).join('');
+    $('#apRemindChips').innerHTML = AP_REMINDS.map(function (r) {
+      return '<button type="button" data-aprem="' + r + '" aria-pressed="' + (apDraft.remind === r ? 'true' : 'false') + '">' + (r === 0 ? '당일' : r + '일 전') + '</button>';
+    }).join('');
+    $('#apRemindHint').textContent = apDraft.remind === 0
+      ? '출금 당일 아침 9시로 맞춰요. 캘린더 알림도 그날 아침으로 들어가요.'
+      : '출금일 ' + apDraft.remind + '일 전 아침 9시로 맞춰요. 캘린더 알림도 같은 날짜로 들어가요.';
+    var names = [], seen = {};
+    AP.items.forEach(function (it) {
+      var n = (it.account || '').trim();
+      if (n && !seen[n]) { seen[n] = 1; names.push(n); }
+    });
+    $('#apAcctChips').innerHTML = names.map(function (n) {
+      return '<button type="button" data-apacct="' + esc(n) + '">🏦 ' + esc(n) + '</button>';
+    }).join('');
+  }
+  function apEditMonthLabel() {
+    var n = nowMonth();
+    var isCur = (apCur.y === n.y && apCur.m === n.mo - 1);
+    $('#apPaidLabel').textContent = isCur ? '이번 달(' + (apCur.m + 1) + '월) 이체 완료' : (apCur.m + 1) + '월 이체 완료';
+  }
+  function apOpenEdit(id) {
+    editingAp = id || null;
+    var it = id ? apFind(id) : null;
+    if (id && !it) editingAp = null;
+    apDraft = { cat: it ? it.cat : 'etc', remind: it ? it.remind : 3 };
+    $('#apSheetTitle').textContent = it ? '🔁 자동이체 고치기' : '🔁 새 자동이체';
+    $('#apSheetLead').textContent = it ? '틀린 곳만 고쳐 주세요. 이체 완료 체크는 달마다 따로 기억해요.' : '매달 나가는 휴대폰 요금·보험·월세를 적어 두면 미리 알려 드려요.';
+    $('#apErr').hidden = true;
+    $('#apName').value = it ? it.name : '';
+    $('#apAmt').value = it ? comma(it.amount) : '';
+    apBuildDaySelect();
+    $('#apDay').value = it ? String(it.day) : String(new Date().getDate());
+    $('#apAcct').value = it ? it.account : '';
+    $('#apMemo').value = it ? it.memo : '';
+    $('#apPaidToggle').checked = it ? apIsPaid(it, apCur.y, apCur.m) : false;
+    $('#apPaidRow').hidden = !it;
+    $('#apDelete').hidden = !it;
+    $('#apSave').textContent = it ? '수정 저장' : '저장하기';
+    apEditMonthLabel();
+    apPaintChips();
+    openPanel('apSheet');
+    setTimeout(function () { try { $('#apName').focus(); } catch (e) {} }, 60);
+  }
+  function apSaveEdit() {
+    var err = $('#apErr');
+    var name = cleanLine($('#apName').value).slice(0, 40);
+    var amt = parseInt(digits($('#apAmt').value), 10);
+    if (!name) { err.textContent = '항목 이름을 적어 주세요.'; err.hidden = false; return; }
+    if (!(amt > 0)) { err.textContent = '금액을 1원 이상 숫자로 적어 주세요.'; err.hidden = false; return; }
+    if (amt > 1000000000) { err.textContent = '금액이 너무 커요. 다시 확인해 주세요.'; err.hidden = false; return; }
+    var payload = {
+      name: name, amount: amt,
+      day: parseInt($('#apDay').value, 10) || 0,
+      account: cleanLine($('#apAcct').value).slice(0, 24),
+      cat: apDraft.cat, remind: apDraft.remind,
+      memo: cleanLine($('#apMemo').value).slice(0, 120)
+    };
+    if (editingAp) {
+      var it = apFind(editingAp);
+      if (it) {
+        Object.keys(payload).forEach(function (k) { it[k] = payload[k]; });
+        it.samples = false;
+      }
+      saveAp(); closePanel('apSheet'); apRenderAll();
+      toast('🔁 ‘' + name + '’ 고쳤어요.', null, null, 2600);
+    } else {
+      AP.items.push({
+        id: apUid(), name: payload.name, amount: payload.amount, day: payload.day,
+        account: payload.account, cat: payload.cat, remind: payload.remind, memo: payload.memo,
+        paid: {}, samples: false, createdAt: new Date().toISOString()
+      });
+      saveAp(); closePanel('apSheet'); apRenderAll();
+      toast('🔁 ‘' + name + '’ 넣었어요.', null, null, 2600);
+    }
+  }
+  function apDeleteEditing() {
+    var it = editingAp ? apFind(editingAp) : null;
+    if (!it) { closePanel('apSheet'); return; }
+    var idx = AP.items.indexOf(it);
+    var gone = it;
+    AP.items.splice(idx, 1);
+    saveAp(); closePanel('apSheet'); apRenderAll();
+    apUndoToast('🔁 ‘' + gone.name + '’ 지웠어요', function () {
+      if (AP.items.some(function (x) { return x.id === gone.id; })) return;
+      AP.items.splice(Math.min(idx, AP.items.length), 0, gone);
+      saveAp(); apRenderAll(); toast('되돌렸어요.', null, null, 2200);
+    });
+  }
+  function apTogglePaid(id, y, m) {
+    var it = apFind(id);
+    if (!it) return;
+    if (y === undefined || y === null || y === '') { y = apCur.y; m = apCur.m; }
+    y = Number(y); m = Number(m);
+    var key = apKey(y, m);
+    var was = apIsPaid(it, y, m);
+    it.paid = it.paid || {};
+    if (was) delete it.paid[key]; else it.paid[key] = new Date().toISOString();
+    saveAp(); apRenderAll();
+    apUndoToast(was ? '완료를 풀었어요.' : '이번 달 완료로 표시했어요.', function () {
+      it.paid = it.paid || {};
+      if (was) it.paid[key] = '1'; else delete it.paid[key];
+      saveAp(); apRenderAll();
+    });
+  }
+
+  /* ── .ics 캘린더 알림(예전 autopay 그대로) ── */
+  function apIcsEsc(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function apIcsDate(y, m, d, hh, mm) { return y + pad2(m + 1) + pad2(d) + 'T' + pad2(hh) + pad2(mm) + '00'; }
+  function apUtcStamp() {
+    var d = new Date();
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' +
+      pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+  function apFoldLine(line) {
+    var enc = (typeof TextEncoder !== 'undefined') ? new TextEncoder() : null;
+    function blen(s) { if (enc) return enc.encode(s).length; var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) > 127 ? 3 : 1; return n; }
+    var chars = Array.from(line), out = [], cur = '', bytes = 0;
+    chars.forEach(function (ch) {
+      var b = blen(ch);
+      if (bytes + b > 73) { out.push(cur); cur = ' ' + ch; bytes = 1 + b; }
+      else { cur += ch; bytes += b; }
+    });
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function apBuildICS(list, y, m) {
+    var L = [];
+    L.push('BEGIN:VCALENDAR');
+    L.push('VERSION:2.0');
+    L.push('PRODID:-//Byeolbyeol Salim//Autopay Reminder v1//KO');
+    L.push('CALSCALE:GREGORIAN');
+    L.push('METHOD:PUBLISH');
+    L.push('X-WR-CALNAME:' + apIcsEsc('와글링 가계부 자동이체'));
+    L.push('X-WR-TIMEZONE:Asia/Seoul');
+    L.push('BEGIN:VTIMEZONE');
+    L.push('TZID:Asia/Seoul');
+    L.push('BEGIN:STANDARD');
+    L.push('DTSTART:19700101T000000');
+    L.push('TZOFFSETFROM:+0900');
+    L.push('TZOFFSETTO:+0900');
+    L.push('TZNAME:KST');
+    L.push('END:STANDARD');
+    L.push('END:VTIMEZONE');
+    var stamp = apUtcStamp();
+    list.forEach(function (it) {
+      var day = apDueDay(it, y, m);
+      var start = apIcsDate(y, m, day, 9, 0), end = apIcsDate(y, m, day, 9, 30);
+      var c = apCat(it.cat);
+      var summary = '💸 ' + it.name + ' ' + won(it.amount) + (it.account ? ' (' + it.account + ')' : '');
+      var desc = '자동이체 알림 · ' + (it.account || '통장 미지정') + ' · ' + c.n +
+        (it.memo ? '\n' + it.memo : '') + '\n와글링 가계부 자동이체';
+      var trig = it.remind === 0 ? 'PT0S' : '-P' + it.remind + 'D';
+      L.push('BEGIN:VEVENT');
+      L.push('UID:autopay-' + it.id + '-' + y + pad2(m + 1) + '@autopay.local');
+      L.push('DTSTAMP:' + stamp);
+      L.push('DTSTART;TZID=Asia/Seoul:' + start);
+      L.push('DTEND;TZID=Asia/Seoul:' + end);
+      L.push('RRULE:FREQ=MONTHLY;BYMONTHDAY=' + (it.day === 0 ? '-1' : it.day));
+      L.push('SUMMARY:' + apIcsEsc(summary));
+      L.push('DESCRIPTION:' + apIcsEsc(desc));
+      L.push('TRANSP:TRANSPARENT');
+      L.push('BEGIN:VALARM');
+      L.push('TRIGGER;RELATED=START:' + trig);
+      L.push('ACTION:DISPLAY');
+      L.push('DESCRIPTION:' + apIcsEsc(summary));
+      L.push('END:VALARM');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.map(apFoldLine).join('\r\n') + '\r\n';
+  }
+  function apDownload(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 2000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function apIcsForMonth() {
+    if (!AP.items.length) { toast('넣을 자동이체가 없어요.', null, null, 2600); return; }
+    var text = apBuildICS(AP.items, apCur.y, apCur.m);
+    var ok = apDownload('autopay-' + apCur.y + '-' + pad2(apCur.m + 1) + '.ics', text, 'text/calendar;charset=utf-8');
+    toast(ok ? '.ics 파일을 내려받았어요 · 받은 파일을 눌러 등록하세요' : '파일을 내려받지 못했어요. 브라우저 설정을 확인해 주세요.', null, null, 3200);
+  }
+
+  /* ── 백업 · 예시 · 초기화(예전 autopay 그대로) ── */
+  function apExportJSON() {
+    var data = { app: 'autopay', version: 1, exportedAt: new Date().toISOString(), items: AP.items };
+    var d = new Date();
+    var ok = apDownload('autopay-backup-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json',
+      JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+    toast(ok ? '백업 파일을 내려받았어요.' : '파일을 내려받지 못했어요.', null, null, 3000);
+  }
+  function apImportJSON(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var arr = null;
+      try {
+        var data = JSON.parse(String(fr.result));
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.items)) arr = data.items;
+      } catch (e) { arr = null; }
+      if (!arr) { toast('이 파일은 와글링 자동이체 백업이 아니에요.', null, null, 3200); return; }
+      var parsed = arr.map(apNormItem).filter(Boolean);
+      if (!parsed.length) { toast('이 파일은 와글링 자동이체 백업이 아니에요.', null, null, 3200); return; }
+      var prev = AP.items.slice();
+      AP.items = parsed;
+      saveAp(); apRenderAll();
+      apUndoToast(parsed.length + '건을 불러왔어요.', function () { AP.items = prev; saveAp(); apRenderAll(); toast('되돌렸어요.', null, null, 2200); });
+    };
+    fr.onerror = function () { toast('파일을 읽지 못했어요.', null, null, 3200); };
+    try { fr.readAsText(file); } catch (e) { toast('파일을 읽지 못했어요.', null, null, 3200); }
+  }
+  function apMakeSamples() {
+    var t0 = apToday(), y = t0.getFullYear(), m = t0.getMonth(), L = apDim(y, m), d0 = t0.getDate();
+    var d1 = Math.min(L, d0 + 1), dPast = Math.max(1, d0 - 6);
+    var now = new Date().toISOString();
+    return [
+      { id: apUid(), name: '휴대폰 요금', amount: 55000, day: d0, account: '생활비 통장', cat: 'tel', remind: 3, memo: '', paid: {}, samples: true, createdAt: now },
+      { id: apUid(), name: '실비보험', amount: 82000, day: d1, account: '월급 통장', cat: 'ins', remind: 1, memo: '', paid: {}, samples: true, createdAt: now },
+      { id: apUid(), name: '정수기 렌탈', amount: 29900, day: dPast, account: '생활비 통장', cat: 'sub', remind: 0, memo: '', paid: (function () { var p = {}; p[apKey(y, m)] = now; return p; })(), samples: true, createdAt: now }
+    ];
+  }
+  function apClearSamples() {
+    var prev = AP.items.slice();
+    AP.items = AP.items.filter(function (x) { return !x.samples; });
+    saveAp(); apRenderAll();
+    apUndoToast('예시를 지웠어요.', function () { AP.items = prev; saveAp(); apRenderAll(); toast('되돌렸어요.', null, null, 2200); });
+  }
+  function apSeedSamples() {
+    var prev = AP.items.slice();
+    AP.items = AP.items.concat(apMakeSamples());
+    saveAp(); apRenderAll();
+    apUndoToast('예시 3건을 넣었어요.', function () { AP.items = prev; saveAp(); apRenderAll(); toast('되돌렸어요.', null, null, 2200); });
+  }
+  function apWipeAll() {
+    var prev = AP.items.slice();
+    AP.items = [];
+    saveAp();
+    try {
+      var st = (AP.set && typeof AP.set === 'object' && !Array.isArray(AP.set)) ? AP.set : {};
+      st.notified = {}; AP.set = st;
+      localStorage.setItem(LS_AP_SET, JSON.stringify(st));
+    } catch (e) {}
+    apRenderAll();
+    apUndoToast('자동이체를 모두 지웠어요.', function () { AP.items = prev; saveAp(); apRenderAll(); toast('되돌렸어요.', null, null, 2200); });
   }
 
   /* ── 지우기 · 되돌리기 ────────────────── */
@@ -3131,6 +4028,19 @@ html.big .shopstrip .ss-txt small{display:none}
       L.push('차계부 합계 ' + won(csum) + ' (따로 집계 · 이번 달 총 지출에 더하지 않음)');
       L.push('');
     }
+    if (AP.items.length) {
+      var aps = apSums(cur.y, cur.mo - 1);
+      L.push('■ 자동이체 (' + AP.items.length + '건 · 카드·현금·고정 지출과 따로 집계)');
+      L.push('· ' + cur.mo + '월 총 예정 ' + won(aps.total) + ' · 완료 ' + won(aps.paid) + ' · 남은 ' + won(aps.left));
+      aps.list.slice(0, 40).forEach(function (x) {
+        var c = apCat(x.it.cat);
+        L.push('· 매달 ' + x.day + '일 · ' + x.it.name + ' · ' + (x.it.account || '통장 미지정') + ' · ' + c.n +
+          ' · ' + won(x.it.amount) + (x.paid ? ' (완료)' : ''));
+      });
+      if (aps.list.length > 40) L.push('… 그 밖에 ' + (aps.list.length - 40) + '건 더 있어요');
+      L.push('자동이체 합계 ' + won(aps.total) + ' (따로 집계 · 이번 달 총 지출에 더하지 않음)');
+      L.push('');
+    }
     L.push('■ 사용 내역 (' + items.length + '건 · 최신순)');
     if (!items.length) L.push('· 아직 없어요');
     items.slice(0, 60).forEach(function (it, i) {
@@ -3160,6 +4070,7 @@ html.big .shopstrip .ss-txt small{display:none}
     }).join(' / ') : '없음'));
     S2.push('경조사: 낸 돈 ' + won(gs.out) + ' / 받은 돈 ' + won(gs.inc));
     if (CAR.items.length) S2.push('차계부: ' + CAR.items.length + '건 · 올해 ' + won(carTotals().year) + ' · 이번 달 ' + won(carTotals().month));
+    if (AP.items.length) { var aps2 = apSums(cur.y, cur.mo - 1); S2.push('자동이체: ' + AP.items.length + '건 · ' + cur.mo + '월 예정 ' + won(aps2.total) + ' · 완료 ' + won(aps2.paid)); }
     S2.push('');
     S2.push('전체 내역은 복사해 두었어요 — 메일 본문에 붙여넣으면 모두 들어갑니다.');
 
@@ -3391,6 +4302,29 @@ html.big .shopstrip .ss-txt small{display:none}
       });
       H.push('</tbody><tfoot><tr><td colspan="4">차계부 합계 (' + carRows.length + '건 · 별도 집계)</td><td class="r">' +
         won(carSumP) + '</td></tr></tfoot></table>');
+    }
+
+    /* 🔁 자동이체 — 따로 저장된 자동이체 기록(있을 때만 · 이번 달 총 지출에 더하지 않음) */
+    if (AP.items.length) {
+      var apr = apSums(cur.y, cur.mo - 1);
+      H.push('<h2 class="psec">🔁 자동이체<span class="pcnt">' + apr.count + '건 · 별도 집계(총 지출에 더하지 않음) · ' + cur.mo + '월</span></h2>');
+      H.push('<table class="pt ptap"><colgroup><col style="width:17mm" /><col /><col style="width:30mm" /><col style="width:22mm" /><col style="width:24mm" /></colgroup>' +
+        '<thead><tr><th>출금일</th><th>항목</th><th>통장</th><th>분류</th><th class="r">금액</th></tr></thead><tbody>');
+      if (!apr.list.length) {
+        H.push(printEmptyRow(5, '이 달에는 적어 둔 자동이체가 없어요.'));
+      } else {
+        apr.list.forEach(function (x) {
+          var c = apCat(x.it.cat);
+          H.push('<tr><td class="pdate">매달 ' + x.day + '일</td>' +
+            '<td class="pmerch">' + esc(x.it.name) + (x.paid ? ' <span class="pbadge">완료</span>' : '') + '</td>' +
+            '<td class="pcat">' + esc(x.it.account || '통장 미지정') + '</td>' +
+            '<td class="pcat">' + c.e + ' ' + esc(c.n) + '</td>' +
+            '<td class="r">' + won(x.it.amount) + '</td></tr>');
+        });
+      }
+      H.push('</tbody>' + (apr.count
+        ? '<tfoot><tr><td colspan="4">총 예정 ' + won(apr.total) + ' · 완료 ' + won(apr.paid) + ' · 남은 ' + won(apr.left) + ' (별도 집계)</td><td class="r">' + won(apr.total) + '</td></tr></tfoot>'
+        : '') + '</table>');
     }
 
     H.push('<p class="pfoot">와글링 가계부 · ' + cur.y + '년 ' + cur.mo + '월 · 무료 · 광고 없음 · 내역은 이 기기에만 저장돼요.<br />' +
@@ -3891,6 +4825,89 @@ html.big .shopstrip .ss-txt small{display:none}
       if (typeof fn === 'function') fn();
     });
 
+    /* 🔁 자동이체 */
+    $('#apPrev').addEventListener('click', function () { apShiftMonth(-1); });
+    $('#apNext').addEventListener('click', function () { apShiftMonth(1); });
+    $('#apTabList').addEventListener('click', function () {
+      if (apView === 'list') return;
+      apView = 'list'; saveApSet(); apRenderView();
+    });
+    $('#apTabCal').addEventListener('click', function () {
+      if (apView === 'cal') return;
+      apView = 'cal'; saveApSet();
+      var n = nowMonth();
+      if (!(apCur.y === n.y && apCur.m === n.mo - 1)) apSelDay = 1;
+      apRenderView();
+    });
+    $('#apAdd').addEventListener('click', function () { apOpenEdit(null); });
+    $('#apMore').addEventListener('click', function () { openPanel('apMoreSheet'); });
+    $('#apMoreClose').addEventListener('click', function () { closePanel('apMoreSheet'); });
+    $('#apSampleClear').addEventListener('click', apClearSamples);
+    $('#apSave').addEventListener('click', apSaveEdit);
+    $('#apClose').addEventListener('click', function () { closePanel('apSheet'); });
+    $('#apDelete').addEventListener('click', apDeleteEditing);
+    $('#apAmt').addEventListener('input', function () {
+      var v = digits(this.value).slice(0, 10); this.value = v ? comma(parseInt(v, 10)) : '';
+    });
+    $('#apName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#apAmt').focus(); } });
+    $('#apQuickAmt').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ap-add]');
+      if (!b) return;
+      var add = Number(b.getAttribute('data-ap-add'));
+      var cur = parseInt(digits($('#apAmt').value), 10) || 0;
+      var v = Math.min(1000000000, cur + add);
+      $('#apAmt').value = comma(v);
+      $('#apErr').hidden = true;
+    });
+    $('#apPaidToggle').addEventListener('change', function () {
+      var it = editingAp ? apFind(editingAp) : null;
+      if (!it) return;
+      var key = apKey(apCur.y, apCur.m), on = $('#apPaidToggle').checked;
+      it.paid = it.paid || {};
+      if (on) it.paid[key] = new Date().toISOString(); else delete it.paid[key];
+      saveAp(); apRenderAll();
+      toast(on ? '이번 달 완료로 표시했어요.' : '완료를 풀었어요.', null, null, 2600);
+    });
+    $('#apCatChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-apcat]');
+      if (!b) return;
+      apDraft.cat = b.getAttribute('data-apcat'); apPaintChips();
+    });
+    $('#apRemindChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-aprem]');
+      if (!b) return;
+      apDraft.remind = Number(b.getAttribute('data-aprem')); apPaintChips();
+    });
+    $('#apAcctChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-apacct]');
+      if (!b) return;
+      $('#apAcct').value = b.getAttribute('data-apacct');
+    });
+    $('#tab-autopay').addEventListener('click', function (e) {
+      var el;
+      if ((el = e.target.closest('[data-appaid]'))) {
+        apTogglePaid(el.getAttribute('data-appaid'), el.getAttribute('data-apy'), el.getAttribute('data-apm'));
+        return;
+      }
+      if ((el = e.target.closest('[data-apedit]'))) { apOpenEdit(el.getAttribute('data-apedit')); return; }
+      if ((el = e.target.closest('[data-apday]'))) { apSelDay = Number(el.getAttribute('data-apday')); apRenderCal(); return; }
+      if ((el = e.target.closest('[data-apact]'))) {
+        var a = el.getAttribute('data-apact');
+        if (a === 'add') apOpenEdit(null);
+        else if (a === 'seed') apSeedSamples();
+        return;
+      }
+    });
+    $('#apIcsBtn').addEventListener('click', apIcsForMonth);
+    $('#apExportBtn').addEventListener('click', apExportJSON);
+    $('#apImportFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      apImportJSON(f);
+      e.target.value = '';
+    });
+    $('#apSeedBtn').addEventListener('click', apSeedSamples);
+    $('#apWipeBtn').addEventListener('click', apWipeAll);
+
     $('#installBtn').addEventListener('click', installTap);
     $('#shareBtn').addEventListener('click', shareApp);
     $('#instClose').addEventListener('click', function () { closePanel('instModal'); });
@@ -3909,7 +4926,7 @@ html.big .shopstrip .ss-txt small{display:none}
     try{
       var openSheetNow = $$('.sheetwrap').some(function(w){ return !w.hidden; });
       if (openSheetNow) return;
-      load(); renderAll();
+      load(); loadAp(); renderAll();
     } catch (e) {}
   }
   window.addEventListener('pageshow', function(e){ if (e.persisted) refreshFromShopping(); });
@@ -3919,7 +4936,10 @@ html.big .shopstrip .ss-txt small{display:none}
     load();
     loadGifts();
     loadCar();
+    loadAp();
     cur = nowMonth();
+    apCur = { y: cur.y, m: cur.mo - 1 };
+    apSelDay = new Date().getDate();
     paintCats();
     paintCards();
     fillSelects();
@@ -3930,6 +4950,12 @@ html.big .shopstrip .ss-txt small{display:none}
     loadWxCache();
     bind();
     renderAll();
+    /* ?tab=autopay 로 들어오면 바로 🔁 자동이체 탭을 열어요 */
+    var qtab = '';
+    try { qtab = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+    if (['qin', 'dash', 'fix', 'gift', 'car', 'autopay'].indexOf(qtab) >= 0) curTab = qtab;
+    paintTab();
+    if (curTab === 'autopay') apRenderAll();
     loadWeather();
     syncInstallPill();
     if (document.documentElement.classList.contains('big')) {
@@ -3952,7 +4978,8 @@ html.big .shopstrip .ss-txt small{display:none}
     buildMail: buildMail, giftSums: giftSums, mailHref: mailHref, payKind: payKind, paySums: paySums,
     renderPrint: renderPrint, renderPrintCar: renderPrintCar, printLedger: printLedger, printCarLedger: printCarLedger,
     carAlerts: carAlerts, carLastOdo: carLastOdo, carDday: carDday, CAR_CATS: CAR_CATS,
-    state: function () { return { items: S.items, fixed: S.fixed, gifts: S.gifts, budget: S.budget, mail: S.mail, cur: cur, tab: curTab, filter: listFilter, car: CAR }; },
+    state: function () { return { items: S.items, fixed: S.fixed, gifts: S.gifts, budget: S.budget, mail: S.mail, cur: cur, tab: curTab, filter: listFilter, car: CAR, ap: AP, apCur: apCur, apView: apView }; },
+    apSums: apSums, apBuildICS: apBuildICS, apRenderAll: apRenderAll,
     goTab: goTab,
     setFilter: function (f) { listFilter = f; renderList(monthItems()); }
   };

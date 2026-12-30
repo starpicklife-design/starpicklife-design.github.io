@@ -1,9 +1,10 @@
 /* 📅 와글링 자동이체 (Wagling Auto-pay) · 가벼운 Service Worker
+   - v2(2026-12-30): 🔁 ‘와글링 가계부’ 안으로 통합 · 맨 위 통합 안내 띠(+ /card/?tab=autopay 로 가는 큰 버튼) — 새 화면이 바로 반영되게 캐시 이름을 올림
    - 홈 화면 설치 요건 충족 + 인터넷이 끊겨도 앱 껍데기만 열리도록 캐시
    - 외부 사이트 요청은 절대 가로채지 않음 · 개인정보 0%
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨 */
 
-const CACHE = 'autopay-v1';
+const CACHE = 'autopay-v2-merged1';
 const SHELL = [
   './',
   './index.html',
