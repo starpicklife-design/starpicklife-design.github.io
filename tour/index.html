@@ -3746,6 +3746,15 @@ function planRegionBadge(p){
   if(!r || r.id === 'all') return '<span class="plb rg">📍 ' + esc(p.region) + '</span>';
   return '<span class="plb rg">' + r.ic + ' ' + esc(r[lang]) + '</span>' + (p.area ? '<span class="plb area">' + esc(p.area) + '</span>' : '');
 }
+function plSourceExcerpt(src){
+  var ls = String(src || '').split('\n'), out = [], i, s;
+  for(i = 0; i < ls.length && out.length < 3; i++){
+    s = (ls[i] || '').trim();
+    if(!s || plIsNoiseLine(s)) continue;
+    out.push(s);
+  }
+  return out.join(' ').replace(/\s+/g, ' ').slice(0, 100).trim();
+}
 function planCardHTML(p){
   var html = '<div class="plcard' + (p.visited ? ' done' : '') + '" data-pid="' + esc(p.id) + '">';
   html += '<div class="pltop"><span class="plth">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : '<span class="plno" aria-hidden="true">📌</span>') + '</span>';
@@ -3759,7 +3768,7 @@ function planCardHTML(p){
   if(p.handle) html += '<div class="plline"><span class="ic">📷</span><a class="plig" href="https://instagram.com/' + encodeURIComponent(p.handle) + '" target="_blank" rel="noopener">@' + esc(p.handle) + '</a></div>';
   if(p.memo) html += '<p class="plline memo">📝 ' + esc(p.memo) + '</p>';
   if(p.awards) html += '<div class="plawards">' + p.awards.split('\n').map(function(a){ return '🏆 ' + esc(a); }).join('\n') + '</div>';
-  if(p.sourceText && p.sourceText.replace(/\s/g, '')) html += '<p class="plsrc">📋 ' + esc(t('plSource')) + ': ' + esc(p.sourceText.replace(/\s+/g, ' ').slice(0, 120)) + '</p>';
+  if(p.sourceText && p.sourceText.replace(/\s/g, '')){ var ex = plSourceExcerpt(p.sourceText) || p.sourceText.replace(/\s+/g, ' ').slice(0, 100); if(ex) html += '<p class="plsrc">📋 ' + esc(t('plSource')) + ': ' + esc(ex) + '</p>'; }
   html += '<span class="pldate">' + esc(tf('plAdded', {d: recDate(p.createdAt)})) + '</span>';
   html += '<div class="placts">';
   if(p.visited && p.convertedSpotId && spotById(p.convertedSpotId)){
