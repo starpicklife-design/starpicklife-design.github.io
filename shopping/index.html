@@ -4,16 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
 <meta name="theme-color" content="#21334F" />
-<!-- build: 2026-12-30 와글링 쇼핑 (Wagling Shopping) v1
-     · 📝 살 것 메모장: 품목명 · 수량(−/+) · 메모 · 구분(🧊 냉장고/식재료 vs 📦 잡동사니/생필품) 자동 추천 토글
-       거르기(전체 · 🧊 장바구니용 · 📦 잡동사니용 · ✅ 완료) · 고치기 · 삭제 5초 되돌리기
-       ✅ 샀어요 → 🧊 냉장고 5칸(냉장고·냉동실·야채·과일·김치냉장고·실온보관바구니) 또는 📦 잡동사니 보관 장소(새 장소 즉석 추가 + 세부 자리)
+<!-- build: 2026-12-30 와글링 쇼핑 (Wagling Shopping) v2
+     · 하단 5탭: 📝 메모 · 🕯️ 제사 · 🎂 생일 · 👕 의복 · 📷 영수증 (📦 정리함은 메모·영수증 화면 안 바로가기)
+     · 📝 살 것 메모장: 품목명 입력 + ＋ 담기(Enter 연속 입력 · 포커스 유지) · 수량·메모는 작은 선택 줄 · 구분은 기본 미정리(미리 고르기는 접힌 details)
+       거르기(전체 · 📝 미정리 · ✅ 완료) · 고치기 · 삭제 5초 되돌리기
+       ✅ 샀어요 → 항목 바로 아래 1탭 버튼(🧊 냉장고 5칸 · 📦 잡동사니 놓을 곳 + 새 자리)으로 즉시 정리, 또는 💳 금액·세부자리도 적기 상세 시트(냉장고 5칸·보관 장소·새 장소·수량·메모·금액/카드)
+     · 🕯️ 제사장 · 🎂 생일장: 이름·날짜(음력/양력)·지난해 메모, 한국 음력 표 기준 다음 날짜 D-day · 종류별 1탭 빠른 담기(제사 6묶음 59개 + 기본 세트, 생일 12개) · 항목 1탭 정리·🛒 메모장 보내기(출처 배지·완료 동기화·중복 방지) · 삭제 5초 되돌리기
+     · 👕 의복: 가족 구성원(나·배우자·아이·부모님·기타)과 계절 필터 · 종류별 1탭 담기 5묶음 · ✅ 샀어요→잡동사니 장소 1탭 저장 + 👕 와글링 옷장(../closet/) 바로가기 + 🛒 메모장 보내기
+     · waglingShopping.v1 안에 rites · birthdays · clothes를 안전하게 추가(기존 items·lastCard·activity 그대로 보존)
        선택으로 금액·카드까지 적으면 가계부(waglingCard.v1)에도 저장 · 완료 품목 "→ …에 정리됨" 배지 + ↩️ 다시 살 것으로
      · 📷 영수증·카드 인식: 📷 사진 찍기 · 🖼️ 앨범에서(Tesseract.js@5.1.1 kor+eng 온디바이스 OCR, 서버 전송 0) · 📋 카드 문자 붙여넣기
        검수·편집 화면에서만 저장(자동 확정 저장 없음) → ✨ 한 번에 정리하기 → 가계부 + 장바구니 + 잡동사니 + 메모장 매칭 완료 + 결과 요약·바로가기
      · 📦 정리함 현황: 오늘/최근 정리 내역 · 장바구니·잡동사니·가계부 저장 건수와 이번 달 지출(읽기 전용) · 3개 앱 바로가기
      · 저장(같은 출처 localStorage 실시간 공유): waglingShopping.v1(새 메모장) · wagle_fridge_v2 · wagleStorage.v2 · waglingCard.v1 — 기존 데이터는 절대 초기화·덮어쓰기 없이 필요한 부분만 고쳐요
-     · 안드로이드 뒤로가기(창·탭 한 단계씩) · 🔠 큰 글씨 · 📲 설치 · 📤 공유 · 상단 날짜·요일·날씨(Open-Meteo)
+     · 안드로이드 뒤로가기(창·탭 한 단계씩) · 🔠 큰 글씨 · 📲 설치 · 📤 공유 · 상단 날짜·요일·음력·실시간 시간·날씨(Open-Meteo)
      · 내 기록은 이 기기(localStorage)에만 · 무료 · 광고 없음 · 개인정보 0 -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -76,12 +80,17 @@ html.big .logo{display:none}
 main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 
 /* 오늘 날짜 · 요일 · 날씨 */
-.datebar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date go" "wx wx";
+.datebar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date go" "meta meta" "wx wx";
   align-items:center;gap:.2rem .5rem;width:100%;
   margin-bottom:.5rem;padding:.46rem .62rem;border-radius:.9rem;text-align:left;
   background:#FFFDF7;border:2px solid var(--brandline);box-shadow:var(--shadow);color:var(--brand)}
 .datebar:active{transform:translateY(1px)}
 .db-date{grid-area:date;font-size:.86rem;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.db-meta{grid-area:meta;display:flex;align-items:center;flex-wrap:wrap;gap:.16rem .32rem;min-width:0}
+.db-time{display:inline-flex;align-items:center;font-size:.82rem;font-weight:900;letter-spacing:-.02em;line-height:1.3;
+  color:#FFFFFF;background:var(--brand2);border-radius:999px;padding:.08rem .5rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.db-lunar{display:inline-flex;align-items:center;font-size:.8rem;font-weight:900;letter-spacing:-.02em;line-height:1.3;
+  color:var(--orange2);background:var(--orangebg);border:1px solid var(--orangeline);border-radius:999px;padding:.06rem .5rem;white-space:nowrap}
 .db-wxrow{grid-area:wx;display:flex;align-items:center;flex-wrap:wrap;gap:.14rem .42rem;min-width:0}
 .db-wx{display:inline-flex;align-items:center;gap:.2rem;font-size:.8rem;font-weight:900;letter-spacing:-.02em;
   color:var(--orange2);white-space:nowrap}
@@ -120,10 +129,22 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .addbtn{min-height:2.7rem;padding:0 .8rem;border-radius:.7rem;background:var(--orange);color:#FFFFFF;
   font-weight:900;font-size:.86rem;border:2px solid #6E2A00;box-shadow:0 2px 0 #5A2200;white-space:nowrap}
 .addbtn:active{transform:translateY(1px)}
+.addrow #memoName{min-height:3.1rem;font-size:.96rem;font-weight:800}
+.addrow .addbtn{min-height:3.1rem;font-size:.96rem;min-width:5.4rem}
+.optrow{display:flex;align-items:center;gap:.32rem;margin-top:.34rem}
+.optrow .qtybox{flex:none}
+.optrow .inp{flex:1 1 auto;min-width:0;min-height:2.55rem;font-size:.8rem}
+.kinddet{margin-top:.45rem;border:1.5px solid var(--line);border-radius:.8rem;background:#FFFDF7;padding:.05rem .5rem .3rem}
+.kinddet summary{min-height:2.6rem;display:flex;align-items:center;gap:.3rem;font-size:.74rem;font-weight:900;color:var(--ink2);cursor:pointer;list-style:none;line-height:1.3}
+.kinddet summary::-webkit-details-marker{display:none}
+.kinddet summary small{font-size:.66rem;font-weight:800;color:var(--ink2)}
+.kinddet summary::after{content:'▾';margin-left:auto;flex:none}
+.kinddet[open] summary::after{content:'▴'}
+.kinddet .kindrow{margin-top:.1rem}
+.kinddet .autorow{margin-top:.22rem}
 .hintline{margin:.36rem 0 0;font-size:.66rem;font-weight:800;color:var(--ink2);line-height:1.4}
 
-.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;margin:.55rem 0 .45rem}
-@media (min-width:560px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:.55rem 0 .45rem}
 .filters button{display:inline-flex;align-items:center;justify-content:center;gap:.22rem;min-height:2.55rem;padding:.2rem .45rem;
   border-radius:999px;background:#FFFDF7;border:2px solid var(--line);color:var(--ink2);
   font-size:.78rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;min-width:0}
@@ -139,6 +160,7 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .mi-ki{width:2.15rem;height:2.15rem;border-radius:.6rem;display:grid;place-items:center;font-size:1.15rem;flex:none;line-height:1}
 .mitem.is-fridge .mi-ki{background:var(--fridgebg);border:1.5px solid var(--fridgeline)}
 .mitem.is-storage .mi-ki{background:var(--storebg);border:1.5px solid var(--storeline)}
+.mitem.is-none .mi-ki{background:#F5EFE3;border:1.5px solid var(--line)}
 .mi-body{flex:1 1 auto;min-width:0}
 .mi-name{display:block;font-size:.95rem;font-weight:900;letter-spacing:-.02em;line-height:1.28;
   overflow-wrap:anywhere}
@@ -157,6 +179,26 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
   box-shadow:0 2px 0 #5A2200}
 .mbtn.restore{flex:1 1 55%;background:#FFFDF7;border-color:var(--brandline);color:var(--brand);font-size:.8rem}
 .mbtn.del{flex:none;min-width:2.75rem;border-color:var(--redline);background:#FFFDF7;color:var(--red);font-size:.95rem;padding:0 .4rem}
+
+/* ── ✅ 샀어요 1탭 빠른 선택 패널 ── */
+.qpick{margin-top:.45rem;padding:.5rem .5rem .55rem;border-radius:.85rem;background:#FFF9EF;border:2px solid var(--orangeline)}
+.qpick-h{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:0 0 .1rem}
+.qpick-h b{font-size:.8rem;font-weight:900;color:var(--orange2);letter-spacing:-.02em;line-height:1.3;min-width:0}
+.qpick-x{flex:none;min-width:2.5rem;min-height:2.5rem;border-radius:.65rem;border:1.5px solid var(--line);background:#FFFDF7;color:var(--ink2);font-weight:900;font-size:.82rem}
+.qpick-g{margin-top:.36rem}
+.qpick-t{display:block;margin:0 0 .2rem;font-size:.72rem;font-weight:900;color:var(--ink2);letter-spacing:-.02em;line-height:1.3}
+.qpick-btns{display:flex;flex-wrap:wrap;gap:.3rem}
+.qk{flex:1 1 auto;min-height:2.5rem;min-width:0;padding:.2rem .5rem;border-radius:.7rem;border:2px solid var(--fridgeline);background:#FFFFFF;
+  font-size:.8rem;font-weight:900;color:var(--fridge);display:inline-flex;align-items:center;justify-content:center;gap:.22rem;
+  white-space:nowrap;line-height:1.2;letter-spacing:-.02em}
+.qk .qe{font-size:1.02rem;line-height:1;flex:none}
+.qk .reco{flex:none;padding:.02rem .32rem}
+.qk.st{border-color:var(--storeline);color:var(--store)}
+.qk.reco{background:var(--orangebg);border-color:var(--orangeline);color:var(--orange2)}
+.qk.newp{border-style:dashed;border-color:var(--brandline);color:var(--brand);background:#FFFDF7}
+.qk:active{transform:translateY(1px)}
+.qpick-more{margin-top:.42rem;width:100%;min-height:2.5rem;padding:.2rem .4rem;border-radius:.7rem;border:1.5px dashed var(--brandline);background:#FFFDF7;
+  color:var(--brand);font-size:.76rem;font-weight:900;letter-spacing:-.02em;line-height:1.25}
 
 .empty{margin:.1rem 0 .3rem;padding:.85rem .7rem;border-radius:.9rem;background:#FFFDF7;border:2px dashed #C6B594;text-align:center}
 .empty .ee{display:block;font-size:1.7rem;line-height:1.2}
@@ -348,16 +390,76 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .errmsg{margin-top:.4rem;padding:.4rem .55rem;border-radius:.7rem;background:var(--redbg);border:1.5px solid var(--redline);
   color:var(--red);font-size:.78rem;font-weight:900;line-height:1.4}
 
+/* ── 🕯️ 제사장 · 🎂 생일장 · 👕 의복 ── */
+.rbhead{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem;margin:.1rem 0 .5rem}
+.rbhead h2{margin:0;font-size:1.05rem;font-weight:900;letter-spacing:-.03em;color:var(--brand)}
+.rbhead p{margin:.14rem 0 0;font-size:.7rem;font-weight:800;color:var(--ink2);line-height:1.45}
+.rbadd{flex:none;min-height:2.75rem;padding:0 .7rem;border-radius:.8rem;border:2px solid var(--brand);background:var(--brand);color:#fff;font-size:.8rem;font-weight:900;white-space:nowrap}
+.rbadd:active{transform:translateY(1px)}
+.rbcard{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.55rem .58rem .6rem;box-shadow:var(--shadow);margin-bottom:.55rem}
+.rb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem}
+.rb-ttl{min-width:0;flex:1 1 auto}
+.rb-name{display:block;font-size:1rem;font-weight:900;color:var(--brand);letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.rb-date{display:block;margin-top:.12rem;font-size:.72rem;font-weight:800;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}
+.rb-dday{flex:none;min-width:3.5rem;text-align:center;padding:.22rem .45rem;border-radius:.7rem;background:var(--orangebg);border:1.5px solid var(--orangeline);color:var(--orange2);font-size:.86rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-dday.today{background:var(--orange);border-color:#6E2A00;color:#fff}
+.rb-note{margin:.36rem 0 0;padding:.34rem .5rem;border-radius:.6rem;background:#FFF7E8;border:1px solid #E7C79C;font-size:.7rem;font-weight:800;color:#4A3A22;line-height:1.45;overflow-wrap:anywhere}
+.rb-sect{margin:.55rem 0 .24rem;font-size:.76rem;font-weight:900;color:var(--brand);letter-spacing:-.02em}
+.rbcard .rb-sect{margin:.5rem 0 .2rem;font-size:.74rem;color:var(--ink2)}
+.rbcatrow{display:flex;flex-wrap:wrap;gap:.26rem;padding:.06rem 0 .18rem}
+.rbcat{flex:none;min-height:2.5rem;padding:.15rem .5rem;border-radius:999px;border:2px solid var(--line);background:#FFFDF7;color:var(--ink2);font-size:.76rem;font-weight:900;white-space:nowrap;letter-spacing:-.02em}
+.rbcat.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.rbcat:active{transform:translateY(1px)}
+.rb-chips{display:flex;flex-wrap:wrap;gap:.26rem}
+.rb-chip{min-height:2.5rem;padding:.15rem .5rem;border-radius:999px;border:1.5px solid var(--line);background:#FFFDF7;color:var(--ink);font-size:.76rem;font-weight:900;white-space:nowrap;letter-spacing:-.02em}
+.rb-chip.on{border-color:var(--fridgeline);background:var(--fridgebg);color:#0E4630}
+.rb-chip:active{transform:translateY(1px)}
+.rbsetbtn{width:100%;min-height:2.5rem;margin-top:.28rem;padding:.2rem .5rem;border-radius:.7rem;border:1.5px dashed var(--orangeline);background:var(--orangebg);color:var(--orange2);font-size:.76rem;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.rbsetbtn:active{transform:translateY(1px)}
+.rb-addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem;margin-top:.45rem}
+.rb-addrow .inp{min-height:2.75rem;font-size:.86rem}
+.rb-addbtn{min-height:2.75rem;padding:0 .65rem;border-radius:.7rem;border:2px solid #6E2A00;background:var(--orange);color:#fff;font-size:.8rem;font-weight:900;white-space:nowrap}
+.rbitems{list-style:none;margin:.42rem 0 0;padding:0;display:flex;flex-direction:column;gap:.32rem}
+.rbitem{display:flex;flex-wrap:wrap;align-items:center;gap:.28rem;padding:.34rem .4rem;border-radius:.7rem;background:#FFFDF7;border:1.5px solid var(--line)}
+.rbitem.done{background:#F3F8F3;border-color:#B9D3C2}
+.rbi-name{flex:1 1 7rem;min-width:0;font-size:.82rem;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+.rbi-name small{display:block;font-size:.66rem;font-weight:800;color:var(--ink2);line-height:1.35}
+.rbitem.done .rbi-name b{color:#1E3A2B;text-decoration:line-through;text-decoration-thickness:1px}
+.rbi-dest{flex:1 1 100%;font-size:.68rem;font-weight:800;color:#0E4630;line-height:1.35;overflow-wrap:anywhere}
+.rbi-btns{display:flex;gap:.24rem;flex:none;flex-wrap:wrap}
+.rbi-btn{min-height:2.5rem;padding:.15rem .5rem;border-radius:.6rem;border:1.5px solid var(--line);background:#fff;color:var(--ink2);font-size:.74rem;font-weight:900;white-space:nowrap;letter-spacing:-.02em}
+.rbi-btn.buy{border-color:#6E2A00;background:var(--orange);color:#fff}
+.rbi-btn.memo{border-color:var(--brandline);color:var(--brand)}
+.rbi-btn.del{border-color:var(--redline);color:var(--red)}
+.rbi-btn:active{transform:translateY(1px)}
+.rbq{flex:1 1 100%;margin:.1rem 0 .06rem;padding:.42rem .45rem .45rem;border-radius:.75rem;background:#FFF9EF;border:2px solid var(--orangeline)}
+.rbq-t{display:block;margin:0 0 .22rem;font-size:.7rem;font-weight:900;color:var(--orange2);line-height:1.35}
+.rbq-btns{display:flex;flex-wrap:wrap;gap:.24rem}
+.rbq-btns .qk{flex:1 1 auto;font-size:.74rem;padding:.2rem .42rem}
+.rbq-close{margin-top:.3rem;width:100%;min-height:2.5rem;border-radius:.65rem;border:1.5px dashed var(--line);background:#FFFDF7;color:var(--ink2);font-size:.74rem;font-weight:900}
+.rb-sendall{margin-top:.45rem;width:100%;min-height:2.75rem;padding:.2rem .5rem;border-radius:.75rem;border:2px solid var(--brand);background:var(--brand);color:#fff;font-size:.82rem;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.rb-sendall:active{transform:translateY(1px)}
+.rb-acts{display:flex;gap:.3rem;margin-top:.36rem;flex-wrap:wrap}
+.rb-acts .rbi-btn{flex:1 1 auto;min-height:2.75rem}
+.rbempty{background:#FFFDF7;border:2px dashed #C6B594;border-radius:.95rem;padding:.8rem .7rem;text-align:center}
+.rbempty .rbe{display:block;font-size:1.7rem;line-height:1.2}
+.rbempty b{display:block;margin-top:.15rem;font-size:.9rem;font-weight:900;color:var(--brand)}
+.rbempty p{margin:.2rem 0 .55rem;font-size:.72rem;font-weight:800;color:var(--ink2);line-height:1.5}
+.rbmd{display:grid;grid-template-columns:1fr 1fr;gap:.36rem;margin-top:.36rem}
+.rbmd label{display:flex;flex-direction:column;gap:.18rem;font-size:.72rem;font-weight:900;color:var(--ink2);min-width:0}
+.rbmd select{min-height:2.8rem;padding:.3rem .45rem;border:2px solid var(--line);border-radius:.7rem;background:#fff;font-family:inherit;font-size:.86rem;font-weight:800;color:var(--ink);width:100%}
+.clfilters{margin-top:.36rem;display:flex;flex-direction:column;gap:.08rem}
+
 /* ── 아래 탭바 ───────────────────────────── */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;
-  padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom));background:#FFFDF7;border-top:2px solid var(--line);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.18rem;
+  padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));background:#FFFDF7;border-top:2px solid var(--line);
   box-shadow:0 -3px 12px rgba(40,25,10,.14)}
-.tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:3.5rem;
+.tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:3.5rem;min-width:0;
   border-radius:.8rem;border:2px solid transparent;background:#FFFDF7;color:var(--ink2);
-  font-size:.73rem;font-weight:900;letter-spacing:-.03em;line-height:1.2;padding:.15rem .1rem}
+  font-size:.78rem;font-weight:900;letter-spacing:-.03em;line-height:1.2;padding:.15rem .05rem;white-space:nowrap}
 .tbtn .te{font-size:1.2rem;line-height:1.1}
 .tbtn[aria-selected="true"]{background:var(--brand);color:#FFFFFF;border-color:var(--brand)}
-html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
+html.big .tbtn{font-size:.7rem;letter-spacing:-.04em}
 
 /* ── 알림(토스트) ─────────────────────────── */
 .toast{position:fixed;left:50%;bottom:calc(5.1rem + env(safe-area-inset-bottom));z-index:130;
@@ -398,9 +500,13 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
 </header>
 
 <main>
-  <button type="button" class="datebar" id="todayCard" aria-label="오늘 날짜와 날씨 — 누르면 현위치 날씨로 새로고침">
+  <button type="button" class="datebar" id="todayCard" aria-label="오늘 날짜·음력·시간과 날씨 — 누르면 현위치 날씨로 새로고침">
     <span class="db-date" id="todayDate">12월 30일 (수)</span>
     <span class="db-go" aria-hidden="true">📍 내 위치</span>
+    <span class="db-meta">
+      <span class="db-time" id="todayTime">오후 2:14</span>
+      <span class="db-lunar" id="todayLunar">음력 11월 22일</span>
+    </span>
     <span class="db-wxrow">
       <span class="db-wx loading" id="todayWx">날씨 확인 중</span>
       <span class="db-place" id="wxPlace">김해</span>
@@ -412,38 +518,40 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
     <div class="qin">
       <div class="qhead">
         <h2>📝 살 것 메모장</h2>
-        <small>사고 나면 ✅ 샀어요</small>
-      </div>
-      <div class="kindrow" role="group" aria-label="살 것 구분">
-        <button type="button" class="kindbtn kf" id="kindFridge" data-kind="fridge" aria-pressed="true">
-          <span class="ke" aria-hidden="true">🧊</span><span>냉장고/식재료</span>
-        </button>
-        <button type="button" class="kindbtn ks" id="kindStorage" data-kind="storage" aria-pressed="false">
-          <span class="ke" aria-hidden="true">📦</span><span>잡동사니/생필품</span>
-        </button>
-      </div>
-      <div class="autorow">
-        <label for="autoKind"><input type="checkbox" id="autoKind" checked /><span>이름 보고 구분 자동 추천 (우유→🧊, 건전지→📦)</span></label>
+        <small>쭉 적고 · 샀으면 ✅ 샀어요</small>
       </div>
       <div class="addrow">
-        <input class="inp" id="memoName" type="text" maxlength="40" placeholder="살 것 (예: 우유, 대파, 건전지)" autocomplete="off" enterkeyhint="done" aria-label="살 것 이름" />
-        <div class="qtybox" role="group" aria-label="수량">
+        <input class="inp" id="memoName" type="text" maxlength="40" placeholder="살 것 쭉쭉 (예: 우유, 대파, 건전지)" autocomplete="off" enterkeyhint="done" aria-label="살 것 이름" />
+        <button type="button" class="addbtn" id="addBtn">＋ 담기</button>
+      </div>
+      <div class="optrow">
+        <div class="qtybox sm" role="group" aria-label="수량">
           <button type="button" id="qtyMinus" aria-label="수량 줄이기">−</button>
           <span id="qtyVal" aria-live="polite">1</span>
           <button type="button" id="qtyPlus" aria-label="수량 늘리기">＋</button>
         </div>
-      </div>
-      <div class="addrow2">
         <input class="inp" id="memoNote" type="text" maxlength="40" placeholder="메모 (용량·옵션) — 안 써도 돼요" autocomplete="off" aria-label="메모(용량·옵션)" />
-        <button type="button" class="addbtn" id="addBtn">＋ 담기</button>
       </div>
-      <p class="hintline" id="memoHint">구분은 언제든 바꿀 수 있어요. 담은 뒤에도 ✏️ 고치기로 바꿔요.</p>
+      <p class="hintline" id="memoHint">품목만 적고 ＋ 담기 — 냉장고·잡동사니는 샀을 때 ✅ 샀어요 버튼으로 골라요.</p>
+      <details class="kinddet" id="kindDet">
+        <summary>🎯 구분 미리 정해 두기 <small>(안 해도 돼요)</small></summary>
+        <div class="kindrow" role="group" aria-label="살 것 구분 미리 고르기">
+          <button type="button" class="kindbtn kf" id="kindFridge" data-kind="fridge" aria-pressed="false">
+            <span class="ke" aria-hidden="true">🧊</span><span>냉장고/식재료</span>
+          </button>
+          <button type="button" class="kindbtn ks" id="kindStorage" data-kind="storage" aria-pressed="false">
+            <span class="ke" aria-hidden="true">📦</span><span>잡동사니/생필품</span>
+          </button>
+        </div>
+        <div class="autorow">
+          <label for="autoKind"><input type="checkbox" id="autoKind" /><span>이름 보고 구분 자동 추천 (우유→🧊, 건전지→📦)</span></label>
+        </div>
+      </details>
     </div>
 
     <div class="filters" id="filters" role="group" aria-label="메모 거르기">
       <button type="button" data-f="all" class="on" aria-pressed="true">전체 <b id="cntAll">0</b></button>
-      <button type="button" data-f="fridge" aria-pressed="false">🧊 장바구니용 <b id="cntFridge">0</b></button>
-      <button type="button" data-f="storage" aria-pressed="false">📦 잡동사니용 <b id="cntStorage">0</b></button>
+      <button type="button" data-f="open" aria-pressed="false">📝 미정리 <b id="cntOpen">0</b></button>
       <button type="button" data-f="done" aria-pressed="false">✅ 완료 <b id="cntDone">0</b></button>
     </div>
 
@@ -452,6 +560,67 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
       <span class="ee" aria-hidden="true">📝</span>
       <b class="et">메모장이 비어 있어요</b>
       <p class="es">위 칸에 살 것을 적고 ＋ 담기를 눌러 보세요.</p>
+    </div>
+    <div class="golinks" style="margin-top:.55rem">
+      <button type="button" class="gobtn brand" id="memoStatusLink">📦 정리함 현황 보기</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ 🕯️ 제사장 ═══════════ -->
+  <section id="tab-rites" aria-label="제사장" hidden>
+    <div class="rbhead">
+      <div>
+        <h2>🕯️ 제사장</h2>
+        <p>제사·차례에 살 것을 미리 적어 두고, 메모장으로 보내서 샀으면 바로 정리해요.</p>
+      </div>
+      <button type="button" class="rbadd" id="riteNew">＋ 새로 만들기</button>
+    </div>
+    <div id="riteList" class="rblist"></div>
+  </section>
+
+  <!-- ═══════════ 🎂 생일장 ═══════════ -->
+  <section id="tab-birthdays" aria-label="생일장" hidden>
+    <div class="rbhead">
+      <div>
+        <h2>🎂 생일장</h2>
+        <p>생일상에 필요한 것을 미리 적어 두고, D-day로 잊지 않게 알려 드려요.</p>
+      </div>
+      <button type="button" class="rbadd" id="birthdayNew">＋ 새로 만들기</button>
+    </div>
+    <div id="birthdayList" class="rblist"></div>
+  </section>
+
+  <!-- ═══════════ 👕 의복 ═══════════ -->
+  <section id="tab-clothes" aria-label="의복" hidden>
+    <div class="qin">
+      <div class="qhead">
+        <h2>👕 의복 살 것</h2>
+        <small>가족 옷·신발 챙겨 사기</small>
+      </div>
+      <div class="addrow">
+        <input class="inp" id="clName" type="text" maxlength="40" placeholder="살 옷·신발 (예: 반팔 티, 운동화)" autocomplete="off" enterkeyhint="done" aria-label="살 의복 이름" />
+        <button type="button" class="addbtn" id="clAddBtn">＋ 담기</button>
+      </div>
+      <div class="optrow">
+        <div class="qtybox sm" role="group" aria-label="수량">
+          <button type="button" id="clQtyMinus" aria-label="수량 줄이기">−</button>
+          <span id="clQtyVal" aria-live="polite">1</span>
+          <button type="button" id="clQtyPlus" aria-label="수량 늘리기">＋</button>
+        </div>
+        <input class="inp" id="clMemo" type="text" maxlength="40" placeholder="사이즈·색·메모 — 안 써도 돼요" autocomplete="off" aria-label="사이즈·메모" />
+      </div>
+      <div class="clfilters">
+        <div class="rbcatrow" id="clOwnerRow" role="group" aria-label="누구 옷인지 고르기"></div>
+        <div class="rbcatrow" id="clSeasonRow" role="group" aria-label="계절 고르기"></div>
+      </div>
+    </div>
+    <div class="rb-sect">⚡ 종류별 1탭 빠른 담기</div>
+    <div class="rbcatrow" id="clCatRow" role="group" aria-label="의복 종류 고르기"></div>
+    <div class="rb-chips" id="clChips"></div>
+    <button type="button" class="rb-sendall" id="clSendAll" style="margin:.4rem 0 .5rem">🛒 남은 것 메모장으로 보내기</button>
+    <div class="rblist" id="clList"></div>
+    <div class="golinks" style="margin-top:.5rem">
+      <a class="gobtn brand" href="../closet/">👕 와글링 옷장 열기</a>
     </div>
   </section>
 
@@ -476,6 +645,9 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
           <p id="ocrFailMsg"></p>
           <button type="button" class="btn primary" id="ocrManual">✍️ 직접 입력으로 정리하기</button>
         </div>
+      </div>
+      <div class="golinks" style="margin-top:.5rem">
+        <button type="button" class="gobtn brand" id="scanStatusLink">📦 정리함 현황 보기</button>
       </div>
 
       <div class="pastebox" id="pasteBox" hidden>
@@ -673,6 +845,34 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
   </div>
 </div>
 
+<!-- ═══════════ 🕯️ 제사장 · 🎂 생일장 날짜 적기 ═══════════ -->
+<div class="sheetwrap" id="rbSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rbSheetTitle" tabindex="-1">
+    <div class="shead">
+      <h2 id="rbSheetTitle">🕯️ 제사장 새로 만들기</h2>
+      <button type="button" class="x" id="rbClose" aria-label="닫기">✕</button>
+    </div>
+    <label class="lbl" for="rbName">이름</label>
+    <input class="inp" id="rbName" type="text" maxlength="24" placeholder="예: 설 차례, 어머님 생신" autocomplete="off" />
+    <label class="lbl">날짜</label>
+    <div class="kindrow" role="group" aria-label="음력 양력 고르기">
+      <button type="button" class="kindbtn kf" id="rbCalLunar" aria-pressed="true"><span class="ke" aria-hidden="true">🌙</span><span>음력</span></button>
+      <button type="button" class="kindbtn ks" id="rbCalSolar" aria-pressed="false"><span class="ke" aria-hidden="true">☀️</span><span>양력</span></button>
+    </div>
+    <div class="rbmd">
+      <label for="rbMonth">월<select id="rbMonth"></select></label>
+      <label for="rbDay">일<select id="rbDay"></select></label>
+    </div>
+    <label class="lbl" for="rbNote">지난해 메모 (안 써도 돼요)</label>
+    <input class="inp" id="rbNote" type="text" maxlength="80" placeholder="예: 작년에 6명분, 시장에서 샀어요" autocomplete="off" />
+    <p class="errmsg" id="rbErr" hidden></p>
+    <div class="mrow">
+      <button type="button" class="btn" id="rbCancel">취소</button>
+      <button type="button" class="btn primary" id="rbSave">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════════ 📲 설치 안내 ═══════════ -->
 <div class="sheetwrap" id="instModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle" tabindex="-1">
@@ -692,13 +892,19 @@ html.big .tbtn{font-size:.68rem;letter-spacing:-.05em}
 
 <nav class="tabbar" role="tablist" aria-label="화면 고르기">
   <button type="button" class="tbtn" id="nav-memo" role="tab" aria-selected="true" data-tab="memo">
-    <span class="te" aria-hidden="true">📝</span><span>살 것 메모장</span>
+    <span class="te" aria-hidden="true">📝</span><span>메모</span>
+  </button>
+  <button type="button" class="tbtn" id="nav-rites" role="tab" aria-selected="false" data-tab="rites">
+    <span class="te" aria-hidden="true">🕯️</span><span>제사</span>
+  </button>
+  <button type="button" class="tbtn" id="nav-birthdays" role="tab" aria-selected="false" data-tab="birthdays">
+    <span class="te" aria-hidden="true">🎂</span><span>생일</span>
+  </button>
+  <button type="button" class="tbtn" id="nav-clothes" role="tab" aria-selected="false" data-tab="clothes">
+    <span class="te" aria-hidden="true">👕</span><span>의복</span>
   </button>
   <button type="button" class="tbtn" id="nav-scan" role="tab" aria-selected="false" data-tab="scan">
-    <span class="te" aria-hidden="true">📷</span><span>영수증·카드</span>
-  </button>
-  <button type="button" class="tbtn" id="nav-status" role="tab" aria-selected="false" data-tab="status">
-    <span class="te" aria-hidden="true">📦</span><span>정리함</span>
+    <span class="te" aria-hidden="true">📷</span><span>영수증</span>
   </button>
 </nav>
 
@@ -967,7 +1173,7 @@ function normSItem(it){
   if (!it || !it.id) return null;
   var name = clampStr(it.name, 40); if (!name) return null;
   return {
-    id:String(it.id), name:name, kind:(it.kind === 'storage' ? 'storage' : 'fridge'),
+    id:String(it.id), name:name, kind:(it.kind === 'storage' ? 'storage' : it.kind === 'fridge' ? 'fridge' : ''),
     qty:clampQty(it.qty), memo:clampStr(it.memo, 40),
     bought:!!it.bought, boughtAt:String(it.boughtAt || ''),
     targetSpace:String(it.targetSpace || ''), targetPlace:String(it.targetPlace || ''), targetSpot:clampStr(it.targetSpot || '', 40),
@@ -975,22 +1181,28 @@ function normSItem(it){
     price:Math.max(0, Math.round(Number(it.price) || 0)),
     merchant:clampStr(it.merchant || '', 30), card:clampStr(it.card || '', 20), paidAt:String(it.paidAt || ''),
     source:(it.source === 'scan' ? 'scan' : 'memo'),
+    srcKind:(it.srcKind === 'rites' || it.srcKind === 'birthdays' || it.srcKind === 'clothes') ? it.srcKind : '',
+    srcRec:String(it.srcRec || ''), srcItem:String(it.srcItem || ''),
     created:Number(it.created) || Date.now(), updated:Number(it.updated) || Number(it.created) || Date.now()
   };
 }
 function loadS(){
   var d = readJSON(LS_MAIN);
-  if (!d || typeof d !== 'object') return { items:[], lastCard:'', activity:[], version:1 };
+  if (!d || typeof d !== 'object') return { items:[], lastCard:'', activity:[], rites:[], birthdays:[], clothes:[], version:1 };
   var acts = [];
   if (Array.isArray(d.activity)) {
     d.activity.forEach(function(a){ if (a && a.t && a.text) acts.push({ t:Number(a.t), kind:(a.kind === 'scan' ? 'scan' : 'memo'), text:String(a.text).slice(0, 120), sub:String(a.sub || '').slice(0, 80) }); });
     acts.sort(function(a, b){ return b.t - a.t; });
     acts = acts.slice(0, 40);
   }
-  return { items:(Array.isArray(d.items) ? d.items : []).map(normSItem).filter(Boolean), lastCard:String(d.lastCard || ''), activity:acts, version:1 };
+  return { items:(Array.isArray(d.items) ? d.items : []).map(normSItem).filter(Boolean), lastCard:String(d.lastCard || ''), activity:acts,
+    rites:(Array.isArray(d.rites) ? d.rites : []).map(normRb).filter(Boolean),
+    birthdays:(Array.isArray(d.birthdays) ? d.birthdays : []).map(normRb).filter(Boolean),
+    clothes:(Array.isArray(d.clothes) ? d.clothes : []).map(normCl).filter(Boolean),
+    version:1 };
 }
 function saveS(){
-  try{ localStorage.setItem(LS_MAIN, JSON.stringify({ items:S.items, lastCard:S.lastCard, activity:S.activity, version:1 })); }catch(e){}
+  try{ localStorage.setItem(LS_MAIN, JSON.stringify({ items:S.items, lastCard:S.lastCard, activity:S.activity, rites:S.rites || [], birthdays:S.birthdays || [], clothes:S.clothes || [], version:1 })); }catch(e){}
 }
 function addActivity(o){
   S.activity.unshift({ t:Date.now(), kind:(o.kind === 'scan' ? 'scan' : 'memo'), text:String(o.text || '').slice(0, 120), sub:String(o.sub || '').slice(0, 80) });
@@ -1000,7 +1212,7 @@ function addActivity(o){
 var S = loadS();
 var curTab = 'memo';
 var memoFilter = 'all';
-var addKind = 'fridge';
+var addKind = '';
 var kindTouched = false;
 var addQty = 1;
 
@@ -1022,8 +1234,84 @@ $('#toastAct').addEventListener('click', function(){
   if (typeof fn === 'function') fn();
 });
 
-/* ══════════ 오늘 날짜 · 요일 · 날씨 (Open-Meteo) ══════════ */
+/* ══════════ 오늘 날짜 · 요일 · 음력 · 실시간 시간 · 날씨 (Open-Meteo) ══════════ */
 var KO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+/* 한국 음력 — 한국 표준 음양력 표 기반(2017~2037, 와글링 풍수달력과 같은 검증 표).
+   [음력연도, 설날(음력 1/1) 양력 날짜, 윤달(없으면 0), 1월부터의 달 길이(0=29일·1=30일, 윤달은 제자리)] */
+var LUNAR_TABLE = [
+  [2017,"20170128",5,"0101001010111"], [2018,"20180216",0,"010100101011"], [2019,"20190205",0,"101010010101"], [2020,"20200125",4,"1011010010101"],
+  [2021,"20210212",0,"011010101010"], [2022,"20220201",0,"101011010101"], [2023,"20230122",2,"0101010110101"], [2024,"20240210",0,"010010110110"],
+  [2025,"20250129",6,"1010010101110"], [2026,"20260217",0,"101001010111"], [2027,"20270207",0,"010100100111"], [2028,"20280127",5,"0110100100110"],
+  [2029,"20290213",0,"110110010011"], [2030,"20300203",0,"010110101010"], [2031,"20310123",3,"1010101101010"], [2032,"20320211",0,"100101101101"],
+  [2033,"20330131",11,"0100101011101"], [2034,"20340219",0,"010010101110"], [2035,"20350208",0,"101001001101"], [2036,"20360128",6,"1101001001101"],
+  [2037,"20370215",0,"110100100101"]
+];
+var LUNAR_ROWS = null;
+function lunSerial(y, m, d){ return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
+function lunarOf(d){
+  if (!LUNAR_ROWS) LUNAR_ROWS = LUNAR_TABLE.map(function(r){
+    var s = r[1], lens = r[3].split('').map(function(c){ return +c + 29; }), order = [];
+    for (var m = 1; m <= 12; m++){ order.push(m); if (r[2] && r[2] === m) order.push(m); }
+    var ny = lunSerial(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8)), total = 0;
+    for (var k = 0; k < lens.length; k++) total += lens[k];
+    return { ly:r[0], ny:ny, end:ny + total, leap:r[2], lens:lens, order:order };
+  });
+  var s = lunSerial(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  var row = null;
+  for (var i = 0; i < LUNAR_ROWS.length; i++){ if (LUNAR_ROWS[i].ny <= s) row = LUNAR_ROWS[i]; else break; }
+  if (!row || s >= row.end) return null;
+  var off = s - row.ny, acc = 0;
+  for (var j = 0; j < row.lens.length; j++){
+    if (off < acc + row.lens[j]){
+      var lm = row.order[j];
+      var isLeap = !!(row.leap && lm === row.leap && j > 0 && row.order[j - 1] === row.leap);
+      return { ly:row.ly, lm:lm, ld:off - acc + 1, leap:isLeap };
+    }
+    acc += row.lens[j];
+  }
+  return null;
+}
+function lunarIntl(d){
+  try{
+    if (typeof Intl === 'undefined' || !Intl.DateTimeFormat) return null;
+    var ps = new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Seoul' }).formatToParts(d);
+    var mo = '', day = 0, ly = 0;
+    for (var i = 0; i < ps.length; i++){
+      if (ps[i].type === 'month') mo = ps[i].value;
+      else if (ps[i].type === 'day') day = parseInt(ps[i].value, 10);
+      else if (ps[i].type === 'relatedYear' || ps[i].type === 'year') ly = parseInt(ps[i].value, 10) || ly;
+    }
+    var lm = parseInt(mo.replace(/[^0-9]/g, ''), 10);
+    if (!lm || lm < 1 || lm > 12 || !day) return null;
+    return { ly:ly || d.getFullYear(), lm:lm, ld:day, leap:mo.indexOf('윤') >= 0 };
+  }catch(e){ return null; }
+}
+function lunarLabel(d){
+  var l = lunarOf(d) || lunarIntl(d);
+  return l ? ('음력 ' + (l.leap ? '윤' : '') + l.lm + '월 ' + l.ld + '일') : '';
+}
+function fmtTime(d){
+  var h = d.getHours(), ap = h < 12 ? '오전' : '오후', h12 = h % 12;
+  if (!h12) h12 = 12;
+  return ap + ' ' + h12 + ':' + pad2(d.getMinutes());
+}
+/* 음력 (음력연도, 월, 일) → 양력 Date (한국 표준 음양력 표 2017~2037). 그 달에 없는 30일은 말일로 맞춰요. */
+function lunarToSolar(ly, lm, ld){
+  if (!LUNAR_ROWS) lunarOf(new Date());
+  var row = null;
+  for (var i = 0; i < LUNAR_ROWS.length; i++) if (LUNAR_ROWS[i].ly === ly) { row = LUNAR_ROWS[i]; break; }
+  if (!row) return null;
+  var idx = -1;
+  for (var k = 0; k < row.order.length; k++){
+    if (row.order[k] === lm && !(row.leap && lm === row.leap && k > 0 && row.order[k - 1] === row.leap)) { idx = k; break; }
+  }
+  if (idx < 0) return null;
+  var day = Math.max(1, Math.min(Math.round(Number(ld) || 1), row.lens[idx]));
+  var acc = 0;
+  for (var j = 0; j < idx; j++) acc += row.lens[j];
+  var u = new Date((row.ny + acc + day - 1) * 86400000);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+}
 var WMO = {
   0:['☀️','맑음'], 1:['🌤️','대체로 맑음'], 2:['⛅','조금 흐림'], 3:['☁️','흐림'], 45:['🌫️','안개'], 48:['🌫️','안개'],
   51:['🌦️','이슬비'], 53:['🌦️','이슬비'], 55:['🌦️','이슬비'], 56:['🌧️','어는 비'], 57:['🌧️','어는 비'],
@@ -1036,7 +1324,14 @@ var wxNow = null, wxAt = 0, wxBusy = false, wxSeq = 0, wxRank = 0, wxPlace = WX_
 var WX_TTL = 20 * 60 * 1000;
 function renderToday(){
   var d = new Date();
-  $('#todayDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')';
+  var dateTxt = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')';
+  var timeTxt = fmtTime(d);
+  var lunTxt = lunarLabel(d);
+  $('#todayDate').textContent = dateTxt;
+  $('#todayTime').textContent = timeTxt;
+  var lunEl = $('#todayLunar');
+  lunEl.textContent = lunTxt;
+  lunEl.hidden = !lunTxt;
   var txt, loading = false;
   if (wxNow) txt = wxNow.emoji + ' ' + wxNow.ko + ' ' + wxNow.t + '°';
   else { txt = '날씨 확인 중'; loading = true; }
@@ -1046,7 +1341,15 @@ function renderToday(){
   var pl = $('#wxPlace');
   pl.textContent = wxPlace;
   pl.hidden = (wxPlace === '내 위치');
-  $('#todayCard').setAttribute('aria-label', '오늘 ' + $('#todayDate').textContent + ', ' + txt + ' — 누르면 현위치 날씨로 새로고침');
+  $('#todayCard').setAttribute('aria-label', '오늘 ' + dateTxt + (lunTxt ? ', ' + lunTxt : '') + ', 지금 ' + timeTxt + ', ' + txt + ' — 누르면 현위치 날씨로 새로고침');
+}
+/* 5초마다 살피다가 분이 바뀌거나 날짜가 넘어가면 다시 그려요 */
+function renderClock(){
+  var d = new Date();
+  var tel = $('#todayTime');
+  if (!tel) return;
+  var dateTxt = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')';
+  if (tel.textContent !== fmtTime(d) || $('#todayDate').textContent !== dateTxt) renderToday();
 }
 function loadWxCache(){
   var j = readJSON(LS_WX);
@@ -1128,7 +1431,7 @@ function refreshWeather(){
 }
 
 /* ══════════ 화면 이동 · 뒤로가기 (창·탭 한 단계씩) ══════════ */
-var TABS = ['memo', 'scan', 'status'];
+var TABS = ['memo', 'rites', 'birthdays', 'clothes', 'scan', 'status'];
 var sheets = [];       /* 열려 있는 시트 id [맨 위가 마지막] */
 var quietPop = 0;
 function pushHist(state){ try{ history.pushState(state, '', location.href); }catch(e){} }
@@ -1148,6 +1451,10 @@ function showTab(name, fromPop){
     try{ window.scrollTo(0, 0); }catch(e){}
     if (name === 'status') renderStatus();
     if (name === 'memo') renderMemo();
+    if (name === 'rites' || name === 'birthdays') renderRb(name);
+    if (name === 'clothes') renderClothes();
+    if (rbQuick) rbQuick = null;
+    if (clQuick) clQuick = null;
   } else if (!fromPop && TABS.indexOf(name) >= 0) {
     paintTab();
   }
@@ -1225,17 +1532,17 @@ function guessKind(name){
   return '';
 }
 function setAddKind(k){
-  addKind = (k === 'storage' ? 'storage' : 'fridge');
+  addKind = (k === 'fridge' || k === 'storage') ? k : '';
   $('#kindFridge').setAttribute('aria-pressed', addKind === 'fridge' ? 'true' : 'false');
   $('#kindStorage').setAttribute('aria-pressed', addKind === 'storage' ? 'true' : 'false');
 }
-$('#kindFridge').addEventListener('click', function(){ kindTouched = true; setAddKind('fridge'); });
-$('#kindStorage').addEventListener('click', function(){ kindTouched = true; setAddKind('storage'); });
+$('#kindFridge').addEventListener('click', function(){ kindTouched = true; setAddKind(addKind === 'fridge' ? '' : 'fridge'); });
+$('#kindStorage').addEventListener('click', function(){ kindTouched = true; setAddKind(addKind === 'storage' ? '' : 'storage'); });
 $('#memoName').addEventListener('input', function(){
   if (kindTouched) return;
   if (!$('#autoKind').checked) return;
   var k = guessKind(this.value);
-  if (k) setAddKind(k);
+  setAddKind(k || '');
 });
 $('#qtyMinus').addEventListener('click', function(){ addQty = Math.max(1, addQty - 1); $('#qtyVal').textContent = addQty; });
 $('#qtyPlus').addEventListener('click', function(){ addQty = Math.min(99, addQty + 1); $('#qtyVal').textContent = addQty; });
@@ -1252,13 +1559,14 @@ function resetMemoInputs(){
 function addMemo(){
   var name = clampStr($('#memoName').value, 40);
   if (!name) { toast('살 것 이름을 먼저 적어 주세요.'); try{ $('#memoName').focus(); }catch(e){} return; }
-  if ($('#autoKind').checked && !kindTouched) { var g = guessKind(name); if (g) setAddKind(g); }
+  if ($('#autoKind').checked && !kindTouched) { var g = guessKind(name); setAddKind(g || ''); }
+  var kind = addKind || '';
   var memo = clampStr($('#memoNote').value, 40);
   var q = clampQty(addQty);
   var key = normKey(name), ex = null;
   for (var i = 0; i < S.items.length; i++) {
     var it = S.items[i];
-    if (!it.bought && it.kind === addKind && normKey(it.name) === key) { ex = it; break; }
+    if (!it.bought && normKey(it.name) === key) { ex = it; break; }
   }
   if (ex) {
     ex.qty = Math.min(99, ex.qty + q);
@@ -1267,65 +1575,175 @@ function addMemo(){
     saveS(); renderMemo();
     toast('이미 메모장에 있어요 · ' + name + ' ' + ex.qty + '개로 늘렸어요');
     resetMemoInputs();
+    try{ $('#memoName').focus(); }catch(e){}
     return;
   }
   var item = {
-    id:uid('s'), name:name, kind:addKind, qty:q, memo:memo, bought:false, boughtAt:'',
+    id:uid('s'), name:name, kind:kind, qty:q, memo:memo, bought:false, boughtAt:'',
     targetSpace:'', targetPlace:'', targetSpot:'', targetName:'', targetIcon:'',
     price:0, merchant:'', card:'', paidAt:'', source:'memo', created:Date.now(), updated:Date.now()
   };
   S.items.unshift(item);
   saveS();
-  if (memoFilter === 'done' || (memoFilter === 'fridge' && addKind !== 'fridge') || (memoFilter === 'storage' && addKind !== 'storage')) {
-    memoFilter = addKind; /* 지금 거르기에 안 보이면 보이는 거르기로 바꿔요 */
-  }
+  if (memoFilter === 'done') memoFilter = 'all';
   renderMemo();
-  toast((addKind === 'fridge' ? '🧊 ' : '📦 ') + name + ' ' + q + '개를 메모장에 담았어요');
+  toast((kind === 'fridge' ? '🧊 ' : kind === 'storage' ? '📦 ' : '📝 ') + name + ' ' + q + '개 담았어요');
   resetMemoInputs();
+  try{ $('#memoName').focus(); }catch(e){}
 }
 $$('#filters button').forEach(function(b){
   b.addEventListener('click', function(){ memoFilter = b.getAttribute('data-f'); renderMemo(); });
 });
 function counts(){
-  var c = { all:S.items.length, fr:0, st:0, dn:0 };
-  S.items.forEach(function(it){ if (it.bought) c.dn++; else if (it.kind === 'fridge') c.fr++; else c.st++; });
+  var c = { all:S.items.length, open:0, fr:0, st:0, un:0, dn:0 };
+  S.items.forEach(function(it){
+    if (it.bought) c.dn++;
+    else { c.open++; if (it.kind === 'fridge') c.fr++; else if (it.kind === 'storage') c.st++; else c.un++; }
+  });
   return c;
 }
 function visibleItems(){
   var list = S.items.slice(), f = memoFilter;
   if (f === 'done') return list.filter(function(x){ return x.bought; }).sort(function(a, b){ return String(b.boughtAt || '').localeCompare(String(a.boughtAt || '')) || b.updated - a.updated; });
-  if (f === 'fridge') return list.filter(function(x){ return !x.bought && x.kind === 'fridge'; }).sort(function(a, b){ return b.created - a.created; });
-  if (f === 'storage') return list.filter(function(x){ return !x.bought && x.kind === 'storage'; }).sort(function(a, b){ return b.created - a.created; });
+  if (f === 'open' || f === 'fridge' || f === 'storage') return list.filter(function(x){ return !x.bought; }).sort(function(a, b){ return b.created - a.created; });
   var unb = list.filter(function(x){ return !x.bought; }).sort(function(a, b){ return b.created - a.created; });
   var dn = list.filter(function(x){ return x.bought; }).sort(function(a, b){ return String(b.boughtAt || '').localeCompare(String(a.boughtAt || '')) || b.updated - a.updated; });
   return unb.concat(dn);
 }
+var quickId = null; /* ✅ 샀어요 1탭 버튼 패널을 펼친 메모 id */
+var QK_SPACE_LABEL = { cold:'냉장고', freeze:'냉동실', veg:'야채·과일', kimchi:'김치냉장고', cart:'실온보관' };
+function quickPanelHTML(it){
+  var gk = it.kind || guessKind(it.name);
+  var recoSpace = (gk !== 'storage') ? guessSpaceId(it.name) : '';
+  var lastPlace = (gk === 'storage') ? lastStoragePlace() : '';
+  var fbtns = SPACE_ORDER.map(function(id){
+    var sp = SPACE_FIX[id], isR = (id === recoSpace);
+    return '<button type="button" class="qk' + (isR ? ' reco' : '') + '" data-qact="fridge" data-space="' + id + '" aria-label="' + esc(sp.name) + '에 담기' + (isR ? ' · 추천' : '') + '">' +
+      '<span class="qe" aria-hidden="true">' + sp.icon + '</span><span>' + esc(QK_SPACE_LABEL[id] || sp.name) + '</span>' +
+      (isR ? '<span class="reco">추천</span>' : '') + '</button>';
+  }).join('');
+  var pbtns = storagePlaces().map(function(p){
+    var isR = (p.id === lastPlace);
+    return '<button type="button" class="qk st' + (isR ? ' reco' : '') + '" data-qact="storage" data-place="' + esc(p.id) + '" aria-label="' + esc(p.name) + '에 넣기' + (isR ? ' · 추천' : '') + '">' +
+      '<span class="qe" aria-hidden="true">' + esc(p.emoji) + '</span><span>' + esc(p.name) + '</span>' +
+      (isR ? '<span class="reco">추천</span>' : '') + '</button>';
+  }).join('') +
+    '<button type="button" class="qk newp" data-qact="newplace" aria-label="새 보관 장소 만들기"><span class="qe" aria-hidden="true">＋</span><span>새 자리</span></button>';
+  return '<div class="qpick" role="group" aria-label="' + esc(it.name) + ' 어디에 정리할까요">' +
+    '<div class="qpick-h"><b>어디에 정리할까요? 버튼 하나만 톡!</b>' +
+      '<button type="button" class="qpick-x" data-qact="close" aria-label="빠른 선택 닫기">✕</button></div>' +
+    '<div class="qpick-g"><span class="qpick-t">🧊 냉장고 · 장바구니 5칸</span><div class="qpick-btns">' + fbtns + '</div></div>' +
+    '<div class="qpick-g"><span class="qpick-t">📦 잡동사니 놓을 곳</span><div class="qpick-btns">' + pbtns + '</div></div>' +
+    '<button type="button" class="qpick-more" data-qact="more">💳 금액·세부자리도 적기</button>' +
+  '</div>';
+}
+function memoSaveSnap(kind){
+  var o = {};
+  try{
+    o.fridge = localStorage.getItem(LS_FRIDGE);
+    o.storage = localStorage.getItem(LS_STORAGE);
+  }catch(e){}
+  return o;
+}
+function quickBuy(id, kind, key){
+  var it = null;
+  for (var k = 0; k < S.items.length; k++) if (S.items[k].id === id && !S.items[k].bought) { it = S.items[k]; break; }
+  if (!it) return;
+  var name = it.name, qty = clampQty(it.qty), memo = it.memo || '';
+  var snap = memoSaveSnap(), result = null, destLabel = '', target = null;
+  if (kind === 'fridge') {
+    if (!SPACE_FIX[key]) return;
+    result = addToFridge(key, name, qty, memo);
+    if (!result) { toast('저장하지 못했어요. 이 폰의 저장 공간을 확인해 주세요.'); return; }
+    destLabel = result.icon + ' ' + result.spaceName;
+    target = { targetSpace:key, targetPlace:'', targetSpot:'', targetName:result.spaceName, targetIcon:result.icon };
+  } else {
+    result = addToStorage(key, name, qty, memo, '');
+    if (!result) { toast('놓을 곳을 다시 골라 주세요.'); return; }
+    destLabel = result.placeEmoji + ' ' + result.placeName;
+    target = { targetSpace:'', targetPlace:String(key), targetSpot:'', targetName:result.placeName, targetIcon:result.placeEmoji };
+  }
+  var prev = { bought:it.bought, boughtAt:it.boughtAt, targetSpace:it.targetSpace, targetPlace:it.targetPlace, targetSpot:it.targetSpot, targetName:it.targetName, targetIcon:it.targetIcon, updated:it.updated };
+  var prevActs = S.activity.slice();
+  it.bought = true; it.boughtAt = new Date().toISOString(); it.updated = Date.now();
+  it.targetSpace = target.targetSpace; it.targetPlace = target.targetPlace; it.targetSpot = target.targetSpot;
+  it.targetName = target.targetName; it.targetIcon = target.targetIcon;
+  markMemoSource(it, destLabel, true);
+  addActivity({ kind:'memo', text:destLabel + ' · ' + name + ' ' + qty + '개', sub:'살 것 메모장에서 정리' });
+  saveS();
+  quickId = null;
+  renderMemo();
+  toast('✅ ' + name + ' → ' + destLabel + '에 정리했어요', '↩ 되돌리기', function(){
+    it.bought = prev.bought; it.boughtAt = prev.boughtAt; it.targetSpace = prev.targetSpace; it.targetPlace = prev.targetPlace;
+    it.targetSpot = prev.targetSpot; it.targetName = prev.targetName; it.targetIcon = prev.targetIcon; it.updated = prev.updated;
+    S.activity = prevActs;
+    markMemoSource(it, '', false);
+    try{
+      if (kind === 'fridge') { if (snap.fridge === null || snap.fridge === undefined) localStorage.removeItem(LS_FRIDGE); else localStorage.setItem(LS_FRIDGE, snap.fridge); }
+      else { if (snap.storage === null || snap.storage === undefined) localStorage.removeItem(LS_STORAGE); else localStorage.setItem(LS_STORAGE, snap.storage); }
+    }catch(e){}
+    saveS(); renderMemo();
+    toast('↩ “' + name + '” 정리를 되돌렸어요');
+  }, 5000);
+}
+function toggleQuick(id){
+  quickId = (quickId === id) ? null : id;
+  renderMemo();
+  if (quickId) {
+    try{
+      var el = document.querySelector('.mitem[data-id="' + quickId.replace(/"/g, '') + '"] .qpick');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    }catch(e){}
+  }
+}
+function openBuyDetail(id){
+  quickId = null; renderMemo();
+  openBuy(id);
+}
+function openBuyNewPlace(id){
+  quickId = null; renderMemo();
+  openBuy(id);
+  buyDest = 'storage'; paintBuyDest(); renderBuyPlaces();
+  $('#newPlaceBox').hidden = false; $('#newPlaceToggle').hidden = true;
+  $('#newPlaceName').value = ''; newPlaceEmojiTouched = false; newPlaceEmoji = '📦';
+  renderEmojiPick();
+  try{ $('#newPlaceName').focus(); }catch(e){}
+}
 function memoItemHTML(it){
-  var isF = it.kind === 'fridge';
-  var sub = [(isF ? '🧊 냉장고/식재료' : '📦 잡동사니/생필품'), it.qty + '개'];
+  var isF = it.kind === 'fridge', isS = it.kind === 'storage';
+  var srcLbl = memoSourceLabel(it);
+  var sub = [];
+  if (srcLbl) sub.push(srcLbl);
+  sub.push(isF ? '🧊 냉장고/식재료' : isS ? '📦 잡동사니/생필품' : '📝 구분 미정');
+  sub.push(it.qty + '개');
   if (it.memo) sub.push(it.memo);
   var doneBlock = '';
+  var doneFridge = !!(it.bought && (it.targetSpace || (isF && !it.targetPlace)));
   if (it.bought) {
-    var tn = it.targetName || (isF ? '냉장고' : '보관 곳');
-    var ti = it.targetIcon || (isF ? '❄️' : '📦');
-    var where = isF ? (ti + ' ' + tn) : (ti + ' ' + tn + (it.targetSpot ? '(' + it.targetSpot + ')' : ''));
+    var tn = it.targetName || (doneFridge ? '냉장고' : '보관 곳');
+    var ti = it.targetIcon || (doneFridge ? '❄️' : '📦');
+    var where = doneFridge ? (ti + ' ' + tn) : (ti + ' ' + tn + (it.targetSpot ? '(' + it.targetSpot + ')' : ''));
     var payTxt = it.price > 0 ? (' · ' + (it.card ? it.card + ' ' : '') + won(it.price)) : '';
     doneBlock = '<div class="mi-done">→ ' + esc(where) + '에 정리됨' + esc(payTxt) + '</div>' +
-      '<div class="mi-donenote">이미 ' + (isF ? '장바구니(냉장고)' : '잡동사니정리') + '에 담았어요 — <b>↩️ 다시 살 것으로</b>를 누르면 이 메모장에만 돌아와요. 정리된 기록은 그대로 남아요.</div>';
+      '<div class="mi-donenote">이미 ' + (doneFridge ? '장바구니(냉장고)' : '잡동사니정리') + '에 담았어요 — <b>↩️ 다시 살 것으로</b>를 누르면 이 메모장에만 돌아와요. 정리된 기록은 그대로 남아요.</div>';
   }
+  var kindCls = it.bought ? (doneFridge ? ' is-fridge' : ' is-storage') : (isF ? ' is-fridge' : isS ? ' is-storage' : ' is-none');
+  var kindIcon = it.bought ? (doneFridge ? '🧊' : '📦') : (isF ? '🧊' : isS ? '📦' : '📝');
+  var quickOpen = (!it.bought && quickId === it.id);
   var acts = it.bought
     ? '<button type="button" class="mbtn restore" data-act="restore">↩️ 다시 살 것으로</button><button type="button" class="mbtn del" data-act="del" aria-label="지우기">🗑️</button>'
-    : '<button type="button" class="mbtn buy" data-act="buy">✅ 샀어요</button><button type="button" class="mbtn" data-act="edit">✏️ 고치기</button><button type="button" class="mbtn del" data-act="del" aria-label="지우기">🗑️</button>';
-  return '<article class="mitem' + (it.bought ? ' done' : '') + (isF ? ' is-fridge' : ' is-storage') + '" data-id="' + esc(it.id) + '">' +
-    '<div class="mi-top"><span class="mi-ki" aria-hidden="true">' + (isF ? '🧊' : '📦') + '</span>' +
+    : '<button type="button" class="mbtn buy" data-act="buy" aria-expanded="' + (quickOpen ? 'true' : 'false') + '">' + (quickOpen ? '✅ 샀어요 (닫기)' : '✅ 샀어요') + '</button><button type="button" class="mbtn" data-act="edit">✏️ 고치기</button><button type="button" class="mbtn del" data-act="del" aria-label="지우기">🗑️</button>';
+  return '<article class="mitem' + (it.bought ? ' done' : '') + kindCls + '" data-id="' + esc(it.id) + '">' +
+    '<div class="mi-top"><span class="mi-ki" aria-hidden="true">' + kindIcon + '</span>' +
     '<div class="mi-body"><b class="mi-name">' + esc(it.name) + '</b><span class="mi-sub">' + esc(sub.join(' · ')) + '</span></div></div>' +
     doneBlock +
-    '<div class="mi-actions">' + acts + '</div></article>';
+    '<div class="mi-actions">' + acts + '</div>' + (quickOpen ? quickPanelHTML(it) : '') + '</article>';
 }
 function renderMemo(){
   if (!$('#tab-memo')) return;
   var c = counts();
-  $('#cntAll').textContent = c.all; $('#cntFridge').textContent = c.fr; $('#cntStorage').textContent = c.st; $('#cntDone').textContent = c.dn;
+  $('#cntAll').textContent = c.all; $('#cntOpen').textContent = c.open; $('#cntDone').textContent = c.dn;
+  if (memoFilter === 'fridge' || memoFilter === 'storage') memoFilter = 'open'; /* 예전 주소 호환 */
   $$('#filters button').forEach(function(b){
     var on = b.getAttribute('data-f') === memoFilter;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1334,18 +1752,29 @@ function renderMemo(){
   if (!list.length) {
     box.innerHTML = '';
     em.hidden = false;
-    em.querySelector('.et').textContent = memoFilter === 'done' ? '아직 다 산 품목이 없어요' : memoFilter === 'fridge' ? '냉장고·식재료 살 것이 없어요' : memoFilter === 'storage' ? '잡동사니·생필품 살 것이 없어요' : '메모장이 비어 있어요';
-    em.querySelector('.es').textContent = memoFilter === 'done' ? '품목을 사고 ✅ 샀어요를 누르면 여기에 모여요.' : (memoFilter === 'fridge' || memoFilter === 'storage') ? '위 칸에서 이름을 적고 ＋ 담기를 누르면 이 목록에 담겨요.' : '위 칸에 살 것을 적고 ＋ 담기를 눌러 보세요.';
+    em.querySelector('.et').textContent = memoFilter === 'done' ? '아직 다 산 품목이 없어요' : memoFilter === 'open' ? '아직 안 산 품목이 없어요' : '메모장이 비어 있어요';
+    em.querySelector('.es').textContent = memoFilter === 'done' ? '품목을 사고 ✅ 샀어요를 누르면 여기에 모여요.' : memoFilter === 'open' ? '위 칸에 살 것을 적고 ＋ 담기를 누르면 이 목록에 담겨요.' : '위 칸에 살 것을 적고 ＋ 담기를 눌러 보세요.';
   } else {
     em.hidden = true;
     box.innerHTML = list.map(memoItemHTML).join('');
   }
 }
 $('#memoList').addEventListener('click', function(e){
+  var qb = e.target.closest('[data-qact]');
+  if (qb) {
+    var qart = qb.closest('.mitem'); if (!qart) return;
+    var qid = qart.getAttribute('data-id'), qa = qb.getAttribute('data-qact');
+    if (qa === 'fridge') quickBuy(qid, 'fridge', qb.getAttribute('data-space'));
+    else if (qa === 'storage') quickBuy(qid, 'storage', qb.getAttribute('data-place'));
+    else if (qa === 'more') openBuyDetail(qid);
+    else if (qa === 'newplace') openBuyNewPlace(qid);
+    else if (qa === 'close') { quickId = null; renderMemo(); }
+    return;
+  }
   var btn = e.target.closest('[data-act]'); if (!btn) return;
   var art = btn.closest('.mitem'); if (!art) return;
   var id = art.getAttribute('data-id'), act = btn.getAttribute('data-act');
-  if (act === 'buy') openBuy(id);
+  if (act === 'buy') toggleQuick(id);
   else if (act === 'edit') openEdit(id);
   else if (act === 'del') deleteMemo(id);
   else if (act === 'restore') restoreMemo(id);
@@ -1370,6 +1799,7 @@ function restoreMemo(id){
   it.targetSpace = ''; it.targetPlace = ''; it.targetSpot = ''; it.targetName = ''; it.targetIcon = '';
   it.price = 0; it.merchant = ''; it.card = ''; it.paidAt = '';
   it.updated = Date.now();
+  markMemoSource(it, '', false);
   saveS(); renderMemo();
   toast('“' + it.name + '”을(를) 다시 살 것으로 돌렸어요 — 이미 정리된 기록은 그대로 남아 있어요', null, null, 4200);
 }
@@ -1408,7 +1838,7 @@ function lastStoragePlace(){
   var ids = {}; storagePlaces().forEach(function(p){ ids[p.id] = true; });
   var best = '', bestAt = '';
   S.items.forEach(function(it){
-    if (it.bought && it.kind === 'storage' && it.targetPlace && ids[it.targetPlace]) {
+    if (it.bought && it.targetPlace && ids[it.targetPlace]) {
       var at = String(it.boughtAt || '');
       if (at > bestAt) { bestAt = at; best = it.targetPlace; }
     }
@@ -1426,7 +1856,7 @@ function openBuy(id){
   for (var k = 0; k < S.items.length; k++) if (S.items[k].id === id && !S.items[k].bought) { it = S.items[k]; break; }
   if (!it) return;
   buyId = id;
-  buyDest = it.kind;
+  buyDest = it.kind || (guessKind(it.name) === 'storage' ? 'storage' : 'fridge');
   buyReco = guessSpaceId(it.name);
   buySpace = buyReco;
   buyPlace = lastStoragePlace();
@@ -1538,6 +1968,7 @@ function saveBuy(){
   it.bought = true; it.boughtAt = new Date().toISOString(); it.updated = Date.now();
   it.targetSpace = target.targetSpace; it.targetPlace = target.targetPlace; it.targetSpot = target.targetSpot;
   it.targetName = target.targetName; it.targetIcon = target.targetIcon;
+  markMemoSource(it, destLabel, true);
   addActivity({ kind:'memo', text:destLabel + ' · ' + name + ' ' + qty + '개', sub:'살 것 메모장에서 정리' + (amt > 0 ? ' · ' + won(amt) : '') });
   saveS();
   buyId = null;
@@ -1566,8 +1997,8 @@ function openEdit(id){
 }
 $('#editClose').addEventListener('click', function(){ closeSheet('editSheet'); });
 $('#editCancel').addEventListener('click', function(){ closeSheet('editSheet'); });
-$('#eKindFridge').addEventListener('click', function(){ editKind = 'fridge'; paintEditKind(); });
-$('#eKindStorage').addEventListener('click', function(){ editKind = 'storage'; paintEditKind(); });
+$('#eKindFridge').addEventListener('click', function(){ editKind = editKind === 'fridge' ? '' : 'fridge'; paintEditKind(); });
+$('#eKindStorage').addEventListener('click', function(){ editKind = editKind === 'storage' ? '' : 'storage'; paintEditKind(); });
 $('#eQtyMinus').addEventListener('click', function(){ editQty = Math.max(1, editQty - 1); $('#eQtyVal').textContent = String(editQty); });
 $('#eQtyPlus').addEventListener('click', function(){ editQty = Math.min(99, editQty + 1); $('#eQtyVal').textContent = String(editQty); });
 $('#editSave').addEventListener('click', function(){
@@ -1588,9 +2019,12 @@ function renderStatus(){
   $('#stStorage').textContent = st + '개';
   $('#stCard').textContent = won(cs.total);
   $('#stCardSub').textContent = cs.y + '년 ' + cs.mo + '월 지출 · ' + cs.n + '건';
-  var leftF = 0, leftS = 0, done = 0;
-  S.items.forEach(function(it){ if (it.bought) done++; else if (it.kind === 'fridge') leftF++; else leftS++; });
-  $('#stMemoLine').textContent = '📝 메모장: 살 것 남음 ' + (leftF + leftS) + '개 (🧊 ' + leftF + ' · 📦 ' + leftS + ') · 다 산 것 ' + done + '개';
+  var left = 0, leftF = 0, leftS = 0, leftU = 0, done = 0;
+  S.items.forEach(function(it){
+    if (it.bought) done++;
+    else { left++; if (it.kind === 'fridge') leftF++; else if (it.kind === 'storage') leftS++; else leftU++; }
+  });
+  $('#stMemoLine').textContent = '📝 메모장: 살 것 남음 ' + left + '개 (🧊 ' + leftF + ' · 📦 ' + leftS + ' · 📝 미정 ' + leftU + ') · 다 산 것 ' + done + '개';
   var today = todayStr();
   var acts = S.activity.slice().sort(function(a, b){ return b.t - a.t; });
   function liHTML(a){
@@ -1600,6 +2034,674 @@ function renderStatus(){
   $('#stToday').innerHTML = todays.length ? todays.map(liHTML).join('') : '<li class="emptylist">오늘 정리한 내역이 아직 없어요.</li>';
   $('#stRecent').innerHTML = acts.length ? acts.slice(0, 12).map(liHTML).join('') : '<li class="emptylist">아직 정리한 내역이 없어요.</li>';
 }
+
+/* ══════════ 🕯️ 제사장 · 🎂 생일장 · 👕 의복 ══════════ */
+var RITE_CATS = [
+  { k:'fruit', label:'🍎 과일', items:['사과','배','감(단감)','곶감','대추','밤','귤','바나나','포도'] },
+  { k:'veg', label:'🥬 나물·채소', items:['고사리','도라지','시금치','숙주','무','두부','대파','마늘','배추','양파','호박','당근'] },
+  { k:'meat', label:'🐟 생선·육류·전', items:['조기(굴비)','동태포','북어포','문어(오징어)','소고기(국거리)','소고기(산적용)','돼지고기','닭고기','계란','부침가루','식용유','꼬지'] },
+  { k:'grain', label:'🍚 떡·탕·양념', items:['쌀(메밥)','시루떡/송편','유과·한과','약과','다시마·멸치','간장·국간장','소금','참기름','후추','김'] },
+  { k:'drink', label:'🍶 술·음료', items:['청주(정종)','막걸리','식혜','생수'] },
+  { k:'goods', label:'🕯️ 제사 물품', items:['초(양초)','향','성냥·라이터','지방·한지','붓펜·먹물','제기 닦는 천','키친타월','위생장갑','랩·호일','음식 통(밀폐용기)','종이컵·일회용 접시','쓰레기봉투'] }
+];
+var RITE_BASIC = ['사과','배','대추','고사리','도라지','시금치','무','두부','동태포','조기(굴비)','소고기(국거리)','계란','부침가루','식용유','시루떡/송편'];
+var BDAY_QUICK = ['미역','소고기','케이크','초/성냥','과일','당면(잡채)','불고기/갈비','음료','선물','선물 봉투','카드','포장지'];
+var rbCatFilter = { rites:'fruit', birthdays:'' };
+var rbQuick = null;   /* { kind, rid, iid } — 항목 1탭 정리 패널을 펼친 곳 */
+var rbEdit = null, rbCal = 'lunar';
+
+function normRb(r){
+  if (!r || typeof r !== 'object') return null;
+  var nm = clampStr(r.name, 24); if (!nm) return null;
+  var cal = (r.cal === 'solar') ? 'solar' : 'lunar';
+  var mo = Math.max(1, Math.min(12, parseInt(r.month, 10) || 1));
+  var dy = Math.max(1, Math.min(cal === 'lunar' ? 30 : 31, parseInt(r.day, 10) || 1));
+  var items = [];
+  (Array.isArray(r.items) ? r.items : []).forEach(function(it){
+    if (!it || !clampStr(it.name, 40)) return;
+    items.push({ id:String(it.id || uid('ri')), name:clampStr(it.name, 40), done:!!it.done, doneAt:Number(it.doneAt) || 0, dest:String(it.dest || '').slice(0, 60), sent:!!it.sent });
+  });
+  return { id:String(r.id || uid('rb')), name:nm, cal:cal, month:mo, day:dy, note:clampStr(r.note || '', 80), items:items,
+    created:Number(r.created) || Date.now(), updated:Number(r.updated) || Date.now() };
+}
+var CL_OWNERS = [{ k:'all', label:'전체' }, { k:'me', label:'나' }, { k:'spouse', label:'배우자' }, { k:'kid', label:'아이' }, { k:'parent', label:'부모님' }, { k:'etc', label:'기타' }];
+var CL_SEASONS = [{ k:'all', label:'전체' }, { k:'spring', label:'봄' }, { k:'summer', label:'여름' }, { k:'autumn', label:'가을' }, { k:'winter', label:'겨울' }, { k:'always', label:'사계절' }];
+var CL_CATS = [
+  { k:'top', label:'👕 상의', items:['반팔 티','긴팔 티','셔츠·블라우스','니트·맨투맨','후드티'] },
+  { k:'bottom', label:'👖 하의', items:['청바지','면바지·슬랙스','트레이닝 바지','반바지','치마','레깅스'] },
+  { k:'outer', label:'🧥 외투', items:['패딩','코트','점퍼·자켓','가디건','바람막이'] },
+  { k:'under', label:'🧦 속옷·양말', items:['속옷(상)','속옷(하)','내복·발열내의','양말','잠옷·실내복'] },
+  { k:'shoes', label:'👟 신발·잡화', items:['운동화','구두·단화','슬리퍼·샌들','장갑·목도리','모자','벨트','가방'] }
+];
+var clOwner = 'all', clSeason = 'all', clCat = 'top', clQty = 1, clQuick = null;
+function normCl(it){
+  if (!it || typeof it !== 'object') return null;
+  var nm = clampStr(it.name, 40); if (!nm) return null;
+  var own = String(it.owner || ''); if (own === 'all' || !/^(me|spouse|kid|parent|etc)$/.test(own)) own = '';
+  var sn = String(it.season || ''); if (sn === 'all' || !/^(spring|summer|autumn|winter|always)$/.test(sn)) sn = '';
+  return { id:String(it.id || uid('c')), name:nm, memo:clampStr(it.memo || '', 40), qty:clampQty(it.qty), owner:own, season:sn,
+    bought:!!it.bought, boughtAt:String(it.boughtAt || ''), targetPlace:String(it.targetPlace || ''),
+    targetName:String(it.targetName || ''), targetIcon:String(it.targetIcon || ''), sent:!!it.sent,
+    created:Number(it.created) || Date.now(), updated:Number(it.updated) || Date.now() };
+}
+
+/* ── 날짜 · D-day (한국 음력 계산기 재사용) ── */
+function rbTodayDate(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function rbDaysInMonth(y, m){ return new Date(y, m, 0).getDate(); }
+function rbNext(rec, base){
+  base = base || rbTodayDate();
+  var s0 = lunSerial(base.getFullYear(), base.getMonth() + 1, base.getDate());
+  if (!rec) return null;
+  if (rec.cal === 'lunar'){
+    var l = lunarOf(base); if (!l || !l.ly) return null;
+    for (var ly = l.ly; ly <= l.ly + 4; ly++){
+      var d = lunarToSolar(ly, rec.month, rec.day);
+      if (!d) continue;
+      var s = lunSerial(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      if (s >= s0) return { date:d, diff:s - s0 };
+    }
+    return null;
+  }
+  for (var y = base.getFullYear(); y <= base.getFullYear() + 4; y++){
+    var day = Math.min(rec.day, rbDaysInMonth(y, rec.month));
+    var s2 = lunSerial(y, rec.month, day);
+    if (s2 >= s0) return { date:new Date(y, rec.month - 1, day), diff:s2 - s0 };
+  }
+  return null;
+}
+function rbDateText(rec, occ){
+  if (!occ) return '날짜를 계산할 수 없어요';
+  var d = occ.date;
+  var solarTxt = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + KO_DOW[d.getDay()] + ')';
+  if (rec.cal === 'lunar'){
+    var l = lunarOf(d);
+    return solarTxt + ' · 음력 ' + (l ? ((l.leap ? '윤' : '') + l.lm + '월 ' + l.ld + '일') : (rec.month + '월 ' + rec.day + '일'));
+  }
+  return solarTxt + ' · 양력 ' + rec.month + '월 ' + rec.day + '일';
+}
+
+/* ── 메모장 연결 (출처 배지 · 완료 동기화 · 중복 방지) ── */
+function memoSourceLabel(it){
+  if (!it || !it.srcKind) return '';
+  if (it.srcKind === 'clothes'){
+    var arr = S.clothes || [], c = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === it.srcItem) { c = arr[i]; break; }
+    return '👕 의복' + (c ? ' · ' + c.name : '');
+  }
+  var list = S[it.srcKind] || [], rec = null;
+  for (var j = 0; j < list.length; j++) if (list[j].id === it.srcRec) { rec = list[j]; break; }
+  var ic = it.srcKind === 'rites' ? '🕯️ 제사' : '🎂 생일';
+  return ic + (rec ? ' · ' + rec.name : '');
+}
+function markMemoSource(it, destLabel, on){
+  if (!it || !it.srcKind || !it.srcItem) return;
+  if (it.srcKind === 'clothes'){
+    var arr = S.clothes || [];
+    for (var c = 0; c < arr.length; c++){
+      if (arr[c].id !== it.srcItem) continue;
+      arr[c].bought = !!on;
+      arr[c].boughtAt = on ? new Date().toISOString() : '';
+      if (on){
+        arr[c].sent = true;
+        var dl = String(destLabel || ''), sp = dl.indexOf(' ');
+        arr[c].targetIcon = sp > 0 ? dl.slice(0, sp) : '';
+        arr[c].targetName = sp > 0 ? dl.slice(sp + 1) : dl;
+      } else { arr[c].targetName = ''; arr[c].targetIcon = ''; arr[c].targetPlace = ''; }
+      arr[c].updated = Date.now();
+      return;
+    }
+    return;
+  }
+  if (!it.srcRec) return;
+  var list = S[it.srcKind] || [];
+  for (var i = 0; i < list.length; i++){
+    if (list[i].id !== it.srcRec) continue;
+    var items = list[i].items || [];
+    for (var j = 0; j < items.length; j++){
+      if (items[j].id !== it.srcItem) continue;
+      items[j].done = !!on; items[j].doneAt = on ? Date.now() : 0;
+      items[j].dest = on ? String(destLabel || '') : '';
+      if (on) items[j].sent = true;
+      list[i].updated = Date.now();
+      return;
+    }
+  }
+}
+function addMemoFromSource(kind, recId, item, qty, memo){
+  var nm = clampStr(item && item.name, 40); if (!nm) return null;
+  var key = normKey(nm), ex = null;
+  for (var i = 0; i < S.items.length; i++){
+    var it = S.items[i];
+    if (!it.bought && normKey(it.name) === key && (!it.srcKind || (it.srcKind === kind && it.srcRec === (recId || '') && it.srcItem === item.id))) { ex = it; break; }
+  }
+  if (ex){
+    ex.qty = Math.min(99, (Number(ex.qty) || 1) + (qty || 1));
+    if (!ex.memo && memo) ex.memo = memo;
+    if (!ex.srcKind){ ex.srcKind = kind; ex.srcRec = recId || ''; ex.srcItem = item.id; }
+    ex.updated = Date.now();
+    return { merged:true, item:ex };
+  }
+  var m = { id:uid('s'), name:nm, kind:'', qty:clampQty(qty || 1), memo:clampStr(memo || '', 40), bought:false, boughtAt:'',
+    targetSpace:'', targetPlace:'', targetSpot:'', targetName:'', targetIcon:'',
+    price:0, merchant:'', card:'', paidAt:'', source:'memo',
+    srcKind:kind, srcRec:recId || '', srcItem:item.id,
+    created:Date.now(), updated:Date.now() };
+  S.items.unshift(m);
+  return { merged:false, item:m };
+}
+function memoPendingForSource(kind, recId, iid){
+  for (var i = 0; i < S.items.length; i++){
+    var m = S.items[i];
+    if (!m.bought && m.srcKind === kind && m.srcRec === (recId || '') && m.srcItem === iid) return m;
+  }
+  return null;
+}
+
+/* ── 제사장 · 생일장 그리기 ── */
+function rbFind(kind, id){ var arr = S[kind] || []; for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+function rbHasItem(rec, nm){ var k = normKey(nm); for (var i = 0; i < rec.items.length; i++) if (normKey(rec.items[i].name) === k) return rec.items[i]; return null; }
+function rbAddItem(kind, rid, name){
+  var rec = rbFind(kind, rid); if (!rec) return null;
+  var nm = clampStr(name, 40); if (!nm) return null;
+  var ex = rbHasItem(rec, nm);
+  if (ex) return { existed:true, item:ex };
+  var it = { id:uid('ri'), name:nm, done:false, doneAt:0, dest:'', sent:false };
+  rec.items.push(it); rec.updated = Date.now();
+  return { existed:false, item:it };
+}
+function rbChipHTML(rec, nm){
+  var ex = rbHasItem(rec, nm);
+  return '<button type="button" class="rb-chip' + (ex ? ' on' : '') + '" data-rbact="chip" data-name="' + esc(nm) + '" aria-pressed="' + (ex ? 'true' : 'false') + '">' + esc(nm) + (ex && ex.done ? ' ✓' : '') + '</button>';
+}
+function rbQPanel(kind, rec, it){
+  var f = SPACE_ORDER.map(function(id){ var sp = SPACE_FIX[id]; return '<button type="button" class="qk" data-rbact="qstore" data-dk="fridge" data-key="' + id + '"><span class="qe" aria-hidden="true">' + sp.icon + '</span><span>' + esc(QK_SPACE_LABEL[id] || sp.name) + '</span></button>'; }).join('');
+  var p = storagePlaces().map(function(pl){ return '<button type="button" class="qk st" data-rbact="qstore" data-dk="storage" data-key="' + esc(pl.id) + '"><span class="qe" aria-hidden="true">' + esc(pl.emoji) + '</span><span>' + esc(pl.name) + '</span></button>'; }).join('');
+  return '<div class="rbq" role="group" aria-label="' + esc(it.name) + ' 어디에 정리할까요">' +
+    '<span class="rbq-t">✅ 샀어요 — 어디에 정리할까요? (톡 누르면 바로 담겨요)</span>' +
+    '<div class="rbq-btns">' + f + '</div>' +
+    '<div class="rbq-btns" style="margin-top:.22rem">' + p + '</div>' +
+    '<div class="rbq-btns" style="margin-top:.26rem"><button type="button" class="qk newp" data-rbact="qsold" style="flex:1 1 100%">✅ 샀기만 표시 (정리함에 넣지 않기)</button></div>' +
+    '<button type="button" class="rbq-close" data-rbact="qclose">닫기</button></div>';
+}
+function rbItemHTML(kind, rec, it){
+  var qkOpen = rbQuick && rbQuick.kind === kind && rbQuick.rid === rec.id && rbQuick.iid === it.id;
+  var h = '<li class="rbitem' + (it.done ? ' done' : '') + '" data-rbi="' + esc(it.id) + '">';
+  h += '<span class="rbi-name"><b>' + esc(it.name) + '</b>' + (it.sent && !it.done ? '<small>📝 메모장에 담김</small>' : '') + '</span>';
+  if (it.done){
+    h += '<span class="rbi-btns"><button type="button" class="rbi-btn" data-rbact="undone">↩️ 다시 살 것으로</button><button type="button" class="rbi-btn del" data-rbact="itemdel" aria-label="지우기">🗑️</button></span>';
+    if (it.dest) h += '<span class="rbi-dest">→ ' + esc(it.dest) + '에 정리됨</span>';
+  } else {
+    h += '<span class="rbi-btns">' +
+      '<button type="button" class="rbi-btn memo" data-rbact="tomemo" aria-label="' + esc(it.name) + ' 메모장으로 보내기">🛒 메모장</button>' +
+      '<button type="button" class="rbi-btn buy" data-rbact="qopen" aria-expanded="' + (qkOpen ? 'true' : 'false') + '">' + (qkOpen ? '✅ 샀어요 (닫기)' : '✅ 샀어요') + '</button>' +
+      '<button type="button" class="rbi-btn del" data-rbact="itemdel" aria-label="지우기">🗑️</button></span>';
+  }
+  if (qkOpen && !it.done) h += rbQPanel(kind, rec, it);
+  h += '</li>';
+  return h;
+}
+function rbCardHTML(kind, rec, occ){
+  var cat = kind === 'rites' ? (rbCatFilter.rites || 'fruit') : '';
+  var ddayTxt = occ ? (occ.diff === 0 ? 'D-DAY' : 'D-' + occ.diff) : '—';
+  var ddayCls = (occ && occ.diff === 0) ? ' today' : '';
+  var h = '<article class="rbcard" data-rbc="' + esc(rec.id) + '">';
+  h += '<div class="rb-top"><div class="rb-ttl"><b class="rb-name">' + (kind === 'birthdays' ? '🎂 ' : '🕯️ ') + esc(rec.name) + '</b>' +
+    '<span class="rb-date">' + esc(rbDateText(rec, occ)) + '</span></div>' +
+    '<span class="rb-dday' + ddayCls + '" aria-label="디데이 ' + esc(ddayTxt) + '">' + ddayTxt + '</span></div>';
+  if (rec.note) h += '<p class="rb-note">📝 지난해 메모: ' + esc(rec.note) + '</p>';
+  h += '<div class="rb-sect">⚡ 1탭 빠른 담기</div>';
+  if (kind === 'rites'){
+    h += '<div class="rbcatrow" role="group" aria-label="제사 음식 분류">' +
+      '<button type="button" class="rbcat' + (cat === 'all' ? ' on' : '') + '" data-rbact="cat" data-cat="all" aria-pressed="' + (cat === 'all' ? 'true' : 'false') + '">전체</button>' +
+      RITE_CATS.map(function(c){
+        return '<button type="button" class="rbcat' + (c.k === cat ? ' on' : '') + '" data-rbact="cat" data-cat="' + c.k + '" aria-pressed="' + (c.k === cat ? 'true' : 'false') + '">' + c.label + '</button>';
+      }).join('') + '</div>';
+    if (cat === 'all'){
+      h += RITE_CATS.map(function(c){
+        return '<span class="qpick-t" style="margin-top:.22rem">' + c.label + '</span><div class="rb-chips">' + c.items.map(function(nm){ return rbChipHTML(rec, nm); }).join('') + '</div>';
+      }).join('');
+    } else {
+      var cobj = RITE_CATS[0];
+      for (var i = 0; i < RITE_CATS.length; i++) if (RITE_CATS[i].k === cat) cobj = RITE_CATS[i];
+      h += '<div class="rb-chips">' + cobj.items.map(function(nm){ return rbChipHTML(rec, nm); }).join('') + '</div>';
+    }
+    h += '<button type="button" class="rbsetbtn" data-rbact="basic">🎁 기본 세트 한 번에 담기 (' + RITE_BASIC.length + '개)</button>';
+  } else {
+    h += '<div class="rb-chips">' + BDAY_QUICK.map(function(nm){ return rbChipHTML(rec, nm); }).join('') + '</div>';
+  }
+  h += '<div class="rb-addrow"><input class="inp" type="text" maxlength="40" data-rbin="' + esc(rec.id) + '" placeholder="직접 적기 (예: ' + (kind === 'birthdays' ? '미역' : '사과') + ')" autocomplete="off" aria-label="' + esc(rec.name) + ' 살 것 직접 적기" />' +
+    '<button type="button" class="rb-addbtn" data-rbact="add">＋ 담기</button></div>';
+  h += '<ul class="rbitems">';
+  if (!rec.items.length) h += '<li class="rbi-name" style="font-size:.72rem;color:var(--ink2);font-weight:800;padding:.2rem .1rem">아직 적어 둔 것이 없어요 — 위 버튼을 톡 누르거나 직접 적어 보세요.</li>';
+  rec.items.forEach(function(it){ h += rbItemHTML(kind, rec, it); });
+  h += '</ul>';
+  var leftN = rec.items.filter(function(x){ return !x.done; }).length;
+  h += '<button type="button" class="rb-sendall" data-rbact="sendall">🛒 남은 것 메모장으로 보내기' + (leftN ? ' (' + leftN + '개)' : '') + '</button>';
+  h += '<div class="rb-acts"><button type="button" class="rbi-btn" data-rbact="edit">✏️ 고치기</button><button type="button" class="rbi-btn del" data-rbact="del">🗑️ 지우기</button></div>';
+  h += '</article>';
+  return h;
+}
+function renderRb(kind){
+  var box = $(kind === 'birthdays' ? '#birthdayList' : '#riteList');
+  if (!box) return;
+  var arr = S[kind] || [];
+  if (!arr.length){
+    box.innerHTML = '<div class="rbempty"><span class="rbe" aria-hidden="true">' + (kind === 'birthdays' ? '🎂' : '🕯️') + '</span>' +
+      '<b>' + (kind === 'birthdays' ? '아직 적어 둔 생일이 없어요' : '아직 적어 둔 제사가 없어요') + '</b>' +
+      '<p>' + (kind === 'birthdays' ? '가족 생일을 적어 두면 D-day로 알려 드리고, 생일상에 살 것을 빠르게 담을 수 있어요.' : '제사·차례 날짜를 적어 두면 D-day로 알려 드리고, 제사상에 살 것을 빠르게 담을 수 있어요.') + '</p>' +
+      '<button type="button" class="rbadd" data-rbact="new">＋ 새로 만들기</button></div>';
+    return;
+  }
+  var rows = arr.map(function(rec){ return { rec:rec, occ:rbNext(rec) }; });
+  rows.sort(function(a, b){ return ((a.occ ? a.occ.diff : 99999) - (b.occ ? b.occ.diff : 99999)) || (b.rec.updated - a.rec.updated); });
+  box.innerHTML = rows.map(function(r){ return rbCardHTML(kind, r.rec, r.occ); }).join('');
+}
+function rbSnapshotLS(){ var o = {}; try{ o.fridge = localStorage.getItem(LS_FRIDGE); o.storage = localStorage.getItem(LS_STORAGE); }catch(e){} return o; }
+function rbRestoreLS(snap, dk){
+  try{
+    if (dk === 'fridge'){ if (snap.fridge === null || snap.fridge === undefined) localStorage.removeItem(LS_FRIDGE); else localStorage.setItem(LS_FRIDGE, snap.fridge); }
+    else { if (snap.storage === null || snap.storage === undefined) localStorage.removeItem(LS_STORAGE); else localStorage.setItem(LS_STORAGE, snap.storage); }
+  }catch(e){}
+}
+function rbItemStore(kind, rid, iid, dk, key){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var it = null; for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === iid) { it = rec.items[i]; break; }
+  if (!it || it.done) return;
+  var snap = rbSnapshotLS(), prevActs = S.activity.slice(), result = null, destLabel = '';
+  if (dk === 'fridge'){
+    if (!SPACE_FIX[key]) return;
+    result = addToFridge(key, it.name, 1, '');
+    if (!result){ toast('저장하지 못했어요. 이 폰의 저장 공간을 확인해 주세요.'); return; }
+    destLabel = result.icon + ' ' + result.spaceName;
+  } else {
+    result = addToStorage(key, it.name, 1, '');
+    if (!result){ toast('놓을 곳을 다시 골라 주세요.'); return; }
+    destLabel = result.placeEmoji + ' ' + result.placeName;
+  }
+  var prev = { done:it.done, doneAt:it.doneAt, dest:it.dest, sent:it.sent };
+  it.done = true; it.doneAt = Date.now(); it.dest = destLabel; it.sent = true; rec.updated = Date.now();
+  addActivity({ kind:'memo', text:destLabel + ' · ' + it.name + ' 1개', sub:(kind === 'rites' ? '🕯️ 제사장' : '🎂 생일장') + '에서 정리' });
+  saveS(); rbQuick = null; renderRb(kind);
+  toast('✅ ' + it.name + ' → ' + destLabel + '에 정리했어요', '↩ 되돌리기', function(){
+    it.done = prev.done; it.doneAt = prev.doneAt; it.dest = prev.dest; it.sent = prev.sent; rec.updated = Date.now();
+    S.activity = prevActs; rbRestoreLS(snap, dk);
+    saveS(); renderRb(kind); toast('↩ “' + it.name + '” 정리를 되돌렸어요');
+  }, 5000);
+}
+function rbItemSoldOnly(kind, rid, iid){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var it = null; for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === iid) { it = rec.items[i]; break; }
+  if (!it || it.done) return;
+  var prev = { done:it.done, doneAt:it.doneAt, dest:it.dest };
+  it.done = true; it.doneAt = Date.now(); it.dest = ''; rec.updated = Date.now(); rbQuick = null;
+  saveS(); renderRb(kind);
+  toast('✅ ' + it.name + ' 샀어요로 표시했어요', '↩ 되돌리기', function(){
+    it.done = prev.done; it.doneAt = prev.doneAt; it.dest = prev.dest; rec.updated = Date.now(); saveS(); renderRb(kind); toast('↩ 되돌렸어요');
+  }, 5000);
+}
+function rbItemUndone(kind, rid, iid){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var it = null; for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === iid) { it = rec.items[i]; break; }
+  if (!it) return;
+  it.done = false; it.doneAt = 0; it.dest = ''; rec.updated = Date.now();
+  saveS(); renderRb(kind);
+  toast('↩ “' + it.name + '”을(를) 다시 살 것으로 돌렸어요');
+}
+function rbItemDel(kind, rid, iid){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var idx = -1; for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === iid) { idx = i; break; }
+  if (idx < 0) return;
+  var removed = rec.items.splice(idx, 1)[0]; rec.updated = Date.now();
+  if (rbQuick && rbQuick.iid === iid) rbQuick = null;
+  saveS(); renderRb(kind);
+  toast('🗑️ “' + removed.name + '”을(를) 지웠어요', '↩ 되돌리기', function(){
+    rec.items.splice(Math.min(idx, rec.items.length), 0, removed); rec.updated = Date.now(); saveS(); renderRb(kind);
+    toast('“' + removed.name + '”을(를) 되돌렸어요');
+  }, 5000);
+}
+function rbSendOne(kind, rid, iid){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var it = null; for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === iid) { it = rec.items[i]; break; }
+  if (!it) return;
+  if (it.done){ toast('이미 산 것으로 표시된 항목이에요 — ↩️ 다시 살 것으로로 돌린 뒤 보내 주세요.'); return; }
+  var r = addMemoFromSource(kind, rec.id, it, 1, '');
+  if (!r) return;
+  it.sent = true; rec.updated = Date.now();
+  saveS(); renderRb(kind); renderMemo();
+  toast(r.merged ? ('📝 메모장에 이미 있어요 · “' + it.name + '” 수량을 늘렸어요') : ('🛒 “' + it.name + '”을(를) 📝 메모장에 담았어요'));
+}
+function rbSendAll(kind, rid){
+  var rec = rbFind(kind, rid); if (!rec) return;
+  var added = 0, merged = 0, skipped = 0;
+  rec.items.forEach(function(it){
+    if (it.done) return;
+    if (memoPendingForSource(kind, rec.id, it.id)){ it.sent = true; skipped++; return; }
+    var r = addMemoFromSource(kind, rec.id, it, 1, '');
+    if (!r) return;
+    it.sent = true;
+    if (r.merged) merged++; else added++;
+  });
+  rec.updated = Date.now();
+  saveS(); renderRb(kind); renderMemo();
+  if (!added && !merged && !skipped){ toast('메모장에 보낼 남은 항목이 없어요 — 먼저 위에서 살 것을 담아 보세요.'); return; }
+  toast('🛒 메모장에 ' + added + '개 담았어요' + (merged ? ' · 중복 ' + merged + '개는 수량을 늘렸어요' : '') + (skipped ? ' · 이미 담긴 ' + skipped + '개는 그대로' : ''), null, null, 3600);
+}
+function rbDelete(kind, rid){
+  var arr = S[kind], idx = -1;
+  for (var i = 0; i < arr.length; i++) if (arr[i].id === rid) { idx = i; break; }
+  if (idx < 0) return;
+  var removed = arr.splice(idx, 1)[0];
+  if (rbQuick && rbQuick.rid === rid) rbQuick = null;
+  saveS(); renderRb(kind);
+  toast('🗑️ “' + removed.name + '”을(를) 지웠어요', '↩ 되돌리기', function(){
+    arr.splice(Math.min(idx, arr.length), 0, removed); saveS(); renderRb(kind);
+    toast('“' + removed.name + '”을(를) 되돌렸어요');
+  }, 5000);
+}
+function rbHandleClick(e){
+  var btn = e.target.closest('[data-rbact]'); if (!btn) return;
+  var act = btn.getAttribute('data-rbact');
+  var kind = e.currentTarget.id === 'birthdayList' ? 'birthdays' : 'rites';
+  if (act === 'new'){ openRbSheet(kind, ''); return; }
+  var card = btn.closest('.rbcard'); if (!card) return;
+  var rid = card.getAttribute('data-rbc');
+  var li = btn.closest('[data-rbi]'), iid = li ? li.getAttribute('data-rbi') : '';
+  if (act === 'cat'){ rbCatFilter[kind] = btn.getAttribute('data-cat'); renderRb(kind); return; }
+  if (act === 'chip'){
+    var nm = btn.getAttribute('data-name'), r = rbAddItem(kind, rid, nm);
+    if (r && r.existed){ toast('이미 목록에 있어요 · “' + nm + '” ' + (r.item.done ? '샀어요 표시됨' : '남은 것에 있어요')); return; }
+    if (r){ saveS(); renderRb(kind); toast('“' + nm + '” 담았어요'); }
+    return;
+  }
+  if (act === 'basic'){
+    var added = 0, had = 0;
+    RITE_BASIC.forEach(function(nm2){ var r2 = rbAddItem(kind, rid, nm2); if (r2 && r2.existed) had++; else if (r2) added++; });
+    saveS(); renderRb(kind);
+    toast(added ? ('🎁 기본 세트 ' + added + '개를 담았어요' + (had ? ' (이미 있던 ' + had + '개는 그대로)' : '')) : '기본 세트는 이미 다 담겨 있어요');
+    return;
+  }
+  if (act === 'add'){
+    var inp = card.querySelector('[data-rbin]');
+    var nm3 = inp ? clampStr(inp.value, 40) : '';
+    if (!nm3){ toast('담을 이름을 적어 주세요.'); if (inp) try{ inp.focus(); }catch(err){} return; }
+    var r3 = rbAddItem(kind, rid, nm3);
+    if (r3 && r3.existed){ toast('이미 목록에 있어요 · “' + nm3 + '”'); if (inp) try{ inp.focus(); }catch(err2){} return; }
+    saveS(); renderRb(kind);
+    toast('“' + nm3 + '” 담았어요');
+    var ni = document.querySelector('[data-rbin="' + rid + '"]'); if (ni) try{ ni.focus(); }catch(err3){}
+    return;
+  }
+  if (act === 'qopen'){ rbQuick = (rbQuick && rbQuick.kind === kind && rbQuick.rid === rid && rbQuick.iid === iid) ? null : { kind:kind, rid:rid, iid:iid }; renderRb(kind); return; }
+  if (act === 'qclose'){ rbQuick = null; renderRb(kind); return; }
+  if (act === 'qstore'){ rbItemStore(kind, rid, iid, btn.getAttribute('data-dk'), btn.getAttribute('data-key')); return; }
+  if (act === 'qsold'){ rbItemSoldOnly(kind, rid, iid); return; }
+  if (act === 'tomemo'){ rbSendOne(kind, rid, iid); return; }
+  if (act === 'undone'){ rbItemUndone(kind, rid, iid); return; }
+  if (act === 'itemdel'){ rbItemDel(kind, rid, iid); return; }
+  if (act === 'sendall'){ rbSendAll(kind, rid); return; }
+  if (act === 'edit'){ openRbSheet(kind, rid); return; }
+  if (act === 'del'){ rbDelete(kind, rid); return; }
+}
+function rbHandleKey(e){
+  if (e.key !== 'Enter') return;
+  var inp = e.target.closest('[data-rbin]'); if (!inp) return;
+  e.preventDefault();
+  var card = inp.closest('.rbcard'); if (!card) return;
+  var b = card.querySelector('[data-rbact="add"]'); if (b) b.click();
+}
+$('#riteList').addEventListener('click', rbHandleClick);
+$('#birthdayList').addEventListener('click', rbHandleClick);
+$('#riteList').addEventListener('keydown', rbHandleKey);
+$('#birthdayList').addEventListener('keydown', rbHandleKey);
+$('#riteNew').addEventListener('click', function(){ openRbSheet('rites', ''); });
+$('#birthdayNew').addEventListener('click', function(){ openRbSheet('birthdays', ''); });
+
+/* ── 제사장 · 생일장 날짜 적기 시트 ── */
+function paintRbCal(){
+  $('#rbCalLunar').setAttribute('aria-pressed', rbCal === 'lunar' ? 'true' : 'false');
+  $('#rbCalSolar').setAttribute('aria-pressed', rbCal === 'solar' ? 'true' : 'false');
+}
+function rbFillDays(want){
+  var mSel = $('#rbMonth'), dSel = $('#rbDay');
+  var curM = parseInt(mSel.value, 10) || 1, curD = parseInt(want, 10) || parseInt(dSel.value, 10) || 1;
+  var maxD = rbCal === 'lunar' ? 30 : rbDaysInMonth(2028, curM); /* 2028 윤년 기준으로 2월 29일까지 */
+  var html = '';
+  for (var d = 1; d <= maxD; d++) html += '<option value="' + d + '">' + d + '일</option>';
+  dSel.innerHTML = html;
+  dSel.value = String(Math.min(curD, maxD));
+}
+function openRbSheet(kind, id){
+  var rec = id ? rbFind(kind, id) : null;
+  rbEdit = { kind:kind, id:id || '' };
+  var today = rbTodayDate();
+  rbCal = rec ? rec.cal : (kind === 'birthdays' ? 'solar' : 'lunar');
+  $('#rbSheetTitle').textContent = (kind === 'birthdays' ? '🎂 생일장' : '🕯️ 제사장') + (rec ? ' 고치기' : ' 새로 만들기');
+  var nameEl = $('#rbName');
+  nameEl.value = rec ? rec.name : '';
+  nameEl.placeholder = kind === 'birthdays' ? '예: 어머님 생신, 막내 생일' : '예: 설 차례, 추석 차례';
+  $('#rbNote').value = rec ? rec.note : '';
+  $('#rbErr').hidden = true;
+  var mSel = $('#rbMonth');
+  var html = '';
+  for (var m = 1; m <= 12; m++) html += '<option value="' + m + '">' + m + '월</option>';
+  mSel.innerHTML = html;
+  mSel.value = String(rec ? rec.month : (today.getMonth() + 1));
+  rbFillDays(rec ? rec.day : today.getDate());
+  paintRbCal();
+  openSheet('rbSheet');
+  try{ nameEl.focus(); }catch(e){}
+}
+function saveRb(){
+  if (!rbEdit) return;
+  var name = clampStr($('#rbName').value, 24), errEl = $('#rbErr');
+  if (!name){ errEl.textContent = '이름을 적어 주세요. (예: 설 차례, 어머님 생신)'; errEl.hidden = false; try{ $('#rbName').focus(); }catch(e){} return; }
+  var mo = parseInt($('#rbMonth').value, 10) || 1, dy = parseInt($('#rbDay').value, 10) || 1;
+  var kind = rbEdit.kind, arr = S[kind], rec = rbEdit.id ? rbFind(kind, rbEdit.id) : null;
+  var editing = !!rbEdit.id;
+  if (rec){
+    rec.name = name; rec.cal = rbCal; rec.month = mo; rec.day = dy; rec.note = clampStr($('#rbNote').value, 80); rec.updated = Date.now();
+  } else {
+    rec = { id:uid('rb'), name:name, cal:rbCal, month:mo, day:dy, note:clampStr($('#rbNote').value, 80), items:[], created:Date.now(), updated:Date.now() };
+    arr.push(rec);
+  }
+  rbEdit = null;
+  saveS(); closeSheet('rbSheet'); renderRb(kind);
+  toast((kind === 'birthdays' ? '🎂 ' : '🕯️ ') + '“' + name + '”을(를) ' + (editing ? '고쳤어요' : '저장했어요'));
+}
+$('#rbClose').addEventListener('click', function(){ rbEdit = null; closeSheet('rbSheet'); });
+$('#rbCancel').addEventListener('click', function(){ rbEdit = null; closeSheet('rbSheet'); });
+$('#rbCalLunar').addEventListener('click', function(){ rbCal = 'lunar'; paintRbCal(); rbFillDays(); });
+$('#rbCalSolar').addEventListener('click', function(){ rbCal = 'solar'; paintRbCal(); rbFillDays(); });
+$('#rbMonth').addEventListener('change', function(){ rbFillDays(); });
+$('#rbSave').addEventListener('click', saveRb);
+$('#rbName').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); saveRb(); } });
+
+/* ── 👕 의복 ── */
+function clFindDup(name, owner){
+  var key = normKey(name), arr = S.clothes || [];
+  for (var i = 0; i < arr.length; i++){
+    var it = arr[i];
+    if (!it.bought && normKey(it.name) === key && (owner === '' || it.owner === owner)) return it;
+  }
+  return null;
+}
+function clFind(id){ var arr = S.clothes || []; for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+function clAdd(name, memo, qty){
+  var nm = clampStr(name, 40); if (!nm) return null;
+  var own = clOwner === 'all' ? '' : clOwner, sea = clSeason === 'all' ? '' : clSeason;
+  var q = clampQty(qty || clQty), mm = clampStr(memo || '', 40);
+  var key = normKey(nm), arr = S.clothes || [], ex = null;
+  for (var i = 0; i < arr.length; i++){
+    var it = arr[i];
+    if (!it.bought && normKey(it.name) === key && it.owner === own && it.season === sea) { ex = it; break; }
+  }
+  if (ex){ ex.qty = Math.min(99, (Number(ex.qty) || 1) + q); if (!ex.memo && mm) ex.memo = mm; ex.updated = Date.now(); return { merged:true, item:ex }; }
+  var item = { id:uid('c'), name:nm, memo:mm, qty:q, owner:own, season:sea, bought:false, boughtAt:'', targetPlace:'', targetName:'', targetIcon:'', sent:false, created:Date.now(), updated:Date.now() };
+  arr.unshift(item);
+  S.clothes = arr;
+  return { merged:false, item:item };
+}
+function clItemHTML(it){
+  var ownLbl = '', seaLbl = '', i;
+  for (i = 0; i < CL_OWNERS.length; i++) if (CL_OWNERS[i].k === it.owner) ownLbl = CL_OWNERS[i].label;
+  for (i = 0; i < CL_SEASONS.length; i++) if (CL_SEASONS[i].k === it.season) seaLbl = CL_SEASONS[i].label;
+  var sub = [];
+  if (ownLbl) sub.push('👤 ' + ownLbl);
+  if (seaLbl) sub.push('🗓️ ' + seaLbl);
+  sub.push(it.qty + '개');
+  if (it.memo) sub.push(it.memo);
+  var qkOpen = clQuick === it.id;
+  var h = '<article class="mitem' + (it.bought ? ' done is-storage' : ' is-none') + '" data-cl="' + esc(it.id) + '">';
+  h += '<div class="mi-top"><span class="mi-ki" aria-hidden="true">' + (it.bought ? '📦' : '👕') + '</span><div class="mi-body"><b class="mi-name">' + esc(it.name) + '</b><span class="mi-sub">' + esc(sub.join(' · ')) + '</span></div></div>';
+  if (it.bought){
+    var where = (it.targetIcon || '📦') + ' ' + (it.targetName || '정리함') + (it.sent ? ' (📝 메모장에서 샀어요)' : '');
+    h += '<div class="mi-done">→ ' + esc(where) + '에 정리됨</div>';
+  }
+  h += '<div class="mi-actions">';
+  if (it.bought){
+    h += '<button type="button" class="mbtn restore" data-clact="restore">↩️ 다시 살 것으로</button><button type="button" class="mbtn del" data-clact="del" aria-label="지우기">🗑️</button>';
+  } else {
+    h += '<button type="button" class="mbtn buy" data-clact="buy" aria-expanded="' + (qkOpen ? 'true' : 'false') + '">' + (qkOpen ? '✅ 샀어요 (닫기)' : '✅ 샀어요') + '</button>' +
+      '<button type="button" class="mbtn" data-clact="memo">🛒 메모장</button>' +
+      '<button type="button" class="mbtn del" data-clact="del" aria-label="지우기">🗑️</button>';
+  }
+  h += '</div>';
+  if (qkOpen && !it.bought){
+    var p = storagePlaces().map(function(pl){ return '<button type="button" class="qk st" data-clact="store" data-place="' + esc(pl.id) + '"><span class="qe" aria-hidden="true">' + esc(pl.emoji) + '</span><span>' + esc(pl.name) + '</span></button>'; }).join('');
+    h += '<div class="qpick" role="group" aria-label="' + esc(it.name) + ' 어디에 정리할까요">' +
+      '<div class="qpick-h"><b>✅ 샀어요 — 놓을 곳을 톡!</b><button type="button" class="qpick-x" data-clact="qclose" aria-label="닫기">✕</button></div>' +
+      '<div class="qpick-g"><span class="qpick-t">📦 잡동사니 놓을 곳</span><div class="qpick-btns">' + p + '</div></div>' +
+      '<div class="qpick-btns" style="margin-top:.3rem"><a class="qk newp" href="../closet/" style="text-decoration:none"><span class="qe" aria-hidden="true">👕</span><span>와글링 옷장 열기</span></a><button type="button" class="qk newp" data-clact="memo"><span class="qe" aria-hidden="true">🛒</span><span>메모장으로 보내기</span></button></div>' +
+      '</div>';
+  }
+  h += '</article>';
+  return h;
+}
+function renderClothes(){
+  var list = $('#clList'); if (!list) return;
+  var ownerRow = $('#clOwnerRow'), seasonRow = $('#clSeasonRow'), catRow = $('#clCatRow'), chips = $('#clChips');
+  ownerRow.innerHTML = CL_OWNERS.map(function(o){ return '<button type="button" class="rbcat' + (clOwner === o.k ? ' on' : '') + '" data-clowner="' + o.k + '" aria-pressed="' + (clOwner === o.k ? 'true' : 'false') + '">' + o.label + '</button>'; }).join('');
+  seasonRow.innerHTML = CL_SEASONS.map(function(o){ return '<button type="button" class="rbcat' + (clSeason === o.k ? ' on' : '') + '" data-clseason="' + o.k + '" aria-pressed="' + (clSeason === o.k ? 'true' : 'false') + '">' + o.label + '</button>'; }).join('');
+  catRow.innerHTML = CL_CATS.map(function(c){ return '<button type="button" class="rbcat' + (clCat === c.k ? ' on' : '') + '" data-clcat="' + c.k + '" aria-pressed="' + (clCat === c.k ? 'true' : 'false') + '">' + c.label + '</button>'; }).join('');
+  var cobj = CL_CATS[0];
+  for (var i = 0; i < CL_CATS.length; i++) if (CL_CATS[i].k === clCat) cobj = CL_CATS[i];
+  var chipsHtml = cobj.items.map(function(nm){
+    var ex = clFindDup(nm, clOwner === 'all' ? '' : clOwner);
+    return '<button type="button" class="rb-chip' + (ex ? ' on' : '') + '" data-clchip="' + esc(nm) + '" aria-pressed="' + (ex ? 'true' : 'false') + '">' + esc(nm) + '</button>';
+  }).join('');
+  chips.innerHTML = chipsHtml;
+  var arr = S.clothes || [];
+  var rows = arr.filter(function(it){
+    if (clOwner !== 'all' && it.owner !== clOwner) return false;
+    if (clSeason !== 'all' && it.season !== clSeason) return false;
+    return true;
+  });
+  var unb = rows.filter(function(x){ return !x.bought; }).sort(function(a, b){ return b.created - a.created; });
+  var dn = rows.filter(function(x){ return x.bought; }).sort(function(a, b){ return String(b.boughtAt || '').localeCompare(String(a.boughtAt || '')) || b.updated - a.updated; });
+  var all = unb.concat(dn);
+  if (!all.length){
+    list.innerHTML = '<div class="rbempty"><span class="rbe" aria-hidden="true">👕</span><b>아직 적어 둔 옷·신발이 없어요</b><p>위 칸에 적거나 종류별 버튼을 톡 눌러 보세요. 샀으면 ✅ 샀어요로 잡동사니 장소에 바로 담아요.</p></div>';
+    return;
+  }
+  list.innerHTML = all.map(clItemHTML).join('');
+}
+function clStore(id, placeId){
+  var it = clFind(id); if (!it || it.bought) return;
+  var snap = rbSnapshotLS(), prevActs = S.activity.slice();
+  var result = addToStorage(placeId, it.name, it.qty, it.memo, '');
+  if (!result){ toast('놓을 곳을 다시 골라 주세요.'); return; }
+  var destLabel = result.placeEmoji + ' ' + result.placeName;
+  var prev = { bought:it.bought, boughtAt:it.boughtAt, targetPlace:it.targetPlace, targetName:it.targetName, targetIcon:it.targetIcon, updated:it.updated };
+  it.bought = true; it.boughtAt = new Date().toISOString(); it.updated = Date.now();
+  it.targetPlace = placeId; it.targetName = result.placeName; it.targetIcon = result.placeEmoji;
+  addActivity({ kind:'memo', text:destLabel + ' · ' + it.name + ' ' + it.qty + '개', sub:'👕 의복에서 정리' });
+  saveS(); clQuick = null; renderClothes();
+  toast('✅ ' + it.name + ' → ' + destLabel + '에 정리했어요', '↩ 되돌리기', function(){
+    it.bought = prev.bought; it.boughtAt = prev.boughtAt; it.targetPlace = prev.targetPlace; it.targetName = prev.targetName; it.targetIcon = prev.targetIcon; it.updated = prev.updated;
+    S.activity = prevActs; rbRestoreLS(snap, 'storage');
+    saveS(); renderClothes(); toast('↩ “' + it.name + '” 정리를 되돌렸어요');
+  }, 5000);
+}
+function clSendMemo(id){
+  var it = clFind(id); if (!it) return;
+  if (it.bought){ toast('이미 산 것으로 표시된 항목이에요'); return; }
+  var r = addMemoFromSource('clothes', '', it, it.qty, it.memo);
+  if (!r) return;
+  it.sent = true; it.updated = Date.now();
+  saveS(); renderClothes(); renderMemo();
+  toast(r.merged ? ('📝 메모장에 이미 있어요 · “' + it.name + '” 수량을 늘렸어요') : ('🛒 “' + it.name + '”을(를) 📝 메모장에 담았어요'));
+}
+function clSendAll(){
+  var arr = S.clothes || [], added = 0, merged = 0, skipped = 0;
+  arr.forEach(function(it){
+    if (it.bought) return;
+    if (memoPendingForSource('clothes', '', it.id)){ it.sent = true; skipped++; return; }
+    var r = addMemoFromSource('clothes', '', it, it.qty, it.memo);
+    if (!r) return;
+    it.sent = true;
+    if (r.merged) merged++; else added++;
+  });
+  saveS(); renderClothes(); renderMemo();
+  if (!added && !merged && !skipped){ toast('메모장에 보낼 남은 옷·신발이 없어요.'); return; }
+  toast('🛒 메모장에 ' + added + '개 담았어요' + (merged ? ' · 중복 ' + merged + '개는 수량을 늘렸어요' : '') + (skipped ? ' · 이미 담긴 ' + skipped + '개는 그대로' : ''), null, null, 3600);
+}
+function clRestore(id){
+  var it = clFind(id); if (!it || !it.bought) return;
+  it.bought = false; it.boughtAt = ''; it.targetPlace = ''; it.targetName = ''; it.targetIcon = ''; it.updated = Date.now();
+  saveS(); renderClothes();
+  toast('↩ “' + it.name + '”을(를) 다시 살 것으로 돌렸어요 — 이미 정리된 기록은 그대로 남아 있어요', null, null, 4200);
+}
+function clDel(id){
+  var arr = S.clothes || [], idx = -1;
+  for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { idx = i; break; }
+  if (idx < 0) return;
+  var removed = arr.splice(idx, 1)[0];
+  if (clQuick === id) clQuick = null;
+  saveS(); renderClothes();
+  toast('🗑️ “' + removed.name + '”을(를) 지웠어요', '↩ 되돌리기', function(){
+    arr.splice(Math.min(idx, arr.length), 0, removed); S.clothes = arr; saveS(); renderClothes();
+    toast('“' + removed.name + '”을(를) 되돌렸어요');
+  }, 5000);
+}
+function clAddFromInput(){
+  var inp = $('#clName');
+  var nm = clampStr(inp.value, 40);
+  if (!nm){ toast('살 옷·신발 이름을 먼저 적어 주세요.'); try{ inp.focus(); }catch(e){} return; }
+  var memo = clampStr($('#clMemo').value, 40);
+  var r = clAdd(nm, memo, clQty);
+  saveS(); renderClothes();
+  toast(r.merged ? ('이미 있어요 · “' + nm + '” ' + r.item.qty + '개로 늘렸어요') : ('👕 “' + nm + '” 담았어요'));
+  inp.value = ''; $('#clMemo').value = ''; clQty = 1; $('#clQtyVal').textContent = '1';
+  try{ inp.focus(); }catch(e){}
+}
+$('#clAddBtn').addEventListener('click', clAddFromInput);
+$('#clName').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); clAddFromInput(); } });
+$('#clMemo').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); clAddFromInput(); } });
+$('#clQtyMinus').addEventListener('click', function(){ clQty = Math.max(1, clQty - 1); $('#clQtyVal').textContent = clQty; });
+$('#clQtyPlus').addEventListener('click', function(){ clQty = Math.min(99, clQty + 1); $('#clQtyVal').textContent = clQty; });
+$('#clSendAll').addEventListener('click', clSendAll);
+$('#clOwnerRow').addEventListener('click', function(e){ var b = e.target.closest('[data-clowner]'); if (!b) return; clOwner = b.getAttribute('data-clowner'); renderClothes(); });
+$('#clSeasonRow').addEventListener('click', function(e){ var b = e.target.closest('[data-clseason]'); if (!b) return; clSeason = b.getAttribute('data-clseason'); renderClothes(); });
+$('#clCatRow').addEventListener('click', function(e){ var b = e.target.closest('[data-clcat]'); if (!b) return; clCat = b.getAttribute('data-clcat'); renderClothes(); });
+$('#clChips').addEventListener('click', function(e){
+  var b = e.target.closest('[data-clchip]'); if (!b) return;
+  var nm = b.getAttribute('data-clchip');
+  var r = clAdd(nm, '', 1);
+  saveS(); renderClothes();
+  toast(r.merged ? ('이미 있어요 · “' + nm + '” ' + r.item.qty + '개로 늘렸어요') : ('👕 “' + nm + '” 담았어요'));
+});
+$('#clList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-clact]'); if (!b) return;
+  var act = b.getAttribute('data-clact');
+  var art = b.closest('[data-cl]'); if (!art) return;
+  var id = art.getAttribute('data-cl');
+  if (act === 'buy'){ clQuick = (clQuick === id) ? null : id; renderClothes(); return; }
+  if (act === 'qclose'){ clQuick = null; renderClothes(); return; }
+  if (act === 'store'){ clStore(id, b.getAttribute('data-place')); return; }
+  if (act === 'memo'){ clSendMemo(id); return; }
+  if (act === 'restore'){ clRestore(id); return; }
+  if (act === 'del'){ clDel(id); return; }
+});
 
 /* ══════════ 📷 영수증 · 카드 문자 인식 ══════════ */
 /* 영수증 품목 뽑기 — 장바구니(fridge) 앱과 같은 규칙 */
@@ -2444,6 +3546,8 @@ $('#instCopy').addEventListener('click', function(){
   copyText(APP_URL, function(){ toast('앱 주소를 복사했어요 — 크롬 주소창에 붙여넣어 열어 보세요.', null, null, 4200); }, function(){ toast('주소를 복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.'); });
 });
 $('#todayCard').addEventListener('click', refreshWeather);
+$('#memoStatusLink').addEventListener('click', function(){ showTab('status'); });
+$('#scanStatusLink').addEventListener('click', function(){ showTab('status'); });
 
 /* 다른 탭(장바구니·잡동사니·가계부)에서 바뀐 내용이 있을 때 다시 읽어요 */
 window.addEventListener('storage', function(e){
@@ -2476,22 +3580,19 @@ function boot(){
   }catch(e){}
   if (qs.tab && TABS.indexOf(qs.tab) >= 0) curTab = qs.tab;
   var qkind = (qs.kind === 'fridge' || qs.kind === 'storage') ? qs.kind : '';
-  if (qkind) {
-    memoFilter = qkind;
-    addKind = qkind;
-  } else {
-    memoFilter = 'all';
-  }
-  setAddKind(addKind);
+  /* 기존 3개 앱의 ?kind= 링크 호환: 구분을 미리 고르지 않고, 미정리 목록으로 바로 열어요 */
+  memoFilter = qkind ? 'open' : 'all';
+  setAddKind('');
 
   paintTab();
   renderMemo();
+  renderRb('rites'); renderRb('birthdays'); renderClothes();
   if (curTab === 'status') renderStatus();
   loadWxCache();
   loadWeather();
   syncInstallPill();
   try{ history.replaceState({ wshop:'tab', tab:curTab }, '', location.href); }catch(e){}
-  setInterval(function(){ renderToday(); }, 60 * 1000);
+  setInterval(renderClock, 5000);
 
   window.addEventListener('appinstalled', function(){
     instDone = true; instPrompt = null; syncInstallPill(); toast('홈 화면에 넣었어요.');
@@ -2509,10 +3610,11 @@ else boot();
 
 /* 검수용 (화면에는 영향 없음) */
 window.__wagleShopping = {
-  state: function(){ return { curTab:curTab, memoFilter:memoFilter, addKind:addKind, items:S.items, lastCard:S.lastCard, activity:S.activity, buyId:buyId, buyDest:buyDest, buySpace:buySpace, buyPlace:buyPlace, editId:editId, rv:rv }; },
+  state: function(){ return { curTab:curTab, memoFilter:memoFilter, addKind:addKind, items:S.items, lastCard:S.lastCard, activity:S.activity, rites:S.rites, birthdays:S.birthdays, clothes:S.clothes, clOwner:clOwner, clSeason:clSeason, clCat:clCat, buyId:buyId, buyDest:buyDest, buySpace:buySpace, buyPlace:buyPlace, editId:editId, rv:rv }; },
   addToFridge: addToFridge, addToStorage: addToStorage, addStoragePlace: addStoragePlace, addCardItem: addCardItem, readCardStore: readCardStore,
   parseMessage: parseMessage, parseSmsText: parseSmsText, parseReceiptText: parseReceiptText, receiptCandidates: receiptCandidates,
   guessKind: guessKind, guessSpaceId: guessSpaceId, splitVolume: splitVolume, payInfo: payInfo,
+  lunarOf: lunarOf, lunarLabel: lunarLabel, fmtTime: fmtTime, lunarToSolar: lunarToSolar, rbNext: rbNext, rbDateText: rbDateText, rbTodayDate: rbTodayDate,
   firebase: false
 };
 })();
