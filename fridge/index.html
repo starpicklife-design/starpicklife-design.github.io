@@ -871,6 +871,21 @@ html.big .ing{font-size:.8rem}
   body,#rcPrintBook{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 /* ==RC-CSS-END== */
+/* ══ 📝 와글링 쇼핑 연결 띠 (2026-12-30) — 살 것 메모장에서 적어 두고 여기로 정리 ══ */
+.shopstrip{display:flex;align-items:center;gap:.42rem;width:100%;min-height:2.9rem;margin:0 0 .45rem;
+  padding:.34rem .55rem;border-radius:.85rem;border:2px solid #C98A2E;
+  background:linear-gradient(180deg,#FFF6E4,#FFE3BC);color:#5E3A0C;text-decoration:none;
+  box-shadow:0 2px 8px rgba(201,138,46,.2)}
+.shopstrip:active{transform:translateY(1px);background:#FFE3BC}
+.shopstrip .ss-ico{font-size:1.35rem;line-height:1;flex:0 0 auto}
+.shopstrip .ss-txt{display:flex;flex-direction:column;gap:.02rem;min-width:0;flex:1 1 auto;text-align:left}
+.shopstrip .ss-txt b{font-size:.86rem;font-weight:900;letter-spacing:-.02em;line-height:1.2;color:#5E3A0C}
+.shopstrip .ss-txt small{font-size:.66rem;font-weight:800;color:#7A4A12;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopstrip .ss-badge{flex:0 0 auto;min-width:1.55rem;height:1.55rem;padding:0 .35rem;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;background:#8F3600;color:#ffffff;
+  font-size:.72rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.shopstrip .ss-go{flex:0 0 auto;font-size:1.3rem;font-weight:900;color:#B5561C;line-height:1}
+html.big .shopstrip .ss-txt small{display:none}
 </style>
 </head>
 <body>
@@ -1100,6 +1115,12 @@ html.big .ing{font-size:.8rem}
 <main>
   <!-- 🏠 우리 집 -->
   <section id="homeView" aria-label="우리 집">
+    <a class="shopstrip" id="shopStrip" href="../shopping/?tab=memo&kind=fridge" aria-label="살 것 메모장 — 와글링 쇼핑">
+      <span class="ss-ico" aria-hidden="true">📝</span>
+      <span class="ss-txt"><b>살 것 메모장</b><small>와글링 쇼핑 · 살 것 적어 두고 여기로 정리</small></span>
+      <span class="ss-badge" id="shopStripBadge" hidden>0</span>
+      <span class="ss-go" aria-hidden="true">›</span>
+    </a>
     <div class="house">
       <button type="button" class="roofbtn" id="roofBtn">
         <svg viewBox="0 0 400 92" aria-hidden="true">
@@ -1131,7 +1152,7 @@ html.big .ing{font-size:.8rem}
 
     <button type="button" class="homerc" id="homeRecipeBtn" aria-label="레시피 열기">
       <span class="hrc-ico" aria-hidden="true">🍳</span>
-      <span class="hrc-txt"><span class="hrc-t" id="homeRecipeLab">🍳 레시피</span><span class="hrc-s" id="homeRecipeSub">지금 만들 수 있는 요리 0개</span></span>
+      <span class="hrc-txt"><span class="hrc-t" id="homeRecipeLab">레시피</span><span class="hrc-s" id="homeRecipeSub">지금 만들 수 있는 요리 0개</span></span>
       <span class="hrc-go" aria-hidden="true">›</span>
     </button>
 
@@ -3633,7 +3654,7 @@ const stepState={};
 function renderRecipeHomeBtn(){
   const btn=$('#homeRecipeBtn'); if(!btn) return;
   const n=rcReadyCount();
-  $('#homeRecipeLab').textContent=L('🍳 레시피','🍳 Recipes');
+  $('#homeRecipeLab').textContent=L('레시피','Recipes');
   $('#homeRecipeSub').textContent=L('지금 만들 수 있는 요리 '+n+'개', n+' recipe'+(n===1?'':'s')+' ready now');
   btn.setAttribute('aria-label', L('레시피 열기 · 지금 만들 수 있는 요리 '+n+'개','Open recipes · '+n+' ready now'));
 }
@@ -4683,6 +4704,37 @@ $('#rfOcr').addEventListener('click', runPhotoOcr);
 $('#rfFav').addEventListener('click', function(){ this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')==='true'? 'false':'true'); });
 $('#rfSave').addEventListener('click', submitRecipeForm);
 /* ==RC-MODULE-END== */
+
+/* ══════ 📝 살 것 메모장(와글링 쇼핑) 연결 — 안 산 장바구니 메모 숫자 배지 ══════ */
+function shopMemoCount(){
+  try{
+    const d=JSON.parse(localStorage.getItem('waglingShopping.v1')||'null');
+    if(!d||!Array.isArray(d.items)) return 0;
+    return d.items.filter(function(it){ return it && !it.bought && it.kind==='fridge'; }).length;
+  }catch(e){ return 0; }
+}
+function syncShopStrip(){
+  const n=shopMemoCount(), b=$('#shopStripBadge'), a=$('#shopStrip');
+  if(b){ b.textContent=String(n); b.hidden=n<=0; }
+  if(a) a.setAttribute('aria-label','살 것 메모장 — 와글링 쇼핑'+(n>0?(' · 장바구니에 담을 메모 '+n+'개'):''));
+}
+function refreshFromShopping(){
+  syncShopStrip();
+  try{
+    const openMod=$$('.modal').some(function(m){ return !m.hidden; });
+    if(S.selMode || openMod || S.view==='recipe') return;
+    const fresh=load();
+    if(JSON.stringify(fresh.spaces)!==JSON.stringify(S.spaces)){
+      S.spaces=fresh.spaces;
+      if(!spById(S.cur)) S.cur=(S.spaces[0]||{}).id||'cart';
+      renderAll();
+    }
+  }catch(e){}
+}
+syncShopStrip();
+window.addEventListener('storage', function(e){ if(!e||e.key==='waglingShopping.v1') syncShopStrip(); });
+window.addEventListener('pageshow', function(e){ if(e.persisted) refreshFromShopping(); else syncShopStrip(); });
+document.addEventListener('visibilitychange', function(){ if(document.hidden) return; refreshFromShopping(); });
 
 /* ══════ 시작 ══════ */
 S.selMode=false; S.sel=new Set();

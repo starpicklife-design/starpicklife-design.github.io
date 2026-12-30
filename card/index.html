@@ -839,6 +839,18 @@ html.big .cargrid button{min-height:3.4rem}
   #printArea .pnext{font-variant-numeric:tabular-nums;color:#39444F;font-weight:700;line-height:1.35}
   #printArea .ptcarcat{margin-bottom:1mm}
 }
+/* ══ 🛒 와글링 쇼핑 연결 띠 (2026-12-30) — 영수증·카드내역으로 품목까지 정리 ══ */
+.shopstrip{display:flex;align-items:center;gap:.42rem;width:100%;min-height:2.9rem;margin:0 0 .45rem;
+  padding:.34rem .55rem;border-radius:.85rem;border:2px solid #C98A2E;
+  background:linear-gradient(180deg,#FFF6E4,#FFE3BC);color:#5E3A0C;text-decoration:none;
+  box-shadow:0 2px 8px rgba(201,138,46,.2)}
+.shopstrip:active{transform:translateY(1px);background:#FFE3BC}
+.shopstrip .ss-ico{font-size:1.35rem;line-height:1;flex:0 0 auto}
+.shopstrip .ss-txt{display:flex;flex-direction:column;gap:.02rem;min-width:0;flex:1 1 auto;text-align:left}
+.shopstrip .ss-txt b{font-size:.86rem;font-weight:900;letter-spacing:-.02em;line-height:1.2;color:#5E3A0C}
+.shopstrip .ss-txt small{font-size:.66rem;font-weight:800;color:#7A4A12;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopstrip .ss-go{flex:0 0 auto;font-size:1.3rem;font-weight:900;color:#B5561C;line-height:1}
+html.big .shopstrip .ss-txt small{display:none}
 </style>
 </head>
 <body>
@@ -858,6 +870,12 @@ html.big .cargrid button{min-height:3.4rem}
 </header>
 
 <main>
+  <a class="shopstrip" id="shopStrip" href="../shopping/?tab=scan" aria-label="와글링 쇼핑 — 영수증·카드내역으로 품목까지 정리">
+    <span class="ss-ico" aria-hidden="true">🛒</span>
+    <span class="ss-txt"><b>와글링 쇼핑</b><small>영수증·카드내역 사진으로 품목까지 정리</small></span>
+    <span class="ss-go" aria-hidden="true">›</span>
+  </a>
+
   <div class="toolbar">
     <button type="button" class="bigpill" id="bigToggle" aria-pressed="false">🔠 <span id="bigLbl">어르신 글씨 크게</span></button>
     <p class="toolhint">글자가 작으면 눌러 주세요</p>
@@ -3885,6 +3903,17 @@ html.big .cargrid button{min-height:3.4rem}
     });
     window.addEventListener('online', function () { loadWeather(); });
   }
+
+  /* ══ 🛒 와글링 쇼핑에서 정리한 내역이 들어오면 다시 읽어 보여 줘요 (2026-12-30) ══ */
+  function refreshFromShopping(){
+    try{
+      var openSheetNow = $$('.sheetwrap').some(function(w){ return !w.hidden; });
+      if (openSheetNow) return;
+      load(); renderAll();
+    } catch (e) {}
+  }
+  window.addEventListener('pageshow', function(e){ if (e.persisted) refreshFromShopping(); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) return; refreshFromShopping(); });
 
   function boot() {
     load();
