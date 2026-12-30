@@ -1,10 +1,12 @@
-/* 와글링 어르신 · 가벼운 Service Worker (v3 — 2026-11-30 설치 안내·공유·QR 어르신용 개편)
+/* 와글링 어르신 · 가벼운 Service Worker (v4 — 2026-12-31 「와글링 전화부 (한국)」 카드 이름 반영)
+   - v4: 📞 전화부 카드 이름을 「와글링 전화부 (한국)」으로 바꿈 · 새 화면이 바로 보이도록 캐시 이름을 올림
+   - 캐시 정리도 이 앱 것(wagle-senior-*)만 지움 → 다른 앱의 오프라인 캐시는 그대로
    - 홈 화면 설치 요건(매니페스트 + 아이콘 + fetch 핸들러) 충족
    - 화면(index.html)은 항상 네트워크 우선 → 새 버전이 바로 반영됨
    - 인터넷이 끊겨도 마지막으로 열었던 화면이 뜨도록 껍데기만 캐시
    - 날씨(open-meteo)처럼 바깥 사이트 요청은 절대 건드리지 않음 · 개인정보 0% */
 
-const CACHE = 'wagle-senior-v3';
+const CACHE = 'wagle-senior-v4-krphone1';
 const SHELL = [
   './',
   './index.html',
@@ -26,7 +28,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('wagle-senior-') === 0).map((k) => caches.delete(k)));
     try { await self.clients.claim(); } catch (e) {}
   })());
 });
