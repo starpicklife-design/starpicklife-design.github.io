@@ -11,9 +11,13 @@
      → jsdelivr·tessdata 같은 바깥 CDN 요청은 서비스워커가 가로채지 않고 그대로 네트워크로 보냅니다.
    - v9 (2026-12-12): 📸 사진을 여러 장(최대 6장) — 대표+N장 배지 · 상세 좌우 갤러리·크게 보기 · 앨범/인쇄 격자 (옛 사진 한 장 기록 그대로)
    - v10 (2026-12-13): 📄 PDF 저장 — 인쇄 창 없이 .pdf 파일 바로 받기(jsPDF + html2canvas, 첫 클릭에만 CDN에서 받아 옴)
-     → 바깥 CDN 요청은 아래 fetch에서 그대로 통과시키므로 캐시에 섞이지 않습니다. */
+     → 바깥 CDN 요청은 아래 fetch에서 그대로 통과시키므로 캐시에 섞이지 않습니다.
+   - v11 (2026-12-31): 📌 갈 곳(앞으로 방문할 곳) 메모 — 사진 찍기·앨범 여러 장(온디바이스 OCR) · 앨범 글자 붙여넣기 자동 정리
+     (월별 📍1월 : / 번호 ① 지역 | 장소명 · 주소·운영시간·@계정·수상·추천월) · 중복 병합 · 여러 곳 한 번에 담기
+     · ✅ 다녀왔어요 → 내 기록으로 · 슬림 알약 토스트(1.2초/되돌리기 2.5초)
+     → 새 저장소 키 wagle-korea-travel:plans (기존 favs·mine·photos·notes·books·stamps는 그대로) */
 
-const CACHE = 'wagle-korea-travel-v10';
+const CACHE = 'wagle-korea-travel-v11';
 const SHELL = [
   './',
   './index.html',
