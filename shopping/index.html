@@ -461,15 +461,18 @@ main{max-width:34rem;margin:0 auto;padding:.5rem .6rem 0}
 .tbtn[aria-selected="true"]{background:var(--brand);color:#FFFFFF;border-color:var(--brand)}
 html.big .tbtn{font-size:.7rem;letter-spacing:-.04em}
 
-/* ── 알림(토스트) ─────────────────────────── */
-.toast{position:fixed;left:50%;bottom:calc(5.1rem + env(safe-area-inset-bottom));z-index:130;
-  transform:translate(-50%,.8rem);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
-  display:flex;align-items:center;gap:.45rem;max-width:min(94vw,32rem);padding:.55rem .65rem .55rem .8rem;
-  border-radius:.85rem;background:#1A2433;color:#FFFFFF;font-size:.8rem;font-weight:900;line-height:1.4;
-  box-shadow:0 6px 20px rgba(0,0,0,.3)}
-.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast.undo{padding-right:.4rem}
-#toastAct{flex:none;background:#FFE6CF;color:#6E2A00;border-radius:.55rem;padding:.3rem .55rem;font-weight:900;font-size:.76rem;white-space:nowrap}
+/* ── 알림(토스트) — 슬림 한 줄 알약 · 1.2초 / 되돌리기 2.5초 · 톡 누르면 즉시 닫힘 ── */
+.toast{position:fixed;left:50%;bottom:calc(4.42rem + env(safe-area-inset-bottom));z-index:130;
+  transform:translate(-50%,.45rem);opacity:0;pointer-events:none;transition:opacity .14s ease,transform .14s ease;
+  display:flex;align-items:center;gap:.28rem;width:max-content;max-width:calc(100vw - 1rem);
+  padding:.24rem .62rem;border-radius:999px;background:#1A2433;color:#FFFFFF;
+  font-size:.72rem;font-weight:900;line-height:1.25;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on #toastMsg,.toast.on #toastAct{pointer-events:auto}
+#toastMsg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.toast.undo{padding-right:.2rem}
+#toastAct{flex:none;background:#FFE6CF;color:#6E2A00;border-radius:999px;padding:.16rem .48rem;font-weight:900;font-size:.69rem;line-height:1.25;white-space:nowrap}
 
 @media (max-width:359px){
   .destbtn b{font-size:.72rem}
@@ -1216,23 +1219,44 @@ var addKind = '';
 var kindTouched = false;
 var addQty = 1;
 
-/* ══════════ 알림(토스트) — 5초 되돌리기 ══════════ */
+/* ══════════ 알림(토스트) — 잠깐만! 일반 1.2초 · 되돌리기 2.5초 · 톡 누르면 즉시 닫힘 ══════════ */
+var TOAST_MS = 1200, TOAST_UNDO_MS = 2500;
 var toastTimer = null, toastActFn = null;
+function hideToast(){
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  var t = $('#toast'); if (t) t.classList.remove('on');
+}
 function toast(msg, actLabel, actFn, ms){
   var t = $('#toast'), m = $('#toastMsg'), a = $('#toastAct');
   m.textContent = msg;
   toastActFn = actFn || null;
-  if (actLabel && actFn) { a.textContent = actLabel; a.hidden = false; t.classList.add('undo'); }
+  var canUndo = !!(actLabel && actFn);
+  if (canUndo) { a.textContent = actLabel; a.hidden = false; t.classList.add('undo'); }
   else { a.hidden = true; t.classList.remove('undo'); }
   t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, ms || (actFn ? 5000 : 2400));
+  if (toastTimer) clearTimeout(toastTimer);
+  /* 기존 타이머는 항상 덮어쓰기 · 일반 1.2초 / 되돌리기 2.5초를 넘기지 않음 */
+  var cap = canUndo ? TOAST_UNDO_MS : TOAST_MS;
+  var dur = (ms && ms > 0) ? Math.min(ms, cap) : cap;
+  toastTimer = setTimeout(function(){ toastTimer = null; t.classList.remove('on'); }, dur);
 }
+/* 토스트(글씨 부분)를 톡 누르면 즉시 닫힘 — 되돌리기 버튼은 복구 동작 유지 */
+$('#toast').addEventListener('click', function(e){
+  if (e.target && e.target.closest && e.target.closest('#toastAct')) return;
+  toastActFn = null; hideToast();
+});
 $('#toastAct').addEventListener('click', function(){
   var fn = toastActFn; toastActFn = null;
-  $('#toast').classList.remove('on');
+  hideToast();
   if (typeof fn === 'function') fn();
 });
+/* 다른 곳을 바로 누르거나 다른 작업을 시작하면 토스트는 즉시 사라짐 */
+document.addEventListener('pointerdown', function(e){
+  var t = $('#toast'); if (!t || !t.classList.contains('on')) return;
+  var el = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+  if (el && el.closest && el.closest('#toast')) return;
+  toastActFn = null; hideToast();
+}, true);
 
 /* ══════════ 오늘 날짜 · 요일 · 음력 · 실시간 시간 · 날씨 (Open-Meteo) ══════════ */
 var KO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
